@@ -1,0 +1,91 @@
+{
+	"DialogueId": "JoradAtrium",
+	"bMainStory": true,
+	"StartNodeId": "Opening",
+	"Nodes": [
+		{
+			"NodeId": "Opening",
+			"SpeakerId": "Jorad",
+			"Line": "You run as Talia did at your age. Straight at the obstacle, then a decision at the last moment. I am Jorad Venn. I expect you were told to avoid me.",
+			"Choices": [
+				{ "ChoiceId": "Told", "Text": "I was. I came anyway.", "NextNodeId": "Told" },
+				{ "ChoiceId": "Why", "Text": "Why would the Council be afraid of you?", "NextNodeId": "Why" }
+			]
+		},
+		{
+			"NodeId": "Told",
+			"SpeakerId": "Jorad",
+			"Line": "Then you have already made one choice today that nobody made for you. Good. I will try to be worth it.",
+			"NextNodeId": "Question"
+		},
+		{
+			"NodeId": "Why",
+			"SpeakerId": "Jorad",
+			"Line": "Not afraid. Tired. I keep asking them the same thing, and they keep promising to answer when the war is over.",
+			"NextNodeId": "Question"
+		},
+		{
+			"NodeId": "Question",
+			"SpeakerId": "Jorad",
+			"Line": "Last month a Jedi general moved a fleet without telling the Senate. It saved a world. The month before, another did the same and lost one. Neither was asked to explain. Tell me, does that trouble you?",
+			"Choices": [
+				{
+					"ChoiceId": "CouncilMustLead",
+					"Text": "We're at war. The Council has to stay in control.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Jorad_Heard_CouncilMustLead" },
+						{ "Type": "ChangeReputation", "Faction": "Jedi", "Value": 5 },
+						{ "Type": "RecordDecision", "Text": "You told Jorad Venn that the Council must stay in control while the Republic is at war." },
+						{ "Type": "QuestEvent", "Id": "Temple.CouncilQuestion" }
+					],
+					"NextNodeId": "CouncilMustLead"
+				},
+				{
+					"ChoiceId": "TooPolitical",
+					"Text": "It does. We're meant to be Jedi, not governors.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Jorad_Heard_JediTooPolitical" },
+						{ "Type": "ChangeReputation", "Faction": "NewOrder", "Value": 5 },
+						{ "Type": "RecordDecision", "Text": "You agreed with Jorad Venn that the Jedi have become too involved in politics." },
+						{ "Type": "QuestEvent", "Id": "Temple.CouncilQuestion" }
+					],
+					"NextNodeId": "TooPolitical"
+				},
+				{
+					"ChoiceId": "AskAlternative",
+					"Text": "What would you do instead? In practice, I mean.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Jorad_Heard_AskedForAlternative" },
+						{ "Type": "ChangeReputation", "Faction": "NewOrder", "Value": 2 },
+						{ "Type": "RecordDecision", "Text": "You took no side with Jorad Venn, and asked him what he would do instead." },
+						{ "Type": "QuestEvent", "Id": "Temple.CouncilQuestion" }
+					],
+					"NextNodeId": "AskAlternative"
+				}
+			]
+		},
+		{
+			"NodeId": "CouncilMustLead",
+			"SpeakerId": "Jorad",
+			"Line": "A fair answer, and an honest one. I gave it myself for eleven years. If you ever find you have stopped believing it, come and tell me what changed.",
+			"NextNodeId": "Farewell"
+		},
+		{
+			"NodeId": "TooPolitical",
+			"SpeakerId": "Jorad",
+			"Line": "Careful. It is easy to say in a garden. The day will come when you could save someone by giving an order you have no right to give. Remember this conversation then.",
+			"NextNodeId": "Farewell"
+		},
+		{
+			"NodeId": "AskAlternative",
+			"SpeakerId": "Jorad",
+			"Line": "Ha. Talia has taught you well. In practice? An order that answers to no throne and commands no fleet. I have the principle. I do not yet have the roof, the money, or the agreement of a single planet.",
+			"NextNodeId": "Farewell"
+		},
+		{
+			"NodeId": "Farewell",
+			"SpeakerId": "Jorad",
+			"Line": "Go on. There is a young one behind you with a broken droid, trying very hard to look as though it was like that already."
+		}
+	]
+}

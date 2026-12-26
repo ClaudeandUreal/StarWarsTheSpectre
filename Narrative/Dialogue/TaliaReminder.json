@@ -1,0 +1,12 @@
+{
+	"DialogueId": "TaliaReminder",
+	"bMainStory": true,
+	"StartNodeId": "Reminder",
+	"Nodes": [
+		{
+			"NodeId": "Reminder",
+			"SpeakerId": "Talia",
+			"Line": "East, through the bronze door. The gallery will not run itself, {PlayerName}. I have asked it."
+		}
+	]
+}

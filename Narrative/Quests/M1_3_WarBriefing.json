@@ -1,0 +1,45 @@
+{
+	"QuestId": "M1_3_WarBriefing",
+	"DisplayName": "The War Briefing",
+	"ShortDescription": "Learn how the war really stands.",
+	"LongDescription": "Master Renn has arranged for me to see what the Council sees: the fleets, the losses, and the ship they believe will change everything.",
+	"ChapterId": "Chapter1",
+	"bMainStory": true,
+	"Stages": [
+		{
+			"StageId": "Assemble",
+			"JournalText": "The briefing room is north of the atrium. Master Renn did not say I had to come straight there.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "JoinTalia", "Description": "Join Master Renn in the briefing room to the north", "EventId": "Dialogue.BriefingArrival" },
+				{ "ObjectiveId": "VisitHealers", "Description": "Visit the healers' wing", "EventId": "Dialogue.HealersWing", "bOptional": true },
+				{ "ObjectiveId": "VisitArchives", "Description": "Explore the archives", "EventId": "Dialogue.ArchiveVisit", "bOptional": true },
+				{ "ObjectiveId": "HearDebate", "Description": "Listen to the debate in the atrium", "EventId": "Dialogue.CommandDebate", "bOptional": true },
+				{ "ObjectiveId": "ReadManifest", "Description": "Look over the crates by the east wall", "EventId": "Dialogue.SupplyManifest", "bOptional": true }
+			]
+		},
+		{
+			"StageId": "Plans",
+			"JournalText": "There is a warship turning slowly above the table. I do not think Padawans are meant to know it exists.",
+			"Objectives": [
+				{
+					"ObjectiveId": "StudyPlans",
+					"Description": "Study the fleet projection",
+					"EventId": "Dialogue.ResolutePlans",
+					"SatisfiedWhen": [ { "Type": "HasFlag", "Flag": "Story.Knows_Resolute_Plans" } ]
+				}
+			]
+		},
+		{
+			"StageId": "Debrief",
+			"JournalText": "I have seen the RNS Resolute. Master Renn is waiting to hear what I make of it.",
+			"Objectives": [
+				{ "ObjectiveId": "TalkToTaliaAgain", "Description": "Tell Master Renn what you think", "EventId": "Dialogue.BriefingEnd" }
+			],
+			"OnComplete": [
+				{ "Type": "SetFlag", "Flag": "Story.Chapter1_Completed" },
+				{ "Type": "Autosave" }
+			]
+		}
+	]
+}

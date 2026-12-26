@@ -1,0 +1,76 @@
+{
+	"DialogueId": "DoubtingPadawan",
+	"bMainStory": true,
+	"StartNodeId": "Opening",
+	"Nodes": [
+		{
+			"NodeId": "Opening",
+			"SpeakerId": "DoubtingPadawan",
+			"Line": "You just missed him. Master Venn. Two Knights walked him to the hangar, very politely, one on each side.",
+			"NextNodeId": "Question"
+		},
+		{
+			"NodeId": "Question",
+			"SpeakerId": "DoubtingPadawan",
+			"Line": "He only asked why Jedi generals can move whole fleets without telling the Senate. Nobody answered him. They just looked at the floor. Doesn't that bother you?",
+			"Choices": [
+				{
+					"ChoiceId": "CouncilMustLead",
+					"Text": "We're at war. The Council has to stay in control.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Jorad_Heard_CouncilMustLead" },
+						{ "Type": "ChangeReputation", "Faction": "Jedi", "Value": 5 },
+						{ "Type": "RecordDecision", "Text": "You told a fellow Padawan that the Council must stay in control while the Republic is at war." },
+						{ "Type": "QuestEvent", "Id": "Temple.CouncilQuestion" }
+					],
+					"NextNodeId": "CouncilMustLead"
+				},
+				{
+					"ChoiceId": "TooPolitical",
+					"Text": "It does. We're meant to be Jedi, not governors.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Jorad_Heard_JediTooPolitical" },
+						{ "Type": "ChangeReputation", "Faction": "NewOrder", "Value": 5 },
+						{ "Type": "RecordDecision", "Text": "You told a fellow Padawan that the Jedi have become too involved in politics." },
+						{ "Type": "QuestEvent", "Id": "Temple.CouncilQuestion" }
+					],
+					"NextNodeId": "TooPolitical"
+				},
+				{
+					"ChoiceId": "AskAlternative",
+					"Text": "Did he say what he'd do instead?",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Jorad_Heard_AskedForAlternative" },
+						{ "Type": "ChangeReputation", "Faction": "NewOrder", "Value": 2 },
+						{ "Type": "RecordDecision", "Text": "You took no side, but asked what Jorad Venn would do instead." },
+						{ "Type": "QuestEvent", "Id": "Temple.CouncilQuestion" }
+					],
+					"NextNodeId": "AskAlternative"
+				}
+			]
+		},
+		{
+			"NodeId": "CouncilMustLead",
+			"SpeakerId": "DoubtingPadawan",
+			"Line": "That's what my master says. She says it a lot. More often lately.",
+			"NextNodeId": "Farewell"
+		},
+		{
+			"NodeId": "TooPolitical",
+			"SpeakerId": "DoubtingPadawan",
+			"Line": "Keep your voice down! I mean, yes. But keep your voice down.",
+			"NextNodeId": "Farewell"
+		},
+		{
+			"NodeId": "AskAlternative",
+			"SpeakerId": "DoubtingPadawan",
+			"Line": "He said he was working on it. He has rooms somewhere near the Crossroads, if you ever want to ask him yourself.",
+			"NextNodeId": "Farewell"
+		},
+		{
+			"NodeId": "Farewell",
+			"SpeakerId": "DoubtingPadawan",
+			"Line": "Anyway. I think that youngling over there has broken a training droid. I'm going to pretend I didn't see it."
+		}
+	]
+}

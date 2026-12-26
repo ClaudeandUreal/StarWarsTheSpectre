@@ -1,0 +1,63 @@
+{
+	"DialogueId": "DamagedDroid",
+	"bMainStory": true,
+	"StartNodeId": "Opening",
+	"Nodes": [
+		{
+			"NodeId": "Opening",
+			"SpeakerId": "JuniorPadawan",
+			"Line": "It was like that when I got here. The head was, anyway. All right, no, it wasn't. I raised the difficulty past my level and I couldn't switch it off.",
+			"NextNodeId": "Ask"
+		},
+		{
+			"NodeId": "Ask",
+			"SpeakerId": "JuniorPadawan",
+			"Line": "If I put it back together before the bell, nobody has to know. But it needs two people. Please?",
+			"Choices": [
+				{
+					"ChoiceId": "Help",
+					"Text": "Hold the head steady. We'll be quick.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Droid_HelpedPadawan" },
+						{ "Type": "RecordDecision", "Text": "You kept Master Renn waiting to help a junior Padawan repair a training droid." }
+					],
+					"NextNodeId": "Help"
+				},
+				{
+					"ChoiceId": "Lesson",
+					"Text": "I'm expected at a briefing. You'll have to own up.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Droid_KeptToLesson" },
+						{ "Type": "RecordDecision", "Text": "You put your lesson first, and left a junior Padawan to own up to breaking a training droid." }
+					],
+					"NextNodeId": "Lesson"
+				},
+				{
+					"ChoiceId": "Report",
+					"Text": "You could have been hurt. I have to report this.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Droid_ReportedViolation" },
+						{ "Type": "ChangeReputation", "Faction": "Jedi", "Value": 3 },
+						{ "Type": "RecordDecision", "Text": "You reported a junior Padawan for training past their level without supervision." }
+					],
+					"NextNodeId": "Report"
+				}
+			]
+		},
+		{
+			"NodeId": "Help",
+			"SpeakerId": "JuniorPadawan",
+			"Line": "It's moving! It's facing the wrong way, but it's moving. Thank you. I won't forget it. I'll also never touch that dial again."
+		},
+		{
+			"NodeId": "Lesson",
+			"SpeakerId": "JuniorPadawan",
+			"Line": "That's fair. It's horrible, but it's fair. I'll go and find someone before I talk myself out of it."
+		},
+		{
+			"NodeId": "Report",
+			"SpeakerId": "JuniorPadawan",
+			"Line": "You sound just like them. Fine. Go on, then."
+		}
+	]
+}

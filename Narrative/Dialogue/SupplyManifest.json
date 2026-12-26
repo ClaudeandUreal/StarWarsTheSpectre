@@ -1,0 +1,18 @@
+{
+	"DialogueId": "SupplyManifest",
+	"StartNodeId": "Manifest",
+	"Nodes": [
+		{
+			"NodeId": "Manifest",
+			"SpeakerId": "Narrator",
+			"Line": "Power couplings, bound for a shipyard whose name has been struck out. A second sheet lists an identical order, sent three weeks earlier.",
+			"NextNodeId": "Missing"
+		},
+		{
+			"NodeId": "Missing",
+			"SpeakerId": "Narrator",
+			"Line": "The first shipment is marked OVERDUE. Under it, in a different hand: no wreckage, no signal, no explanation. Do not discuss.",
+			"OnEnter": [ { "Type": "SetFlag", "Flag": "Story.Clue_MissingShipment" } ]
+		}
+	]
+}

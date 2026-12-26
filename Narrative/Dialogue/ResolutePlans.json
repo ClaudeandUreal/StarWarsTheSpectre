@@ -1,0 +1,25 @@
+{
+	"DialogueId": "ResolutePlans",
+	"bMainStory": true,
+	"StartNodeId": "Projection",
+	"Nodes": [
+		{
+			"NodeId": "Projection",
+			"SpeakerId": "Narrator",
+			"Line": "A dreadnought turns above the table, longer than anything in the Republic fleet. RNS RESOLUTE. The hull is drawn in full, down to the reactor shielding.",
+			"OnEnter": [ { "Type": "SetFlag", "Flag": "Story.Knows_Resolute_Plans" } ],
+			"NextNodeId": "Purpose"
+		},
+		{
+			"NodeId": "Purpose",
+			"SpeakerId": "Talia",
+			"Line": "She will carry enough guns to break the Imperial line at any point we choose. If she is finished, the Sith have to come to the table. If they learn about her first, they will not wait for her to be finished.",
+			"NextNodeId": "Weakness"
+		},
+		{
+			"NodeId": "Weakness",
+			"SpeakerId": "Talia",
+			"Line": "You have now seen her shield layout, her shipyard and her launch date. Nine people in this Temple can say the same. Think about what that makes you."
+		}
+	]
+}

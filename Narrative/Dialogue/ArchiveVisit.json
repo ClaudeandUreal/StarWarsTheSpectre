@@ -1,0 +1,31 @@
+{
+	"DialogueId": "ArchiveVisit",
+	"StartNodeId": "Opening",
+	"Nodes": [
+		{
+			"NodeId": "Opening",
+			"SpeakerId": "Meral",
+			"Line": "Oh! A reader. We get so few, now that everyone wants fleet tables. What can I find for you?",
+			"Choices": [
+				{ "ChoiceId": "OldWars", "Text": "How did the last great war end?", "NextNodeId": "OldWars" },
+				{ "ChoiceId": "Browse", "Text": "I'm only looking.", "NextNodeId": "Browse" }
+			]
+		},
+		{
+			"NodeId": "OldWars",
+			"SpeakerId": "Meral",
+			"Line": "Badly documented. Both sides were certain they would be the ones writing it down. There are gaps you could park a freighter in.",
+			"NextNodeId": "Gaps"
+		},
+		{
+			"NodeId": "Gaps",
+			"SpeakerId": "Meral",
+			"Line": "I used to think gaps were accidents. I'm less sure lately. But listen to me, gossiping about shelves."
+		},
+		{
+			"NodeId": "Browse",
+			"SpeakerId": "Meral",
+			"Line": "The very best reason to come. Mind the third shelf, it leans."
+		}
+	]
+}

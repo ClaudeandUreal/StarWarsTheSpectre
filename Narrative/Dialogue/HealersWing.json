@@ -1,0 +1,32 @@
+{
+	"DialogueId": "HealersWing",
+	"StartNodeId": "Opening",
+	"Nodes": [
+		{
+			"NodeId": "Opening",
+			"SpeakerId": "Mira",
+			"Line": "If you can walk, you are in the wrong room. Forgive me, that is what passes for a joke down here. I'm Mira.",
+			"Choices": [
+				{ "ChoiceId": "Soldiers", "Text": "Who are all the cots for?", "NextNodeId": "Soldiers" },
+				{ "ChoiceId": "Leave", "Text": "I won't keep you from your work.", "NextNodeId": "Leave" }
+			]
+		},
+		{
+			"NodeId": "Soldiers",
+			"SpeakerId": "Mira",
+			"Line": "Infantry, mostly. The report says we took forty from the last convoy. I treated sixty-one. I have learned to count for myself.",
+			"OnEnter": [ { "Type": "SetFlag", "Flag": "Story.Clue_CasualtyFigures" } ],
+			"NextNodeId": "Advice"
+		},
+		{
+			"NodeId": "Advice",
+			"SpeakerId": "Mira",
+			"Line": "When someone shows you a map with numbers on it today, remember that some of the numbers are asleep in here."
+		},
+		{
+			"NodeId": "Leave",
+			"SpeakerId": "Mira",
+			"Line": "Kind of you. Come back when you have an hour and steady hands."
+		}
+	]
+}

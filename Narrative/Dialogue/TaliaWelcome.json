@@ -1,0 +1,119 @@
+{
+	"DialogueId": "TaliaWelcome",
+	"bMainStory": true,
+	"StartNodeId": "Greeting",
+	"Nodes": [
+		{
+			"NodeId": "Greeting",
+			"SpeakerId": "Talia",
+			"Line": "{PlayerName}. You are early. Either you slept well, or you did not sleep at all.",
+			"NextNodeId": "Plan"
+		},
+		{
+			"NodeId": "Plan",
+			"SpeakerId": "Talia",
+			"Line": "Today is simple. You will move, you will listen, and then I will show you the war as it is, not as the younglings hear it. Do you know why I am bothering?",
+			"Choices": [
+				{ "ChoiceId": "Ready", "Text": "Because you think I'm ready.", "NextNodeId": "Ready" },
+				{ "ChoiceId": "Orders", "Text": "Because the Council told you to.", "NextNodeId": "Orders" },
+				{ "ChoiceId": "Unsure", "Text": "I was hoping you would tell me.", "NextNodeId": "Unsure" }
+			]
+		},
+		{
+			"NodeId": "Ready",
+			"SpeakerId": "Talia",
+			"Line": "No one is ready. I think you are capable of noticing when you are not. That is rarer.",
+			"NextNodeId": "Promise"
+		},
+		{
+			"NodeId": "Orders",
+			"SpeakerId": "Talia",
+			"Line": "The Council does not know. If anyone asks, you wandered in while I was looking the other way.",
+			"NextNodeId": "Promise"
+		},
+		{
+			"NodeId": "Unsure",
+			"SpeakerId": "Talia",
+			"Line": "Because one day I will give you an order that is wrong, and you will need to know enough to see it.",
+			"NextNodeId": "Promise"
+		},
+		{
+			"NodeId": "Promise",
+			"SpeakerId": "Talia",
+			"Line": "So promise me something. Do not obey me because I am your master. Obey me because you have thought about it. And if you have thought about it and I am still wrong, say so.",
+			"NextNodeId": "Visitor"
+		},
+		{
+			"NodeId": "Visitor",
+			"SpeakerId": "Talia",
+			"Line": "Which brings me to the atrium. Master Jorad Venn is visiting this morning, and the Council has asked that Padawans not trouble him.",
+			"Choices": [
+				{
+					"ChoiceId": "HearHim",
+					"Text": "I'd like to hear what he has to say.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Jorad_In_Temple" },
+						{ "Type": "RecordDecision", "Text": "You told Master Renn that you wanted to hear Jorad Venn out, although the Council had asked Padawans to stay away." }
+					],
+					"NextNodeId": "HearHim"
+				},
+				{
+					"ChoiceId": "LeaveHim",
+					"Text": "Then I'll leave him in peace.",
+					"Actions": [
+						{ "Type": "RecordDecision", "Text": "You agreed to leave Jorad Venn alone, as the Council had asked." }
+					],
+					"NextNodeId": "LeaveHim"
+				},
+				{ "ChoiceId": "AskWhy", "Text": "What has he done to worry them?", "NextNodeId": "AskWhy" }
+			]
+		},
+		{
+			"NodeId": "AskWhy",
+			"SpeakerId": "Talia",
+			"Line": "He asks questions in rooms where people can hear the answers. I have known him twenty years. He has never raised his voice, and it unsettles them more than shouting would.",
+			"NextNodeId": "VisitorAgain"
+		},
+		{
+			"NodeId": "VisitorAgain",
+			"SpeakerId": "Talia",
+			"Line": "So. Will you trouble him?",
+			"Choices": [
+				{
+					"ChoiceId": "HearHim",
+					"Text": "Yes. I'd like to hear him.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Jorad_In_Temple" },
+						{ "Type": "RecordDecision", "Text": "You told Master Renn that you wanted to hear Jorad Venn out, although the Council had asked Padawans to stay away." }
+					],
+					"NextNodeId": "HearHim"
+				},
+				{
+					"ChoiceId": "LeaveHim",
+					"Text": "No. The Council must have its reasons.",
+					"Actions": [
+						{ "Type": "RecordDecision", "Text": "You agreed to leave Jorad Venn alone, as the Council had asked." }
+					],
+					"NextNodeId": "LeaveHim"
+				}
+			]
+		},
+		{
+			"NodeId": "HearHim",
+			"SpeakerId": "Talia",
+			"Line": "Then I did not hear you say so. He will be by the pool. Listen closely, and do not agree with him just because he is polite.",
+			"NextNodeId": "Course"
+		},
+		{
+			"NodeId": "LeaveHim",
+			"SpeakerId": "Talia",
+			"Line": "As you like. He will be gone before you reach the atrium. Questions have a way of staying behind, though.",
+			"NextNodeId": "Course"
+		},
+		{
+			"NodeId": "Course",
+			"SpeakerId": "Talia",
+			"Line": "The gallery is open. Jump the channel, mind the beam, and run the last stretch as though something were chasing you. I will find you afterwards."
+		}
+	]
+}

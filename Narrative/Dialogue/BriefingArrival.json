@@ -1,0 +1,41 @@
+{
+	"DialogueId": "BriefingArrival",
+	"bMainStory": true,
+	"StartNodeId": "Opening",
+	"Nodes": [
+		{
+			"NodeId": "Opening",
+			"SpeakerId": "Talia",
+			"Line": "There you are.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Droid_HelpedPadawan" } ], "NodeId": "SawHelp" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Droid_ReportedViolation" } ], "NodeId": "SawReport" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Droid_KeptToLesson" } ], "NodeId": "SawLesson" }
+			],
+			"NextNodeId": "War"
+		},
+		{
+			"NodeId": "SawHelp",
+			"SpeakerId": "Talia",
+			"Line": "You are late, and there is hydraulic fluid on your sleeve. I will not ask. I will say that I would have been late too.",
+			"NextNodeId": "War"
+		},
+		{
+			"NodeId": "SawReport",
+			"SpeakerId": "Talia",
+			"Line": "The duty Knight tells me you reported a safety breach. You were right to. Be sure you can say why you were right, and not only that you were.",
+			"NextNodeId": "War"
+		},
+		{
+			"NodeId": "SawLesson",
+			"SpeakerId": "Talia",
+			"Line": "On time. A child has just walked past me rehearsing a confession, so I gather it cost you something. It usually does.",
+			"NextNodeId": "War"
+		},
+		{
+			"NodeId": "War",
+			"SpeakerId": "Talia",
+			"Line": "This is the war. Blue is ours, red is theirs. Everything grey was ours last year. Look at the ship on the table and tell me what you see."
+		}
+	]
+}

@@ -1,0 +1,34 @@
+{
+	"QuestId": "M1_1_NameAndPromise",
+	"DisplayName": "A Name and a Promise",
+	"ShortDescription": "Begin your training with Master Renn.",
+	"LongDescription": "Master Talia Renn has set the day aside for you: the basics first, then a briefing on the war that the Council would usually keep from Padawans.",
+	"ChapterId": "Chapter1",
+	"bMainStory": true,
+	"Stages": [
+		{
+			"StageId": "MeetTalia",
+			"JournalText": "Master Renn is waiting for me in the training hall.",
+			"Objectives": [
+				{ "ObjectiveId": "TalkToTalia", "Description": "Speak with Master Renn in the training hall", "EventId": "Dialogue.TaliaWelcome" }
+			],
+			"OnEnter": [
+				{ "Type": "SetChapter", "Id": "Chapter1", "SubId": "Coruscant" }
+			]
+		},
+		{
+			"StageId": "Course",
+			"JournalText": "The gallery east of the hall is laid out as a movement course. Master Renn wants to see me run it before anything else.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Walk", "Description": "Enter the gallery to the east", "EventId": "Temple.Course.Walk" },
+				{ "ObjectiveId": "Jump", "Description": "Jump the channel (Space)", "EventId": "Temple.Course.Jump" },
+				{ "ObjectiveId": "Crouch", "Description": "Duck under the beam (C)", "EventId": "Temple.Course.Crouch" },
+				{ "ObjectiveId": "Sprint", "Description": "Sprint into the atrium (hold Shift)", "EventId": "Temple.Course.Sprint" }
+			]
+		}
+	],
+	"Rewards": [
+		{ "Type": "StartQuest", "Id": "M1_2_DisillusionedJedi" }
+	]
+}

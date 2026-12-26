@@ -1,0 +1,52 @@
+{
+	"DialogueId": "BriefingEnd",
+	"bMainStory": true,
+	"StartNodeId": "Ask",
+	"Nodes": [
+		{
+			"NodeId": "Ask",
+			"SpeakerId": "Talia",
+			"Line": "Well? You promised to tell me what you think.",
+			"Choices": [
+				{ "ChoiceId": "Hope", "Text": "I think she could end the war.", "NextNodeId": "Hope" },
+				{ "ChoiceId": "Fear", "Text": "I think you've made me a target.", "NextNodeId": "Fear" },
+				{ "ChoiceId": "Senate", "Text": "Does the Senate know about her?", "NextNodeId": "Senate" },
+				{
+					"ChoiceId": "Shipment",
+					"Text": "A shipment meant for her has gone missing.",
+					"Conditions": [ { "Type": "HasFlag", "Flag": "Story.Clue_MissingShipment" } ],
+					"NextNodeId": "Shipment"
+				}
+			]
+		},
+		{
+			"NodeId": "Hope",
+			"SpeakerId": "Talia",
+			"Line": "So did the people who drew her. Every weapon in that archive was going to end a war.",
+			"NextNodeId": "Mission"
+		},
+		{
+			"NodeId": "Fear",
+			"SpeakerId": "Talia",
+			"Line": "Yes. I am sorry for it. But you were a target the day you built your first training blade. Now you at least know what you are carrying.",
+			"NextNodeId": "Mission"
+		},
+		{
+			"NodeId": "Senate",
+			"SpeakerId": "Talia",
+			"Line": "Some of it knows some of her. That is the answer I was given, word for word, and I did not care for it either.",
+			"NextNodeId": "Mission"
+		},
+		{
+			"NodeId": "Shipment",
+			"SpeakerId": "Talia",
+			"Line": "You read the manifest. Good. Three ships in two months, no wreckage and no distress call. The Council calls it bad luck. I have asked to see for myself.",
+			"NextNodeId": "Mission"
+		},
+		{
+			"NodeId": "Mission",
+			"SpeakerId": "Talia",
+			"Line": "There is a supply ship leaving for the yards tonight, the RNS Meridian. We will be on it. It is quiet work, a day there and a day back. Pack lightly, {PlayerName}."
+		}
+	]
+}

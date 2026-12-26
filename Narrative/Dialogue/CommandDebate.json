@@ -1,0 +1,37 @@
+{
+	"DialogueId": "CommandDebate",
+	"StartNodeId": "Knight",
+	"Nodes": [
+		{
+			"NodeId": "Knight",
+			"SpeakerId": "JediKnight",
+			"Line": "All I am saying is that the captain had thirty years in that sector, and we overruled him because of a feeling.",
+			"NextNodeId": "Selan"
+		},
+		{
+			"NodeId": "Selan",
+			"SpeakerId": "Selan",
+			"Line": "A feeling is what we train for. Soldiers need to know that somebody is certain. If we start explaining ourselves to every captain, we will still be explaining when the Sith land here.",
+			"Choices": [
+				{ "ChoiceId": "WithSelan", "Text": "Someone has to decide.", "Actions": [ { "Type": "ChangeReputation", "Faction": "Jedi", "Value": 1 } ], "NextNodeId": "WithSelan" },
+				{ "ChoiceId": "WithKnight", "Text": "What happened to the captain's ship?", "NextNodeId": "WithKnight" },
+				{ "ChoiceId": "Listen", "Text": "(Say nothing.)", "NextNodeId": "Listen" }
+			]
+		},
+		{
+			"NodeId": "WithSelan",
+			"SpeakerId": "Selan",
+			"Line": "Exactly so. You will go far, Padawan."
+		},
+		{
+			"NodeId": "WithKnight",
+			"SpeakerId": "JediKnight",
+			"Line": "That is the right question. You will notice that he has not answered it."
+		},
+		{
+			"NodeId": "Listen",
+			"SpeakerId": "Selan",
+			"Line": "You see? Even the Padawans know when to be quiet."
+		}
+	]
+}

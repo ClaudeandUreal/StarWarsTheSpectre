@@ -1,0 +1,27 @@
+{
+	"QuestId": "M1_2_DisillusionedJedi",
+	"DisplayName": "The Disillusioned Jedi",
+	"ShortDescription": "Someone in the atrium has doubts about the Council.",
+	"LongDescription": "Not everyone in the Temple believes the Council is right to take so much of the war into its own hands. Some of them have stopped lowering their voices.",
+	"ChapterId": "Chapter1",
+	"bMainStory": true,
+	"Stages": [
+		{
+			"StageId": "Question",
+			"JournalText": "Someone by the pool in the atrium was watching me finish the course. They look as if they want to talk.",
+			"Objectives": [
+				{ "ObjectiveId": "HearTheDoubt", "Description": "Speak with the Jedi watching from the atrium", "EventId": "Temple.CouncilQuestion" }
+			]
+		},
+		{
+			"StageId": "Droid",
+			"JournalText": "A younger Padawan is standing over a training droid that is in several more pieces than it should be.",
+			"Objectives": [
+				{ "ObjectiveId": "ResolveDroid", "Description": "See what happened to the training droid", "EventId": "Dialogue.DamagedDroid" }
+			]
+		}
+	],
+	"Rewards": [
+		{ "Type": "StartQuest", "Id": "M1_3_WarBriefing" }
+	]
+}
