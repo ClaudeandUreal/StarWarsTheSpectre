@@ -1,0 +1,24 @@
+{
+	"QuestId": "M0_1_GhostShip",
+	"DisplayName": "The Ghost Ship",
+	"ShortDescription": "Deep space. Nobody on Coruscant has heard about this yet.",
+	"LongDescription": "A Sith dreadnought stopped answering in deep space. It was weeks before anyone told me, and longer before I understood what it had to do with me.",
+	"ChapterId": "Prologue",
+	"bMainStory": true,
+	"Stages": [
+		{
+			"StageId": "Attack",
+			"JournalText": "Somewhere in deep space, a Sith dreadnought is losing a battle against nothing.",
+			"Objectives": [
+				{ "ObjectiveId": "Watch", "Description": "Watch the attack", "EventId": "Cinematic.GhostShip" }
+			],
+			"OnEnter": [
+				{ "Type": "SetChapter", "Id": "Prologue", "SubId": "DeepSpace" },
+				{ "Type": "Travel", "Id": "/Game/Levels/Prologue/L_Harrower" }
+			]
+		}
+	],
+	"Rewards": [
+		{ "Type": "StartQuest", "Id": "M1_1_NameAndPromise" }
+	]
+}

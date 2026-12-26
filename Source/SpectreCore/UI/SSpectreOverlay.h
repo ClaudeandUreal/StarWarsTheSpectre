@@ -19,6 +19,9 @@ public:
 	void RefreshObjectives();
 	void RefreshDialogue();
 	void ShowNotice(const FText& Notice);
+	void SetCinematic(bool bPlaying);
+	void ShowSubtitle(const FText& Speaker, const FText& Line);
+	void SetTitleCard(float Opacity);
 
 private:
 	FText GetPrompt() const;
@@ -29,4 +32,7 @@ private:
 	TSharedPtr<SVerticalBox> Notices;
 	TSharedPtr<SVerticalBox> Dialogue;
 	TSharedPtr<SWidget> DialoguePanel;
+	TSharedPtr<SVerticalBox> Subtitle;
+	TSharedPtr<SWidget> SubtitlePanel;
+	TSharedPtr<SWidget> TitleCard;
 };

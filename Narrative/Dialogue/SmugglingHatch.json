@@ -1,0 +1,19 @@
+{
+	"DialogueId": "SmugglingHatch",
+	"bMainStory": true,
+	"StartNodeId": "Lock",
+	"Nodes": [
+		{
+			"NodeId": "Lock",
+			"SpeakerId": "Sella",
+			"Line": "That's new. It's listening to us. It wants a voice, and it's got a very short memory. What have you got?",
+			"Choices": [
+				{ "ChoiceId": "Record", "Text": "Play its last visitor back to it.", "NextNodeId": "Record" },
+				{ "ChoiceId": "Mimic", "Text": "[In Vorun's voice] \"Open, please. I ask once.\"", "NextNodeId": "Mimic" }
+			]
+		},
+		{ "NodeId": "Record", "SpeakerId": "Sella", "Line": "It let itself in. I'm going to be telling people about this for years, and I'm going to say that it was my idea.", "NextNodeId": "Boat" },
+		{ "NodeId": "Mimic", "SpeakerId": "Sella", "Line": "That was horrible. Do it again some time.", "NextNodeId": "Boat" },
+		{ "NodeId": "Boat", "SpeakerId": "Sella", "Line": "And there she is. Clamped, scratched, and somebody's been smoking in her. If you ever need anything on Coruscant that isn't for sale, I know the people who sell it. After you.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Keizar.HatchSliced" } ] }
+	]
+}

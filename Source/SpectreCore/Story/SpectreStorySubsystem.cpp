@@ -24,6 +24,13 @@ FText USpectreStorySubsystem::GetDisplayName(FName CharacterId) const
 	return Member ? Member->DisplayName : FText::FromName(CharacterId);
 }
 
+FText USpectreStorySubsystem::FillIn(const FText& Line) const
+{
+	FFormatNamedArguments Arguments;
+	Arguments.Add(TEXT("PlayerName"), FText::FromString(State.PlayerName));
+	return FText::Format(Line, Arguments);
+}
+
 void USpectreStorySubsystem::ResetForNewGame(const FString& PlayerName)
 {
 	State = FSpectreStoryState();

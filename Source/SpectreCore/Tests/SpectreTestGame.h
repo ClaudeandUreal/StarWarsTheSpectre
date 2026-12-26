@@ -76,4 +76,32 @@ private:
 	TStrongObjectPtr<UGameInstance> Instance;
 };
 
+/** Plays a conversation to its end: the first of the preferred choices that is on offer, or else the first choice. */
+inline bool Talk(FSpectreTestGame& Game, FName DialogueId, const TArray<FName>& Preferred = {})
+{
+	if (!Game.Dialogue->StartDialogue(DialogueId))
+	{
+		return false;
+	}
+	for (int32 Steps = 0; Game.Dialogue->IsActive() && Steps < 100; ++Steps)
+	{
+		const TArray<const FSpectreDialogueChoice*> Choices = Game.Dialogue->GetAvailableChoices();
+		if (Choices.IsEmpty())
+		{
+			Game.Dialogue->Advance();
+			continue;
+		}
+		const FSpectreDialogueChoice* const* Pick = Choices.FindByPredicate([&Preferred](const FSpectreDialogueChoice* Choice) { return Preferred.Contains(Choice->ChoiceId); });
+		Game.Dialogue->Choose(Pick ? (*Pick)->ChoiceId : Choices[0]->ChoiceId, true);
+	}
+	return !Game.Dialogue->IsActive();
+}
+
+inline void SaveAndReload(FSpectreTestGame& Game)
+{
+	Game.Saves->SaveToSlot(TEXT("Midway"));
+	Game.Saves->StartNewGame(TEXT("Somebody else"), NAME_None);
+	Game.Saves->LoadFromSlot(TEXT("Midway"), false);
+}
+
 #endif

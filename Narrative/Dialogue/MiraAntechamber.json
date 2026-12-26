@@ -1,0 +1,17 @@
+{
+	"DialogueId": "MiraAntechamber",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Mira",
+			"Line": "You should be lying down. I told them so. They said that it could not wait, and I said a few things I shall have to apologise for.",
+			"Choices": [
+				{ "ChoiceId": "Talia", "Text": "She held the door for me.", "NextNodeId": "Talia" },
+				{ "ChoiceId": "Council", "Text": "What do they want to hear?", "NextNodeId": "Council" }
+			]
+		},
+		{ "NodeId": "Talia", "SpeakerId": "Mira", "Line": "Of course she did. She would have held it for a stranger. Come and find me afterwards. You don't have to say anything. I'll make tea, and we will sit." },
+		{ "NodeId": "Council", "SpeakerId": "Mira", "Line": "Whatever you tell them, they will write it down, and then it will be true. So be careful with it. That is all the advice I have." }
+	]
+}

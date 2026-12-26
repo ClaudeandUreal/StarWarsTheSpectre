@@ -1,0 +1,45 @@
+{
+	"DialogueId": "PowerCoupler",
+	"StartNodeId": "Open",
+	"Nodes": [
+		{
+			"NodeId": "Open",
+			"SpeakerId": "Narrator",
+			"Line": "The coupler hums on two notes, one of them wrong. There are three controls.",
+			"Choices": [
+				{ "ChoiceId": "Bleed", "Text": "Bleed the reserve line.", "NextNodeId": "Bled" },
+				{ "ChoiceId": "Seat", "Text": "Seat the coupler.", "NextNodeId": "Shock" },
+				{ "ChoiceId": "Main", "Text": "Restore the main line.", "NextNodeId": "Shock" },
+				{ "ChoiceId": "Leave", "Text": "Leave it alone." }
+			]
+		},
+		{ "NodeId": "Shock", "SpeakerId": "Narrator", "Line": "There is a flat crack, and the panel throws your hand off. The coupler settles back into its two notes, as if nothing had happened.", "NextNodeId": "Open" },
+		{
+			"NodeId": "Bled",
+			"SpeakerId": "Narrator",
+			"Line": "The reserve line sighs and goes quiet. The second note stops.",
+			"Choices": [
+				{ "ChoiceId": "SeatNow", "Text": "Seat the coupler.", "NextNodeId": "Seated" },
+				{ "ChoiceId": "MainNow", "Text": "Restore the main line.", "NextNodeId": "Shock" }
+			]
+		},
+		{
+			"NodeId": "Seated",
+			"SpeakerId": "Narrator",
+			"Line": "The coupler turns, resists, and drops home.",
+			"Choices": [
+				{ "ChoiceId": "MainLast", "Text": "Restore the main line.", "NextNodeId": "Done" },
+				{ "ChoiceId": "BleedAgain", "Text": "Bleed the reserve line again.", "NextNodeId": "Shock" }
+			]
+		},
+		{
+			"NodeId": "Done",
+			"SpeakerId": "Narrator",
+			"Line": "One clean note. Along the forward passage, the door lights turn from amber to white.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Meridian_CouplerRepaired" },
+				{ "Type": "RecordDecision", "Text": "You helped Chief Engineer Torra Venn repair a power coupler aboard the Meridian." }
+			]
+		}
+	]
+}

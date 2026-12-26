@@ -111,6 +111,10 @@ namespace
 		{
 			Problems.Add(Where + TEXT(": a RecordDecision action has no text."));
 		}
+		if (Action.Type == ESpectreActionType::Travel && !Action.Id.ToString().StartsWith(TEXT("/Game/")))
+		{
+			Problems.Add(Where + TEXT(": a Travel action needs the full path of a level as its Id."));
+		}
 		if (NeedsCharacter(Action.Type) && Action.Id.IsNone())
 		{
 			Problems.Add(Where + TEXT(": a character action has no Id."));

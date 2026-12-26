@@ -1,0 +1,70 @@
+{
+	"DialogueId": "TovanGrille",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Tovan",
+			"Line": "You're a Padawan. I felt you wake. I'm Tovan Aris, a Knight, though you'd have to take my word for it just now.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestAtStage", "Id": "M3_3_PrisonBreak", "SubId": "Cells" } ], "NodeId": "Plan" }
+			],
+			"NextNodeId": "Master"
+		},
+		{
+			"NodeId": "Master",
+			"SpeakerId": "Tovan",
+			"Line": "They will take you to Vorun Kess. He'll be courteous. Who was your master?",
+			"Choices": [
+				{ "ChoiceId": "Renn", "Text": "Talia Renn. She's dead.", "NextNodeId": "Renn" },
+				{ "ChoiceId": "Later", "Text": "I can't talk about it yet.", "NextNodeId": "Later" }
+			]
+		},
+		{ "NodeId": "Renn", "SpeakerId": "Tovan", "Line": "She taught me to parry. I was dreadful at it. I'm sorry. When this is over, I'd like to hear how she was at the end, if you can bear to tell it." },
+		{ "NodeId": "Later", "SpeakerId": "Tovan", "Line": "Then don't. Breathe. We'll still be here when you get back. It's one of the few things I can promise." },
+		{
+			"NodeId": "Plan",
+			"SpeakerId": "Tovan",
+			"Line": "You came back. Listen: my door is off its lower track, and I've been leaning on it for a week. If they come running for you, I can take them from behind. There's a service shuttle to the west. It would be a fight all the way.",
+			"Choices": [
+				{
+					"ChoiceId": "Commit",
+					"Text": "Get ready. I'll make some noise.",
+					"bIrreversible": true,
+					"ConfirmText": "You will break out with Tovan Aris. Every other way off the ship will be closed to you.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.KeizarRoute_JediPrisoner" },
+						{ "Type": "SetFlag", "Flag": "Story.Keizar_CellOpen" },
+						{ "Type": "RecordDecision", "Text": "You broke out of the Keizar-Volvec's cells side by side with the Jedi Knight Tovan Aris." }
+					],
+					"NextNodeId": "Commit"
+				},
+				{ "ChoiceId": "Others", "Text": "What about the other prisoners?", "NextNodeId": "Others" },
+				{ "ChoiceId": "NotYet", "Text": "Let me think about it." }
+			]
+		},
+		{ "NodeId": "Others", "SpeakerId": "Tovan", "Line": "I'd carry them all if I could. But the shuttle is small, and noise travels. Whichever door opens first, they will weld the others shut. You'll have to choose, and I won't hold it against you.", "NextNodeId": "Plan2" },
+		{
+			"NodeId": "Plan2",
+			"SpeakerId": "Tovan",
+			"Line": "So. Do we go?",
+			"Choices": [
+				{
+					"ChoiceId": "Commit",
+					"Text": "We go. I'll make some noise.",
+					"bIrreversible": true,
+					"ConfirmText": "You will break out with Tovan Aris. Every other way off the ship will be closed to you.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.KeizarRoute_JediPrisoner" },
+						{ "Type": "SetFlag", "Flag": "Story.Keizar_CellOpen" },
+						{ "Type": "RecordDecision", "Text": "You broke out of the Keizar-Volvec's cells side by side with the Jedi Knight Tovan Aris." }
+					],
+					"NextNodeId": "Commit"
+				},
+				{ "ChoiceId": "NotYet", "Text": "Not yet." }
+			]
+		},
+		{ "NodeId": "Commit", "SpeakerId": "Tovan", "Line": "Then on three. I have always been bad at waiting for three.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Keizar.RouteChosen" } ] }
+	]
+}

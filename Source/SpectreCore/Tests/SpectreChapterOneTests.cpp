@@ -13,41 +13,6 @@ namespace
 	const FName NameAndPromise(TEXT("M1_1_NameAndPromise"));
 	const FName DisillusionedJedi(TEXT("M1_2_DisillusionedJedi"));
 	const FName WarBriefing(TEXT("M1_3_WarBriefing"));
-
-	/** Plays a conversation to its end: the first of the preferred choices that is on offer, or else the first choice. */
-	bool Talk(FSpectreTestGame& Game, FName DialogueId, const TArray<FName>& Preferred = {})
-	{
-		if (!Game.Dialogue->StartDialogue(DialogueId))
-		{
-			return false;
-		}
-		for (int32 Steps = 0; Game.Dialogue->IsActive() && Steps < 100; ++Steps)
-		{
-			const TArray<const FSpectreDialogueChoice*> Choices = Game.Dialogue->GetAvailableChoices();
-			if (Choices.IsEmpty())
-			{
-				Game.Dialogue->Advance();
-				continue;
-			}
-			FName Pick = Choices[0]->ChoiceId;
-			for (const FSpectreDialogueChoice* Choice : Choices)
-			{
-				if (Preferred.Contains(Choice->ChoiceId))
-				{
-					Pick = Choice->ChoiceId;
-				}
-			}
-			Game.Dialogue->Choose(Pick, true);
-		}
-		return !Game.Dialogue->IsActive();
-	}
-
-	void SaveAndReload(FSpectreTestGame& Game)
-	{
-		Game.Saves->SaveToSlot(TEXT("Midway"));
-		Game.Saves->StartNewGame(TEXT("Somebody else"), NAME_None);
-		Game.Saves->LoadFromSlot(TEXT("Midway"), false);
-	}
 }
 
 SPECTRE_TEST(FSpectreShippedDataTest, "ChapterOne.DataIsSound")
@@ -139,7 +104,7 @@ bool FSpectreChapterOneTest::RunTest(const FString&)
 				TestTrue(Branch + TEXT("the debrief"), Talk(Game, TEXT("BriefingEnd")));
 
 				TestTrue(Branch + TEXT("the chapter is finished"), Game.Quests->GetStatus(WarBriefing) == ESpectreQuestStatus::Completed && Game.State().HasFlag(ChapterDone));
-				TestEqual(Branch + TEXT("nothing is left open"), Game.Quests->GetActiveQuests().Num(), 0);
+				TestEqual(Branch + TEXT("the supply run is next, and nothing else"), Game.Quests->GetActiveQuests(), TArray<FName>{ TEXT("M2_1_SupplyRun") });
 
 				// GDD: no answer to Jorad's question may lock the New Order later.
 				FSpectreStoryState Later = Game.State();

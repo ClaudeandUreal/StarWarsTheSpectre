@@ -25,6 +25,14 @@ public:
 	void ShowMenu(bool bOnJournal);
 	void HideMenus();
 	void RefreshDialogue();
+	void ShowNotice(const FText& Notice);
+
+	/** Hides objectives and prompts, and clears what the last cinematic left on screen. */
+	void SetCinematic(bool bPlaying);
+	/** An empty line clears it. */
+	void ShowSubtitle(const FText& Speaker, const FText& Line);
+	/** 0 is off, 1 is the full title on black. */
+	void SetTitleCard(float Opacity);
 
 protected:
 	virtual void BeginPlay() override;

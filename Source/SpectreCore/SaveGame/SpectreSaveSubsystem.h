@@ -34,8 +34,20 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Spectre|Save")
 	void RequestAutosave();
 
-	/** The quest subsystem calls this whenever it comes to rest. */
-	void FlushRequestedAutosave();
+	/** The quest and dialogue subsystems call this whenever they come to rest. Leaves for the next level, or autosaves. */
+	void HandleStoryAtRest();
+
+	/**
+	 * Opens a level as soon as quests and dialogue are at rest, unless the player is already there. An autosave requested in
+	 * the meantime waits for the arrival: made earlier, it would put the player back in a level the quests have left.
+	 */
+	void RequestTravel(FName LevelPackage);
+
+	/** The player controller calls this when it begins play in a level. */
+	void HandleArrival();
+
+	/** The level the story last sent the player to. */
+	FName GetDestination() const { return Destination; }
 
 	/** Restores the playthrough and, if bTravel, opens the map it was saved in. */
 	bool LoadFromSlot(const FString& SlotName, bool bTravel = true);
@@ -62,10 +74,17 @@ private:
 	/** Overwrites the oldest of the rotating autosaves. */
 	bool Autosave();
 	void ResetPlaytime(float Seconds);
+	/** Drops everything that was waiting for the story to come to rest. */
+	void ForgetRequests();
+	void OpenLevel(FName LevelPackage);
 
 	TOptional<TPair<FTransform, FRotator>> PendingTransform;
 	float PlaytimeAtStart = 0.f;
 	double StartedAt = 0.0;
+	FName Destination;
+	bool bTravelRequested = false;
+	/** A level is being opened; the player still stands in the old one. */
+	bool bTravelling = false;
 	bool bAutosaveRequested = false;
 	bool bLoading = false;
 };

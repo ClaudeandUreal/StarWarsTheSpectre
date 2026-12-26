@@ -1,0 +1,116 @@
+{
+	"DialogueId": "Interrogation",
+	"bMainStory": true,
+	"StartNodeId": "Welcome",
+	"Nodes": [
+		{ "NodeId": "Welcome", "SpeakerId": "Vorun", "Line": "Do sit. I am Darth Vorun Kess, and this is my apprentice, Nira Voss. She would have preferred to begin without the chair.", "NextNodeId": "Stance" },
+		{
+			"NodeId": "Stance",
+			"SpeakerId": "Nira",
+			"Line": "It's a Padawan, my lord. It will tell us whatever it thinks we want to hear.",
+			"Choices": [
+				{ "ChoiceId": "Polite", "Text": "Ask your questions.", "NextNodeId": "Polite" },
+				{ "ChoiceId": "Defiant", "Text": "I'm not afraid of you.", "NextNodeId": "Defiant" },
+				{ "ChoiceId": "Meridian", "Text": "Was it you who destroyed the Meridian?", "NextNodeId": "Meridian" }
+			]
+		},
+		{ "NodeId": "Polite", "SpeakerId": "Vorun", "Line": "How refreshing. I shall.", "NextNodeId": "Question" },
+		{ "NodeId": "Defiant", "SpeakerId": "Nira", "Line": "Then you are not paying attention.", "NextNodeId": "Question" },
+		{ "NodeId": "Meridian", "SpeakerId": "Vorun", "Line": "No. And you may imagine how it interests me that you had to ask. We have lost ships of our own.", "NextNodeId": "Question" },
+		{
+			"NodeId": "Question",
+			"SpeakerId": "Vorun",
+			"Line": "Your Republic is building something. Parts vanish into a shipyard that has no name. You were on your way there. So: what is it that they are building?",
+			"Choices": [
+				{
+					"ChoiceId": "Truth",
+					"Text": "A dreadnought, the RNS Resolute. I've seen the plans.",
+					"Conditions": [ { "Type": "HasFlag", "Flag": "Story.Knows_Resolute_Plans" } ],
+					"TopicId": "Interrogation.Resolute",
+					"Statement": "Truth",
+					"NextNodeId": "Details"
+				},
+				{
+					"ChoiceId": "Lie",
+					"Text": "Hospital ships. The Republic is running out of beds.",
+					"TopicId": "Interrogation.Resolute",
+					"Statement": "Lie",
+					"Actions": [
+						{ "Type": "ResolveInterrogation", "Value": 0 },
+						{ "Type": "RecordDecision", "Text": "You lied to Darth Vorun Kess about what the Republic is building." }
+					],
+					"NextNodeId": "Neutral"
+				},
+				{
+					"ChoiceId": "Withhold",
+					"Text": "You'll have to find that out without me.",
+					"TopicId": "Interrogation.Resolute",
+					"Statement": "Withheld",
+					"Actions": [
+						{ "Type": "ResolveInterrogation", "Value": 0 },
+						{ "Type": "RecordDecision", "Text": "You refused to tell Darth Vorun Kess what the Republic is building." }
+					],
+					"NextNodeId": "Neutral"
+				},
+				{
+					"ChoiceId": "Other",
+					"Text": "We were carrying power couplings. That's all I was told.",
+					"TopicId": "Interrogation.Resolute",
+					"Statement": "Withheld",
+					"Actions": [
+						{ "Type": "ResolveInterrogation", "Value": 0 },
+						{ "Type": "RecordDecision", "Text": "You told Darth Vorun Kess about the Meridian's cargo, and nothing about the ship it was for." }
+					],
+					"NextNodeId": "Neutral"
+				}
+			]
+		},
+		{ "NodeId": "Neutral", "SpeakerId": "Vorun", "Line": "I see. Thank you. That will be all for today.", "NextNodeId": "NeutralNira" },
+		{ "NodeId": "NeutralNira", "SpeakerId": "Nira", "Line": "Guard. The prisoner is going back to the cells." },
+		{ "NodeId": "Details", "SpeakerId": "Vorun", "Line": "Have you. Do go on.", "NextNodeId": "DetailsChoice" },
+		{
+			"NodeId": "DetailsChoice",
+			"SpeakerId": "Nira",
+			"Line": "Shields. Shipyard. Launch date.",
+			"Choices": [
+				{
+					"ChoiceId": "TellAll",
+					"Text": "[Tell them all of it, as you saw it.]",
+					"TopicId": "Interrogation.ResoluteDetails",
+					"Statement": "Truth",
+					"Actions": [
+						{ "Type": "ResolveInterrogation", "Value": 1 },
+						{ "Type": "SetFlag", "Flag": "Story.Keizar_CellOpen" },
+						{ "Type": "RecordDecision", "Text": "You gave the Sith the plans of the RNS Resolute: her shields, her shipyard and her launch date." }
+					],
+					"NextNodeId": "Valuable"
+				},
+				{
+					"ChoiceId": "FalseDetails",
+					"Text": "[Give them a shield layout that does not exist.]",
+					"TopicId": "Interrogation.ResoluteDetails",
+					"Statement": "Lie",
+					"Actions": [
+						{ "Type": "ResolveInterrogation", "Value": 0 },
+						{ "Type": "RecordDecision", "Text": "You told the Sith that the RNS Resolute exists, and gave them false plans for her." }
+					],
+					"NextNodeId": "Neutral"
+				},
+				{
+					"ChoiceId": "Stop",
+					"Text": "I've said enough.",
+					"TopicId": "Interrogation.ResoluteDetails",
+					"Statement": "Withheld",
+					"Actions": [
+						{ "Type": "ResolveInterrogation", "Value": 0 },
+						{ "Type": "RecordDecision", "Text": "You told the Sith that the RNS Resolute exists, and then refused to say more." }
+					],
+					"NextNodeId": "Neutral"
+				}
+			]
+		},
+		{ "NodeId": "Valuable", "SpeakerId": "Vorun", "Line": "Well. That is worth a great deal more than a Padawan. I believe in paying what a thing is worth. You may go.", "NextNodeId": "ValuableNira" },
+		{ "NodeId": "ValuableNira", "SpeakerId": "Nira", "Line": "Go? My lord, you cannot simply--", "NextNodeId": "Terms" },
+		{ "NodeId": "Terms", "SpeakerId": "Vorun", "Line": "Under escort, on a shuttle of my choosing. Think, Nira. A Jedi who walks home from here has so much to explain. An officer will be waiting for you at the cells." }
+	]
+}

@@ -1,0 +1,45 @@
+{
+	"QuestId": "M3_2_Interrogation",
+	"DisplayName": "The Interrogation",
+	"ShortDescription": "You are a prisoner aboard the Keizar-Volvec.",
+	"LongDescription": "The salvagers were Sith. I am in a cell aboard the Keizar-Volvec, a cruiser built to haul freight, and somebody important wants to speak with me.",
+	"ChapterId": "Chapter3",
+	"bMainStory": true,
+	"Stages": [
+		{
+			"StageId": "Cell",
+			"JournalText": "A cell, two grilles and a slot in the door. There are other prisoners here. A guard is waiting outside.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "AnswerGuard", "Description": "Answer the guard at the cell door", "EventId": "Dialogue.CellGuard" },
+				{ "ObjectiveId": "MeetJedi", "Description": "Speak through the west grille", "EventId": "Dialogue.TovanGrille", "bOptional": true },
+				{ "ObjectiveId": "MeetSlicer", "Description": "Speak through the east grille", "EventId": "Dialogue.SellaGrille", "bOptional": true }
+			],
+			"OnEnter": [
+				{ "Type": "SetChapter", "Id": "Chapter3", "SubId": "KeizarVolvec" },
+				{ "Type": "Travel", "Id": "/Game/Levels/Keizar/L_KeizarVolvec" }
+			]
+		},
+		{
+			"StageId": "Questions",
+			"JournalText": "Darth Vorun Kess is polite. His apprentice does not trouble to be.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "FaceVorun", "Description": "Face Darth Vorun Kess", "EventId": "Dialogue.Interrogation" }
+			],
+			"OnEnter": [
+				{ "Type": "WorldEvent", "Id": "Keizar.ToInterrogation" }
+			],
+			"OnComplete": [
+				{ "Type": "WorldEvent", "Id": "Keizar.ToCell" }
+			],
+			"Branches": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Gave_Resolute_Plans_To_Sith" } ], "OutcomeId": "Released" },
+				{ "OutcomeId": "ReturnedToCell" }
+			]
+		}
+	],
+	"Rewards": [
+		{ "Type": "StartQuest", "Id": "M3_3_PrisonBreak" }
+	]
+}

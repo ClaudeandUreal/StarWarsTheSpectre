@@ -1,0 +1,37 @@
+{
+	"DialogueId": "CellControls",
+	"bMainStory": true,
+	"StartNodeId": "Panel",
+	"Nodes": [
+		{
+			"NodeId": "Panel",
+			"SpeakerId": "Sella",
+			"Line": "Cover off? Good. Remember what I told you. What do you do first?",
+			"Choices": [
+				{ "ChoiceId": "Find", "Text": "Trace the lock circuit.", "NextNodeId": "Found" },
+				{ "ChoiceId": "AskFirst", "Text": "Send the open command.", "NextNodeId": "Alarm" },
+				{ "ChoiceId": "Starve", "Text": "Cut the power.", "NextNodeId": "WrongCut" }
+			]
+		},
+		{ "NodeId": "Alarm", "SpeakerId": "Sella", "Line": "No, no, no. Let go. All right, it didn't log that. You never ask first. Again, from the top.", "NextNodeId": "Panel" },
+		{ "NodeId": "WrongCut", "SpeakerId": "Sella", "Line": "Congratulations, you've turned off the drinking water. You have to find the lock before you can starve it. Again.", "NextNodeId": "Panel" },
+		{
+			"NodeId": "Found",
+			"SpeakerId": "Sella",
+			"Line": "That's it, the thick one that's warm. Now?",
+			"Choices": [
+				{ "ChoiceId": "StarveNow", "Text": "Cut its power.", "NextNodeId": "Starved" },
+				{ "ChoiceId": "AskSecond", "Text": "Send the open command.", "NextNodeId": "Alarm" }
+			]
+		},
+		{
+			"NodeId": "Starved",
+			"SpeakerId": "Sella",
+			"Line": "Listen to it sulk. And now you can ask.",
+			"Choices": [
+				{ "ChoiceId": "Ask", "Text": "Send the open command.", "NextNodeId": "Open" }
+			]
+		},
+		{ "NodeId": "Open", "SpeakerId": "Sella", "Line": "Oh, you're good. You're wasted on robes. East door, then down, and from here on we don't talk.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Keizar.CellsSliced" } ] }
+	]
+}

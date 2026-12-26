@@ -1,0 +1,21 @@
+{
+	"DialogueId": "MeridianSoldiers",
+	"bMainStory": true,
+	"StartNodeId": "Greet",
+	"Nodes": [
+		{
+			"NodeId": "Greet",
+			"SpeakerId": "RepublicSergeant",
+			"Line": "Don't get up on our account. Eight of us, guarding couplings. My mother thinks I'm at the front.",
+			"Choices": [
+				{ "ChoiceId": "Front", "Text": "Would you rather be?", "NextNodeId": "Front" },
+				{ "ChoiceId": "Danger", "Text": "Do you expect trouble?", "NextNodeId": "Danger" },
+				{ "ChoiceId": "Jedi", "Text": "What do you think of the Jedi running the war?", "NextNodeId": "Jedi" }
+			]
+		},
+		{ "NodeId": "Front", "SpeakerId": "RepublicSergeant", "Line": "I was at the front. I came home with six people out of forty. I would guard couplings until I died of old age.", "NextNodeId": "Parting" },
+		{ "NodeId": "Danger", "SpeakerId": "RepublicSergeant", "Line": "On this run? Three ships gone in two months, and nobody will tell us a thing. So we sleep in our boots.", "NextNodeId": "Parting" },
+		{ "NodeId": "Jedi", "SpeakerId": "RepublicSergeant", "Line": "You're the best thing to stand behind and the worst thing to stand near. No offence meant. You get to feel what's coming. We get told afterwards.", "NextNodeId": "Parting" },
+		{ "NodeId": "Parting", "SpeakerId": "RepublicSergeant", "Line": "If it does go wrong, count heads. Always count heads. Officers count ships." }
+	]
+}

@@ -55,6 +55,8 @@ public:
 	void ResetForNewGame();
 	/** Restores a saved log, closing quests the committed path no longer allows and recovering from removed stages. */
 	void RestoreLog(const FSpectreQuestLog& Loaded);
+	/** Starts main missions that a completed main mission leads to but that did not exist yet when it was completed. */
+	void ContinueMainStory();
 
 	FSpectreQuestUpdated OnQuestUpdated;
 	FSpectreObjectiveCompleted OnObjectiveCompleted;

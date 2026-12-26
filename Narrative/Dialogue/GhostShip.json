@@ -1,0 +1,16 @@
+{
+	"DialogueId": "GhostShip",
+	"bMainStory": true,
+	"StartNodeId": "Shields",
+	"Nodes": [
+		{ "NodeId": "Shields", "SpeakerId": "SithOfficer", "Line": "Shields are gone! Starboard batteries, return fire!", "NextNodeId": "NoTarget" },
+		{ "NodeId": "NoTarget", "SpeakerId": "SithTrooper", "Line": "Fire at what? Starboard has no contact! Port says we were never hit!", "NextNodeId": "Scanners" },
+		{ "NodeId": "Scanners", "SpeakerId": "SithOfficer", "Line": "There is nothing on the scanners. I have checked it three times. There is no ship out there.", "NextNodeId": "Distress" },
+		{ "NodeId": "Distress", "SpeakerId": "SithComms", "Line": "To any Imperial vessel, we are under attack. Our position is-- Fleet, do you hear me? Our position is--", "NextNodeId": "Power" },
+		{ "NodeId": "Power", "SpeakerId": "SithOfficer", "Line": "We are losing power on every deck. Emergency lighting only.", "NextNodeId": "Boarded" },
+		{ "NodeId": "Boarded", "SpeakerId": "SithTrooper", "Line": "They're in the corridors! They're droids, they just keep walk--", "NextNodeId": "Stand" },
+		{ "NodeId": "Stand", "SpeakerId": "SithWarrior", "Line": "Leave the consoles. Face the door.", "NextNodeId": "DarkSide" },
+		{ "NodeId": "DarkSide", "SpeakerId": "SithWarrior", "Line": "You are no match for the dark side", "NextNodeId": "Differ" },
+		{ "NodeId": "Differ", "SpeakerId": "AXIOM-0", "Line": "I beg to differ" }
+	]
+}

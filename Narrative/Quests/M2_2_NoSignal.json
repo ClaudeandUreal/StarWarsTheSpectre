@@ -1,0 +1,93 @@
+{
+	"QuestId": "M2_2_NoSignal",
+	"DisplayName": "No Signal",
+	"ShortDescription": "Survive the attack on the RNS Meridian.",
+	"LongDescription": "Every light on the Meridian went out at once. There is no signal in or out, and something is cutting through the hull.",
+	"ChapterId": "Chapter2",
+	"bMainStory": true,
+	"Stages": [
+		{
+			"StageId": "Blackout",
+			"JournalText": "Power and communications are gone. Only the emergency lights are burning. I have to get to Master Renn.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "FindTalia", "Description": "Find Master Renn at the forward bulkhead", "EventId": "Dialogue.TaliaBlackout" }
+			]
+		},
+		{
+			"StageId": "Boarders",
+			"JournalText": "They are droids. They came through the hull without a word, and they do not stop to look at what they have done.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "FightBoarders", "Description": "Fight through the boarding droids", "EventId": "Encounter.Meridian.Boarding", "RequiredCount": 3 }
+			],
+			"OnEnter": [
+				{ "Type": "WorldEvent", "Id": "Encounter.Meridian.Boarding" }
+			]
+		},
+		{
+			"StageId": "Bulkhead",
+			"JournalText": "The bulkhead ahead has no power. There is a manual release beside it.",
+			"Objectives": [
+				{
+					"ObjectiveId": "OpenBulkhead",
+					"Description": "Release the bulkhead by hand",
+					"EventId": "Meridian.BulkheadReleased",
+					"SatisfiedWhen": [ { "Type": "HasFlag", "Flag": "Story.Meridian_CouplerRepaired" } ]
+				}
+			]
+		},
+		{
+			"StageId": "Junction",
+			"JournalText": "The way to the escape pods is through the junction. The chief engineer and the soldiers are somewhere behind us.",
+			"Objectives": [
+				{ "ObjectiveId": "CrossJunction", "Description": "Cross the junction towards the escape pods", "EventId": "Meridian.Junction" }
+			],
+			"OnComplete": [
+				{ "Type": "SetFlag", "Flag": "Story.Meridian_RouteCollapsed" },
+				{ "Type": "WorldEvent", "Id": "Meridian.Collapse" }
+			]
+		},
+		{
+			"StageId": "PodDeck",
+			"JournalText": "The deck came down behind us. Whoever was following is on the other side of it, and there are more droids between us and the pods.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "ReachPods", "Description": "Fight through to the pod bay", "EventId": "Encounter.Meridian.PodDeck", "RequiredCount": 2 }
+			],
+			"OnEnter": [
+				{ "Type": "WorldEvent", "Id": "Encounter.Meridian.PodDeck" }
+			]
+		},
+		{
+			"StageId": "Farewell",
+			"JournalText": "One pod is left. Master Renn has stopped walking.",
+			"Objectives": [
+				{ "ObjectiveId": "SpeakToTalia", "Description": "Speak with Master Renn in the pod bay", "EventId": "Dialogue.TaliaFarewell" }
+			]
+		},
+		{
+			"StageId": "Pod",
+			"JournalText": "She told me to reach the pod. She did not say that she would follow.",
+			"Objectives": [
+				{ "ObjectiveId": "EnterPod", "Description": "Get into the escape pod", "EventId": "Meridian.EnteredPod" }
+			],
+			"OnComplete": [
+				{ "Type": "WorldEvent", "Id": "Meridian.InsidePod" }
+			]
+		},
+		{
+			"StageId": "Window",
+			"JournalText": "The hatch is sealed. I can see her through the window.",
+			"Objectives": [
+				{ "ObjectiveId": "Witness", "Description": "Look through the window", "EventId": "Cinematic.TaliaDeath" }
+			],
+			"OnComplete": [
+				{ "Type": "KillCharacter", "Id": "Talia", "SubId": "AXIOM-0" }
+			]
+		}
+	],
+	"Rewards": [
+		{ "Type": "StartQuest", "Id": "M3_1_RescuedByScavengers" }
+	]
+}

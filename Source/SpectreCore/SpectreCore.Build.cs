@@ -16,6 +16,6 @@ public class SpectreCore : ModuleRules
 			"Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "GameplayTags"
 		});
 
-		PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore" });
+		PrivateDependencyModuleNames.AddRange(new string[] { "EngineSettings", "LevelSequence", "MovieScene", "Slate", "SlateCore" });
 	}
 }

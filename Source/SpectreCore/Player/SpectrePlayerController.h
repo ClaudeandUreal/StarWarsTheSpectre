@@ -6,6 +6,7 @@
 #include "GameFramework/PlayerController.h"
 #include "SpectrePlayerController.generated.h"
 
+class ASpectreCinematic;
 class ASpectreHUD;
 class USpectreDialogueSubsystem;
 class USpectreInputConfig;
@@ -16,7 +17,8 @@ enum class ESpectreControlMode : uint8
 {
 	Exploration,
 	Dialogue,
-	Menu
+	Menu,
+	Cinematic
 };
 
 UCLASS()
@@ -44,6 +46,11 @@ public:
 	void OpenMenu(bool bOnJournal);
 	void CloseMenu();
 
+	// --- Cinematics ---
+
+	void BeginCinematic(ASpectreCinematic& Cinematic);
+	void EndCinematic();
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
@@ -59,6 +66,7 @@ private:
 	void HandleOpenMenu();
 	void HandleOpenJournal();
 	void HandleDialogueAdvance();
+	void HandleSkip();
 	void HandleDialogueNavigate(const FInputActionValue& Value);
 	void HandleDialogueSelect(const FInputActionValue& Value);
 
@@ -76,4 +84,8 @@ private:
 	int32 HighlightedOption = INDEX_NONE;
 	/** The irreversible choice waiting for a yes. */
 	FName ChoiceToConfirm;
+
+	TWeakObjectPtr<ASpectreCinematic> Watching;
+	/** Real time until which a second press skips the cinematic. */
+	double SkipBefore = 0.0;
 };

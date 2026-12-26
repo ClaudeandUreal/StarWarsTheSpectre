@@ -1,0 +1,21 @@
+{
+	"DialogueId": "TorraCoupler",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Torra",
+			"Line": "Torra Venn, chief engineer. You have steady hands, and mine have been awake for thirty hours. Do you want to be useful?",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Meridian_CouplerRepaired" } ], "NodeId": "Thanks" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Help", "Text": "Tell me what to do.", "NextNodeId": "Instructions" },
+				{ "ChoiceId": "What", "Text": "What's wrong with it?", "NextNodeId": "Problem" }
+			]
+		},
+		{ "NodeId": "Problem", "SpeakerId": "Torra", "Line": "That coupler feeds the bulkhead doors and half the forward lights. It has been skipping since we left dock. If we ever lost main power, those doors would stay as they are.", "NextNodeId": "Instructions" },
+		{ "NodeId": "Instructions", "SpeakerId": "Torra", "Line": "Bleed the reserve line first. Then seat the coupler. Only then bring the main line back. Do it in any other order and it will bite you." },
+		{ "NodeId": "Thanks", "SpeakerId": "Torra", "Line": "The forward doors have their own reserve now. You'll never need it, and I'll sleep. Everyone's happy." }
+	]
+}

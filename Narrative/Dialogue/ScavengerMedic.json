@@ -1,0 +1,23 @@
+{
+	"DialogueId": "ScavengerMedic",
+	"bMainStory": true,
+	"StartNodeId": "Sit",
+	"Nodes": [
+		{ "NodeId": "Sit", "SpeakerId": "SalvageMedic", "Line": "Sit down. Two cracked ribs, some burns, and you slept through all of it. I've never seen anyone heal like that without a tank.", "NextNodeId": "Hilt" },
+		{
+			"NodeId": "Hilt",
+			"SpeakerId": "SalvageMedic",
+			"Line": "This was on your belt. I turned it on. I shouldn't have, I know, but you do like to be sure. It's a lovely blue.",
+			"Choices": [
+				{ "ChoiceId": "Sigil", "Text": "You're not salvagers. I saw the crest.", "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Clue_ScavengerSigil" } ], "NextNodeId": "Sigil" },
+				{ "ChoiceId": "GiveBack", "Text": "Give it back, please.", "NextNodeId": "GiveBack" },
+				{ "ChoiceId": "Run", "Text": "[Reach for the lightsaber.]", "NextNodeId": "Run" }
+			]
+		},
+		{ "NodeId": "Sigil", "SpeakerId": "SalvageMedic", "Line": "Oh, we are. We salvage all sorts of things. Some of them are just worth more to the Empire than they are by weight.", "NextNodeId": "Captain" },
+		{ "NodeId": "GiveBack", "SpeakerId": "SalvageMedic", "Line": "So polite. They'll like you.", "NextNodeId": "Captain" },
+		{ "NodeId": "Run", "SpeakerId": "SalvageMedic", "Line": "Careful. You've got two cracked ribs, and I've got a stun prod.", "NextNodeId": "Captain" },
+		{ "NodeId": "Captain", "SpeakerId": "SalvageCaptain", "Line": "A Jedi. Out here, all alone in a pod. I take it all back, you may thank me after all. Keizar-Volvec, this is your salvage tender. We have something for the cells.", "NextNodeId": "Dark" },
+		{ "NodeId": "Dark", "SpeakerId": "Narrator", "Line": "Through the window, a ship like a stack of warehouses turns its loading doors towards you. Then the prod touches your neck." }
+	]
+}

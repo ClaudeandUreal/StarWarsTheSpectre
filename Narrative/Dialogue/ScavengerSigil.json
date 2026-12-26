@@ -1,0 +1,8 @@
+{
+	"DialogueId": "ScavengerSigil",
+	"StartNodeId": "Crate",
+	"Nodes": [
+		{ "NodeId": "Crate", "SpeakerId": "Narrator", "Line": "Somebody has gone over this crate with a grinder. They were in a hurry, though. If you tilt your head, the edge of the crest is still there.", "NextNodeId": "Crest" },
+		{ "NodeId": "Crest", "SpeakerId": "Narrator", "Line": "It is the crest of the Sith Empire. Behind you, the conversation has stopped.", "OnEnter": [ { "Type": "SetFlag", "Flag": "Story.Clue_ScavengerSigil" } ] }
+	]
+}

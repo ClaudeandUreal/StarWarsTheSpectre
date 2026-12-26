@@ -1,0 +1,36 @@
+{
+	"QuestId": "M3_1_RescuedByScavengers",
+	"DisplayName": "Rescued by Scavengers",
+	"ShortDescription": "Someone has found the escape pod.",
+	"LongDescription": "I do not know how long the pod drifted. A salvage crew cut me out of it. They have been very kind, and very curious.",
+	"ChapterId": "Chapter3",
+	"bMainStory": true,
+	"Stages": [
+		{
+			"StageId": "Found",
+			"JournalText": "A salvage crew has pulled me out of the pod. Their captain says I am safe.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "MeetCaptain", "Description": "Speak with the salvage captain", "EventId": "Dialogue.ScavengerWelcome" }
+			],
+			"OnEnter": [
+				{ "Type": "SetChapter", "Id": "Chapter3", "SubId": "DeepSpace" },
+				{ "Type": "Travel", "Id": "/Game/Levels/Keizar/L_SalvageShip" }
+			]
+		},
+		{
+			"StageId": "Examined",
+			"JournalText": "Their medic wants to look me over. My things are on the bench beside her.",
+			"Objectives": [
+				{ "ObjectiveId": "SeeMedic", "Description": "Let the medic examine you", "EventId": "Dialogue.ScavengerMedic" },
+				{ "ObjectiveId": "InspectCrate", "Description": "Look at the crate with the scraped-off markings", "EventId": "Dialogue.ScavengerSigil", "bOptional": true }
+			],
+			"OnComplete": [
+				{ "Type": "SetFlag", "Flag": "Story.Lightsaber_Confiscated" }
+			]
+		}
+	],
+	"Rewards": [
+		{ "Type": "StartQuest", "Id": "M3_2_Interrogation" }
+	]
+}

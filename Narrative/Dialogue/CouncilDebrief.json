@@ -1,0 +1,187 @@
+{
+	"DialogueId": "CouncilDebrief",
+	"bMainStory": true,
+	"StartNodeId": "Open",
+	"Nodes": [
+		{ "NodeId": "Open", "SpeakerId": "Rhyne", "Line": "{PlayerName}. You have been through a great deal, and we are about to ask you to go through it again. Take whatever time you need.", "NextNodeId": "Attack" },
+		{
+			"NodeId": "Attack",
+			"SpeakerId": "CouncilMaster",
+			"Line": "Begin with the Meridian. What attacked her?",
+			"Choices": [
+				{ "ChoiceId": "Truth", "Text": "One shot took all our power. We never even saw the ship.", "TopicId": "Council.Attack", "Statement": "Truth", "NextNodeId": "Droids" },
+				{ "ChoiceId": "Fleet", "Text": "An Imperial fleet. It dropped out of hyperspace on top of us.", "TopicId": "Council.Attack", "Statement": "Lie", "NextNodeId": "Droids" },
+				{ "ChoiceId": "Sabotage", "Text": "It was sabotage. Somebody aboard cut the power.", "TopicId": "Council.Attack", "Statement": "Lie", "NextNodeId": "Droids" }
+			]
+		},
+		{
+			"NodeId": "Droids",
+			"SpeakerId": "CouncilMaster",
+			"Line": "That will be recorded. Now the boarders. Describe them.",
+			"Choices": [
+				{ "ChoiceId": "Truth", "Text": "Droids. They were silent, except for the one in command. It had a vibroblade, and it talked like a clerk.", "TopicId": "Council.Droids", "Statement": "Truth", "NextNodeId": "Capture" },
+				{ "ChoiceId": "Men", "Text": "Soldiers in black armour. They never took off their helmets.", "TopicId": "Council.Droids", "Statement": "Lie", "NextNodeId": "Capture" },
+				{ "ChoiceId": "SithDroids", "Text": "Imperial war droids. They had the crest on their shoulders.", "TopicId": "Council.Droids", "Statement": "Lie", "NextNodeId": "Capture" }
+			]
+		},
+		{
+			"NodeId": "Capture",
+			"SpeakerId": "Rhyne",
+			"Line": "And then the pod. How did the Sith come to have you?",
+			"Choices": [
+				{ "ChoiceId": "Truth", "Text": "Salvagers found me. They said they were rescuing me, and they sold me to the Empire.", "TopicId": "Council.Capture", "Statement": "Truth", "NextNodeId": "Interrogators" },
+				{ "ChoiceId": "Patrol", "Text": "A Sith patrol ran the pod down.", "TopicId": "Council.Capture", "Statement": "Lie", "NextNodeId": "Interrogators" },
+				{ "ChoiceId": "Willing", "Text": "I let them take me. I wanted to know who they were.", "TopicId": "Council.Capture", "Statement": "Lie", "NextNodeId": "Interrogators" }
+			]
+		},
+		{
+			"NodeId": "Interrogators",
+			"SpeakerId": "CouncilMaster",
+			"Line": "Who questioned you?",
+			"Choices": [
+				{ "ChoiceId": "Truth", "Text": "Darth Vorun Kess, and his apprentice, Nira Voss. He was very polite.", "TopicId": "Council.Interrogators", "Statement": "Truth", "NextNodeId": "Information" },
+				{ "ChoiceId": "Blindfold", "Text": "I was blindfolded. I never saw a face.", "TopicId": "Council.Interrogators", "Statement": "Lie", "NextNodeId": "Information" },
+				{ "ChoiceId": "Officer", "Text": "Some officer. He never gave a name.", "TopicId": "Council.Interrogators", "Statement": "Lie", "NextNodeId": "Information" }
+			]
+		},
+		{
+			"NodeId": "Information",
+			"SpeakerId": "Rhyne",
+			"Line": "This is the question that I like least. What did you tell them?",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Gave_Resolute_Plans_To_Sith" } ], "NodeId": "InformationGave" },
+				{ "Conditions": [ { "Type": "ToldTruth", "Id": "Interrogation.Resolute" } ], "NodeId": "InformationName" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Truth", "Text": "Nothing that they can use.", "TopicId": "Council.Information", "Statement": "Truth", "NextNodeId": "EscapeRoute" },
+				{ "ChoiceId": "NotAsked", "Text": "Nothing. They never asked me a single question about the Republic.", "TopicId": "Council.Information", "Statement": "Lie", "NextNodeId": "EscapeRoute" },
+				{ "ChoiceId": "Drugged", "Text": "I don't know. They gave me something, and I can't remember.", "TopicId": "Council.Information", "Statement": "Lie", "NextNodeId": "EscapeRoute" }
+			]
+		},
+		{
+			"NodeId": "InformationName",
+			"SpeakerId": "Rhyne",
+			"Line": "This is the question that I like least. What did you tell them?",
+			"Choices": [
+				{ "ChoiceId": "Truth", "Text": "That the Resolute exists. They have her name, and none of her plans.", "TopicId": "Council.Information", "Statement": "Truth", "NextNodeId": "EscapeRoute" },
+				{ "ChoiceId": "Nothing", "Text": "Nothing. I never mentioned the Resolute.", "TopicId": "Council.Information", "Statement": "Lie", "NextNodeId": "EscapeRoute" },
+				{ "ChoiceId": "Drugged", "Text": "I don't know. They gave me something, and I can't remember.", "TopicId": "Council.Information", "Statement": "Lie", "NextNodeId": "EscapeRoute" }
+			]
+		},
+		{
+			"NodeId": "InformationGave",
+			"SpeakerId": "Rhyne",
+			"Line": "This is the question that I like least. What did you tell them?",
+			"Choices": [
+				{
+					"ChoiceId": "Truth",
+					"Text": "Everything I knew about the Resolute. Her shields, her shipyard, her launch date.",
+					"TopicId": "Council.Information",
+					"Statement": "Truth",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Admitted_Resolute_Leak_To_Council" },
+						{ "Type": "RecordDecision", "Text": "You admitted to the Jedi Council that you had given the Sith the plans of the RNS Resolute." }
+					],
+					"NextNodeId": "EscapeRoute"
+				},
+				{
+					"ChoiceId": "Nothing",
+					"Text": "Nothing. I gave them nothing.",
+					"TopicId": "Council.Information",
+					"Statement": "Lie",
+					"Actions": [
+						{ "Type": "RecordDecision", "Text": "You told the Jedi Council that you had given the Sith nothing." }
+					],
+					"NextNodeId": "EscapeRoute"
+				},
+				{
+					"ChoiceId": "Knew",
+					"Text": "They already had the plans for the Resolute. They only wanted to see my face.",
+					"TopicId": "Council.Information",
+					"Statement": "Lie",
+					"Actions": [
+						{ "Type": "RecordDecision", "Text": "You told the Jedi Council that the Sith already had the plans of the RNS Resolute." }
+					],
+					"NextNodeId": "EscapeRoute"
+				}
+			]
+		},
+		{
+			"NodeId": "EscapeRoute",
+			"SpeakerId": "CouncilMaster",
+			"Line": "It is written down. And yet you are standing here. How did you get off that ship?",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "EscapeMethod", "Escape": "Cooperation" } ], "NodeId": "EscapeCooperation" },
+				{ "Conditions": [ { "Type": "EscapeMethod", "Escape": "JediPrisoner" } ], "NodeId": "EscapeJedi" },
+				{ "Conditions": [ { "Type": "EscapeMethod", "Escape": "CriminalPrisoner" } ], "NodeId": "EscapeCriminal" },
+				{ "Conditions": [ { "Type": "EscapeMethod", "Escape": "RepublicSoldiers" } ], "NodeId": "EscapeRepublic" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Truth", "Text": "Alone, through the service corridors. There were other prisoners. I left them there.", "TopicId": "Council.Escape", "Statement": "Truth", "NextNodeId": "TaliaRenn" },
+				{ "ChoiceId": "NoOthers", "Text": "Alone. There was nobody else in the cells.", "TopicId": "Council.Escape", "Statement": "Lie", "NextNodeId": "TaliaRenn" },
+				{ "ChoiceId": "Attack", "Text": "Something attacked the ship. I got out in the confusion.", "TopicId": "Council.Escape", "Statement": "Lie", "NextNodeId": "TaliaRenn" }
+			]
+		},
+		{
+			"NodeId": "EscapeCooperation",
+			"SpeakerId": "CouncilMaster",
+			"Line": "It is written down. And yet you are standing here. How did you get off that ship?",
+			"Choices": [
+				{ "ChoiceId": "Truth", "Text": "They let me go. They walked me to a shuttle.", "TopicId": "Council.Escape", "Statement": "Truth", "NextNodeId": "TaliaRenn" },
+				{ "ChoiceId": "Stole", "Text": "I stole a shuttle while the guards were changing.", "TopicId": "Council.Escape", "Statement": "Lie", "NextNodeId": "TaliaRenn" },
+				{ "ChoiceId": "Helper", "Text": "Somebody aboard helped me. I never found out who.", "TopicId": "Council.Escape", "Statement": "Lie", "NextNodeId": "TaliaRenn" }
+			]
+		},
+		{
+			"NodeId": "EscapeJedi",
+			"SpeakerId": "CouncilMaster",
+			"Line": "It is written down. And yet you are standing here. How did you get off that ship?",
+			"Choices": [
+				{ "ChoiceId": "Truth", "Text": "With Tovan Aris. We fought our way to a shuttle together.", "TopicId": "Council.Escape", "Statement": "Truth", "NextNodeId": "TaliaRenn" },
+				{ "ChoiceId": "Carried", "Text": "I got Tovan Aris out. He was in no state to fight.", "TopicId": "Council.Escape", "Statement": "Lie", "NextNodeId": "TaliaRenn" },
+				{ "ChoiceId": "Quiet", "Text": "Tovan knew a quiet way out. Nobody was hurt.", "TopicId": "Council.Escape", "Statement": "Lie", "NextNodeId": "TaliaRenn" }
+			]
+		},
+		{
+			"NodeId": "EscapeCriminal",
+			"SpeakerId": "CouncilMaster",
+			"Line": "It is written down. And yet you are standing here. How did you get off that ship?",
+			"Choices": [
+				{ "ChoiceId": "Truth", "Text": "With a thief called Sella Korr. We stole back a boat that she had stolen first.", "TopicId": "Council.Escape", "Statement": "Truth", "NextNodeId": "TaliaRenn" },
+				{ "ChoiceId": "Agent", "Text": "A Republic agent got me out. I can't tell you any more than that.", "TopicId": "Council.Escape", "Statement": "Lie", "NextNodeId": "TaliaRenn" },
+				{ "ChoiceId": "Alone", "Text": "On my own. I found a boat clamped to the hull.", "TopicId": "Council.Escape", "Statement": "Lie", "NextNodeId": "TaliaRenn" }
+			]
+		},
+		{
+			"NodeId": "EscapeRepublic",
+			"SpeakerId": "CouncilMaster",
+			"Line": "It is written down. And yet you are standing here. How did you get off that ship?",
+			"Choices": [
+				{ "ChoiceId": "Truth", "Text": "With eight soldiers from the Meridian. We took a cargo lifter.", "TopicId": "Council.Escape", "Statement": "Truth", "NextNodeId": "TaliaRenn" },
+				{ "ChoiceId": "Planned", "Text": "I had it planned from the first day. The soldiers only had to follow.", "TopicId": "Council.Escape", "Statement": "Lie", "NextNodeId": "TaliaRenn" },
+				{ "ChoiceId": "Traded", "Text": "The Sith traded us, all nine of us. Don't ask me what for.", "TopicId": "Council.Escape", "Statement": "Lie", "NextNodeId": "TaliaRenn" }
+			]
+		},
+		{
+			"NodeId": "TaliaRenn",
+			"SpeakerId": "Rhyne",
+			"Line": "There is one more, and you know what it is. She was my friend for thirty years. How did Talia Renn die?",
+			"Choices": [
+				{ "ChoiceId": "Truth", "Text": "She held them off so that I could launch. The one in command killed her with its blade. I saw all of it.", "TopicId": "Council.Talia", "Statement": "Truth", "NextNodeId": "Silence" },
+				{ "ChoiceId": "Collapse", "Text": "The deck came down on her. It was over in a moment.", "TopicId": "Council.Talia", "Statement": "Lie", "NextNodeId": "Silence" },
+				{ "ChoiceId": "Separated", "Text": "I don't know. We were separated. I never saw her again.", "TopicId": "Council.Talia", "Statement": "Lie", "NextNodeId": "Silence" }
+			]
+		},
+		{
+			"NodeId": "Silence",
+			"SpeakerId": "Rhyne",
+			"Line": "Thank you. That cannot have been easy to say.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "JediTrialsAvailable", "bNot": true } ], "NodeId": "TrialsClosed" }
+			],
+			"NextNodeId": "TrialsOpen"
+		},
+		{ "NodeId": "TrialsOpen", "SpeakerId": "Rhyne", "Line": "Master Renn went aboard the Meridian owing us an answer about you. I believe I know what it was. When you have rested, we will speak about the trials." },
+		{ "NodeId": "TrialsClosed", "SpeakerId": "Rhyne", "Line": "Thank you for telling us the truth. I wish that were all there was to it. That ship was nine years of work, and they will be waiting for her. This Council cannot offer you the trials. You still have a home here. Please believe that." }
+	]
+}
