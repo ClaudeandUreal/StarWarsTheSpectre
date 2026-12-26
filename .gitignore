@@ -1,0 +1,27 @@
+# Unreal Engine generated folders (rebuilt automatically)
+Binaries/
+Intermediate/
+DerivedDataCache/
+Saved/
+
+# Visual Studio / IDE
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.VC.db
+*.VC.opendb
+.vsconfig.bak
+
+# Build and crash artifacts
+*.dmp
+*.pdb
+*.ilk
+*.exp
+*.obj
+*.tlog/
+
+# OS junk
+Thumbs.db
+desktop.ini
