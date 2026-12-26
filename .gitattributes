@@ -1,0 +1,7 @@
+* text=auto
+
+*.sh text eol=lf
+
+# Unreal's binary assets. LFS keeps the repository small.
+*.uasset filter=lfs diff=lfs merge=lfs -text
+*.umap filter=lfs diff=lfs merge=lfs -text

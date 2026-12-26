@@ -25,3 +25,7 @@ Saved/
 # OS junk
 Thumbs.db
 desktop.ini
+
+# Epic's sample characters: licensed for use in Unreal projects, not for publishing in a public repository.
+# Tools/AddMannequins.ps1 copies them from the local engine installation.
+Content/Characters/Mannequins/
