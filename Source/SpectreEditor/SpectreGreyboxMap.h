@@ -1,0 +1,255 @@
+// Star Wars: The Spectre - builds greybox maps out of boxes, characters, props and triggers.
+
+#pragma once
+
+#include "Components/DirectionalLightComponent.h"
+#include "Components/ExponentialHeightFogComponent.h"
+#include "Components/PointLightComponent.h"
+#include "Components/SkyAtmosphereComponent.h"
+#include "Components/SkyLightComponent.h"
+#include "Components/BoxComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Editor.h"
+#include "Engine/DirectionalLight.h"
+#include "Engine/ExponentialHeightFog.h"
+#include "Engine/PointLight.h"
+#include "Engine/PostProcessVolume.h"
+#include "Engine/SkyLight.h"
+#include "Engine/StaticMeshActor.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerStart.h"
+#include "GameFramework/WorldSettings.h"
+#include "MaterialEditingLibrary.h"
+#include "Materials/Material.h"
+#include "Materials/MaterialExpressionVectorParameter.h"
+#include "Materials/MaterialInstanceConstant.h"
+#include "Misc/PackageName.h"
+#include "Player/SpectreGameMode.h"
+#include "SpectreContentPipeline.h"
+#include "World/SpectreConditionComponent.h"
+#include "World/SpectreWorldActors.h"
+
+namespace SpectreGreybox
+{
+	/** Heights that the player's movement settings depend on. Jump height is about 130, standing height 184, crouched 112. */
+	inline constexpr float WallHeight = 500.f;
+	inline constexpr float Thick = 50.f;
+	inline constexpr float PitDepth = 100.f;
+	inline constexpr float CrouchClearance = 145.f;
+	inline constexpr float NpcHeight = 94.f;
+
+	struct FPalette
+	{
+		UMaterialInterface* Stone = nullptr;
+		UMaterialInterface* DarkStone = nullptr;
+		UMaterialInterface* Bronze = nullptr;
+		UMaterialInterface* Metal = nullptr;
+		UMaterialInterface* Cloth = nullptr;
+		UMaterialInterface* Glow = nullptr;
+	};
+
+	inline FSpectreCondition Condition(ESpectreConditionType Type, FName Id = NAME_None, FName SubId = NAME_None, bool bNot = false)
+	{
+		FSpectreCondition Result;
+		Result.Type = Type;
+		Result.Id = Id;
+		Result.SubId = SubId;
+		Result.bNot = bNot;
+		return Result;
+	}
+
+	inline FSpectreCondition FlagCondition(const FGameplayTag& Flag, bool bNot = false)
+	{
+		FSpectreCondition Result = Condition(ESpectreConditionType::HasFlag, NAME_None, NAME_None, bNot);
+		Result.Flag = Flag;
+		return Result;
+	}
+
+	/** Builds one map out of boxes given by their corners, in centimetres. */
+	class FGreyboxMap
+	{
+	public:
+		FGreyboxMap(const FString& PackageName, const FPalette& InPalette)
+			: Palette(InPalette)
+		{
+			UPackage* Package = CreatePackage(*PackageName);
+			// The map replaces whatever file has this name; without this, saving refuses because that file was never loaded.
+			Package->MarkAsFullyLoaded();
+			World = UWorld::CreateWorld(EWorldType::Inactive, false, *FPackageName::GetShortName(PackageName), Package, true);
+			World->SetFlags(RF_Public | RF_Standalone);
+			World->GetWorldSettings()->DefaultGameMode = ASpectreGameMode::StaticClass();
+			Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
+			Cylinder = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+		}
+
+		bool Save()
+		{
+			const bool bSaved = SpectreContentPipeline::SaveAsset(*World);
+			World->DestroyWorld(false);
+			World->RemoveFromRoot();
+			return bSaved;
+		}
+
+		template <typename ActorClass>
+		ActorClass* Spawn(const FString& Label, const FVector& Location, const FRotator& Rotation = FRotator::ZeroRotator)
+		{
+			FActorSpawnParameters Parameters;
+			Parameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+			ActorClass* Actor = World->SpawnActor<ActorClass>(Location, Rotation, Parameters);
+			Actor->SetActorLabel(Label);
+			return Actor;
+		}
+
+		void Shape(const FString& Label, UStaticMesh* Mesh, const FVector& Min, const FVector& Max, UMaterialInterface* Material)
+		{
+			AStaticMeshActor* Actor = Spawn<AStaticMeshActor>(Label, (Min + Max) * 0.5);
+			Actor->GetStaticMeshComponent()->SetStaticMesh(Mesh);
+			Actor->GetStaticMeshComponent()->SetMaterial(0, Material);
+			Actor->SetActorScale3D((Max - Min) / 100.0);
+			Actor->SetFolderPath(TEXT("Greybox"));
+		}
+
+		void Box(const FString& Label, const FVector& Min, const FVector& Max, UMaterialInterface* Material) { Shape(Label, Cube, Min, Max, Material); }
+
+		void Column(const FString& Label, FVector2D Centre, float Width, float Bottom, float Top, UMaterialInterface* Material)
+		{
+			Shape(Label, Cylinder, FVector(Centre - FVector2D(Width / 2.f), Bottom), FVector(Centre + FVector2D(Width / 2.f), Top), Material);
+		}
+
+		/** A wall facing along X, spanning Y, with an optional doorway. */
+		void WallX(const FString& Label, float X, float Y0, float Y1, float Height, float DoorY = 0.f, float DoorWidth = 0.f, float DoorHeight = 0.f)
+		{
+			if (DoorWidth <= 0.f)
+			{
+				Box(Label, FVector(X, Y0, 0.f), FVector(X + Thick, Y1, Height), Palette.Stone);
+				return;
+			}
+			Box(Label + TEXT("_A"), FVector(X, Y0, 0.f), FVector(X + Thick, DoorY - DoorWidth / 2.f, Height), Palette.Stone);
+			Box(Label + TEXT("_B"), FVector(X, DoorY + DoorWidth / 2.f, 0.f), FVector(X + Thick, Y1, Height), Palette.Stone);
+			Box(Label + TEXT("_Lintel"), FVector(X, DoorY - DoorWidth / 2.f, DoorHeight), FVector(X + Thick, DoorY + DoorWidth / 2.f, Height), Palette.Stone);
+		}
+
+		/** A wall facing along Y, spanning X, with any number of doorways of one size. Doors must be sorted. */
+		void WallY(const FString& Label, float Y, float X0, float X1, float Height, const TArray<float>& Doors = {}, float DoorWidth = 300.f, float DoorHeight = 350.f)
+		{
+			float From = X0;
+			for (int32 Index = 0; Index <= Doors.Num(); ++Index)
+			{
+				const float To = Doors.IsValidIndex(Index) ? Doors[Index] - DoorWidth / 2.f : X1;
+				Box(FString::Printf(TEXT("%s_%d"), *Label, Index), FVector(From, Y, 0.f), FVector(To, Y + Thick, Height), Palette.Stone);
+				if (Doors.IsValidIndex(Index))
+				{
+					Box(FString::Printf(TEXT("%s_Lintel%d"), *Label, Index), FVector(To, Y, DoorHeight), FVector(To + DoorWidth, Y + Thick, Height), Palette.Stone);
+					From = To + DoorWidth;
+				}
+			}
+		}
+
+		/** A wall along X with tall openings. The sill is higher than the player can jump. */
+		void WindowWallY(const FString& Label, float Y, float X0, float X1, float Height, float Spacing)
+		{
+			constexpr float Sill = 190.f;
+			const float Head = Height - 60.f;
+			Box(Label + TEXT("_Sill"), FVector(X0, Y, 0.f), FVector(X1, Y + Thick, Sill), Palette.Stone);
+			Box(Label + TEXT("_Head"), FVector(X0, Y, Head), FVector(X1, Y + Thick, Height), Palette.Stone);
+			const int32 Piers = FMath::Max(1, FMath::RoundToInt32((X1 - X0) / Spacing));
+			for (int32 Index = 0; Index <= Piers; ++Index)
+			{
+				const float X = FMath::Lerp(X0 + 30.f, X1 - 30.f, static_cast<float>(Index) / Piers);
+				Box(FString::Printf(TEXT("%s_Pier%d"), *Label, Index), FVector(X - 30.f, Y, Sill), FVector(X + 30.f, Y + Thick, Head), Palette.Stone);
+			}
+		}
+
+		void Lamp(const FVector& Location, FLinearColor Colour, float Intensity, float Radius)
+		{
+			UPointLightComponent* Light = Spawn<APointLight>(TEXT("Lamp"), Location)->PointLightComponent;
+			Light->SetMobility(EComponentMobility::Movable);
+			Light->SetIntensityUnits(ELightUnits::Candelas);
+			Light->SetIntensity(Intensity);
+			Light->SetAttenuationRadius(Radius);
+			Light->SetLightColor(Colour);
+			Light->SetSourceRadius(20.f);
+		}
+
+		void Daylight(const FRotator& SunAngle)
+		{
+			UDirectionalLightComponent* Sun = CastChecked<UDirectionalLightComponent>(Spawn<ADirectionalLight>(TEXT("Sun"), FVector(0.f, 0.f, 2000.f), SunAngle)->GetLightComponent());
+			Sun->SetMobility(EComponentMobility::Movable);
+			Sun->SetIntensity(7.f);
+			Sun->SetLightColor(FLinearColor(1.f, 0.9f, 0.76f));
+			Sun->SetAtmosphereSunLight(true);
+
+			Spawn<ASkyAtmosphere>(TEXT("SkyAtmosphere"), FVector::ZeroVector);
+			USkyLightComponent* Sky = Spawn<ASkyLight>(TEXT("SkyLight"), FVector(0.f, 0.f, 1500.f))->GetLightComponent();
+			Sky->SetMobility(EComponentMobility::Movable);
+			Sky->SetRealTimeCapture(true);
+			Spawn<AExponentialHeightFog>(TEXT("HeightFog"), FVector(0.f, 0.f, -1500.f))->GetComponent()->SetFogDensity(0.008f);
+
+			// A narrow exposure range keeps blade colours recognisable from room to room (GDD 5.4).
+			APostProcessVolume* Post = Spawn<APostProcessVolume>(TEXT("PostProcess"), FVector::ZeroVector);
+			Post->bUnbound = true;
+			Post->Settings.bOverride_AutoExposureMinBrightness = true;
+			Post->Settings.AutoExposureMinBrightness = -0.5f;
+			Post->Settings.bOverride_AutoExposureMaxBrightness = true;
+			Post->Settings.AutoExposureMaxBrightness = 2.5f;
+			Post->Settings.bOverride_AutoExposureBias = true;
+			Post->Settings.AutoExposureBias = 0.4f;
+			Post->Settings.bOverride_BloomIntensity = true;
+			Post->Settings.BloomIntensity = 0.5f;
+		}
+
+		ASpectreNPC* Npc(FName CharacterId, const FVector2D& Location, float Yaw, FLinearColor Colour, TArray<FSpectreCondition> PresentWhen, TArray<FSpectreConditionalDialogue> Dialogues)
+		{
+			ASpectreNPC* Actor = Spawn<ASpectreNPC>(TEXT("NPC_") + CharacterId.ToString(), FVector(Location, NpcHeight), FRotator(0.f, Yaw, 0.f));
+			Actor->CharacterId = CharacterId;
+			Actor->PlaceholderColour = Colour;
+			Actor->PresentWhen->Conditions = MoveTemp(PresentWhen);
+			Actor->Dialogues = MoveTemp(Dialogues);
+			Actor->SetFolderPath(TEXT("Characters"));
+			Actor->RerunConstructionScripts();
+			return Actor;
+		}
+
+		ASpectreInteractableProp* Prop(const FString& Label, const FVector& Min, const FVector& Max, UMaterialInterface* Material, const FText& Prompt, FName DialogueId, TArray<FSpectreCondition> UsableWhen)
+		{
+			ASpectreInteractableProp* Actor = Spawn<ASpectreInteractableProp>(Label, (Min + Max) * 0.5);
+			Actor->SetActorScale3D((Max - Min) / 100.0);
+			Actor->Mesh->SetMaterial(0, Material);
+			Actor->Prompt = Prompt;
+			Actor->DialogueId = DialogueId;
+			Actor->UsableWhen->Conditions = MoveTemp(UsableWhen);
+			Actor->SetFolderPath(TEXT("Interactive"));
+			return Actor;
+		}
+
+		void Trigger(FName EventId, const FVector& Min, const FVector& Max, float MinimumSpeed = 0.f)
+		{
+			ASpectreQuestTrigger* Actor = Spawn<ASpectreQuestTrigger>(TEXT("Trigger_") + EventId.ToString(), (Min + Max) * 0.5);
+			Actor->Box->SetBoxExtent((Max - Min) * 0.5);
+			Actor->EventId = EventId;
+			Actor->MinimumSpeed = MinimumSpeed;
+			Actor->SetFolderPath(TEXT("Interactive"));
+		}
+
+		/** Slides sideways into the wall it stands in. */
+		void Door(const FString& Label, const FVector& Min, const FVector& Max, const FVector& OpenOffset, TArray<FSpectreCondition> OpenWhen)
+		{
+			ASpectreDoor* Actor = Spawn<ASpectreDoor>(Label, (Min + Max) * 0.5);
+			Actor->Panel->SetRelativeScale3D((Max - Min) / 100.0);
+			Actor->Panel->SetMaterial(0, Palette.Bronze);
+			Actor->OpenOffset = OpenOffset;
+			Actor->OpenWhen->Conditions = MoveTemp(OpenWhen);
+			Actor->SetFolderPath(TEXT("Interactive"));
+		}
+
+		const FPalette& Palette;
+
+	private:
+		UWorld* World = nullptr;
+		UStaticMesh* Cube = nullptr;
+		UStaticMesh* Cylinder = nullptr;
+	};
+
+	bool BuildJediTemple(const FPalette& Palette);
+	bool BuildCombatArena(const FPalette& Palette);
+}
