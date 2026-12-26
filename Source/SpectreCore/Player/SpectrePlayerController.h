@@ -1,0 +1,79 @@
+// Star Wars: The Spectre - input contexts and the flow between playing, talking and menus.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/PlayerController.h"
+#include "SpectrePlayerController.generated.h"
+
+class ASpectreHUD;
+class USpectreDialogueSubsystem;
+class USpectreInputConfig;
+struct FInputActionValue;
+
+UENUM()
+enum class ESpectreControlMode : uint8
+{
+	Exploration,
+	Dialogue,
+	Menu
+};
+
+UCLASS()
+class SPECTRECORE_API ASpectrePlayerController : public APlayerController
+{
+	GENERATED_BODY()
+
+public:
+	ASpectrePlayerController();
+
+	ESpectreControlMode GetControlMode() const { return Mode; }
+
+	// --- Dialogue. The panel draws GetDialogueOptions and reports the index that was picked. ---
+
+	/** The choices, "continue", or the confirmation of an irreversible choice. */
+	TArray<FText> GetDialogueOptions() const;
+	/** Text to show instead of the current line while confirming, or empty. */
+	FText GetConfirmationText() const;
+	int32 GetHighlightedOption() const { return HighlightedOption; }
+	void SelectDialogueOption(int32 Index);
+
+	// --- Menus ---
+
+	void StartNewGame(const FString& PlayerName);
+	void OpenMenu(bool bOnJournal);
+	void CloseMenu();
+
+protected:
+	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+	virtual void SetupInputComponent() override;
+	virtual void OnPossess(APawn* InPawn) override;
+
+private:
+	void SetControlMode(ESpectreControlMode NewMode);
+	void BindPawnInput();
+	void HandleDialogueChanged();
+	void HandleDialogueEnded(FName DialogueId);
+	void HandleInteract();
+	void HandleOpenMenu();
+	void HandleOpenJournal();
+	void HandleDialogueAdvance();
+	void HandleDialogueNavigate(const FInputActionValue& Value);
+	void HandleDialogueSelect(const FInputActionValue& Value);
+
+	USpectreDialogueSubsystem* GetDialogue() const;
+	ASpectreHUD* GetSpectreHUD() const;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Spectre")
+	TSoftObjectPtr<USpectreInputConfig> InputConfigAsset;
+
+	UPROPERTY()
+	TObjectPtr<USpectreInputConfig> InputConfig;
+
+	TWeakObjectPtr<APawn> BoundPawn;
+	ESpectreControlMode Mode = ESpectreControlMode::Exploration;
+	int32 HighlightedOption = INDEX_NONE;
+	/** The irreversible choice waiting for a yes. */
+	FName ChoiceToConfirm;
+};

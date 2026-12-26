@@ -1,0 +1,109 @@
+// Star Wars: The Spectre - conditions and actions shared by quests, dialogue and level actors (GDD 14.2).
+
+#include "Narrative/SpectreNarrativeTypes.h"
+#include "Engine/GameInstance.h"
+#include "Quests/SpectreQuestLog.h"
+#include "Quests/SpectreQuestSubsystem.h"
+#include "SaveGame/SpectreSaveSubsystem.h"
+#include "SpectreCore.h"
+#include "Story/SpectreStoryRules.h"
+#include "Story/SpectreStorySubsystem.h"
+
+bool FSpectreCondition::Evaluate(const FSpectreStoryState& Story, const FSpectreQuestLog& Quests) const
+{
+	const FSpectreQuestProgress* Quest = Quests.Find(Id);
+
+	bool bPassed = false;
+	switch (Type)
+	{
+	case ESpectreConditionType::HasFlag:				bPassed = Story.HasFlag(Flag); break;
+	case ESpectreConditionType::QuestActive:			bPassed = Quests.GetStatus(Id) == ESpectreQuestStatus::Active; break;
+	case ESpectreConditionType::QuestCompleted:			bPassed = Quests.GetStatus(Id) == ESpectreQuestStatus::Completed; break;
+	case ESpectreConditionType::QuestFailed:			bPassed = Quests.GetStatus(Id) == ESpectreQuestStatus::Failed; break;
+	case ESpectreConditionType::QuestAtStage:			bPassed = Quest && Quest->Status == ESpectreQuestStatus::Active && Quest->CurrentStageId == SubId; break;
+	case ESpectreConditionType::QuestStageCompleted:	bPassed = Quest && Quest->CompletedStages.Contains(SubId); break;
+	case ESpectreConditionType::ObjectiveCompleted:		bPassed = Quest && Quest->CompletedObjectives.Contains(SubId); break;
+	case ESpectreConditionType::QuestOutcome:			bPassed = Quest && Quest->Status == ESpectreQuestStatus::Completed && Quest->OutcomeId == SubId; break;
+	case ESpectreConditionType::FactionInitiated:		bPassed = Story.GetFaction(Faction).bInitiated; break;
+	case ESpectreConditionType::FactionAffiliated:		bPassed = Story.GetFaction(Faction).bAffiliated; break;
+	case ESpectreConditionType::FactionExpelled:		bPassed = Story.GetFaction(Faction).bExpelled; break;
+	case ESpectreConditionType::FactionHostile:			bPassed = Story.GetFaction(Faction).bHostile; break;
+	case ESpectreConditionType::ReputationAtLeast:		bPassed = Story.GetFaction(Faction).Reputation >= Value; break;
+	case ESpectreConditionType::CommittedPath:			bPassed = Story.CommittedPath == Path; break;
+	case ESpectreConditionType::CanCommitPath:			bPassed = FSpectreStoryRules::CanCommit(Story, Path).bAllowed; break;
+	case ESpectreConditionType::EscapeMethod:			bPassed = Story.EscapeMethod == Escape; break;
+	case ESpectreConditionType::CompanionRecruited:		bPassed = Story.HasCompanion(Id); break;
+	case ESpectreConditionType::CompanionInParty:		bPassed = Story.ActiveParty.Contains(Id); break;
+	case ESpectreConditionType::CharacterAlive:			bPassed = Story.IsAlive(Id); break;
+	case ESpectreConditionType::CharacterDead:			bPassed = !Story.IsAlive(Id); break;
+	case ESpectreConditionType::CharacterSpared:		bPassed = Story.GetFate(Id) == ESpectreFate::Spared; break;
+	case ESpectreConditionType::LoyaltyAtLeast:			bPassed = Story.HasCompanion(Id) && Story.FindCompanion(Id)->Loyalty >= Value; break;
+	case ESpectreConditionType::HasItem:				bPassed = Story.Items.FindRef(Id) >= Value; break;
+	case ESpectreConditionType::CreditsAtLeast:			bPassed = Story.Credits >= Value; break;
+	case ESpectreConditionType::ToldTruth:				bPassed = Story.GetStatement(Id) == ESpectreStatementKind::Truth; break;
+	case ESpectreConditionType::ToldLie:				bPassed = Story.GetStatement(Id) == ESpectreStatementKind::Lie; break;
+	case ESpectreConditionType::JediTrialsAvailable:	bPassed = FSpectreStoryRules::AreJediTrialsAvailable(Story); break;
+	case ESpectreConditionType::CanTakeBountyContracts:	bPassed = FSpectreStoryRules::CanTakeBountyContracts(Story).bAllowed; break;
+	case ESpectreConditionType::CanConvinceKadr:		bPassed = FSpectreStoryRules::CanConvinceKadr(Story).bAllowed; break;
+	}
+	return bPassed != bNot;
+}
+
+bool FSpectreCondition::EvaluateAll(const TArray<FSpectreCondition>& Conditions, const FSpectreStoryState& Story, const FSpectreQuestLog& Quests)
+{
+	for (const FSpectreCondition& Condition : Conditions)
+	{
+		if (!Condition.Evaluate(Story, Quests))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+void FSpectreAction::ExecuteAll(const TArray<FSpectreAction>& Actions, UGameInstance& GameInstance)
+{
+	for (const FSpectreAction& Action : Actions)
+	{
+		Action.Execute(GameInstance);
+	}
+}
+
+void FSpectreAction::Execute(UGameInstance& GameInstance) const
+{
+	USpectreStorySubsystem* Story = GameInstance.GetSubsystem<USpectreStorySubsystem>();
+	USpectreQuestSubsystem* Quests = GameInstance.GetSubsystem<USpectreQuestSubsystem>();
+	check(Story && Quests);
+
+	switch (Type)
+	{
+	case ESpectreActionType::SetFlag:				Story->SetFlag(Flag); break;
+	case ESpectreActionType::ClearFlag:				Story->ClearFlag(Flag); break;
+	case ESpectreActionType::StartQuest:			Quests->StartQuest(Id); break;
+	case ESpectreActionType::FailQuest:				Quests->FailQuest(Id); break;
+	case ESpectreActionType::QuestEvent:			Quests->DispatchEvent(Id, Value); break;
+	case ESpectreActionType::ChangeReputation:		Story->ChangeReputation(Faction, Value); break;
+	case ESpectreActionType::Initiate:				Story->Initiate(Faction); break;
+	case ESpectreActionType::Affiliate:				Story->Affiliate(Faction); break;
+	case ESpectreActionType::RecruitCompanion:		Story->RecruitCompanion(Id); break;
+	case ESpectreActionType::ChangeLoyalty:			Story->ChangeLoyalty(Id, Value); break;
+	case ESpectreActionType::KillCharacter:			Story->KillCharacter(Id, SubId); break;
+	case ESpectreActionType::SpareCharacter:		Story->SpareCharacter(Id, SubId); break;
+	case ESpectreActionType::GrantItem:				Story->AddItem(Id, Value); break;
+	case ESpectreActionType::RemoveItem:			Story->AddItem(Id, -Value); break;
+	case ESpectreActionType::GrantCredits:			Story->GrantCredits(Value); break;
+	case ESpectreActionType::GrantNewOrderFund:		Story->GrantNewOrderFund(Value); break;
+	case ESpectreActionType::Escape:				Story->Escape(Escape); break;
+	case ESpectreActionType::ResolveInterrogation:	Story->ResolveInterrogation(Value != 0); break;
+	case ESpectreActionType::CommitPath:			Story->CommitPath(Path); break;
+	case ESpectreActionType::RecordDecision:		Story->RecordDecision(Text); break;
+	case ESpectreActionType::SetChapter:			Story->SetChapter(Id, SubId); break;
+	case ESpectreActionType::WorldEvent:			Story->BroadcastWorldEvent(Id); break;
+	case ESpectreActionType::Autosave:
+		if (USpectreSaveSubsystem* Saves = GameInstance.GetSubsystem<USpectreSaveSubsystem>())
+		{
+			Saves->RequestAutosave();
+		}
+		break;
+	}
+}

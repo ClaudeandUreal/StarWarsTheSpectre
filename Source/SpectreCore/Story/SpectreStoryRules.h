@@ -1,0 +1,106 @@
+// Star Wars: The Spectre - the rules that decide which story branches are open.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Story/SpectreStoryState.h"
+
+struct FSpectreCastData;
+
+/** Outcome of a rule. A refused rule never changes the state, and says why in terms a designer can act on. */
+struct FSpectreRuleResult
+{
+	bool bAllowed = true;
+	FString Reason;
+
+	static FSpectreRuleResult Allow() { return {}; }
+	static FSpectreRuleResult Refuse(FString InReason) { return { false, MoveTemp(InReason) }; }
+
+	explicit operator bool() const { return bAllowed; }
+};
+
+/**
+ * Pure functions over FSpectreStoryState. They hold every branching rule in the design document that must stay true
+ * whatever order content calls them in, so quests and dialogue cannot put a playthrough into a contradictory state.
+ * No world or subsystem access: the whole branch matrix (GDD 20) is testable without loading a level.
+ */
+struct SPECTRECORE_API FSpectreStoryRules
+{
+	static constexpr int32 MaxActiveParty = 2;
+
+	// --- Prologue (GDD 3.2 - 4.3) ---
+
+	/** Telling Vorun the truth about the RNS Resolute grants release. Anything else closes that option for good. */
+	static FSpectreRuleResult ResolveInterrogation(FSpectreStoryState& State, bool bTruthfullyGaveResolutePlans);
+
+	static FSpectreRuleResult CanEscape(const FSpectreStoryState& State, ESpectreEscapeMethod Method);
+	/** Records the route and applies its automatic recruit (Tovan or Sella). */
+	static FSpectreRuleResult Escape(FSpectreStoryState& State, ESpectreEscapeMethod Method, const FSpectreCastData& Cast);
+
+	/** Blocked only by giving the plans to the Sith and then admitting it to the Council. */
+	static bool AreJediTrialsAvailable(const FSpectreStoryState& State);
+
+	/** General Rusk recognises the player for bringing his soldiers home (GDD 3.3). */
+	static bool DoesRuskRecognisePlayer(const FSpectreStoryState& State);
+
+	// --- Companions (GDD 6) ---
+
+	static FSpectreRuleResult CanRecruit(const FSpectreStoryState& State, FName CharacterId, const FSpectreCastData& Cast);
+	static FSpectreRuleResult Recruit(FSpectreStoryState& State, FName CharacterId, const FSpectreCastData& Cast);
+	static FSpectreRuleResult SetActiveParty(FSpectreStoryState& State, const TArray<FName>& Party);
+
+	/** Death is permanent. Killing someone who is already dead is refused, so their first cause of death stands. */
+	static FSpectreRuleResult Kill(FSpectreStoryState& State, FName CharacterId, FName Cause);
+	static FSpectreRuleResult Spare(FSpectreStoryState& State, FName CharacterId, FName Cause);
+
+	/** Tovan and Nira both aboard the Harrower: one dies and the other's rival path closes (GDD 6.2). */
+	static bool IsHarrowerConflictForced(const FSpectreStoryState& State);
+	static FSpectreRuleResult ResolveHarrowerConflict(FSpectreStoryState& State, bool bSideWithTovan);
+
+	// --- Investigation (GDD 8.2, 9.2) ---
+
+	static FSpectreRuleResult HandInEvidence(FSpectreStoryState& State, ESpectreEvidenceRecipient Recipient);
+	static FSpectreRuleResult CanConvinceKadr(const FSpectreStoryState& State);
+
+	// --- Commitment (GDD 5.5, 8.3) ---
+
+	/** The bounty board is open only to a solo escapee with no organisation and no companion history. */
+	static FSpectreRuleResult CanTakeBountyContracts(const FSpectreStoryState& State);
+	static FSpectreRuleResult CanCommit(const FSpectreStoryState& State, ESpectrePath Path);
+	static FSpectreRuleResult Commit(FSpectreStoryState& State, ESpectrePath Path);
+
+	// --- Jedi / Senator split (GDD 10.1) ---
+
+	/**
+	 * Joining Elira Thorne's plan. Must happen before the Korriban campaign, because it decides whether Rhyne survives it.
+	 * Once active, the Temple siege is the only way this playthrough ends, so nobody is left without an ending.
+	 */
+	static FSpectreRuleResult ActivateSenateAlliance(FSpectreStoryState& State);
+	static FSpectreRuleResult ResolveKorribanCampaign(FSpectreStoryState& State);
+	static FSpectreRuleResult ResolveTempleSiege(FSpectreStoryState& State);
+
+	// --- Finale (GDD 11.4, 12) ---
+
+	/** Senya may stand in when the player has no companion. Never offered to a Bounty Hunter. */
+	static bool CanSpareVeyr(const FSpectreStoryState& State);
+	/** Resolves Veyr's death. Sparing him only changes who does it: OutExecutioner names the companion. */
+	static FSpectreRuleResult ResolveVeyr(FSpectreStoryState& State, bool bSpare, const FSpectreCastData& Cast, FName& OutExecutioner);
+
+	static ESpectreEnding DetermineEnding(const FSpectreStoryState& State);
+	/** The Lone Spectre cinematic replaces the standard Bounty Hunter one (GDD 12.1). */
+	static bool IsLoneSpectreVariant(const FSpectreStoryState& State);
+
+	// --- Economy (GDD 7.8) ---
+
+	static FSpectreRuleResult SpendCredits(FSpectreStoryState& State, int32 Amount);
+	static FSpectreRuleResult SpendNewOrderFund(FSpectreStoryState& State, int32 Amount);
+
+	// --- Integrity ---
+
+	/** Checks a loaded state for contradictions and repairs those that have one safe answer. Returns what it found. */
+	static TArray<FString> ValidateAndRepair(FSpectreStoryState& State);
+
+private:
+	static void ExpelFromJedi(FSpectreStoryState& State);
+	static void SetFlag(FSpectreStoryState& State, const FGameplayTag& Flag) { State.Flags.AddTag(Flag); }
+};

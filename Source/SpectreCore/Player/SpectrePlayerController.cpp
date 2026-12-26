@@ -1,0 +1,329 @@
+// Star Wars: The Spectre - input contexts and the flow between playing, talking and menus.
+
+#include "Player/SpectrePlayerController.h"
+#include "Dialogue/SpectreDialogueSubsystem.h"
+#include "Engine/GameInstance.h"
+#include "Engine/LocalPlayer.h"
+#include "Engine/World.h"
+#include "EnhancedInputComponent.h"
+#include "EnhancedInputSubsystems.h"
+#include "Interaction/SpectreInteractionComponent.h"
+#include "Kismet/GameplayStatics.h"
+#include "Player/SpectreCharacter.h"
+#include "Player/SpectreGameMode.h"
+#include "Player/SpectreInputConfig.h"
+#include "SaveGame/SpectreSaveSubsystem.h"
+#include "SpectreCore.h"
+#include "Story/SpectreStorySubsystem.h"
+#include "UI/SpectreHUD.h"
+
+#define LOCTEXT_NAMESPACE "SpectreController"
+
+ASpectrePlayerController::ASpectrePlayerController()
+{
+	InputConfigAsset = TSoftObjectPtr<USpectreInputConfig>(FSoftObjectPath(TEXT("/Game/Input/DA_SpectreInput.DA_SpectreInput")));
+}
+
+void ASpectrePlayerController::BeginPlay()
+{
+	Super::BeginPlay();
+
+	GetDialogue()->OnDialogueChanged.AddUObject(this, &ThisClass::HandleDialogueChanged);
+	GetDialogue()->OnDialogueEnded.AddUObject(this, &ThisClass::HandleDialogueEnded);
+
+	const bool bPlaythroughBegun = !GetGameInstance()->GetSubsystem<USpectreStorySubsystem>()->GetState().PlayerName.IsEmpty();
+	if (bPlaythroughBegun)
+	{
+		SetControlMode(ESpectreControlMode::Exploration);
+	}
+	else
+	{
+		SetControlMode(ESpectreControlMode::Menu);
+		if (ASpectreHUD* HUD = GetSpectreHUD())
+		{
+			HUD->ShowTitleScreen();
+		}
+	}
+}
+
+void ASpectrePlayerController::EndPlay(const EEndPlayReason::Type Reason)
+{
+	if (USpectreDialogueSubsystem* Dialogue = GetDialogue())
+	{
+		Dialogue->OnDialogueChanged.RemoveAll(this);
+		Dialogue->OnDialogueEnded.RemoveAll(this);
+		Dialogue->Abort();
+	}
+	Super::EndPlay(Reason);
+}
+
+void ASpectrePlayerController::SetupInputComponent()
+{
+	Super::SetupInputComponent();
+
+	InputConfig = InputConfigAsset.LoadSynchronous();
+	UEnhancedInputComponent* Input = Cast<UEnhancedInputComponent>(InputComponent);
+	if (!InputConfig || !Input)
+	{
+		UE_LOG(LogSpectre, Error, TEXT("No input: %s is missing, or the project does not use Enhanced Input."), *InputConfigAsset.ToString());
+		return;
+	}
+	Input->BindAction(InputConfig->Interact, ETriggerEvent::Started, this, &ThisClass::HandleInteract);
+	Input->BindAction(InputConfig->OpenMenu, ETriggerEvent::Started, this, &ThisClass::HandleOpenMenu);
+	Input->BindAction(InputConfig->OpenJournal, ETriggerEvent::Started, this, &ThisClass::HandleOpenJournal);
+	Input->BindAction(InputConfig->DialogueAdvance, ETriggerEvent::Started, this, &ThisClass::HandleDialogueAdvance);
+	Input->BindAction(InputConfig->DialogueNavigate, ETriggerEvent::Started, this, &ThisClass::HandleDialogueNavigate);
+	Input->BindAction(InputConfig->DialogueSelect, ETriggerEvent::Started, this, &ThisClass::HandleDialogueSelect);
+	BindPawnInput();
+}
+
+void ASpectrePlayerController::OnPossess(APawn* InPawn)
+{
+	Super::OnPossess(InPawn);
+	BindPawnInput();
+}
+
+void ASpectrePlayerController::BindPawnInput()
+{
+	// Possession and input setup can happen in either order.
+	ASpectreCharacter* PlayerCharacter = Cast<ASpectreCharacter>(GetPawn());
+	UEnhancedInputComponent* Input = Cast<UEnhancedInputComponent>(InputComponent);
+	if (PlayerCharacter && Input && InputConfig && BoundPawn != PlayerCharacter)
+	{
+		PlayerCharacter->BindMovementInput(*Input, *InputConfig);
+		BoundPawn = PlayerCharacter;
+	}
+}
+
+void ASpectrePlayerController::SetControlMode(ESpectreControlMode NewMode)
+{
+	Mode = NewMode;
+
+	UEnhancedInputLocalPlayerSubsystem* Input = GetLocalPlayer() ? GetLocalPlayer()->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>() : nullptr;
+	if (Input && InputConfig)
+	{
+		Input->RemoveMappingContext(InputConfig->ExplorationContext);
+		Input->RemoveMappingContext(InputConfig->DialogueContext);
+		if (Mode == ESpectreControlMode::Exploration)
+		{
+			Input->AddMappingContext(InputConfig->ExplorationContext, 0);
+		}
+		else if (Mode == ESpectreControlMode::Dialogue)
+		{
+			Input->AddMappingContext(InputConfig->DialogueContext, 0);
+		}
+	}
+
+	if (ASpectreCharacter* PlayerCharacter = Cast<ASpectreCharacter>(GetPawn()); PlayerCharacter && Mode != ESpectreControlMode::Exploration)
+	{
+		PlayerCharacter->SetSprinting(false);
+		PlayerCharacter->StopJumping();
+	}
+
+	SetShowMouseCursor(Mode != ESpectreControlMode::Exploration);
+	switch (Mode)
+	{
+	case ESpectreControlMode::Exploration:
+		SetInputMode(FInputModeGameOnly());
+		break;
+	case ESpectreControlMode::Dialogue:
+		SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false));
+		break;
+	case ESpectreControlMode::Menu:
+		// The HUD focuses the menu itself once it is on screen.
+		SetInputMode(FInputModeUIOnly());
+		break;
+	}
+	SetPause(Mode == ESpectreControlMode::Menu);
+}
+
+// --- Dialogue ---
+
+TArray<FText> ASpectrePlayerController::GetDialogueOptions() const
+{
+	if (!ChoiceToConfirm.IsNone())
+	{
+		return { LOCTEXT("ConfirmYes", "Yes. I'm certain."), LOCTEXT("ConfirmNo", "Let me think again.") };
+	}
+	TArray<FText> Options;
+	for (const FSpectreDialogueChoice* Choice : GetDialogue()->GetAvailableChoices())
+	{
+		Options.Add(Choice->Text);
+	}
+	if (Options.IsEmpty())
+	{
+		Options.Add(LOCTEXT("Continue", "Continue"));
+	}
+	return Options;
+}
+
+FText ASpectrePlayerController::GetConfirmationText() const
+{
+	for (const FSpectreDialogueChoice* Choice : GetDialogue()->GetAvailableChoices())
+	{
+		if (Choice->ChoiceId == ChoiceToConfirm)
+		{
+			return Choice->ConfirmText;
+		}
+	}
+	return FText::GetEmpty();
+}
+
+void ASpectrePlayerController::SelectDialogueOption(int32 Index)
+{
+	USpectreDialogueSubsystem* Dialogue = GetDialogue();
+	if (Mode != ESpectreControlMode::Dialogue || !Dialogue->IsActive())
+	{
+		return;
+	}
+
+	if (!ChoiceToConfirm.IsNone())
+	{
+		if (Index == 0)
+		{
+			Dialogue->Choose(ChoiceToConfirm, true);
+		}
+		else if (Index == 1)
+		{
+			HandleDialogueChanged();
+		}
+		return;
+	}
+
+	const TArray<const FSpectreDialogueChoice*> Choices = Dialogue->GetAvailableChoices();
+	if (Choices.IsEmpty())
+	{
+		Dialogue->Advance();
+	}
+	else if (Choices.IsValidIndex(Index))
+	{
+		const FName ChoiceId = Choices[Index]->ChoiceId;
+		if (Dialogue->Choose(ChoiceId) == ESpectreChoiceResult::NeedsConfirmation)
+		{
+			ChoiceToConfirm = ChoiceId;
+			HighlightedOption = INDEX_NONE;
+			if (ASpectreHUD* HUD = GetSpectreHUD())
+			{
+				HUD->RefreshDialogue();
+			}
+		}
+	}
+}
+
+void ASpectrePlayerController::HandleDialogueChanged()
+{
+	ChoiceToConfirm = NAME_None;
+	HighlightedOption = INDEX_NONE;
+	if (Mode != ESpectreControlMode::Dialogue)
+	{
+		SetControlMode(ESpectreControlMode::Dialogue);
+	}
+	if (ASpectreHUD* HUD = GetSpectreHUD())
+	{
+		HUD->RefreshDialogue();
+	}
+}
+
+void ASpectrePlayerController::HandleDialogueEnded(FName DialogueId)
+{
+	ChoiceToConfirm = NAME_None;
+	if (ASpectreHUD* HUD = GetSpectreHUD())
+	{
+		HUD->RefreshDialogue();
+	}
+	if (Mode == ESpectreControlMode::Dialogue)
+	{
+		SetControlMode(ESpectreControlMode::Exploration);
+	}
+}
+
+void ASpectrePlayerController::HandleDialogueAdvance()
+{
+	// With several options on screen, confirm only one the player has highlighted: mashing through lines must not choose.
+	if (HighlightedOption != INDEX_NONE)
+	{
+		SelectDialogueOption(HighlightedOption);
+	}
+	else if (GetDialogueOptions().Num() == 1)
+	{
+		SelectDialogueOption(0);
+	}
+}
+
+void ASpectrePlayerController::HandleDialogueNavigate(const FInputActionValue& Value)
+{
+	const int32 Count = GetDialogueOptions().Num();
+	const int32 Step = Value.Get<float>() > 0.f ? 1 : -1;
+	HighlightedOption = HighlightedOption == INDEX_NONE ? (Step > 0 ? 0 : Count - 1) : (HighlightedOption + Step + Count) % Count;
+	if (ASpectreHUD* HUD = GetSpectreHUD())
+	{
+		HUD->RefreshDialogue();
+	}
+}
+
+void ASpectrePlayerController::HandleDialogueSelect(const FInputActionValue& Value)
+{
+	SelectDialogueOption(FMath::RoundToInt32(Value.Get<float>()) - 1);
+}
+
+// --- Exploration and menus ---
+
+void ASpectrePlayerController::HandleInteract()
+{
+	const ASpectreCharacter* PlayerCharacter = Cast<ASpectreCharacter>(GetPawn());
+	if (PlayerCharacter && Mode == ESpectreControlMode::Exploration)
+	{
+		PlayerCharacter->GetInteraction()->TryInteract();
+	}
+}
+
+void ASpectrePlayerController::HandleOpenMenu()
+{
+	OpenMenu(false);
+}
+
+void ASpectrePlayerController::HandleOpenJournal()
+{
+	OpenMenu(true);
+}
+
+void ASpectrePlayerController::OpenMenu(bool bOnJournal)
+{
+	if (Mode == ESpectreControlMode::Exploration)
+	{
+		SetControlMode(ESpectreControlMode::Menu);
+		if (ASpectreHUD* HUD = GetSpectreHUD())
+		{
+			HUD->ShowMenu(bOnJournal);
+		}
+	}
+}
+
+void ASpectrePlayerController::CloseMenu()
+{
+	if (ASpectreHUD* HUD = GetSpectreHUD())
+	{
+		HUD->HideMenus();
+	}
+	SetControlMode(ESpectreControlMode::Exploration);
+}
+
+void ASpectrePlayerController::StartNewGame(const FString& PlayerName)
+{
+	const ASpectreGameMode* GameMode = GetWorld()->GetAuthGameMode<ASpectreGameMode>();
+	const FName OpeningQuest = GameMode ? GameMode->OpeningQuest : GetDefault<ASpectreGameMode>()->OpeningQuest;
+	GetGameInstance()->GetSubsystem<USpectreSaveSubsystem>()->StartNewGame(PlayerName, OpeningQuest);
+	CloseMenu();
+}
+
+USpectreDialogueSubsystem* ASpectrePlayerController::GetDialogue() const
+{
+	return GetGameInstance() ? GetGameInstance()->GetSubsystem<USpectreDialogueSubsystem>() : nullptr;
+}
+
+ASpectreHUD* ASpectrePlayerController::GetSpectreHUD() const
+{
+	return Cast<ASpectreHUD>(GetHUD());
+}
+
+#undef LOCTEXT_NAMESPACE
