@@ -2,6 +2,7 @@
 
 #include "World/SpectreStageActors.h"
 #include "Components/PointLightComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Components/SpotLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/GameInstance.h"
@@ -53,9 +54,87 @@ namespace
 // --- ASpectreExtra ---
 
 ASpectreExtra::ASpectreExtra(const FObjectInitializer& ObjectInitializer)
+	: Super(ObjectInitializer.SetDefaultSubobjectClass<USpectreStageMovement>(CharacterMovementComponentName))
+{
+	PrimaryActorTick.bCanEverTick = true;
+	AutoPossessAI = EAutoPossessAI::Disabled;
+}
+
+void ASpectreExtra::BeginPlay()
+{
+	Super::BeginPlay();
+	LastLocation = GetActorLocation();
+}
+
+void ASpectreExtra::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+
+	const FVector Moved = (GetActorLocation() - LastLocation) / FMath::Max(DeltaSeconds, UE_KINDA_SMALL_NUMBER);
+	LastLocation = GetActorLocation();
+	// A cut puts figures somewhere else at once; that is not running.
+	const FVector Motion = Moved.Size() < 4000.0 ? Moved : FVector::ZeroVector;
+	const bool bUpright = GetActorUpVector().Z > 0.8;
+	CastChecked<USpectreStageMovement>(GetCharacterMovement())->ShowMotion(Motion, !bUpright);
+	// Whoever has fallen and stopped lies still.
+	GetMesh()->bPauseAnims = !bUpright && Motion.IsNearlyZero(1.0);
+}
+
+void USpectreStageMovement::ShowMotion(const FVector& InVelocity, bool bFalling)
+{
+	Velocity = InVelocity;
+	Acceleration = InVelocity;
+	MovementMode = bFalling ? MOVE_Falling : MOVE_Walking;
+}
+
+// --- ASpectreStandInFoe ---
+
+ASpectreStandInFoe::ASpectreStandInFoe(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
 {
-	AutoPossessAI = EAutoPossessAI::Disabled;
+	PrimaryActorTick.bCanEverTick = true;
+}
+
+bool ASpectreStandInFoe::CanInteract() const
+{
+	return !bDown && PresentWhen->ArePassing();
+}
+
+FText ASpectreStandInFoe::GetInteractionPrompt() const
+{
+	return LOCTEXT("StrikeDown", "Strike down");
+}
+
+void ASpectreStandInFoe::Interact(APawn& User)
+{
+	if (bDown)
+	{
+		return;
+	}
+	bDown = true;
+	SetActorEnableCollision(false);
+	GetGameInstance()->GetSubsystem<USpectreQuestSubsystem>()->DispatchEvent(EncounterEvent);
+}
+
+void ASpectreStandInFoe::SetPresent(bool bPresent)
+{
+	if (!bDown)
+	{
+		Super::SetPresent(bPresent);
+	}
+}
+
+void ASpectreStandInFoe::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (bDown && Fallen < 1.f)
+	{
+		const float Before = Fallen;
+		Fallen = FMath::Min(Fallen + DeltaSeconds * 2.5f, 1.f);
+		const float Step = FMath::Square(Fallen) - FMath::Square(Before);
+		AddActorLocalRotation(FRotator(88.f * Step, 0.f, 0.f));
+		AddActorWorldOffset(FVector(0.f, 0.f, -70.f * Step));
+	}
 }
 
 // --- ASpectreLamp ---
@@ -146,7 +225,10 @@ ASpectreWatcher::ASpectreWatcher()
 	Body = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Body"));
 	Body->SetupAttachment(RootComponent);
 	Body->SetStaticMesh(Cylinder.Object);
-	Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	// Can be found by the interaction search, but blocks nothing.
+	Body->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	Body->SetCollisionObjectType(ECC_WorldDynamic);
+	Body->SetCollisionResponseToAllChannels(ECR_Ignore);
 
 	Beam = CreateDefaultSubobject<USpotLightComponent>(TEXT("Beam"));
 	Beam->SetupAttachment(RootComponent);
@@ -186,6 +268,7 @@ void ASpectreWatcher::BeginPlay()
 
 void ASpectreWatcher::HandleActive(bool bActive)
 {
+	bActive &= !bDown;
 	Alarm = 0.f;
 	SetActorTickEnabled(bActive);
 	Beam->SetVisibility(bActive);
@@ -193,62 +276,105 @@ void ASpectreWatcher::HandleActive(bool bActive)
 	Body->SetVisibility(bActive || bCamera);
 }
 
-void ASpectreWatcher::Move()
+bool ASpectreWatcher::IsActive() const
+{
+	return !bDown && ActiveWhen->ArePassing();
+}
+
+bool ASpectreWatcher::CanInteract() const
+{
+	const ASpectrePlayerController* Player = GetPlayer(*this);
+	return !bCamera && IsActive() && Player && Player->GetPawn() && !CanSee(*Player->GetPawn())
+		&& FVector::Dist2D(Player->GetPawn()->GetActorLocation(), GetActorLocation()) < 200.0;
+}
+
+FText ASpectreWatcher::GetInteractionPrompt() const
+{
+	return LOCTEXT("Takedown", "Take down the guard");
+}
+
+void ASpectreWatcher::Interact(APawn& User)
+{
+	if (!CanInteract())
+	{
+		return;
+	}
+	bDown = true;
+	Alarm = 0.f;
+	SetActorTickEnabled(false);
+	Beam->SetVisibility(false);
+	SetActorRotation(FRotator(-88.f, GetActorRotation().Yaw, 0.f));
+	SetActorLocation(GetActorLocation() + FVector(0.f, 0.f, 25.f));
+}
+
+FTransform ASpectreWatcher::GetPoseAt(float Time) const
 {
 	const float Length = PatrolOffset.Size2D();
 	if (Length < 1.f)
 	{
-		const float Sweep = SweepDegrees * FMath::Sin(UE_TWO_PI * Clock / FMath::Max(SweepSeconds, 0.1f));
-		SetActorRotation(FRotator(0.f, HomeYaw + Sweep, 0.f));
-		return;
+		const float Sweep = SweepDegrees * FMath::Sin(UE_TWO_PI * Time / FMath::Max(SweepSeconds, 0.1f));
+		return FTransform(FRotator(0.f, HomeYaw + Sweep, 0.f), Home);
 	}
 
 	// Out, turn, back, turn.
 	const float Walk = Length / FMath::Max(WalkSpeed, 1.f);
-	const float Time = FMath::Fmod(Clock, 2.f * (Walk + PauseSeconds));
+	const float Phase = FMath::Fmod(Time, 2.f * (Walk + PauseSeconds));
 	const float Out = PatrolOffset.Rotation().Yaw;
 	float Along = 0.f;
 	float Yaw = Out;
-	if (Time < Walk)
+	if (Phase < Walk)
 	{
-		Along = Time / Walk;
+		Along = Phase / Walk;
 	}
-	else if (Time < Walk + PauseSeconds)
+	else if (Phase < Walk + PauseSeconds)
 	{
 		Along = 1.f;
-		Yaw = Out + 180.f * FMath::SmoothStep(0.f, 1.f, (Time - Walk) / PauseSeconds);
+		Yaw = Out + 180.f * FMath::SmoothStep(0.f, 1.f, (Phase - Walk) / PauseSeconds);
 	}
-	else if (Time < 2.f * Walk + PauseSeconds)
+	else if (Phase < 2.f * Walk + PauseSeconds)
 	{
-		Along = 1.f - (Time - Walk - PauseSeconds) / Walk;
+		Along = 1.f - (Phase - Walk - PauseSeconds) / Walk;
 		Yaw = Out + 180.f;
 	}
 	else
 	{
-		Yaw = Out + 180.f + 180.f * FMath::SmoothStep(0.f, 1.f, (Time - 2.f * Walk - PauseSeconds) / PauseSeconds);
+		Yaw = Out + 180.f + 180.f * FMath::SmoothStep(0.f, 1.f, (Phase - 2.f * Walk - PauseSeconds) / PauseSeconds);
 	}
-	SetActorLocationAndRotation(Home + PatrolOffset * Along, FRotator(0.f, Yaw, 0.f));
+	return FTransform(FRotator(0.f, Yaw, 0.f), Home + PatrolOffset * Along);
 }
 
 bool ASpectreWatcher::CanSee(const APawn& Target) const
 {
 	const ACharacter* Character = Cast<ACharacter>(&Target);
-	const bool bLow = Character && Character->IsCrouched();
-	const FVector Eye = Beam->GetComponentLocation();
-	const FVector Offset = Target.GetActorLocation() - Eye;
-	const float Distance = Offset.Size2D();
+	return WouldSee(Target.GetActorLocation(), Target.BaseEyeHeight, Character && Character->IsCrouched(), 0.f);
+}
 
-	// Someone who brushes past a guard is noticed whichever way the guard is facing.
-	const bool bTouching = !bCamera && Distance < 110.f;
-	const float Angle = FMath::Abs(FMath::FindDeltaAngleDegrees(GetActorRotation().Yaw, Offset.Rotation().Yaw));
+bool ASpectreWatcher::WouldSee(const FVector& Where, float EyeHeight, bool bLow, float SecondsAhead) const
+{
+	const FTransform Pose = GetPoseAt(Clock + SecondsAhead);
+	const FVector Eye = Pose.TransformPosition(Beam->GetRelativeLocation());
+	const FVector Offset = Where - Eye;
+	const float Distance = Offset.Size2D();
+	const float Angle = FMath::Abs(FMath::FindDeltaAngleDegrees(Pose.Rotator().Yaw, Offset.Rotation().Yaw));
+
+	// A camera cannot look straight down: the way past one is underneath it.
+	if (bCamera && Distance < 140.f)
+	{
+		return false;
+	}
+	// Someone who brushes past a guard is noticed, except from behind.
+	const bool bTouching = !bCamera && Angle <= 100.f && Distance < 110.f;
 	if (!bTouching && (Distance > (bLow ? Range * 0.6f : Range) || Angle > HalfAngle))
 	{
 		return false;
 	}
 
 	FCollisionQueryParams Sight(NAME_None, false, this);
-	Sight.AddIgnoredActor(&Target);
-	return !GetWorld()->LineTraceTestByChannel(Eye, Target.GetPawnViewLocation(), ECC_Visibility, Sight);
+	if (const ASpectrePlayerController* Player = GetPlayer(*this))
+	{
+		Sight.AddIgnoredActor(Player->GetPawn());
+	}
+	return !GetWorld()->LineTraceTestByChannel(Eye, Where + FVector(0.f, 0.f, EyeHeight), ECC_Visibility, Sight);
 }
 
 void ASpectreWatcher::Tick(float DeltaSeconds)
@@ -256,7 +382,8 @@ void ASpectreWatcher::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 
 	Clock += DeltaSeconds;
-	Move();
+	const FTransform Pose = GetPoseAt(Clock);
+	SetActorLocationAndRotation(Pose.GetLocation(), Pose.GetRotation());
 
 	const ASpectrePlayerController* Player = GetPlayer(*this);
 	const bool bSees = IsPlaying(*this) && CanSee(*Player->GetPawn());

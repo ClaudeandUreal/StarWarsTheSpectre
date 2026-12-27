@@ -27,7 +27,7 @@ namespace SpectreContentPipeline
 }
 
 /**
- * UnrealEditor-Cmd <project> -run=SpectreContent [-Narrative] [-Input] [-Greybox] [-Rebuild]
+ * UnrealEditor-Cmd <project> -run=SpectreContent [-Narrative] [-Input] [-Greybox] [-Rebuild] [-Only=<levels>]
  * Without a step name, all of them run.
  */
 UCLASS()

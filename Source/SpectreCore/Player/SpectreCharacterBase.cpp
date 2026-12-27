@@ -72,6 +72,17 @@ void ASpectreCharacterBase::ApplyBody()
 		{
 			GetMesh()->SetAnimInstanceClass(BodyAnimation.LoadSynchronous());
 		}
+		if (HasActorBegunPlay() || IsActorBeginningPlay())
+		{
+			// Tells the cast apart until they have bodies of their own.
+			for (int32 Slot = 0; Slot < GetMesh()->GetNumMaterials(); ++Slot)
+			{
+				if (UMaterialInstanceDynamic* Paint = GetMesh()->CreateDynamicMaterialInstance(Slot))
+				{
+					Paint->SetVectorParameterValue(TEXT("Paint Tint"), PlaceholderColour);
+				}
+			}
+		}
 	}
 
 	for (UStaticMeshComponent* Shape : { PlaceholderTorso.Get(), PlaceholderHead.Get() })

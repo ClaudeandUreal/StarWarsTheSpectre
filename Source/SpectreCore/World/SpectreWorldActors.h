@@ -48,9 +48,10 @@ public:
 protected:
 	virtual void PostInitializeComponents() override;
 
+	virtual void SetPresent(bool bPresent);
+
 private:
 	FName FindDialogue() const;
-	void SetPresent(bool bPresent);
 };
 
 /** A console, datapad, crate or display the player can use while its conditions pass. */

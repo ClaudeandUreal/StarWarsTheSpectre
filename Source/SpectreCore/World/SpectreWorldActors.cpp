@@ -95,7 +95,7 @@ ASpectreQuestTrigger::ASpectreQuestTrigger()
 
 	Box = CreateDefaultSubobject<UBoxComponent>(TEXT("Box"));
 	Box->SetBoxExtent(FVector(100.f));
-	Box->SetCollisionProfileName(TEXT("OverlapOnlyPawn"));
+	Box->SetCollisionProfileName(TEXT("Trigger"));
 	Box->OnComponentBeginOverlap.AddDynamic(this, &ThisClass::HandleOverlap);
 	SetRootComponent(Box);
 }

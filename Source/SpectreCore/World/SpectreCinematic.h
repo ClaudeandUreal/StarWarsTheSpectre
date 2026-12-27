@@ -46,10 +46,6 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
 	TObjectPtr<ULevelSequence> Sequence;
 
-	/** Binding tag in the sequence to the actor in this level that plays the part. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
-	TMap<FName, TObjectPtr<AActor>> Bindings;
-
 	/** Actors that exist only for the cinematic: hidden before and after it. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
 	TArray<TObjectPtr<AActor>> StageActors;
@@ -65,11 +61,16 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
 	float TitleTime = -1.f;
 
+	/** The player cannot skip before this moment. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
+	float SkippableFrom = 0.f;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
 	FName FinishedEvent;
 
 	bool IsPlaying() const { return bPlaying; }
 	float GetTime() const;
+	bool CanSkip() const { return bPlaying && GetTime() >= SkippableFrom; }
 	void Skip();
 
 	virtual void Tick(float DeltaSeconds) override;

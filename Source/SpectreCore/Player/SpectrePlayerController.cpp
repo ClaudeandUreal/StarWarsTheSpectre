@@ -345,8 +345,12 @@ void ASpectrePlayerController::EndCinematic()
 
 void ASpectrePlayerController::HandleSkip()
 {
+	if (!Watching.IsValid() || !Watching->CanSkip())
+	{
+		return;
+	}
 	const double Now = GetWorld()->GetRealTimeSeconds();
-	if (Now < SkipBefore && Watching.IsValid())
+	if (Now < SkipBefore)
 	{
 		Watching->Skip();
 		return;

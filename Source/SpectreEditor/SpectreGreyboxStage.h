@@ -1,0 +1,337 @@
+// Star Wars: The Spectre - greybox tools for staged missions: ships in space, encounters, stealth and Sequencer cinematics.
+
+#pragma once
+
+#include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
+#include "Channels/MovieSceneBoolChannel.h"
+#include "Channels/MovieSceneChannelProxy.h"
+#include "Channels/MovieSceneDoubleChannel.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "LevelSequence.h"
+#include "MovieScene.h"
+#include "Sections/MovieScene3DTransformSection.h"
+#include "Sections/MovieSceneBoolSection.h"
+#include "Sections/MovieSceneCameraCutSection.h"
+#include "SpectreGreyboxMap.h"
+#include "Tracks/MovieScene3DTransformTrack.h"
+#include "Tracks/MovieSceneCameraCutTrack.h"
+#include "Tracks/MovieSceneVisibilityTrack.h"
+#include "World/SpectreCinematic.h"
+#include "World/SpectreStageActors.h"
+
+namespace SpectreGreybox
+{
+	inline FSpectreCondition AtStage(FName QuestId, FName StageId, bool bNot = false) { return Condition(ESpectreConditionType::QuestAtStage, QuestId, StageId, bNot); }
+	inline FSpectreCondition StageDone(FName QuestId, FName StageId, bool bNot = false) { return Condition(ESpectreConditionType::QuestStageCompleted, QuestId, StageId, bNot); }
+	inline FSpectreCondition Flagged(const TCHAR* Name, bool bNot = false) { return FlagCondition(FGameplayTag::RequestGameplayTag(FName(FString(TEXT("Story.")) + Name)), bNot); }
+
+	struct FPart
+	{
+		FVector Min;
+		FVector Max;
+		UMaterialInterface* Material = nullptr;
+		bool bRound = false;
+	};
+
+	/** Where the mannequin's right hand hangs, measured from the middle of the body. */
+	inline const FVector RightHand(-1.f, 23.f, -6.f);
+
+	class FStageMap : public FGreyboxMap
+	{
+	public:
+		using FGreyboxMap::FGreyboxMap;
+
+		UWorld& GetWorld() const { return *World; }
+
+		void Start(const FVector2D& Location, float Yaw)
+		{
+			Spawn<APlayerStart>(TEXT("PlayerStart"), FVector(Location, 100.f), FRotator(0.f, Yaw, 0.f));
+		}
+
+		/** Black sky, stars and one distant sun. */
+		void Space(const FRotator& SunAngle, float SunLux, float DarkestExposure = -0.5f)
+		{
+			UDirectionalLightComponent* Sun = CastChecked<UDirectionalLightComponent>(Spawn<ADirectionalLight>(TEXT("DistantSun"), FVector::ZeroVector, SunAngle)->GetLightComponent());
+			Sun->SetMobility(EComponentMobility::Movable);
+			Sun->SetIntensity(SunLux);
+
+			AActor* Stars = Empty(TEXT("Stars"), FVector::ZeroVector);
+			UInstancedStaticMeshComponent* Field = NewObject<UInstancedStaticMeshComponent>(Stars, TEXT("Field"));
+			Field->SetStaticMesh(Cube);
+			Field->SetMaterial(0, Palette.GlowWhite);
+			Field->SetCastShadow(false);
+			Field->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			Attach(*Stars, *Field);
+			FRandomStream Random(7);
+			for (int32 Index = 0; Index < 900; ++Index)
+			{
+				const FVector Direction = Random.GetUnitVector();
+				Field->AddInstance(FTransform(Direction.Rotation(), Direction * 400000.0, FVector(Random.FRandRange(2.f, 7.f))));
+			}
+
+			APostProcessVolume* Post = Spawn<APostProcessVolume>(TEXT("PostProcess"), FVector::ZeroVector);
+			Post->bUnbound = true;
+			Post->Settings.bOverride_AutoExposureMinBrightness = true;
+			Post->Settings.AutoExposureMinBrightness = DarkestExposure;
+			Post->Settings.bOverride_AutoExposureMaxBrightness = true;
+			Post->Settings.AutoExposureMaxBrightness = 1.f;
+			Post->Settings.bOverride_AutoExposureBias = true;
+			Post->Settings.AutoExposureBias = 0.6f;
+			Post->Settings.bOverride_BloomIntensity = true;
+			Post->Settings.BloomIntensity = 0.6f;
+		}
+
+		/** Floor and ceiling of a room. A low corridor that runs into the wall of a higher room needs an inset, or its ceiling flickers through that wall. */
+		void Deck(const FString& Label, const FVector2D& Min, const FVector2D& Max, float Height, const FVector2D& Inset = FVector2D::ZeroVector)
+		{
+			Box(Label + TEXT("_Floor"), FVector(Min, -Thick), FVector(Max, 0.f), Palette.DarkStone);
+			Box(Label + TEXT("_Ceiling"), FVector(Min, Height), FVector(Max - Inset, Height + Thick), Palette.DarkStone);
+		}
+
+		/** A wall facing along X with a barred opening at eye height. */
+		void GrilleX(const FString& Label, float X, float Y0, float Y1, float Height, float CentreY)
+		{
+			constexpr float Half = 90.f;
+			Box(Label + TEXT("_Left"), FVector(X, Y0, 0.f), FVector(X + Thick, CentreY - Half, Height), Palette.Stone);
+			Box(Label + TEXT("_Right"), FVector(X, CentreY + Half, 0.f), FVector(X + Thick, Y1, Height), Palette.Stone);
+			Box(Label + TEXT("_Sill"), FVector(X, CentreY - Half, 0.f), FVector(X + Thick, CentreY + Half, 105.f), Palette.Stone);
+			Box(Label + TEXT("_Head"), FVector(X, CentreY - Half, 200.f), FVector(X + Thick, CentreY + Half, Height), Palette.Stone);
+			for (int32 Bar = 0; Bar < 5; ++Bar)
+			{
+				Column(FString::Printf(TEXT("%s_Bar%d"), *Label, Bar), FVector2D(X + Thick / 2.f, CentreY - 72.f + 36.f * Bar), 6.f, 105.f, 200.f, Palette.Metal);
+			}
+		}
+
+		void LampWhen(const FVector& Location, FLinearColor Colour, float Intensity, float Radius, TArray<FSpectreCondition> LitWhen)
+		{
+			ASpectreLamp* Lamp = Spawn<ASpectreLamp>(TEXT("Lamp"), Location);
+			Lamp->Light->SetIntensityUnits(ELightUnits::Candelas);
+			Lamp->Light->SetIntensity(Intensity);
+			Lamp->Light->SetAttenuationRadius(Radius);
+			Lamp->Light->SetLightColor(Colour);
+			Lamp->LitWhen->Conditions = MoveTemp(LitWhen);
+		}
+
+		ASpectreExtra* Extra(FName CharacterId, const FVector& Feet, float Yaw, FLinearColor Colour)
+		{
+			ASpectreExtra* Actor = Spawn<ASpectreExtra>(TEXT("Extra_") + CharacterId.ToString(), Feet + FVector(0.f, 0.f, NpcHeight), FRotator(0.f, Yaw, 0.f));
+			Actor->CharacterId = CharacterId;
+			Actor->PlaceholderColour = Colour;
+			if (CharacterId == TEXT("AXIOM-0") || CharacterId == TEXT("PirateDroid")) { Broaden(*Actor); }
+			Actor->SetFolderPath(TEXT("Characters"));
+			Actor->RerunConstructionScripts();
+			return Actor;
+		}
+
+		void Foe(FName CharacterId, const FVector2D& Location, float Yaw, FLinearColor Colour, FName EncounterEvent, TArray<FSpectreCondition> PresentWhen)
+		{
+			ASpectreStandInFoe* Actor = Spawn<ASpectreStandInFoe>(TEXT("Foe_") + CharacterId.ToString(), FVector(Location, NpcHeight), FRotator(0.f, Yaw, 0.f));
+			Actor->CharacterId = CharacterId;
+			Actor->PlaceholderColour = Colour;
+			Actor->EncounterEvent = EncounterEvent;
+			Broaden(*Actor);
+			Actor->PresentWhen->Conditions = MoveTemp(PresentWhen);
+			Actor->SetFolderPath(TEXT("Encounters"));
+			Actor->RerunConstructionScripts();
+		}
+
+		void Marker(FName EventId, const FVector2D& Location, float Yaw)
+		{
+			Spawn<ASpectreMarker>(TEXT("Marker_") + EventId.ToString(), FVector(Location, 100.f), FRotator(0.f, Yaw, 0.f))->EventId = EventId;
+		}
+
+		/** A guard, or a camera when it is placed off the floor. */
+		ASpectreWatcher* Watcher(const FVector& Location, float Yaw, const FVector2D& Patrol, const FVector2D& ReturnTo, float ReturnYaw, TArray<FSpectreCondition> ActiveWhen)
+		{
+			ASpectreWatcher* Actor = Spawn<ASpectreWatcher>(Location.Z > 1.f ? TEXT("Camera") : TEXT("Guard"), Location, FRotator(0.f, Yaw, 0.f));
+			Actor->bCamera = Location.Z > 1.f;
+			Actor->PatrolOffset = FVector(Patrol, 0.f);
+			Actor->ReturnTo = FVector(ReturnTo, 100.f);
+			Actor->ReturnYaw = ReturnYaw;
+			Actor->ActiveWhen->Conditions = MoveTemp(ActiveWhen);
+			Actor->Body->SetMaterial(0, Palette.Black);
+			Actor->SetFolderPath(TEXT("Encounters"));
+			Actor->RerunConstructionScripts();
+			return Actor;
+		}
+
+		/** Something to use that moves the mission on by itself. */
+		void Switch(const FString& Label, const FVector& Min, const FVector& Max, UMaterialInterface* Material, const FText& Prompt, FName EventId, TArray<FSpectreCondition> UsableWhen)
+		{
+			FSpectreAction Action;
+			Action.Type = ESpectreActionType::QuestEvent;
+			Action.Id = EventId;
+			Prop(Label, Min, Max, Material, Prompt, NAME_None, MoveTemp(UsableWhen))->Actions = { Action };
+		}
+
+		AActor* Empty(const FString& Label, const FVector& Location, const FRotator& Rotation = FRotator::ZeroRotator)
+		{
+			AActor* Actor = Spawn<AActor>(Label, Location);
+			USceneComponent* Root = NewObject<USceneComponent>(Actor, TEXT("Root"));
+			Root->SetMobility(EComponentMobility::Movable);
+			Actor->SetRootComponent(Root);
+			Actor->AddInstanceComponent(Root);
+			Root->RegisterComponent();
+			Actor->SetActorLocationAndRotation(Location, Rotation);
+			return Actor;
+		}
+
+		/** Several shapes that move as one thing. */
+		AActor* Assembly(const FString& Label, const FVector& Location, const FRotator& Rotation, const TArray<FPart>& Parts, bool bSolid = false)
+		{
+			AActor* Actor = Empty(Label, Location, Rotation);
+			for (int32 Index = 0; Index < Parts.Num(); ++Index)
+			{
+				const FPart& Part = Parts[Index];
+				UStaticMeshComponent* Mesh = NewObject<UStaticMeshComponent>(Actor, FName(*FString::Printf(TEXT("Part%d"), Index)));
+				Mesh->SetMobility(EComponentMobility::Movable);
+				Mesh->SetStaticMesh(Part.bRound ? Cylinder : Cube);
+				Mesh->SetMaterial(0, Part.Material);
+				Mesh->SetRelativeLocation((Part.Min + Part.Max) * 0.5);
+				Mesh->SetRelativeScale3D((Part.Max - Part.Min) / 100.0);
+				Mesh->SetCollisionEnabled(bSolid ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
+				Attach(*Actor, *Mesh);
+			}
+			return Actor;
+		}
+
+		/** Puts a lit blade in someone's right hand. */
+		AActor* Blade(AActor& Owner, UMaterialInterface* Colour, float Length = 95.f, float Lean = 58.f)
+		{
+			const FTransform Hand(FRotator(-Lean, 0.f, 0.f), RightHand);
+			const FTransform Placed = Hand * Owner.GetActorTransform();
+			AActor* Weapon = Assembly(TEXT("Blade"), Placed.GetLocation(), Placed.Rotator(), {
+				{ FVector(-2.f, -2.f, -14.f), FVector(2.f, 2.f, 12.f), Palette.Metal, true },
+				{ FVector(-1.8f, -1.8f, 12.f), FVector(1.8f, 1.8f, 12.f + Length), Colour, true } });
+			Weapon->AttachToActor(&Owner, FAttachmentTransformRules::KeepWorldTransform);
+			return Weapon;
+		}
+
+	private:
+		/** The larger of the two mannequins, for droids and guards. */
+		static void Broaden(ASpectreCharacterBase& Character)
+		{
+			Character.SkeletalBody = TSoftObjectPtr<USkeletalMesh>(FSoftObjectPath(TEXT("/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple")));
+		}
+
+		static void Attach(AActor& Actor, USceneComponent& Component)
+		{
+			Component.SetupAttachment(Actor.GetRootComponent());
+			Actor.AddInstanceComponent(&Component);
+			Component.RegisterComponent();
+		}
+	};
+
+	/** Writes a Level Sequence that moves the cameras and actors of one map. Times are in seconds. */
+	class FCinematicBuilder
+	{
+	public:
+		FCinematicBuilder(FStageMap& InMap, const FString& PackageName, float Length)
+			: Map(InMap)
+		{
+			UPackage* Package = CreatePackage(*PackageName);
+			Package->MarkAsFullyLoaded();
+			Sequence = NewObject<ULevelSequence>(Package, *FPackageName::GetShortName(PackageName), RF_Public | RF_Standalone);
+			Sequence->Initialize();
+			Scene = Sequence->GetMovieScene();
+			Scene->SetDisplayRate(FFrameRate(30, 1));
+			Scene->SetPlaybackRange(TRange<FFrameNumber>(0, At(Length)));
+			CameraCuts = CastChecked<UMovieSceneCameraCutTrack>(Scene->AddCameraCutTrack(UMovieSceneCameraCutTrack::StaticClass()));
+		}
+
+		/** A camera of its own for every shot, moving from one place to another while it keeps looking where it should. */
+		void Shot(const FString& Label, float From, float To, float FieldOfView, const FVector& StartAt, const FVector& StartLook, const FVector& EndAt, const FVector& EndLook)
+		{
+			ACameraActor* Camera = Map.Spawn<ACameraActor>(TEXT("Camera_") + Label, StartAt, (StartLook - StartAt).Rotation());
+			Camera->GetCameraComponent()->SetFieldOfView(FieldOfView);
+			Camera->GetCameraComponent()->bConstrainAspectRatio = false;
+			Camera->SetFolderPath(TEXT("Cinematic"));
+			Move(*Camera, From, StartAt, (StartLook - StartAt).Rotation());
+			Move(*Camera, To, EndAt, (EndLook - EndAt).Rotation());
+
+			Cut(*Camera, From, To);
+		}
+
+		void Cut(ACameraActor& Camera, float From, float To)
+		{
+			UMovieSceneCameraCutSection* Section = CameraCuts->AddNewCameraCut(UE::MovieScene::FRelativeObjectBindingID(Bind(Camera)), At(From));
+			Section->SetRange(TRange<FFrameNumber>(At(From), At(To)));
+		}
+
+		/** Where something is at a moment. In between it moves in a straight line. */
+		void Move(AActor& Actor, float Time, const FVector& Location, const FRotator& Rotation)
+		{
+			UMovieSceneSection* Section = FindOrAddSection<UMovieScene3DTransformTrack>(Actor);
+			TArrayView<FMovieSceneDoubleChannel*> Channels = Section->GetChannelProxy().GetChannels<FMovieSceneDoubleChannel>();
+			const FVector Scale = Actor.GetActorScale3D();
+			FRotator& Last = LastRotation.FindOrAdd(&Actor, Rotation);
+			// Turn the short way round.
+			const FRotator Turned = Last + (Rotation - Last).GetNormalized();
+			Last = Turned;
+			const double Values[] = { Location.X, Location.Y, Location.Z, Turned.Roll, Turned.Pitch, Turned.Yaw };
+			for (int32 Index = 0; Index < 6; ++Index) { Channels[Index]->AddLinearKey(At(Time), Values[Index]); }
+			for (int32 Axis = 0; Axis < 3; ++Axis) { Channels[6 + Axis]->SetDefault(Scale[Axis]); }
+		}
+
+		void Show(AActor& Actor, float Time, bool bVisible)
+		{
+			UMovieSceneSection* Section = FindOrAddSection<UMovieSceneVisibilityTrack>(Actor);
+			FMovieSceneBoolChannel* Channel = Section->GetChannelProxy().GetChannels<FMovieSceneBoolChannel>()[0];
+			Channel->GetData().UpdateOrAddKey(At(Time), bVisible);
+		}
+
+		/** Visible only between two moments. */
+		void ShowBetween(AActor& Actor, float From, float To)
+		{
+			Show(Actor, 0.f, false);
+			Show(Actor, From, true);
+			Show(Actor, To, false);
+		}
+
+		ULevelSequence* Save()
+		{
+			return SpectreContentPipeline::SaveAsset(*Sequence) ? Sequence : nullptr;
+		}
+
+	private:
+		FFrameNumber At(float Seconds) const { return Scene->GetTickResolution().AsFrameNumber(Seconds); }
+
+		FGuid Bind(AActor& Actor)
+		{
+			if (const FGuid* Known = Bindings.Find(&Actor))
+			{
+				return *Known;
+			}
+			const FGuid Id = Scene->AddPossessable(Actor.GetActorLabel(), Actor.GetClass());
+			Sequence->BindPossessableObject(Id, Actor, &Map.GetWorld());
+			return Bindings.Add(&Actor, Id);
+		}
+
+		template <typename TrackClass>
+		UMovieSceneSection* FindOrAddSection(AActor& Actor)
+		{
+			const FGuid Id = Bind(Actor);
+			TrackClass* Track = Scene->FindTrack<TrackClass>(Id);
+			if (!Track)
+			{
+				Track = Scene->AddTrack<TrackClass>(Id);
+				if constexpr (std::is_same_v<TrackClass, UMovieSceneVisibilityTrack>)
+				{
+					Track->SetPropertyNameAndPath(TEXT("bHidden"), TEXT("bHidden"));
+				}
+				UMovieSceneSection* Section = Track->CreateNewSection();
+				Section->SetRange(TRange<FFrameNumber>::All());
+				Track->AddSection(*Section);
+			}
+			return Track->GetAllSections()[0];
+		}
+
+		FStageMap& Map;
+		ULevelSequence* Sequence = nullptr;
+		UMovieScene* Scene = nullptr;
+		UMovieSceneCameraCutTrack* CameraCuts = nullptr;
+		TMap<AActor*, FGuid> Bindings;
+		TMap<AActor*, FRotator> LastRotation;
+	};
+}

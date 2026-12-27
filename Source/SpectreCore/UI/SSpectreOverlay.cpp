@@ -70,7 +70,7 @@ void SSpectreOverlay::Construct(const FArguments& Args, ASpectrePlayerController
 		]
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(0.f, 0.f, 0.f, 90.f)
 		[
-			SAssignNew(SubtitlePanel, SBox).MaxDesiredWidth(1100.f).Visibility(EVisibility::Collapsed)
+			SAssignNew(SubtitlePanel, SBox).MaxDesiredWidth(1160.f).Visibility(EVisibility::Collapsed)
 			[
 				SNew(SBorder)
 				.BorderImage(SpectreStyle::Solid())
@@ -89,7 +89,7 @@ void SSpectreOverlay::Construct(const FArguments& Args, ASpectrePlayerController
 			.HAlign(HAlign_Center).VAlign(VAlign_Center)
 			.Visibility(EVisibility::Collapsed)
 			[
-				SNew(STextBlock).Font(SpectreStyle::Bold(54)).ColorAndOpacity(SpectreStyle::Text)
+				SNew(STextBlock).Font(SpectreStyle::Bold(84)).ColorAndOpacity(SpectreStyle::Text)
 				.Text(NSLOCTEXT("SpectreOverlay", "GameTitle", "STAR WARS: THE SPECTRE"))
 			]
 		]
@@ -252,11 +252,11 @@ void SSpectreOverlay::ShowSubtitle(const FText& Speaker, const FText& Line)
 	{
 		Subtitle->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 0.f, 0.f, 4.f)
 		[
-			SNew(STextBlock).Font(SpectreStyle::Bold(15)).ColorAndOpacity(SpectreStyle::Accent).Text(Speaker)
+			SNew(STextBlock).Font(SpectreStyle::Bold(18)).ColorAndOpacity(SpectreStyle::Accent).Text(Speaker)
 		];
 		Subtitle->AddSlot().AutoHeight().HAlign(HAlign_Center)
 		[
-			SNew(STextBlock).Font(SpectreStyle::Body(21)).ColorAndOpacity(SpectreStyle::Text).AutoWrapText(true).Justification(ETextJustify::Center).Text(Line)
+			SNew(STextBlock).Font(SpectreStyle::Body(27)).ColorAndOpacity(SpectreStyle::Text).WrapTextAt(1080.f).Justification(ETextJustify::Center).Text(Line)
 		];
 	}
 }

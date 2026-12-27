@@ -33,7 +33,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre|Body")
 	TSoftClassPtr<UAnimInstance> BodyAnimation;
 
-	/** Colour of the placeholder shapes. */
+	/** Colour of the placeholder shapes, or of the mannequin's paint. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre|Body")
 	FLinearColor PlaceholderColour = FLinearColor(0.45f, 0.32f, 0.2f);
 

@@ -1,0 +1,547 @@
+// Star Wars: The Spectre - plays the game in its levels by pressing keys, for automated tests.
+
+#pragma once
+
+#include "Tests/SpectreTestGame.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "Camera/CameraActor.h"
+#include "EngineUtils.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "InputKeyEventArgs.h"
+#include "Interaction/SpectreInteractionComponent.h"
+#include "Misc/App.h"
+#include "Misc/Paths.h"
+#include "Player/SpectreCharacter.h"
+#include "Player/SpectreGameMode.h"
+#include "Player/SpectrePlayerController.h"
+#include "Tests/AutomationCommon.h"
+#include "UnrealClient.h"
+#include "World/SpectreCinematic.h"
+#include "World/SpectreStageActors.h"
+#include "World/SpectreWorldActors.h"
+
+/** Runs a list of steps, one after the other, against whatever world is being played. A step that takes too long fails the test. */
+class FSpectreAutopilot : public IAutomationLatentCommand
+{
+public:
+	/** Called every frame until it returns true. Elapsed is the time since the step began. */
+	using FStep = TFunction<bool(float Elapsed)>;
+
+	explicit FSpectreAutopilot(FAutomationTestBase& InTest)
+		: Test(InTest)
+	{
+	}
+
+	// --- Starting and ending a game ---
+
+	/** Starts a new game at a quest, in save slots of its own. */
+	void Begin(FName QuestId)
+	{
+		Do(TEXT("begin ") + QuestId.ToString(), [this, QuestId]
+		{
+			PlayersPrefix = Saves().SlotPrefix;
+			Saves().SlotPrefix = FSpectreTestGame::GetSlotPrefix();
+			World().GetAuthGameMode<ASpectreGameMode>()->OpeningQuest = QuestId;
+			Controller().StartNewGame(TEXT("Autopilot"));
+		});
+	}
+
+	void End()
+	{
+		Do(TEXT("tidy up"), [this] { Controller().CloseMenu(); CleanUp(); });
+	}
+
+	/** Waits until the story has brought the player to a level. */
+	void AwaitMap(const FString& Name)
+	{
+		Add(TEXT("travel to ") + Name, [this, Name](float) { return GetMap() == Name; });
+		Wait(0.5f);
+	}
+
+	// --- Building blocks ---
+
+	void Do(const FString& Name, TFunction<void()> Action)
+	{
+		Add(Name, [Action](float) { Action(); return true; });
+	}
+
+	void Check(const FString& What, TFunction<bool()> Condition)
+	{
+		Do(What, [this, What, Condition] { Test.TestTrue(What, Condition()); });
+	}
+
+	void Wait(float Seconds)
+	{
+		Add(TEXT("wait"), [Seconds](float Elapsed) { return Elapsed >= Seconds; }, Seconds + 5.f);
+	}
+
+	void Hold(FKey Key) { Do(TEXT("hold ") + Key.ToString(), [this, Key] { Send(Key, IE_Pressed); }); }
+	void Release(FKey Key) { Do(TEXT("release ") + Key.ToString(), [this, Key] { Send(Key, IE_Released); }); }
+	void Tap(FKey Key)
+	{
+		Hold(Key);
+		Wait(0.1f);
+		Release(Key);
+		Wait(0.1f);
+	}
+
+	/** Faces a point and holds W until the player is there. Presses jump on the way if JumpBeyondX is passed. */
+	void WalkTo(float X, float Y, float JumpBeyondX = MAX_flt)
+	{
+		TSharedRef<bool> Jumped = MakeShared<bool>(false);
+		Add(FString::Printf(TEXT("walk to (%.0f, %.0f)"), X, Y), [this, X, Y, JumpBeyondX, Jumped](float)
+		{
+			const FVector2D Position(Player().GetActorLocation());
+			const FVector2D Offset = FVector2D(X, Y) - Position;
+			if (Offset.Size() < 45.0)
+			{
+				Send(EKeys::W, IE_Released);
+				Send(EKeys::SpaceBar, IE_Released);
+				return true;
+			}
+			Controller().SetControlRotation(FRotator(-8.0, FMath::RadiansToDegrees(FMath::Atan2(Offset.Y, Offset.X)), 0.0));
+			Send(EKeys::W, IE_Pressed);
+			if (!*Jumped && Position.X > JumpBeyondX)
+			{
+				*Jumped = true;
+				Send(EKeys::SpaceBar, IE_Pressed);
+			}
+			return false;
+		});
+	}
+
+	void WalkPath(const TArray<FVector2D>& Points)
+	{
+		for (const FVector2D& Point : Points) { WalkTo(Point.X, Point.Y); }
+	}
+
+	/** A place to wait has to stay out of sight for good, not only for as long as this run happens to stand there. */
+	void CheckSafeToWait()
+	{
+		Do(TEXT("safe to wait"), [this]
+		{
+			const FVector Here = Player().GetActorLocation();
+			Test.TestTrue(FString::Printf(TEXT("Nobody ever looks at (%.0f, %.0f)"), Here.X, Here.Y), IsNeverSeenAt(Here));
+		});
+	}
+
+	/** Whoever is caught must not be put back in somebody's sight. */
+	void CheckReturnPoints()
+	{
+		Do(TEXT("return points"), [this]
+		{
+			int32 Checked = 0;
+			for (TActorIterator<ASpectreWatcher> It(&World()); It; ++It)
+			{
+				if (!It->IsActive()) { continue; }
+				const FVector Where = It->ReturnTo;
+				Test.TestTrue(FString::Printf(TEXT("%s puts the player back out of sight at (%.0f, %.0f)"), *It->GetName(), Where.X, Where.Y), IsNeverSeenAt(Where));
+				++Checked;
+			}
+			Test.TestTrue(TEXT("Somebody is on duty"), Checked > 0);
+		});
+	}
+
+	/** Waits for a moment in which nobody will see the player walk this path, then walks it. */
+	void Sneak(const TArray<FVector2D>& Points)
+	{
+		CheckSafeToWait();
+		Add(TEXT("wait for a gap in the patrols"), [this, Points](float) { return IsUnseenAlong(Points); }, 90.f);
+		WalkPath(Points);
+	}
+
+	/** Creeps up on the nearest guard from behind. */
+	void TakeDownGuard()
+	{
+		const TSharedRef<TWeakObjectPtr<ASpectreWatcher>> Guard = MakeShared<TWeakObjectPtr<ASpectreWatcher>>();
+		Add(TEXT("wait for a guard's back"), [this, Guard](float)
+		{
+			for (TActorIterator<ASpectreWatcher> It(&World()); It; ++It)
+			{
+				if (!It->bCamera && It->IsActive() && (!Guard->IsValid() || DistanceTo(**It) < DistanceTo(**Guard))) { *Guard = *It; }
+			}
+			return Guard->IsValid() && IsUnseenAlong({ FVector2D((*Guard)->GetActorLocation()) + FVector2D((*Guard)->GetActorForwardVector()) * 120.0 }, true);
+		}, 60.f);
+		Add(TEXT("reach the guard"), [this, Guard](float)
+		{
+			Face((*Guard)->GetActorLocation());
+			const bool bThere = Player().GetInteraction()->GetFocus() == Guard->Get();
+			Send(EKeys::W, bThere ? IE_Released : IE_Pressed);
+			return bThere;
+		});
+		Tap(EKeys::E);
+		Check(TEXT("The guard is down"), [Guard] { return Guard->IsValid() && (*Guard)->IsDown(); });
+	}
+
+	/** Strikes down everyone who belongs to an encounter, nearest first. */
+	void Fight(FName EncounterEvent, int32 Count)
+	{
+		for (int32 Index = 0; Index < Count; ++Index)
+		{
+			const TSharedRef<TWeakObjectPtr<ASpectreStandInFoe>> Foe = MakeShared<TWeakObjectPtr<ASpectreStandInFoe>>();
+			Add(FString::Printf(TEXT("reach opponent %d of %s"), Index + 1, *EncounterEvent.ToString()), [this, Foe, EncounterEvent](float)
+			{
+				if (!Foe->IsValid())
+				{
+					for (TActorIterator<ASpectreStandInFoe> It(&World()); It; ++It)
+					{
+						if (It->EncounterEvent == EncounterEvent && It->CanInteract() && (!Foe->IsValid() || DistanceTo(**It) < DistanceTo(**Foe))) { *Foe = *It; }
+					}
+					return false;
+				}
+				Face((*Foe)->GetActorLocation());
+				const bool bThere = Player().GetInteraction()->GetFocus() == Foe->Get();
+				Send(EKeys::W, bThere ? IE_Released : IE_Pressed);
+				return bThere;
+			});
+			Tap(EKeys::E);
+			Check(EncounterEvent.ToString() + TEXT(": an opponent falls"), [Foe] { return Foe->IsValid() && (*Foe)->IsDown(); });
+		}
+	}
+
+	/** Uses the thing in the level that sends this quest event. */
+	void UseSwitch(FName EventId)
+	{
+		const TSharedRef<TWeakObjectPtr<ASpectreInteractableProp>> Prop = MakeShared<TWeakObjectPtr<ASpectreInteractableProp>>();
+		Add(TEXT("focus for ") + EventId.ToString(), [this, EventId, Prop](float)
+		{
+			for (TActorIterator<ASpectreInteractableProp> It(&World()); It; ++It)
+			{
+				if (It->Actions.ContainsByPredicate([EventId](const FSpectreAction& Action) { return Action.Id == EventId; })) { *Prop = *It; }
+			}
+			if (Prop->IsValid()) { Face((*Prop)->GetComponentsBoundingBox(true).GetCenter()); }
+			return Prop->IsValid() && Player().GetInteraction()->GetFocus() == Prop->Get();
+		});
+		Tap(EKeys::E);
+	}
+
+	/** Watches a cinematic to its end without touching anything, with pictures at the given times. */
+	void Watch(const FString& Name, const TArray<float>& Times, float Length)
+	{
+		AwaitCinematic(Name);
+		for (const float Time : Times)
+		{
+			Add(FString::Printf(TEXT("%s at %.1f s"), *Name, Time), [this, Time](float) { const ASpectreCinematic* Playing = FindCinematic(); return Playing && Playing->GetTime() >= Time; }, 60.f);
+			if (WantsPictures())
+			{
+				Do(TEXT("picture"), [Name, Time] { RequestPicture(FString::Printf(TEXT("%s_%04.1f"), *Name, Time)); });
+			}
+		}
+		const TSharedRef<float> Reached = MakeShared<float>(0.f);
+		Add(Name + TEXT(" ends"), [this, Reached](float)
+		{
+			const ASpectreCinematic* Playing = FindCinematic();
+			*Reached = Playing ? Playing->GetTime() : *Reached;
+			return !Playing;
+		}, 60.f);
+		Check(Name + TEXT(" plays to its end"), [Reached, Length] { return FMath::IsNearlyEqual(*Reached, Length, 0.25f); });
+	}
+
+	void AwaitCinematic(const FString& Name)
+	{
+		Add(Name + TEXT(" starts"), [this](float) { return FindCinematic() != nullptr; });
+		Wait(0.2f);
+		Check(Name + TEXT(" is shown through its own cameras"), [this] { return Controller().GetControlMode() == ESpectreControlMode::Cinematic && Cast<ACameraActor>(Controller().GetViewTarget()); });
+	}
+
+	void Skip(const FString& Name)
+	{
+		AwaitCinematic(Name);
+		Tap(EKeys::E);
+		Check(Name + TEXT(" is not skipped by one press"), [this] { return FindCinematic() != nullptr; });
+		Tap(EKeys::E);
+		Check(Name + TEXT(" is skipped by the second"), [this] { return FindCinematic() == nullptr; });
+	}
+
+	void CheckStage(FName QuestId, FName StageId)
+	{
+		Check(FString::Printf(TEXT("%s is at %s"), *QuestId.ToString(), *StageId.ToString()), [this, QuestId, StageId] { return AtStage(QuestId, StageId); });
+	}
+
+	void CheckNeverNoticed()
+	{
+		Check(TEXT("Nobody noticed the player"), [this] { return CountNoticed() == 0; });
+	}
+
+	/** Looks at someone or something, uses it, and answers with the number keys until the conversation is over. */
+	void Talk(FName DialogueId, TFunction<AActor*()> FindTarget, TArray<FName> Preferred = {})
+	{
+		Add(TEXT("focus for ") + DialogueId.ToString(), [this, FindTarget](float)
+		{
+			AActor* Target = FindTarget();
+			if (!Target)
+			{
+				return false;
+			}
+			const FVector Offset = Target->GetActorLocation() - Player().GetActorLocation();
+			Controller().SetControlRotation(FRotator(-8.0, Offset.Rotation().Yaw, 0.0));
+			return Player().GetInteraction()->GetFocus() == Target;
+		});
+		Hold(EKeys::E);
+		Wait(0.25f);
+		Check(DialogueId.ToString() + TEXT(" starts at its first line, although E is still held"), [this, DialogueId]
+		{
+			const FSpectreDialogueData* Data = Dialogue().FindDefinition(DialogueId);
+			return Dialogue().GetCurrentDialogue() == DialogueId && Data && Dialogue().GetCurrentNode()
+				&& (Dialogue().GetCurrentNode()->NodeId == Data->StartNodeId || !Data->FindNode(Data->StartNodeId)->Redirects.IsEmpty());
+		});
+		Release(EKeys::E);
+		Wait(0.1f);
+		Shot(DialogueId.ToString());
+
+		TSharedRef<FKey> Held = MakeShared<FKey>();
+		TSharedRef<float> NextPress = MakeShared<float>(0.f);
+		Add(TEXT("conversation ") + DialogueId.ToString(), [this, Preferred, Held, NextPress](float Elapsed)
+		{
+			if (Held->IsValid())
+			{
+				Send(*Held, IE_Released);
+				*Held = FKey();
+				*NextPress = Elapsed + 0.1f;
+			}
+			else if (!Dialogue().IsActive())
+			{
+				return true;
+			}
+			else if (Elapsed >= *NextPress)
+			{
+				static const FKey Numbers[] = { EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five, EKeys::Six };
+				const TArray<const FSpectreDialogueChoice*> Choices = Dialogue().GetAvailableChoices();
+				int32 Pick = Choices.IndexOfByPredicate([&Preferred](const FSpectreDialogueChoice* Choice) { return Preferred.Contains(Choice->ChoiceId); });
+				Pick = FMath::Max(Pick, 0);
+				*Held = Choices.IsEmpty() ? EKeys::E : Numbers[Pick];
+				Send(*Held, IE_Pressed);
+			}
+			return false;
+		});
+		Wait(0.3f);
+		Check(DialogueId.ToString() + TEXT(" returns control to the player"), [this]
+		{
+			return !Dialogue().IsActive() && Controller().GetControlMode() == ESpectreControlMode::Exploration;
+		});
+	}
+
+	void TalkTo(FName CharacterId, FName DialogueId, TArray<FName> Preferred = {})
+	{
+		Talk(DialogueId, [this, CharacterId]() -> AActor*
+		{
+			for (TActorIterator<ASpectreNPC> It(&World()); It; ++It)
+			{
+				if (It->CharacterId == CharacterId && It->CanInteract()) { return *It; }
+			}
+			return nullptr;
+		}, Preferred);
+	}
+
+	void UseProp(FName DialogueId, TArray<FName> Preferred = {})
+	{
+		Talk(DialogueId, [this, DialogueId]() -> AActor*
+		{
+			for (TActorIterator<ASpectreInteractableProp> It(&World()); It; ++It)
+			{
+				if (It->DialogueId == DialogueId) { return *It; }
+			}
+			return nullptr;
+		}, Preferred);
+	}
+
+	/** Pictures for a person to look at. Only taken with -SpectreScreenshots, because they need a renderer. */
+	void Shot(const FString& Name)
+	{
+		if (WantsPictures())
+		{
+			Wait(0.7f);
+			Do(TEXT("screenshot ") + Name, [Name] { RequestPicture(Name); });
+			Wait(0.3f);
+		}
+	}
+
+	static bool WantsPictures() { return FParse::Param(FCommandLine::Get(), TEXT("SpectreScreenshots")); }
+	static void RequestPicture(const FString& Name)
+	{
+		FScreenshotRequest::RequestScreenshot(FPaths::ProjectSavedDir() / TEXT("SpectreScreenshots") / Name + TEXT(".png"), true, false);
+	}
+
+	// --- What is being played ---
+
+	UWorld& World() const { return *AutomationCommon::GetAnyGameWorld(); }
+	ASpectrePlayerController& Controller() const { return *CastChecked<ASpectrePlayerController>(World().GetFirstPlayerController()); }
+	ASpectreCharacter& Player() const { return *CastChecked<ASpectreCharacter>(Controller().GetPawn()); }
+	template <typename SubsystemClass> SubsystemClass& Subsystem() const { return *World().GetGameInstance()->GetSubsystem<SubsystemClass>(); }
+	USpectreDialogueSubsystem& Dialogue() const { return Subsystem<USpectreDialogueSubsystem>(); }
+	USpectreQuestSubsystem& Quests() const { return Subsystem<USpectreQuestSubsystem>(); }
+	USpectreSaveSubsystem& Saves() const { return Subsystem<USpectreSaveSubsystem>(); }
+
+	FString GetMap() const { return UWorld::RemovePIEPrefix(World().GetMapName()); }
+
+	ASpectreCinematic* FindCinematic() const
+	{
+		for (TActorIterator<ASpectreCinematic> It(&World()); It; ++It)
+		{
+			if (It->IsPlaying()) { return *It; }
+		}
+		return nullptr;
+	}
+
+	int32 CountNoticed() const
+	{
+		int32 Total = 0;
+		for (TActorIterator<ASpectreWatcher> It(&World()); It; ++It) { Total += It->GetTimesNoticed(); }
+		return Total;
+	}
+
+	/** Whether somebody standing upright here would stay unnoticed through every patrol and sweep. */
+	bool IsNeverSeenAt(const FVector& Where) const
+	{
+		constexpr float Step = 0.1f;
+		const float EyeHeight = Player().BaseEyeHeight;
+		for (TActorIterator<ASpectreWatcher> It(&World()); It; ++It)
+		{
+			float Seen = 0.f;
+			for (float Ahead = 0.f; It->IsActive() && Ahead < 60.f; Ahead += Step)
+			{
+				Seen = It->WouldSee(Where, EyeHeight, false, Ahead) ? Seen + Step : 0.f;
+				if (Seen > 0.25f)
+				{
+					Test.AddInfo(FString::Printf(TEXT("Autopilot: %s at %s would see (%.0f, %.0f) in %.1f s"), *It->GetName(), *It->GetPoseAt(It->GetClock() + Ahead).GetLocation().ToCompactString(), Where.X, Where.Y, Ahead));
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	/** Whether this path can be walked unseen now, with time to spare for starting, turning and bumping into things. */
+	bool IsUnseenAlong(const TArray<FVector2D>& Points, bool bIgnoreTouch = false) const
+	{
+		return IsUnseenAlong(Points, bIgnoreTouch, 1.f) && IsUnseenAlong(Points, bIgnoreTouch, 0.8f);
+	}
+
+	/** Walks the path in the mind, a tenth of a second at a time, and asks every guard and camera on duty what it would see. */
+	bool IsUnseenAlong(TArray<FVector2D> Points, bool bIgnoreTouch, float Pace) const
+	{
+		const ASpectreCharacter& Walker = Player();
+		const float Speed = Pace * (Walker.IsCrouched() ? Walker.GetCharacterMovement()->MaxWalkSpeedCrouched : Walker.GetCharacterMovement()->MaxWalkSpeed);
+		constexpr float Step = 0.1f;
+		constexpr float Allowed = 0.25f;
+		TMap<const ASpectreWatcher*, float> Seen;
+		FVector Where = Walker.GetActorLocation();
+		float Ahead = 0.f;
+		// Stay a moment at the end, to stop and look around.
+		int32 Lingering = 8;
+		while (Lingering > 0)
+		{
+			for (TActorIterator<ASpectreWatcher> It(&World()); It; ++It)
+			{
+				if (!It->IsActive()) { continue; }
+				float& Time = Seen.FindOrAdd(*It);
+				Time = It->WouldSee(Where, Walker.BaseEyeHeight, Walker.IsCrouched(), Ahead) ? Time + Step : 0.f;
+				if (Time > Allowed) { return false; }
+			}
+			Ahead += Step;
+			if (Points.IsEmpty())
+			{
+				Lingering = bIgnoreTouch ? 0 : Lingering - 1;
+				continue;
+			}
+			const FVector2D Offset = Points[0] - FVector2D(Where);
+			const double Stride = Speed * Step;
+			Where += FVector(Offset.GetSafeNormal() * FMath::Min(Stride, Offset.Size()), 0.0);
+			if (Offset.Size() <= Stride) { Points.RemoveAt(0); }
+		}
+		return true;
+	}
+
+	bool AtStage(FName QuestId, FName StageId) const
+	{
+		const FSpectreQuestProgress* Progress = Quests().GetLog().Find(QuestId);
+		return Progress && Progress->Status == ESpectreQuestStatus::Active && Progress->CurrentStageId == StageId;
+	}
+
+	virtual bool Update() override
+	{
+		if (!IsPlayable())
+		{
+			// Between maps.
+			StepTime += FApp::GetDeltaTime();
+			return StepTime > 25.f ? Fail(TEXT("no level became playable")) : false;
+		}
+		if (!Steps.IsValidIndex(Current))
+		{
+			return true;
+		}
+		if (const int32 Noticed = CountNoticed(); Noticed != LastNoticed)
+		{
+			if (Noticed > LastNoticed) { Test.AddInfo(FString::Printf(TEXT("Autopilot: noticed during step %d (%s) at %s"), Current, *Steps[Current].Name, *Player().GetActorLocation().ToCompactString())); }
+			LastNoticed = Noticed;
+		}
+		if (Steps[Current].Run(StepTime))
+		{
+			++Current;
+			StepTime = 0.f;
+			return !Steps.IsValidIndex(Current);
+		}
+		StepTime += FApp::GetDeltaTime();
+		return StepTime > Steps[Current].Timeout ? Fail(FString::Printf(TEXT("stuck at step %d (%s) in %s, standing at %s"), Current, *Steps[Current].Name, *GetMap(), *Player().GetActorLocation().ToCompactString())) : false;
+	}
+
+	void Add(const FString& Name, FStep Step, float Timeout = 25.f) { Steps.Add({ Name, MoveTemp(Step), Timeout }); }
+
+private:
+	struct FEntry
+	{
+		FString Name;
+		FStep Run;
+		float Timeout;
+	};
+
+	void Face(const FVector& Target) const
+	{
+		Controller().SetControlRotation(FRotator(-8.0, (Target - Player().GetActorLocation()).Rotation().Yaw, 0.0));
+	}
+
+	double DistanceTo(const AActor& Target) const { return FVector::Dist2D(Target.GetActorLocation(), Player().GetActorLocation()); }
+
+	/** Deletes the saves of this test and gives the player their own back. */
+	void CleanUp()
+	{
+		for (const FSpectreSaveMetadata& Save : Saves().ListSaves())
+		{
+			Saves().DeleteSlot(Save.SlotName);
+		}
+		Saves().SlotPrefix = PlayersPrefix;
+	}
+
+	bool IsPlayable() const
+	{
+		const UWorld* Playing = AutomationCommon::GetAnyGameWorld();
+		const ASpectrePlayerController* Owner = Playing ? Cast<ASpectrePlayerController>(Playing->GetFirstPlayerController()) : nullptr;
+		return Owner && Owner->HasActorBegunPlay() && Cast<ASpectreCharacter>(Owner->GetPawn());
+	}
+
+	bool Fail(const FString& Reason)
+	{
+		Test.AddError(TEXT("Autopilot: ") + Reason);
+		if (IsPlayable() && !PlayersPrefix.IsEmpty())
+		{
+			CleanUp();
+		}
+		return true;
+	}
+
+	void Send(FKey Key, EInputEvent Event) const
+	{
+		Controller().InputKey(FInputKeyEventArgs::CreateSimulated(Key, Event, Event == IE_Pressed ? 1.f : 0.f));
+	}
+
+	FAutomationTestBase& Test;
+	TArray<FEntry> Steps;
+	int32 Current = 0;
+	float StepTime = 0.f;
+	int32 LastNoticed = 0;
+	FString PlayersPrefix;
+};
+
+#endif

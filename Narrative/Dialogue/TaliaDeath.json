@@ -5,6 +5,6 @@
 	"Nodes": [
 		{ "NodeId": "Hold", "SpeakerId": "Talia", "Line": "That is far enough.", "NextNodeId": "Assess" },
 		{ "NodeId": "Assess", "SpeakerId": "AXIOM-0", "Line": "You are delaying me. I understand. It will not take long.", "NextNodeId": "Verdict" },
-		{ "NodeId": "Verdict", "SpeakerId": "AXIOM-0", "Line": "Fifty-one seconds. You were better than most." }
+		{ "NodeId": "Verdict", "SpeakerId": "AXIOM-0", "Line": "Twelve seconds. You were better than most." }
 	]
 }

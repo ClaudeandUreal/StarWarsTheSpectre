@@ -87,10 +87,6 @@ void ASpectreCinematic::Start(ASpectrePlayerController& Viewer)
 		Finish();
 		return;
 	}
-	for (const TPair<FName, TObjectPtr<AActor>>& Binding : Bindings)
-	{
-		SequenceActor->SetBindingByTag(Binding.Key, { Binding.Value.Get() });
-	}
 	Player->OnFinished.AddDynamic(this, &ThisClass::HandleSequenceFinished);
 	Player->Play();
 }
@@ -139,7 +135,10 @@ void ASpectreCinematic::UpdateLines()
 
 void ASpectreCinematic::Skip()
 {
-	Finish();
+	if (CanSkip())
+	{
+		Finish();
+	}
 }
 
 void ASpectreCinematic::HandleSequenceFinished()
