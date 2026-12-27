@@ -1,0 +1,19 @@
+{
+	"DialogueId": "DavinBeaten",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Davin",
+			"Line": "Thank you for stopping. I'd have deserved it. I'll go up now, while I still can. Would you walk behind me? Not to guard me. I'd just like there to be somebody.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M8_1a_TempleLeak", "SubId": "Surrender" } ], "NodeId": "Gone" } ],
+			"OnEnter": [
+				{ "Type": "RecordDecision", "Text": "Davin Orr confessed to the Council, after you had defeated him." },
+				{ "Type": "ChangeReputation", "Faction": "Jedi", "Value": 4 },
+				{ "Type": "SpareCharacter", "Id": "Davin", "SubId": "Confessed" }
+			]
+		},
+		{ "NodeId": "Gone", "SpeakerId": "Davin", "Line": "Thank you." }
+	]
+}

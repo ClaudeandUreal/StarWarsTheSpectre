@@ -1,0 +1,7 @@
+{
+	"DialogueId": "ArchiveAccessLog",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "Narrator", "Line": "The archive's access log. On four nights in the past season, somebody opened the fleet cabinet at the third bell, with a Knight's pass, and closed it again eleven minutes later. The number of the pass has been scratched out each time.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Archive.AccessLog" } ] }
+	]
+}

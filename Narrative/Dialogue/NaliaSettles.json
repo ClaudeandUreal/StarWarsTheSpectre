@@ -1,0 +1,37 @@
+{
+	"DialogueId": "NaliaSettles",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Nalia",
+			"Line": "You've got peppermint on your sleeve.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M8_1b_SenateLeak", "SubId": "Decide" } ], "NodeId": "Idle" } ],
+			"Choices": [
+				{ "ChoiceId": "Give", "Text": "Can you deal with it quietly?", "NextNodeId": "Give" },
+				{ "ChoiceId": "Keep", "Text": "It's a new habit." }
+			]
+		},
+		{
+			"NodeId": "Give",
+			"SpeakerId": "Nalia",
+			"Line": "Quietly is the only way I know. He'll retire, for his health. The next secretary will be mine, and whoever writes to that box will get such interesting answers. It isn't justice. It's only useful. Can you live with useful?",
+			"Choices": [
+				{
+					"ChoiceId": "Yes",
+					"Text": "Yes.",
+					"Actions": [
+						{ "Type": "RemoveItem", "Id": "DaceReceipts" },
+						{ "Type": "SetFlag", "Flag": "Story.SenateLeak_Quiet" },
+						{ "Type": "RecordDecision", "Text": "Senator Nalia Vos turned the Senate's leak into a trap." },
+						{ "Type": "QuestEvent", "Id": "Senate.LeakSettled" }
+					],
+					"NextNodeId": "Yes"
+				},
+				{ "ChoiceId": "No", "Text": "No.", "NextNodeId": "Idle" }
+			]
+		},
+		{ "NodeId": "Yes", "SpeakerId": "Nalia", "Line": "Good. Then nothing happened today, and it didn't happen very well indeed." },
+		{ "NodeId": "Idle", "SpeakerId": "Nalia", "Line": "Do close the door on your way out. It listens." }
+	]
+}

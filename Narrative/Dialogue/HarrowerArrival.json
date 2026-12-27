@@ -1,0 +1,44 @@
+{
+	"DialogueId": "HarrowerArrival",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The airlock closes behind you, and then there is no sound at all.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Passage_Juno" } ], "NodeId": "Juno" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Passage_Stowaway" } ], "NodeId": "Stowaway" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Passage_Escort" } ], "NodeId": "Escort" }
+			],
+			"NextNodeId": "Broker"
+		},
+		{ "NodeId": "Broker", "SpeakerId": "Narrator", "Line": "The pilot put you down beside a hole big enough for a house. He wouldn't look at it. He said that he'd wait for an hour, and that he counted fast.", "OnEnter": [ { "Type": "WorldEvent", "Id": "Harrower.AtBreach" } ], "NextNodeId": "Dark" },
+		{ "NodeId": "Juno", "SpeakerId": "Juno", "Line": "This is the officers' deck. The lock behind you is a smuggler's locker. Some lieutenant had a hobby. Whatever's in there, he won't be needing it. I'll keep her warm.", "OnEnter": [ { "Type": "WorldEvent", "Id": "Harrower.AtQuarters" } ], "NextNodeId": "Dark" },
+		{
+			"NodeId": "Stowaway",
+			"SpeakerId": "Narrator",
+			"Line": "You wait until the footsteps have gone, and lift the lid. You are among the stores, and you have a tin of pears in your hand. The hold is all around you, and nobody knows that you're here.",
+			"OnEnter": [
+				{ "Type": "GrantItem", "Id": "Medpac" },
+				{ "Type": "WorldEvent", "Id": "Harrower.AtCargo" }
+			],
+			"NextNodeId": "Dark"
+		},
+		{ "NodeId": "Escort", "SpeakerId": "DelegationGuard", "Line": "Collar's sealed, lamps are on, and Neth's already asleep. We'll be right here. We'll be right here with the door shut.", "NextNodeId": "Dark" },
+		{
+			"NodeId": "Dark",
+			"SpeakerId": "Narrator",
+			"Line": "Emergency lamps mark the way forward. A Harrower carries three thousand people. There is frost on all the handles.",
+			"Interjections": [
+				{ "CompanionId": "Tovan", "Line": "There's no blast damage. I keep looking for it. I'd feel better if there were some.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Tovan" } ] },
+				{ "CompanionId": "Nira", "Line": "They'd have been at their posts. Every one of them. Nobody on a Harrower leaves their post.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Nira" } ] },
+				{ "CompanionId": "Sella", "Line": "I've robbed a lot of ships. I've never seen one that had been robbed of nothing.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Sella" } ] },
+				{ "CompanionId": "Aren", "Line": "Main power went everywhere at once. That isn't a hit. That's a switch.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Aren" } ] },
+				{ "CompanionId": "Mira", "Line": "Breathe slowly. The air is all right. It's only the quiet that's bad.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Mira" } ] },
+				{ "CompanionId": "Raxen", "Line": "I can hear something ticking. Tell me that you can hear it too.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Raxen" } ] }
+			]
+		}
+	]
+}

@@ -1,0 +1,24 @@
+{
+	"DialogueId": "DelegationWay",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The way back to the public gallery.",
+			"Choices": [
+				{
+					"ChoiceId": "Out",
+					"Text": "(Go back to the senators' offices.)",
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_SenateOffices" } ]
+				},
+				{
+					"ChoiceId": "Hub",
+					"Text": "(Take the lift to the Crossroads.)",
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_Crossroads" } ]
+				},
+				{ "ChoiceId": "Stay", "Text": "(Stay here.)" }
+			]
+		}
+	]
+}

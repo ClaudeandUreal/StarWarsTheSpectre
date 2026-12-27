@@ -442,6 +442,11 @@ FTransform USpectreCombatComponent::GetPoseSpace() const
 {
 	const UCapsuleComponent* Capsule = Character->GetCapsuleComponent();
 	const float Scale = IsReady() ? Fighter.Data->GetScale() : 1.f;
+	if (bHanging)
+	{
+		const FVector Ceiling = Capsule->GetComponentLocation() + FVector(0.f, 0.f, Capsule->GetScaledCapsuleHalfHeight());
+		return FTransform(FRotator(0.f, Capsule->GetComponentRotation().Yaw, 180.f), Ceiling + FVector(0.f, 0.f, SpectreBody::FeetZ * Scale), FVector(Scale));
+	}
 	const FVector Feet = Capsule->GetComponentLocation() - FVector(0.f, 0.f, Capsule->GetScaledCapsuleHalfHeight());
 	return FTransform(FRotator(0.f, Capsule->GetComponentRotation().Yaw, 0.f), Feet - FVector(0.f, 0.f, SpectreBody::FeetZ * Scale), FVector(Scale));
 }

@@ -1,0 +1,18 @@
+{
+	"DialogueId": "DeadDropArrival",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The door in the rock is open. There is a mat in front of it. The mat says WELCOME, and somebody has added \"?\".",
+			"Interjections": [
+				{ "CompanionId": "Sella", "Line": "I don't like it when they leave the door open. That's my trick.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Sella" } ] },
+				{ "CompanionId": "Raxen", "Line": "There's a jammer in here the size of a house. My fillings are humming.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Raxen" } ] },
+				{ "CompanionId": "Brakk", "Line": "Small door. Bad smell. Good fight.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Brakk" } ] },
+				{ "CompanionId": "Juno", "Line": "I've parked her with her nose out. I always park with the nose out.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Juno" } ] }
+			]
+		}
+	]
+}

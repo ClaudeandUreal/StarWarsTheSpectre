@@ -1,0 +1,42 @@
+{
+	"DialogueId": "RalenEriadu",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "RalenVos",
+			"Line": "Ralen Vos. I can give you four minutes, and I've already started.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Ralen_Asked" } ], "NodeId": "Again" },
+				{ "Conditions": [ { "Type": "QuestActive", "bNot": true, "Id": "M7_1_Cinderworks" } ], "NodeId": "Idle" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Sticker", "Text": "A pirate droid had an Eriadu inspection sticker on its knee.", "NextNodeId": "Sticker" },
+				{ "ChoiceId": "Leave", "Text": "I won't keep you." }
+			]
+		},
+		{
+			"NodeId": "Sticker",
+			"SpeakerId": "RalenVos",
+			"Line": "Half the knees in the galaxy come from Eriadu. You might as well tell me that it had been rained on.",
+			"Choices": [
+				{ "ChoiceId": "Line", "Text": "It came from Line 4 at the Cinderworks.", "NextNodeId": "Line" }
+			]
+		},
+		{
+			"NodeId": "Line",
+			"SpeakerId": "RalenVos",
+			"Line": "Line 4 was closed last winter. I signed the closure myself. If it's running, somebody is paying for the power, and it isn't me. That is my position. I should like you to remember that I had a position.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Ralen_Asked" },
+				{ "Type": "RecordDecision", "Text": "You told Senator Ralen Vos about Line 4 before you went to Eriadu." }
+			],
+			"Choices": [
+				{ "ChoiceId": "Who", "Text": "Who runs the Cinderworks?", "NextNodeId": "Who" }
+			]
+		},
+		{ "NodeId": "Who", "SpeakerId": "RalenVos", "Line": "A contractor. Leston Varr. Very polite, very punctual. I've never once had to think about him. I'm beginning to see that as a fault. Three minutes and fifty seconds." },
+		{ "NodeId": "Again", "SpeakerId": "RalenVos", "Line": "I have asked for the electricity bills. That's all I shall say, in this building." },
+		{ "NodeId": "Idle", "SpeakerId": "RalenVos", "Line": "If it's about the smoke, there's a form." }
+	]
+}

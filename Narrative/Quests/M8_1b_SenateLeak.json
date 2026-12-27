@@ -1,0 +1,51 @@
+{
+	"QuestId": "M8_1b_SenateLeak",
+	"DisplayName": "Committee Papers",
+	"ShortDescription": "Find out who sells the Senate's secrets.",
+	"LongDescription": "There is a pass to the committee's records room in the pirates' folder. The Senate has four hundred committees, and all of them leak, but only one of them leaks shipping contracts.",
+	"ChapterId": "Chapter8",
+	"bMainStory": false,
+	"StartConditions": [ { "Type": "QuestActive", "Id": "M8_1_ReturnToCoruscant" } ],
+	"Stages": [
+		{
+			"StageId": "WayIn",
+			"JournalText": "The records room is off the corridor behind the delegation hall, and it is locked. Senator Vos of Bothawui would have an ear on it. If she and I aren't on such terms, then people here do talk in corridors, and the ventilation shaft is wide enough for a Padawan.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Open", "Description": "Get into the records room: with Senator Vos's help, by listening at two doors, or through the ventilation shaft", "EventId": "Senate.RecordsOpen", "SatisfiedWhen": [ { "Type": "HasFlag", "Flag": "Story.SenateRecords_Open" } ] }
+			]
+		},
+		{
+			"StageId": "Records",
+			"JournalText": "It smells of dust and peppermint in here.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Ledger", "Description": "Read the office ledger", "EventId": "Senate.Ledger" },
+				{ "ObjectiveId": "Contracts", "Description": "Read the shipping contracts", "EventId": "Senate.Contracts" },
+				{ "ObjectiveId": "Letters", "Description": "Read the private letters", "EventId": "Senate.Letters" }
+			]
+		},
+		{
+			"StageId": "Aide",
+			"JournalText": "It was never a senator. It was the man who opens the senators' post.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Confront", "Description": "Confront the committee's secretary, Ilan Dace", "EventId": "Senate.AideConfronted" }
+			]
+		},
+		{
+			"StageId": "Decide",
+			"JournalText": "I have his signature. What it means depends on who I give it to.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "HandOver", "Description": "Decide who hears of it: Senator Thorne, Senator Nalia Vos, Senator Orlin, or nobody", "EventId": "Senate.LeakSettled" }
+			]
+		}
+	],
+	"Rewards": [
+		{ "Type": "SetFlag", "Flag": "Story.SenateCorruption_Resolved" },
+		{ "Type": "QuestEvent", "Id": "Corruption.CaseClosed" },
+		{ "Type": "Autosave" }
+	],
+	"CompanionReactions": [ { "CompanionId": "Aren", "LoyaltyDelta": 5 } ]
+}

@@ -1,0 +1,27 @@
+{
+	"DialogueId": "ShuttleCrate",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The third crate on the left. It is marked \"tinned pears\", and it's the only one without any dust on the lid.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestActive", "bNot": true, "Id": "M6_2_ReachingTheWreck" } ], "NodeId": "Idle" } ],
+			"Choices": [
+				{ "ChoiceId": "Hide", "Text": "(Climb in, and pull the lid shut.)", "NextNodeId": "Hide" },
+				{ "ChoiceId": "Leave", "Text": "(Leave it.)" }
+			]
+		},
+		{
+			"NodeId": "Hide",
+			"SpeakerId": "Narrator",
+			"Line": "It smells of pears. After a while somebody sits down on the lid, sighs, and begins to tell the crate a joke. It isn't a bad one.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Passage_Stowaway" },
+				{ "Type": "RecordDecision", "Text": "You hid aboard the delegation's shuttle to reach the wreck." },
+				{ "Type": "QuestEvent", "Id": "Wreck.PassageFound" }
+			]
+		},
+		{ "NodeId": "Idle", "SpeakerId": "Narrator", "Line": "Tinned pears, according to the lid." }
+	]
+}

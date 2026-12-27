@@ -1,0 +1,16 @@
+{
+	"DialogueId": "VethricKorriban",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Vethric",
+			"Line": "Do you have a form? Everybody who stands there ought to have a form.",
+			"Choices": [
+				{ "ChoiceId": "Orders", "Text": "You pass on the fleet's orders.", "NextNodeId": "Orders" },
+				{ "ChoiceId": "Leave", "Text": "I'll find one." }
+			]
+		},
+		{ "NodeId": "Orders", "SpeakerId": "Vethric", "Line": "I stamp them. I don't read them. If I read them, I should have opinions, and there's a form for that too." }
+	]
+}

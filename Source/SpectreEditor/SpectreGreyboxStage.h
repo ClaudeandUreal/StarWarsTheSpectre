@@ -19,6 +19,7 @@
 #include "Tracks/MovieSceneCameraCutTrack.h"
 #include "Tracks/MovieSceneVisibilityTrack.h"
 #include "World/SpectreCinematic.h"
+#include "World/SpectreMissionActors.h"
 #include "World/SpectreStageActors.h"
 
 namespace SpectreGreybox
@@ -121,7 +122,7 @@ namespace SpectreGreybox
 			ASpectreExtra* Actor = Spawn<ASpectreExtra>(TEXT("Extra_") + CharacterId.ToString(), Feet + FVector(0.f, 0.f, NpcHeight), FRotator(0.f, Yaw, 0.f));
 			Actor->CharacterId = CharacterId;
 			Actor->PlaceholderColour = Colour;
-			if (CharacterId == TEXT("AXIOM-0") || CharacterId == TEXT("PirateDroid")) { Broaden(*Actor); }
+			if (CharacterId == TEXT("AXIOM-0") || CharacterId == TEXT("JINX-7") || CharacterId == TEXT("PirateDroid")) { Broaden(*Actor); }
 			Actor->SetFolderPath(TEXT("Characters"));
 			Actor->RerunConstructionScripts();
 			return Actor;
@@ -134,6 +135,24 @@ namespace SpectreGreybox
 			Fighter.Location = FVector(X, Y, 0.f);
 			Fighter.Yaw = Yaw;
 			return Fighter;
+		}
+
+		/** Under the ceiling, until the player comes by. */
+		static FSpectreSpawn Overhead(FName CombatantId, float X, float Y, float Ceiling)
+		{
+			FSpectreSpawn Fighter = At(CombatantId, X, Y, 180.f);
+			Fighter.Overhead = Ceiling;
+			return Fighter;
+		}
+
+		/** A conversation that begins by itself, anywhere in the level or in one place. */
+		void Scene(FName DialogueId, TArray<FSpectreCondition> When, const FBox& Place = FBox(ForceInit))
+		{
+			ASpectreScene* Actor = Spawn<ASpectreScene>(TEXT("Scene_") + DialogueId.ToString(), FVector::ZeroVector);
+			Actor->DialogueId = DialogueId;
+			Actor->StartsWhen->Conditions = MoveTemp(When);
+			Actor->Place = Place;
+			Actor->SetFolderPath(TEXT("Encounters"));
 		}
 
 		/** A fight, with allies or without, that lasts as long as its stage of a mission. The quests hear once that it is won. */

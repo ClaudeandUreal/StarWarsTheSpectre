@@ -1,0 +1,15 @@
+{
+	"DialogueId": "ComponentLabels",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "An empty crate with a new label, ready to go. \"Farm machinery. Neutral port. Do not inspect: inspected.\"",
+			"OnEnter": [ { "Type": "QuestEvent", "Id": "Cinderworks.Component" } ],
+			"Interjections": [
+				{ "CompanionId": "Aren", "Line": "Neutral port. So nobody's customs would ever open it. That took somebody who knows customs.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Aren" } ] }
+			]
+		}
+	]
+}

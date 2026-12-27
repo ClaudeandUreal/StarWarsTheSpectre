@@ -19,7 +19,9 @@ void FSpectreCombatDatabase::Link()
 {
 	for (auto& Entry : Movesets)
 	{
-		if (const FSpectreMoveset* Base = Entry.Value.BasedOn != Entry.Key ? Movesets.Find(Entry.Value.BasedOn) : nullptr)
+		// The nearest one first, then whatever that one is based on.
+		const FSpectreMoveset* Base = Movesets.Find(Entry.Value.BasedOn);
+		for (int32 Steps = 0; Base && Base != &Entry.Value && Steps < 8; ++Steps, Base = Movesets.Find(Base->BasedOn))
 		{
 			for (const FSpectreMove& Move : Base->Moves)
 			{

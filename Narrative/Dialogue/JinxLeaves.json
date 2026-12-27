@@ -1,0 +1,8 @@
+{
+	"DialogueId": "JinxLeaves",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "JINX-7", "Line": "Ow! Ha! All right, all right, you've had your turn! I'm off! Tell them that I was wonderful!" }
+	]
+}

@@ -1,0 +1,23 @@
+{
+	"DialogueId": "JinxFarewell",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "JINX-7", "Line": "Hello, hello! Testing! Is this on? Guess what we found! Guess! It was on my shoulder! It's tiny! It's adorable!", "Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M7_4_DeadDrop", "SubId": "Farewell" } ], "NodeId": "Silent" } ], "NextNodeId": "Crush" },
+		{ "NodeId": "Crush", "SpeakerId": "AXIOM-0", "Line": "Destroy it.", "NextNodeId": "Bye" },
+		{ "NodeId": "Bye", "SpeakerId": "JINX-7", "Line": "Aw. I was going to call it Biscuit. Say goodbye, Biscuit!", "NextNodeId": "Out" },
+		{
+			"NodeId": "Out",
+			"SpeakerId": "Narrator",
+			"Line": "There is a small crunch. On your sleeve, the light goes out.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Spectre_TrackerDestroyed" },
+				{ "Type": "RecordDecision", "Text": "The pirates found the tracking device, and destroyed it." }
+			],
+			"NextNodeId": "Last"
+		},
+		{ "NodeId": "Last", "SpeakerId": "JINX-7", "Line": "That was fun! Same time next week? He says no. He says that there won't be a next week. He's such a ...", "NextNodeId": "Quiet" },
+		{ "NodeId": "Quiet", "SpeakerId": "Narrator", "Line": "The speaker clicks. They'll be a long way off by now, and there's nothing left to follow. There is only what they've left behind." },
+		{ "NodeId": "Silent", "SpeakerId": "Narrator", "Line": "The speaker hisses quietly to itself." }
+	]
+}

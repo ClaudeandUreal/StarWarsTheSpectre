@@ -169,7 +169,9 @@ enum class ESpectreActionType : uint8
 	/** Id = panel (Shop, Workshop, Companions), SubId = shop. Opens when the conversation is over. */
 	OpenPanel,
 	/** Id = quest. Starts it if it can start, and says nothing if it cannot: for work that not every player is eligible for. */
-	OfferQuest
+	OfferQuest,
+	/** Id = Tovan or Nira: whom the player stood by when the two of them fought aboard the Harrower. The other one is dead. */
+	ResolveHarrower
 };
 
 /** One change to the story. Which fields matter depends on Type; see ESpectreActionType. */

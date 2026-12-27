@@ -1,0 +1,25 @@
+{
+	"DialogueId": "VanguardExit",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The station's shuttle gate.",
+			"Choices": [
+				{
+					"ChoiceId": "Hub",
+					"Text": "The Crossroads",
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_Crossroads" } ]
+				},
+				{
+					"ChoiceId": "Drop",
+					"Text": "The asteroid: follow the tracker",
+					"Conditions": [ { "Type": "QuestActive", "Id": "M7_4_DeadDrop" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/DeadDrop/L_DeadDrop" } ]
+				},
+				{ "ChoiceId": "Stay", "Text": "(Stay here.)" }
+			]
+		}
+	]
+}

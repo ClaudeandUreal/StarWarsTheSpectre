@@ -1,0 +1,36 @@
+{
+	"DialogueId": "RuskAftermath",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Rusk",
+			"Line": "Nineteen. It would have been two hundred. I'll write the letters tonight, and I'd be obliged if you'd let me put you in them.",
+			"Choices": [
+				{ "ChoiceId": "Do", "Text": "Of course.", "NextNodeId": "Tracker" },
+				{ "ChoiceId": "Leak", "Text": "Somebody sold you, General.", "NextNodeId": "Leak" }
+			]
+		},
+		{ "NodeId": "Leak", "SpeakerId": "Rusk", "Line": "Somebody who writes orders. It wasn't one of my lot. They'd never have spelt it right. Find out who. I don't mind who gets the credit. I'd just like to be in the room.", "NextNodeId": "Tracker" },
+		{ "NodeId": "Tracker", "SpeakerId": "Rusk", "Line": "My plot says that your blip has gone to ground. There's an asteroid out there that isn't on any chart, and it's a bit too warm for a rock. We've been calling it the Dead Drop. I can't spare you a ship, but I can tell you where the gap in the field is.", "Redirects": [ { "Conditions": [ { "Type": "EscapeMethod", "Escape": "RepublicSoldiers" } ], "NodeId": "Extra" } ], "NextNodeId": "Go" },
+		{
+			"NodeId": "Extra",
+			"SpeakerId": "Rusk",
+			"Line": "And the Sergeant has packed you a bag. She says that it's from the ones you carried.",
+			"OnEnter": [
+				{ "Type": "GrantItem", "Id": "Medpac", "Value": 3 },
+				{ "Type": "GrantItem", "Id": "ProximityMine", "Value": 2 }
+			],
+			"NextNodeId": "Go"
+		},
+		{
+			"NodeId": "Go",
+			"SpeakerId": "Rusk",
+			"Line": "Good hunting. And if one of them is still singing, I'd take it as a personal favour.",
+			"Interjections": [
+				{ "CompanionId": "Juno", "Line": "A gap in an asteroid field, from a man with a pencil. I love my work.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Juno" } ] }
+			]
+		}
+	]
+}

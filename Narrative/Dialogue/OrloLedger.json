@@ -1,0 +1,7 @@
+{
+	"DialogueId": "OrloLedger",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "Narrator", "Line": "Jass Orlo's ledger. Every page is a payment, and every payment was correct. On the last page is the same line, forty times over: \"Forwarded: Mandalore.\"", "OnEnter": [ { "Type": "QuestEvent", "Id": "Underworld.LedgerTaken" } ] }
+	]
+}

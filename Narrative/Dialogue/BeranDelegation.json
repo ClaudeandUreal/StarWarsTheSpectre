@@ -1,0 +1,33 @@
+{
+	"DialogueId": "BeranDelegation",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Beran",
+			"Line": "Tesh. Ord Mantell. If you're collecting opinions, take a number.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestActive", "bNot": true, "Id": "M6_1_NeutralDelegation" } ], "NodeId": "Later" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Delegation_BeranMet" } ], "NodeId": "Later" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Ships", "Text": "Only one. What happened to the ships?", "NextNodeId": "Ships" }
+			]
+		},
+		{
+			"NodeId": "Ships",
+			"SpeakerId": "Beran",
+			"Line": "Don't know, don't care who, want it stopped. I had forty thousand tonnes of pump housings on one of them. You can't hold a memorial service for pump housings, but there's a town without water.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Delegation_BeranMet" },
+				{ "Type": "QuestEvent", "Id": "Delegation.OtherSenator" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Odd", "Text": "Did anything strike you as odd?", "NextNodeId": "Odd" }
+			]
+		},
+		{ "NodeId": "Odd", "SpeakerId": "Beran", "Line": "One thing. Pirates sell what they steal. I buy a lot of things, from a lot of people, and I haven't been offered a single pump housing. Whoever's doing this isn't doing it for the money. That's what keeps me awake. You can't negotiate with that." },
+		{ "NodeId": "Later", "SpeakerId": "Beran", "Line": "Still no pump housings." }
+	]
+}

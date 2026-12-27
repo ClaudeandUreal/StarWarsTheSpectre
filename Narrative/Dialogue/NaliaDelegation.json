@@ -1,0 +1,61 @@
+{
+	"DialogueId": "NaliaDelegation",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Nalia",
+			"Line": "Nalia Vos, of Bothawui. You came in, and you looked at the doors before you looked at the people. We'll get along.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestActive", "bNot": true, "Id": "M6_1_NeutralDelegation" } ], "NodeId": "Later" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Delegation_NaliaMet" } ], "NodeId": "Later" },
+				{ "Conditions": [ { "Type": "QuestCompleted", "Id": "M4_5_NewOrderFirstSteps" } ], "NodeId": "Known" }
+			],
+			"NextNodeId": "Talk"
+		},
+		{ "NodeId": "Known", "SpeakerId": "Nalia", "Line": "And how is your settlement? No, don't tell me. I had a letter about it this morning. I had two.", "NextNodeId": "Talk" },
+		{
+			"NodeId": "Talk",
+			"SpeakerId": "Nalia",
+			"Line": "I listen for a living. In a year of lost ships I've heard six explanations, and what interests me is that they all arrived in the same week, already typed.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Delegation_NaliaMet" },
+				{ "Type": "QuestEvent", "Id": "Delegation.OtherSenator" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Typed", "Text": "Somebody is writing them?", "NextNodeId": "Typed" }
+			]
+		},
+		{
+			"NodeId": "Typed",
+			"SpeakerId": "Nalia",
+			"Line": "Somebody is always writing them. I'd like to know who buys the paper. I can keep an ear open for you in this building, if you like. It costs nothing, and I'll tell you honestly that nothing is the most expensive price there is.",
+			"Choices": [
+				{
+					"ChoiceId": "Accept",
+					"Text": "I'd be glad of your help.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Nalia_HelpAccepted" },
+						{ "Type": "ClearFlag", "Flag": "Story.Nalia_HelpRefused" },
+						{ "Type": "RecordDecision", "Text": "You accepted Senator Nalia Vos's help." }
+					],
+					"NextNodeId": "Accept"
+				},
+				{
+					"ChoiceId": "Refuse",
+					"Text": "I'd sooner owe nobody.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Nalia_HelpRefused" },
+						{ "Type": "RecordDecision", "Text": "You turned down Senator Nalia Vos's help." }
+					],
+					"NextNodeId": "Refuse"
+				}
+			]
+		},
+		{ "NodeId": "Accept", "SpeakerId": "Nalia", "Line": "Good. Then we haven't spoken, and you find me rather dull." },
+		{ "NodeId": "Refuse", "SpeakerId": "Nalia", "Line": "That's sensible. It's also lonely, and it takes much longer. No offence taken. You'll know where the ear was." },
+		{ "NodeId": "Later", "SpeakerId": "Nalia", "Line": "Lovely weather for the time of year. The man by the pillar reads lips. He is not very good at it.", "Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Nalia_HelpAccepted" } ], "NodeId": "Dull" } ] },
+		{ "NodeId": "Dull", "SpeakerId": "Nalia", "Line": "I find you rather dull too. Go away, dear." }
+	]
+}

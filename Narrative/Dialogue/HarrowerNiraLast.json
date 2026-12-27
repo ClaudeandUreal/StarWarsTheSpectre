@@ -1,0 +1,27 @@
+{
+	"DialogueId": "HarrowerNiraLast",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Nira",
+			"Line": "That's enough. That's ... yes. Put it out, Jedi. The light's in my eyes.",
+			"Choices": [
+				{ "ChoiceId": "Sorry", "Text": "I'm sorry, Nira.", "NextNodeId": "Sorry" },
+				{ "ChoiceId": "Silent", "Text": "(Say nothing.)", "NextNodeId": "Sorry" }
+			]
+		},
+		{
+			"NodeId": "Sorry",
+			"SpeakerId": "Nira",
+			"Line": "Don't be. It's the first argument that I ever lost honestly. Tell Kess ... no. Don't tell him anything. Let him wonder.",
+			"OnEnter": [
+				{ "Type": "ResolveHarrower", "Id": "Tovan" },
+				{ "Type": "QuestEvent", "Id": "Harrower.QuarrelResolved" }
+			],
+			"NextNodeId": "After"
+		},
+		{ "NodeId": "After", "SpeakerId": "Tovan", "Line": "I thought that I'd feel something else. We'll take her with us. She isn't going to stay on this ship." }
+	]
+}

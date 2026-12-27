@@ -1,0 +1,65 @@
+{
+	"DialogueId": "ShyrraKorriban",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Shyrra",
+			"Line": "You walk very softly. It's a pity about your shadow. Sit down. Nobody ever does, and I'm always obliged to look up at them.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestAtStage", "Id": "M8_1d_Korriban", "SubId": "Judgement" } ], "NodeId": "Judgement" },
+				{ "Conditions": [ { "Type": "QuestCompleted", "Id": "M8_1d_Korriban" } ], "NodeId": "After" }
+			],
+			"NextNodeId": "Idle"
+		},
+		{
+			"NodeId": "Judgement",
+			"SpeakerId": "Shyrra",
+			"Line": "You've been to the comm room, and into the tomb, and you have been kind to a boy. So you know something. I shall believe you, whatever you say. I want you to feel how heavy that is.",
+			"Choices": [
+				{
+					"ChoiceId": "Expose",
+					"Text": "It was Overseer Vethric. Here is the proof.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Korriban_Exposed" },
+						{ "Type": "RecordDecision", "Text": "You exposed Overseer Vethric before the court of Korriban." },
+						{ "Type": "ChangeReputation", "Faction": "Sith", "Value": 10 },
+						{ "Type": "QuestEvent", "Id": "Korriban.Settled" }
+					],
+					"NextNodeId": "Expose"
+				},
+				{
+					"ChoiceId": "Frame",
+					"Text": "It was Darth Raxus Kel.",
+					"bIrreversible": true,
+					"ConfirmText": "He didn't do it, and she knows that you know. Accuse him?",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Korriban_FramedRaxus" },
+						{ "Type": "RecordDecision", "Text": "You had Darth Raxus Kel take the blame for another's treason." },
+						{ "Type": "ChangeReputation", "Faction": "Sith", "Value": 5 },
+						{ "Type": "QuestEvent", "Id": "Korriban.Settled" }
+					],
+					"NextNodeId": "Frame"
+				},
+				{
+					"ChoiceId": "Conceal",
+					"Text": "I found nothing.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Korriban_Concealed" },
+						{ "Type": "RecordDecision", "Text": "You hid the evidence against Overseer Vethric, and he owes you for it." },
+						{ "Type": "GrantCredits", "Value": 800 },
+						{ "Type": "QuestEvent", "Id": "Korriban.Settled" }
+					],
+					"NextNodeId": "Conceal"
+				},
+				{ "ChoiceId": "Wait", "Text": "I haven't finished.", "NextNodeId": "Idle" }
+			]
+		},
+		{ "NodeId": "Expose", "SpeakerId": "Shyrra", "Line": "Vethric. How very disappointing. I had such hopes that it would be somebody interesting. Overseer! Would you stand up, please? You are about to have a visitor." },
+		{ "NodeId": "Frame", "SpeakerId": "Shyrra", "Line": "Is that so? What a useful answer. Lord Kel! This young person has something to tell you, and I should stand well back, if I were everybody." },
+		{ "NodeId": "Conceal", "SpeakerId": "Shyrra", "Line": "Nothing. I see. And Vethric has just let out his breath, over there, and he'll never dare to hold it again. You're going to be expensive, aren't you? Good." },
+		{ "NodeId": "After", "SpeakerId": "Shyrra", "Line": "I've had a chair put there for you. Do you see? People are already wondering what it's for." },
+		{ "NodeId": "Idle", "SpeakerId": "Shyrra", "Line": "We have a word here for people who are in a hurry. It's carved over most of the doors, with the dates." }
+	]
+}

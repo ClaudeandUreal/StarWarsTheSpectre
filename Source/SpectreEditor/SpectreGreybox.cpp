@@ -264,6 +264,13 @@ bool SpectreContentPipeline::BuildGreybox(bool bRebuild, const TArray<FString>& 
 	if (Wanted(TEXT("/Game/Levels/Coruscant/L_StrategicCommand"))) { bSaved &= SpectreGreybox::BuildStrategicCommand(Palette); }
 	if (Wanted(TEXT("/Game/Levels/Coruscant/L_LowerLevels"))) { bSaved &= SpectreGreybox::BuildLowerLevels(Palette); }
 	if (Wanted(TEXT("/Game/Levels/Coruscant/L_TransportYard"))) { bSaved &= SpectreGreybox::BuildTransportYard(Palette); }
+	if (Wanted(TEXT("/Game/Levels/Coruscant/L_DelegationHall"))) { bSaved &= SpectreGreybox::BuildDelegationHall(Palette); }
+	if (Wanted(TEXT("/Game/Levels/Harrower/L_HarrowerWreck"))) { bSaved &= SpectreGreybox::BuildHarrowerWreck(Palette); }
+	if (Wanted(TEXT("/Game/Levels/Eriadu/L_Cinderworks"))) { bSaved &= SpectreGreybox::BuildCinderworks(Palette); }
+	if (Wanted(TEXT("/Game/Levels/Vanguard/L_VanguardStation"))) { bSaved &= SpectreGreybox::BuildVanguardStation(Palette); }
+	if (Wanted(TEXT("/Game/Levels/DeadDrop/L_DeadDrop"))) { bSaved &= SpectreGreybox::BuildDeadDrop(Palette); }
+	if (Wanted(TEXT("/Game/Levels/Coruscant/L_TempleArchive"))) { bSaved &= SpectreGreybox::BuildTempleArchive(Palette); }
+	if (Wanted(TEXT("/Game/Levels/Korriban/L_Korriban"))) { bSaved &= SpectreGreybox::BuildKorriban(Palette); }
 	return bSaved;
 }
 

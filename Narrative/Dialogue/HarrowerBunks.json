@@ -1,0 +1,24 @@
+{
+	"DialogueId": "HarrowerBunks",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "Crew bunks, twelve to a room. In this one there are eleven blankets.",
+			"Choices": [
+				{ "ChoiceId": "Look", "Text": "(Look at the empty bunk.)", "NextNodeId": "Look" }
+			]
+		},
+		{
+			"NodeId": "Look",
+			"SpeakerId": "Narrator",
+			"Line": "A fitter's tool roll hangs on the hook, and it's empty. There is no blood here. Whoever slept in this bunk was told to bring their tools and something warm.",
+			"OnEnter": [ { "Type": "QuestEvent", "Id": "Harrower.Quarters" } ],
+			"Interjections": [
+				{ "CompanionId": "Mira", "Line": "They took somebody. They walked past all of this, and they took a fitter.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Mira" } ] },
+				{ "CompanionId": "Sella", "Line": "Nobody lets you pack for a grave. That one's alive. Or was meant to be.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Sella" } ] }
+			]
+		}
+	]
+}

@@ -1,0 +1,27 @@
+{
+	"DialogueId": "HarrowerTovanLast",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Tovan",
+			"Line": "I can't feel my hands. It's all right. It's quite peaceful. They never mention that.",
+			"Choices": [
+				{ "ChoiceId": "Sorry", "Text": "I'm sorry, Tovan.", "NextNodeId": "Sorry" },
+				{ "ChoiceId": "Silent", "Text": "(Say nothing.)", "NextNodeId": "Sorry" }
+			]
+		},
+		{
+			"NodeId": "Sorry",
+			"SpeakerId": "Tovan",
+			"Line": "Nineteen days in a cell, and you came back for me. I still think that was you. I'm going to go on thinking so.",
+			"OnEnter": [
+				{ "Type": "ResolveHarrower", "Id": "Nira" },
+				{ "Type": "QuestEvent", "Id": "Harrower.QuarrelResolved" }
+			],
+			"NextNodeId": "After"
+		},
+		{ "NodeId": "After", "SpeakerId": "Nira", "Line": "He could have killed me twice. He pulled it. Both times. Let's go. I don't want to talk about it, and I don't want you to be kind." }
+	]
+}

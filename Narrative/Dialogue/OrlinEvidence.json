@@ -1,0 +1,47 @@
+{
+	"DialogueId": "OrlinEvidence",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Orlin",
+			"Line": "You have the look of somebody who has found it.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M8_1_ReturnToCoruscant", "SubId": "Return" } ], "NodeId": "Later" } ],
+			"Choices": [
+				{ "ChoiceId": "Show", "Text": "(Show him the three columns.)", "NextNodeId": "Show" }
+			]
+		},
+		{
+			"NodeId": "Show",
+			"SpeakerId": "Orlin",
+			"Line": "That's the Meridian. That is her sealed route. And beside it, the Harrower's. In the same folder. Oh, my friends. We've spent a year asking which side was doing it.",
+			"Choices": [
+				{ "ChoiceId": "Both", "Text": "Both sides are being sold.", "NextNodeId": "Both" }
+			]
+		},
+		{
+			"NodeId": "Both",
+			"SpeakerId": "Orlin",
+			"Line": "If I read this out in that hall, they'll have torn each other's throats out by supper, and whoever did this will send flowers. We need names first. One that the Republic can't wave away, and one from somewhere else.",
+			"Choices": [
+				{ "ChoiceId": "Where", "Text": "Where do I start?", "NextNodeId": "Where" }
+			]
+		},
+		{ "NodeId": "Where", "SpeakerId": "Orlin", "Line": "The Temple archive has lost some passes. The committee rooms here have a leak, and I'm ashamed of it. The money must have gone through the lower levels, because dirty money always does. And then there's Korriban, which I can't ask of anybody.", "Redirects": [ { "Conditions": [ { "Type": "FactionInitiated", "Faction": "Sith" }, { "Type": "HasFlag", "bNot": true, "Flag": "Story.JediTrials_Completed" } ], "NodeId": "Korriban" } ], "NextNodeId": "Tesh" },
+		{ "NodeId": "Korriban", "SpeakerId": "Orlin", "Line": "Although I'm told that you could simply walk in. I won't ask how. I'll only ask you to walk out again.", "NextNodeId": "Go" },
+		{ "NodeId": "Tesh", "SpeakerId": "Orlin", "Line": "You couldn't set foot there. But Senator Tesh sells pumps to anybody who has water, and that includes them. He may know somebody who carries letters.", "NextNodeId": "Go" },
+		{ "NodeId": "Go", "SpeakerId": "Orlin", "Line": "Bring me two. Two will show us what they have in common. And be careful whom you tell. I've begun closing my door, and I've never done that before." },
+		{
+			"NodeId": "Later",
+			"SpeakerId": "Orlin",
+			"Line": "I've moved the good chairs to the back. It's the only piece of security I understand.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestAtStage", "Id": "M8_1_ReturnToCoruscant", "SubId": "Pattern" } ], "NodeId": "Later2" },
+				{ "Conditions": [ { "Type": "QuestCompleted", "Id": "M8_1_ReturnToCoruscant" } ], "NodeId": "Done" }
+			]
+		},
+		{ "NodeId": "Later2", "SpeakerId": "Orlin", "Line": "You've closed two of them. Then let's put them next to each other." },
+		{ "NodeId": "Done", "SpeakerId": "Orlin", "Line": "One hand, and it isn't on either side. I keep looking round that hall, and counting fingers." }
+	]
+}

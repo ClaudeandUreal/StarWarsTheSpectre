@@ -1,0 +1,28 @@
+{
+	"DialogueId": "HarrowerDroid",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "A pirate droid, cut in two by somebody who died shortly afterwards. The maker's plate has been filed down to bright metal.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestActive", "bNot": true, "Id": "M6_4_EriaduSticker" } ], "NodeId": "Early" } ],
+			"Choices": [
+				{ "ChoiceId": "Over", "Text": "(Turn it over.)", "NextNodeId": "Over" }
+			]
+		},
+		{
+			"NodeId": "Over",
+			"SpeakerId": "Narrator",
+			"Line": "Inside the left knee, where nobody would look unless they had to bend it, there is an orange sticker about as big as a thumb. PASSED. LINE 4. CINDERWORKS, ERIADU. And somebody's initials, in pencil: N.T.",
+			"OnEnter": [ { "Type": "QuestEvent", "Id": "Harrower.StickerFound" } ],
+			"Interjections": [
+				{ "CompanionId": "Raxen", "Line": "A quality sticker! They filed off the plate, and they forgot the quality sticker! I love people. I really do.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Raxen" } ] },
+				{ "CompanionId": "Juno", "Line": "It could be second-hand. Half the galaxy buys knees from Eriadu. It's worth a look, though.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Juno" } ] },
+				{ "CompanionId": "Aren", "Line": "It proves that somebody on Eriadu checked a knee. It isn't evidence. It's an address.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Aren" } ] }
+			]
+		},
+		{ "NodeId": "Early", "SpeakerId": "Narrator", "Line": "A pirate droid, in two halves. There's something moving further in. This can wait." }
+	]
+}

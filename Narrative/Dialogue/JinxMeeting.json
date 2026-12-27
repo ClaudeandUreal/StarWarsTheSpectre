@@ -1,0 +1,27 @@
+{
+	"DialogueId": "JinxMeeting",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "JINX-7", "Line": "\"Oh, the captain had a parrot, and the parrot had a gun ...\" Hello! Company! Look, boss, it's the one from the Meridian! The one who fell!", "NextNodeId": "Two" },
+		{ "NodeId": "Two", "SpeakerId": "AXIOM-0", "Line": "I see it.", "NextNodeId": "Three" },
+		{
+			"NodeId": "Three",
+			"SpeakerId": "JINX-7",
+			"Line": "He sees it. He's thrilled. That's his thrilled face. You can tell, because it's the same one. I'm JINX-7! I do the talking, and the shooting, and the second verse.",
+			"Choices": [
+				{ "ChoiceId": "Why", "Text": "You killed three thousand people on the Harrower.", "NextNodeId": "Why" },
+				{ "ChoiceId": "Quiet", "Text": "You're very cheerful, for a droid.", "NextNodeId": "Quiet" },
+				{ "ChoiceId": "Say", "Text": "Who do you work for?", "NextNodeId": "Say" }
+			]
+		},
+		{ "NodeId": "Why", "SpeakerId": "JINX-7", "Line": "Did we? I thought that it was more. Boss, was it more?", "NextNodeId": "Number" },
+		{ "NodeId": "Number", "SpeakerId": "AXIOM-0", "Line": "Three thousand and twelve.", "NextNodeId": "End" },
+		{ "NodeId": "Quiet", "SpeakerId": "JINX-7", "Line": "Somebody has to be! Have you met him? We did a whole month in an asteroid. I did all the voices.", "NextNodeId": "End" },
+		{ "NodeId": "Say", "SpeakerId": "JINX-7", "Line": "Oh, well, that's easy, we work for ...", "NextNodeId": "Stop" },
+		{ "NodeId": "Stop", "SpeakerId": "AXIOM-0", "Line": "JINX.", "NextNodeId": "Nearly" },
+		{ "NodeId": "Nearly", "SpeakerId": "JINX-7", "Line": "... for the love of it. Ha! You nearly had me. Wasn't that good? You nearly had me!", "NextNodeId": "End" },
+		{ "NodeId": "End", "SpeakerId": "AXIOM-0", "Line": "The lift is loaded. We leave in four minutes. Do what you like until then.", "NextNodeId": "Song" },
+		{ "NodeId": "Song", "SpeakerId": "JINX-7", "Line": "Four minutes! That's nearly a whole song! Come on, then! And a one, and a two ..." }
+	]
+}

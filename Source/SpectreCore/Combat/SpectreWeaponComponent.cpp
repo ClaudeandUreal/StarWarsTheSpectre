@@ -165,9 +165,15 @@ void USpectreWeaponComponent::Build(USpectreCombatComponent& InCombat)
 		LightIntensity = 2.f;
 		break;
 	case ESpectreWeapon::Pistol:
-		AddBox(FVector(-3.f, -1.6f, -11.f), FVector(3.f, 1.6f, 0.f), false, DarkMetal);
-		AddBox(FVector(-5.f, -2.f, -1.f), FVector(16.f, 2.f, 5.f), false, Metal);
-		AddRod(16.f, Reach, 1.5f, false, DarkMetal);
+		for (const bool bSecond : { false, true })
+		{
+			if (bSecond && Fighter.Moveset->OffBladeLength <= 0.f) { break; }
+			bForOtherHand = bSecond;
+			AddBox(FVector(-3.f, -1.6f, -11.f), FVector(3.f, 1.6f, 0.f), false, DarkMetal);
+			AddBox(FVector(-5.f, -2.f, -1.f), FVector(16.f, 2.f, 5.f), false, Metal);
+			AddRod(16.f, Reach, 1.5f, false, DarkMetal);
+			bForOtherHand = false;
+		}
 		LightIntensity = 0.f;
 		break;
 	case ESpectreWeapon::BareHands:

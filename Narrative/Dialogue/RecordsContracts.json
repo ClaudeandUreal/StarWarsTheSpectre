@@ -1,0 +1,15 @@
+{
+	"DialogueId": "RecordsContracts",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "Shipping contracts for Eriadu, signed by Senator Ralen Vos, all on the same afternoon. The last page of each one is missing. There's a peppermint wrapper where it ought to be.",
+			"OnEnter": [ { "Type": "QuestEvent", "Id": "Senate.Contracts" } ],
+			"Interjections": [
+				{ "CompanionId": "Aren", "Line": "He signed forty contracts in one afternoon. That isn't a crime. It ought to be.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Aren" } ] }
+			]
+		}
+	]
+}

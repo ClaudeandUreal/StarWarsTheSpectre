@@ -1,0 +1,34 @@
+{
+	"DialogueId": "HarrowerBridge",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The bridge. Officers lie beside their chairs. A blade has cut one console cleanly in two, and the marks on the deck show where somebody stood in the middle of all this, and turned, and did not hurry.",
+			"Choices": [
+				{ "ChoiceId": "Marks", "Text": "(Study the marks on the deck.)", "NextNodeId": "Marks" },
+				{ "ChoiceId": "Window", "Text": "(Look at the great window.)", "NextNodeId": "Window" }
+			]
+		},
+		{
+			"NodeId": "Marks",
+			"SpeakerId": "Narrator",
+			"Line": "Droid feet, and one narrow set that went ahead of the others. The Sith here drew their lightsabers. It took less than a minute, and the narrow feet never once stepped back.",
+			"OnEnter": [ { "Type": "QuestEvent", "Id": "Harrower.Bridge" } ],
+			"Interjections": [
+				{ "CompanionId": "Nira", "Line": "These were Kess's people. That one taught me to fall. He'd have hated how this looks.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Nira" } ] },
+				{ "CompanionId": "Tovan", "Line": "They were my enemies. I keep telling myself that, and it's no use at all in here.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Tovan" } ] }
+			]
+		},
+		{
+			"NodeId": "Window",
+			"SpeakerId": "Narrator",
+			"Line": "The window has been shuttered from outside, and the frost has drawn a line on it at the height of a man's hand. Somebody lived long enough up here to lean on it.",
+			"Choices": [
+				{ "ChoiceId": "Marks", "Text": "(Study the marks on the deck.)", "NextNodeId": "Marks" }
+			]
+		}
+	]
+}

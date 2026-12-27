@@ -1,0 +1,7 @@
+{
+	"DialogueId": "RecordsLedger",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "Narrator", "Line": "The office ledger. Every month somebody pays for \"stationery\", and every month it is a little more than all the paper on Coruscant could cost.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Senate.Ledger" } ] }
+	]
+}

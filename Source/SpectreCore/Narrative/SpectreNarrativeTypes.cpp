@@ -6,6 +6,7 @@
 #include "Quests/SpectreQuestSubsystem.h"
 #include "SaveGame/SpectreSaveSubsystem.h"
 #include "SpectreCore.h"
+#include "Story/SpectreCast.h"
 #include "Story/SpectreStoryRules.h"
 #include "Story/SpectreStorySubsystem.h"
 
@@ -97,6 +98,7 @@ void FSpectreAction::Execute(UGameInstance& GameInstance) const
 	case ESpectreActionType::StartQuest:			Quests->StartQuest(Id); break;
 	case ESpectreActionType::OfferQuest:			if (Quests->CanStartQuest(Id)) { Quests->StartQuest(Id); } break;
 	case ESpectreActionType::FailQuest:				Quests->FailQuest(Id); break;
+	case ESpectreActionType::ResolveHarrower:		Story->ResolveHarrowerConflict(Id == SpectreCharacters::Tovan); break;
 	case ESpectreActionType::QuestEvent:			Quests->DispatchEvent(Id, Value); break;
 	case ESpectreActionType::ChangeReputation:		Story->ChangeReputation(Faction, Value); break;
 	case ESpectreActionType::Initiate:				Story->Initiate(Faction); break;

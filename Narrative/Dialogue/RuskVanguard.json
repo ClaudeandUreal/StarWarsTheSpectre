@@ -1,0 +1,50 @@
+{
+	"DialogueId": "RuskVanguard",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Rusk",
+			"Line": "Rusk Talven. This is my station, and it's under attack, so you'll forgive the short version.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Rusk_KnowsPlayer" } ], "NodeId": "Again" },
+				{ "Conditions": [ { "Type": "EscapeMethod", "Escape": "RepublicSoldiers" } ], "NodeId": "Known" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Rusk_SupportGiven" } ], "NodeId": "Known" }
+			],
+			"NextNodeId": "Guarded"
+		},
+		{
+			"NodeId": "Known",
+			"SpeakerId": "Rusk",
+			"Line": "I know you. You're the one who got my people home from that cruiser. Sergeant! It's them! Good. I've been wanting to shake that hand. I'd just hoped to be standing still.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Rusk_KnowsPlayer" },
+				{ "Type": "GrantItem", "Id": "Medpac", "Value": 2 },
+				{ "Type": "GrantItem", "Id": "FragGrenade", "Value": 2 }
+			],
+			"NextNodeId": "Brief"
+		},
+		{ "NodeId": "Guarded", "SpeakerId": "Rusk", "Line": "A Jedi, or something like one. I didn't ask for you. I'm not sending you back either.", "OnEnter": [ { "Type": "SetFlag", "Flag": "Story.Rusk_KnowsPlayer" } ], "NextNodeId": "Brief" },
+		{
+			"NodeId": "Brief",
+			"SpeakerId": "Rusk",
+			"Line": "They were on us before the alarm. My patrols changed their pattern last night. Seven people had the new one. The droids flew straight through the gap.",
+			"Choices": [
+				{ "ChoiceId": "Told", "Text": "They knew the Harrower's course as well.", "NextNodeId": "Told" },
+				{ "ChoiceId": "Where", "Text": "Where do you want me?", "NextNodeId": "Where" }
+			]
+		},
+		{ "NodeId": "Told", "SpeakerId": "Rusk", "Line": "Then I've got a leak, and so have the Sith, and I'll be furious about that at about midnight. Right now I have a door that won't shut.", "NextNodeId": "Where" },
+		{
+			"NodeId": "Where",
+			"SpeakerId": "Rusk",
+			"Line": "Here. With them. Hold this deck until I can find somebody to climb out to the platform. If you see one of my lads standing still, shout at him. He'll thank you.",
+			"Interjections": [
+				{ "CompanionId": "Aren", "Line": "General. Seven names. I'll want them.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Aren" } ] },
+				{ "CompanionId": "Nira", "Line": "He's lost half his guns, and he hasn't raised his voice. I'd have liked an instructor like that.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Nira" } ] }
+			]
+		},
+		{ "NodeId": "Again", "SpeakerId": "Rusk", "Line": "Hold the deck!" }
+	]
+}

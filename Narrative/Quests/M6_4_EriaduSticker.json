@@ -1,0 +1,37 @@
+{
+	"QuestId": "M6_4_EriaduSticker",
+	"DisplayName": "The Eriadu Sticker",
+	"ShortDescription": "Find something on the droids that says where they come from.",
+	"LongDescription": "The droids that were left behind have had their maker's plates ground off, all of them, with great care. Nobody is careful with everything.",
+	"ChapterId": "Chapter6",
+	"bMainStory": true,
+	"StartConditions": [ { "Type": "QuestCompleted", "Id": "M6_3_HarrowerWreck" } ],
+	"Stages": [
+		{
+			"StageId": "Droid",
+			"JournalText": "One of the wrecked pirate droids is lying in the forward lock. It would be worth turning it over.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Examine", "Description": "Examine the pirate droid in the forward lock", "EventId": "Harrower.StickerFound" }
+			]
+		},
+		{
+			"StageId": "Report",
+			"JournalText": "A sticker. A small orange sticker, half peeled off, on the inside of its knee.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Call", "Description": "Tell Senator Orlin, from the holocomm in the forward lock", "EventId": "Dialogue.OrlinHolocomm" }
+			],
+			"OnComplete": [
+				{ "Type": "GrantItem", "Id": "TrackingDevice" },
+				{ "Type": "RecordDecision", "Text": "You traced a pirate droid to the workshops of Eriadu." },
+				{ "Type": "SetFlag", "Flag": "Story.Offworld_Open" }
+			]
+		}
+	],
+	"Rewards": [
+		{ "Type": "StartQuest", "Id": "M7_1_Cinderworks" },
+		{ "Type": "SetChapter", "Id": "Chapter7", "SubId": "Coruscant" },
+		{ "Type": "Autosave" }
+	]
+}

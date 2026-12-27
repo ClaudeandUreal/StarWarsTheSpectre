@@ -1,0 +1,63 @@
+{
+	"DialogueId": "MeralArchive",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Meral",
+			"Line": "Please don't touch the ... oh. It's you. Do touch things. I'd be grateful if somebody would touch things.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestAtStage", "Id": "M8_1a_TempleLeak", "SubId": "Name" } ], "NodeId": "Name" },
+				{ "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M8_1a_TempleLeak", "SubId": "Meral" } ], "NodeId": "Idle" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Seal", "Text": "The pirates have papers with the Temple's seal on them.", "NextNodeId": "Seal" }
+			]
+		},
+		{
+			"NodeId": "Seal",
+			"SpeakerId": "Meral",
+			"Line": "I know which. I could tell you the shelf. I've reported it three times. The first time I was thanked. The second time I was thanked in writing. The third time I was offered a holiday.",
+			"Choices": [
+				{ "ChoiceId": "Who", "Text": "Who do you think it is?", "NextNodeId": "Who" }
+			]
+		},
+		{
+			"NodeId": "Who",
+			"SpeakerId": "Meral",
+			"Line": "I don't think. I index. But there's the access log, over by the door, and the reports that came back too thin are on the long table, and I copied out the guard rota, because it had a pattern in it, and patterns itch. If you put the three together, I believe there will be a name. I haven't. I wanted there to be two of us.",
+			"Interjections": [
+				{ "CompanionId": "Elo", "Line": "He taught me to index. He put my first mistake in a frame.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Elo" } ] }
+			]
+		},
+		{
+			"NodeId": "Name",
+			"SpeakerId": "Meral",
+			"Line": "You've read all three. I can see it. You've got ink on your nose. Who was it?",
+			"Choices": [
+				{ "ChoiceId": "Selan", "Text": "Knight Selan Rusk.", "NextNodeId": "Selan" },
+				{ "ChoiceId": "Davin", "Text": "Knight Davin Orr.", "NextNodeId": "Davin" },
+				{ "ChoiceId": "Novice", "Text": "The night novice, Ilse.", "NextNodeId": "Novice" },
+				{ "ChoiceId": "Look", "Text": "I need to look again." }
+			]
+		},
+		{ "NodeId": "Selan", "SpeakerId": "Meral", "Line": "He had the lower door on two of the nights. Only on two. And on the third he was in this room, asking me to lose some casualty figures. I said no. It isn't a good thing to know about a man. But it isn't this thing." },
+		{ "NodeId": "Novice", "SpeakerId": "Meral", "Line": "Ilse can't reach the shelf. She has asked me for a stool in writing." },
+		{
+			"NodeId": "Davin",
+			"SpeakerId": "Meral",
+			"Line": "Four nights out of four. And the blue thread. He mends his own robes, you know. He has such neat hands. Oh, I did hope that it was somebody I didn't like.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Archive_CulpritKnown" },
+				{ "Type": "QuestEvent", "Id": "Archive.CulpritNamed" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Where", "Text": "Where is he?", "NextNodeId": "Where" }
+			]
+		},
+		{ "NodeId": "Where", "SpeakerId": "Meral", "Line": "In the reading room, at the far end. He's always there at this hour. He once brought me soup." },
+		{ "NodeId": "Idle", "SpeakerId": "Meral", "Line": "The third shelf is alphabetical, and the fourth is by date. The fifth is a cry for help.", "Redirects": [ { "Conditions": [ { "Type": "QuestCompleted", "Id": "M8_1a_TempleLeak" } ], "NodeId": "Done" } ] },
+		{ "NodeId": "Done", "SpeakerId": "Meral", "Line": "They've given me a lock. It's a very small one. I'm absurdly pleased." }
+	]
+}

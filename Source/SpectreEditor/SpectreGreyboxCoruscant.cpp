@@ -127,7 +127,10 @@ bool SpectreGreybox::BuildCrossroads(const FPalette& Base)
 	// People. Meli's table is in the far corner, from which the lift doors can be seen.
 	Map.Column(TEXT("Table"), FVector2D(1240.f, 480.f), 120.f, 0.f, 76.f, P.Bronze);
 	Map.Lamp(FVector(1240.f, 480.f, 230.f), Amber, 8.f, 380.f);
-	Map.Talker(TEXT("Meli"), FVector2D(1130.f, 560.f), -150.f, FLinearColor(0.46f, 0.12f, 0.3f), TEXT("MeliSorn"));
+	Map.Npc(TEXT("Meli"), FVector2D(1130.f, 560.f), -150.f, FLinearColor(0.46f, 0.12f, 0.3f), {}, { { { AtStage(TEXT("M8_1c_UnderworldLeak"), TEXT("Ask")) }, TEXT("MeliBrokers") }, { {}, TEXT("MeliSorn") } });
+	// The corner table by the docks, for people who keep their backs to the wall.
+	Map.Column(TEXT("Table"), FVector2D(1230.f, -690.f), 110.f, 0.f, 76.f, P.Bronze);
+	Map.Talker(TEXT("NeutralCourier"), FVector2D(1320.f, -620.f), 170.f, FLinearColor(0.3f, 0.24f, 0.14f), TEXT("CourierMeeting"), { Active(TEXT("M8_1e_NeutralHands")) });
 	Map.Talker(TEXT("Aren"), FVector2D(480.f, -620.f), 120.f, FLinearColor(0.2f, 0.24f, 0.36f), TEXT("ArenCrossroads"));
 	Map.Npc(TEXT("Jorad"), FVector2D(-740.f, -600.f), 40.f, FLinearColor(0.5f, 0.44f, 0.32f), { IsFlagged(TEXT("Jorad_Heard_JediTooPolitical"), true), IsFlagged(TEXT("Jorad_Heard_AskedForAlternative"), true) }, { { {}, TEXT("JoradNewOrder") } });
 	Map.Column(TEXT("Table"), FVector2D(620.f, 260.f), 150.f, 0.f, 76.f, P.Bronze);
@@ -170,6 +173,11 @@ bool SpectreGreybox::BuildCrossroads(const FPalette& Base)
 		Map.Ship(Label + TEXT("_Ship"), FVector2D(2620.f, Y), 480.f, Hulls[Berth]);
 		Map.Sign(FString::FromInt(Berth + 1), FVector(2090.f, Y + 300.f, 260.f), 180.f, 130.f);
 	}
+	// Two ways to leave: a broker with a barge, and a captain without one (GDD 6.2).
+	Map.Box(TEXT("Broker_Desk"), FVector(1480.f, 560.f, 0.f), FVector(1560.f, 720.f, 98.f), P.Hazard);
+	Map.Sign(TEXT("TRANSPORT"), FVector(1456.f, 640.f, 270.f), 0.f, 40.f);
+	Map.Talker(TEXT("TransportBroker"), FVector2D(1540.f, 500.f), -20.f, FLinearColor(0.44f, 0.34f, 0.1f), TEXT("BrokerPassage"));
+	Map.Talker(TEXT("Juno"), FVector2D(2230.f, -800.f), 170.f, FLinearColor(0.36f, 0.2f, 0.1f), TEXT("JunoPassage"));
 	const TArray<FSpectreCondition> Trail = { AtStage(Tarin, TEXT("Trail")) };
 	Map.Clue(TEXT("Clue_FuelLedger"), FVector(1455.f, -420.f, 95.f), FVector(1475.f, -330.f, 165.f), P.GlowGreen, LOCTEXT("Fuel", "Read the fuel ledger: berth two is empty, and has been fuelled twice"), TEXT("Bounty.TarinTrace"), Trail);
 	Map.Clue(TEXT("Clue_Paint"), FVector(1960.f, 210.f, 0.f), FVector(2010.f, 260.f, 45.f), P.GlowWhite, LOCTEXT("Paint", "Look at the paint tin: still wet"), TEXT("Bounty.TarinTrace"), Trail);
@@ -290,6 +298,8 @@ bool SpectreGreybox::BuildSenateOffices(const FPalette& P)
 	Map.Box(TEXT("Line_Mark"), FVector(1000.f, 0.f, 0.f), FVector(1012.f, 400.f, 2.f), P.GlowRed);
 	Map.Door(TEXT("Door_Senate"), FVector(1180.f, 0.f, 0.f), FVector(1210.f, 400.f, 360.f), FVector(0.f, 0.f, -355.f), { IsFlagged(TEXT("Senate_AccessGranted")) });
 	Map.Talker(TEXT("RaalTern"), FVector2D(1070.f, 120.f), 170.f, FLinearColor(0.16f, 0.2f, 0.34f), TEXT("RaalTernDoor"));
+	Map.Prop(TEXT("Prop_DelegationDoor"), FVector(1332.f, 110.f, 0.f), FVector(1348.f, 290.f, 280.f), P.Bronze, LOCTEXT("DelegationDoor", "Go through to the delegation hall"), TEXT("DelegationDoor"), { IsFlagged(TEXT("Senate_AccessGranted")) });
+	Map.Talker(TEXT("RalenVos"), FVector2D(320.f, 250.f), -110.f, FLinearColor(0.3f, 0.3f, 0.34f), TEXT("RalenEriadu"));
 	return Map.Save();
 }
 

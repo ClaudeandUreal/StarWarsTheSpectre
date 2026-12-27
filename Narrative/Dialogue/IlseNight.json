@@ -1,0 +1,16 @@
+{
+	"DialogueId": "IlseNight",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "NightNovice",
+			"Line": "I'm not asleep. I was resting my eyes on the desk.",
+			"Choices": [
+				{ "ChoiceId": "Nights", "Text": "Do you remember who had the lower door with you?", "NextNodeId": "Nights" },
+				{ "ChoiceId": "Leave", "Text": "Go back to resting them." }
+			]
+		},
+		{ "NodeId": "Nights", "SpeakerId": "NightNovice", "Line": "Knight Orr. He's nice. He said that he'd do the rounds, and that I should have a biscuit. He was away for ages. I had four." }
+	]
+}

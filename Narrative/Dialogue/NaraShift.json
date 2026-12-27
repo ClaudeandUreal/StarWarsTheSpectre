@@ -1,0 +1,54 @@
+{
+	"DialogueId": "NaraShift",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Nara",
+			"Line": "You're not from the shift. Don't look at me. Look at the clock, as if you were late.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestActive", "bNot": true, "Id": "M7_1_Cinderworks" } ], "NodeId": "Later" } ],
+			"Choices": [
+				{ "ChoiceId": "Sticker", "Text": "I found a sticker. N.T.", "NextNodeId": "Sticker" },
+				{ "ChoiceId": "Line", "Text": "What is running on Line 4?", "NextNodeId": "Line" }
+			]
+		},
+		{
+			"NodeId": "Sticker",
+			"SpeakerId": "Nara",
+			"Line": "That's me. Nara Tels. I check knees. I've checked knees for nine years. Where was it?",
+			"Choices": [
+				{ "ChoiceId": "Pirate", "Text": "On a droid that killed three thousand people.", "NextNodeId": "Pirate" },
+				{ "ChoiceId": "Ship", "Text": "On a ship, a long way from here.", "NextNodeId": "Pirate" }
+			]
+		},
+		{
+			"NodeId": "Pirate",
+			"SpeakerId": "Nara",
+			"Line": "I passed it. I bent it three times and I put a sticker on it, because it was a good knee. Oh, no.",
+			"Choices": [
+				{ "ChoiceId": "NotYou", "Text": "You checked a knee. You didn't send it anywhere.", "NextNodeId": "NotYou" },
+				{ "ChoiceId": "Who", "Text": "Who took it away?", "NextNodeId": "Line" }
+			]
+		},
+		{ "NodeId": "NotYou", "SpeakerId": "Nara", "Line": "You'll have to let me be sick about that later. I've got two hours of shift left.", "NextNodeId": "Line" },
+		{
+			"NodeId": "Line",
+			"SpeakerId": "Nara",
+			"Line": "They told us it was closed. But they never asked for our badges back, and at night they come and fetch people. Four from my own shift. They say it's overtime. Nobody has come back to spend it.",
+			"Choices": [
+				{ "ChoiceId": "Where", "Text": "Where do they go?", "NextNodeId": "Where" }
+			]
+		},
+		{
+			"NodeId": "Where",
+			"SpeakerId": "Nara",
+			"Line": "Through there, past the depot. Behind the third door the light stays on all night. If you see a big man called Osk, tell him that his sister has the cat.",
+			"Interjections": [
+				{ "CompanionId": "Tovan", "Line": "We will ask everybody we find. I promise.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Tovan" } ] },
+				{ "CompanionId": "Nira", "Line": "They fetch people at night. I know that sound. One pair of boots, and nobody says anything.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Nira" } ] }
+			]
+		},
+		{ "NodeId": "Later", "SpeakerId": "Nara", "Line": "I'm only looking at the clock. We're all only ever looking at the clock." }
+	]
+}

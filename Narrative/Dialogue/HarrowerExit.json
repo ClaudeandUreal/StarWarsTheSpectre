@@ -1,0 +1,24 @@
+{
+	"DialogueId": "HarrowerExit",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The lock, and beyond it the way back.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestActive", "Id": "M6_3_HarrowerWreck" } ], "NodeId": "NotYet" },
+				{ "Conditions": [ { "Type": "QuestActive", "Id": "M6_4_EriaduSticker" } ], "NodeId": "NotYet" }
+			],
+			"Choices": [
+				{
+					"ChoiceId": "Leave",
+					"Text": "(Return to Coruscant.)",
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_Crossroads" } ]
+				},
+				{ "ChoiceId": "Stay", "Text": "(Stay a little longer.)" }
+			]
+		},
+		{ "NodeId": "NotYet", "SpeakerId": "Narrator", "Line": "You could go now, and tell nine senators that it was dark." }
+	]
+}

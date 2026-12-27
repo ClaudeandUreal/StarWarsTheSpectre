@@ -1,0 +1,35 @@
+{
+	"QuestId": "M8_1e_NeutralHands",
+	"DisplayName": "Neutral Hands",
+	"ShortDescription": "Find somebody who carries letters out of Korriban.",
+	"LongDescription": "I can't walk into the academy and ask. But somebody sells them soap, and somebody sells them pumps, and people like that hear things.",
+	"ChapterId": "Chapter8",
+	"bMainStory": false,
+	"StartConditions": [
+		{ "Type": "QuestActive", "bNot": true, "Id": "M8_1d_Korriban" },
+		{ "Type": "QuestCompleted", "bNot": true, "Id": "M8_1d_Korriban" },
+		{ "Type": "QuestActive", "Id": "M8_1_ReturnToCoruscant" }
+	],
+	"Stages": [
+		{
+			"StageId": "Tesh",
+			"JournalText": "Senator Beran Tesh trades with everybody, and is proud of it.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "AskTesh", "Description": "Speak with Senator Beran Tesh in the delegation hall", "EventId": "Dialogue.BeranCourier" }
+			]
+		},
+		{
+			"StageId": "Courier",
+			"JournalText": "A courier who flies to Korriban twice a month. She drinks at the Crossroads, with her back to the wall.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Meet", "Description": "Meet the courier at the Crossroads", "EventId": "Korriban.CourierSettled" }
+			]
+		}
+	],
+	"Rewards": [
+		{ "Type": "QuestEvent", "Id": "Corruption.CaseClosed" },
+		{ "Type": "Autosave" }
+	]
+}

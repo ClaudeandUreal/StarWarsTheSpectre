@@ -299,11 +299,20 @@ public:
 		return It ? *It : nullptr;
 	}
 
-	/** Goes straight to another level, for journeys that begin there. */
+	/** Goes straight to another level, for journeys that begin there. The folder can be left out on Coruscant. */
 	void Jump(const FString& Name)
 	{
-		Do(TEXT("jump to ") + Name, [this, Name] { UGameplayStatics::OpenLevel(&World(), FName(TEXT("/Game/Levels/Coruscant/") + Name)); });
-		AwaitMap(Name);
+		const FString Path = Name.Contains(TEXT("/")) ? Name : TEXT("Coruscant/") + Name;
+		Do(TEXT("jump to ") + Name, [this, Path] { UGameplayStatics::OpenLevel(&World(), FName(TEXT("/Game/Levels/") + Path)); });
+		AwaitMap(FPaths::GetBaseFilename(Path));
+	}
+
+	/** Takes part in a conversation that begins by itself. */
+	void Hear(FName DialogueId, TArray<FName> Preferred = {})
+	{
+		Add(TEXT("wait for ") + DialogueId.ToString(), [this, DialogueId](float) { return Dialogue().GetCurrentDialogue() == DialogueId; });
+		Shot(DialogueId.ToString());
+		Answer(DialogueId, MoveTemp(Preferred));
 	}
 
 	/** Watches a cinematic to its end without touching anything, with pictures at the given times. */
@@ -394,7 +403,7 @@ public:
 	{
 		TSharedRef<FKey> Held = MakeShared<FKey>();
 		TSharedRef<float> NextPress = MakeShared<float>(0.f);
-		Add(TEXT("conversation ") + DialogueId.ToString(), [this, Preferred, Held, NextPress](float Elapsed)
+		Add(TEXT("conversation ") + DialogueId.ToString(), [this, DialogueId, Preferred, Held, NextPress](float Elapsed)
 		{
 			if (Held->IsValid())
 			{
@@ -402,8 +411,9 @@ public:
 				*Held = FKey();
 				*NextPress = Elapsed + 0.1f;
 			}
-			else if (!Dialogue().IsActive())
+			else if (Dialogue().GetCurrentDialogue() != DialogueId)
 			{
+				// Over, or already another one: some begin by themselves.
 				return true;
 			}
 			else if (Elapsed >= *NextPress)
@@ -419,9 +429,10 @@ public:
 			return false;
 		});
 		Wait(0.3f);
-		Check(DialogueId.ToString() + TEXT(" returns control to the player"), [this]
+		Check(DialogueId.ToString() + TEXT(" returns control to the player"), [this, DialogueId]
 		{
-			return !Dialogue().IsActive() && (Controller().GetControlMode() == ESpectreControlMode::Exploration || !Controller().GetOpenPanel().IsNone());
+			if (Dialogue().IsActive()) { return Dialogue().GetCurrentDialogue() != DialogueId; }
+			return (Controller().GetControlMode() == ESpectreControlMode::Exploration || !Controller().GetOpenPanel().IsNone());
 		});
 	}
 

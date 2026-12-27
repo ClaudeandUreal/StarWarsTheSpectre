@@ -1,0 +1,65 @@
+{
+	"QuestId": "M7_1_Cinderworks",
+	"DisplayName": "Cinderworks",
+	"ShortDescription": "Follow the sticker to the Cinderworks on Eriadu.",
+	"LongDescription": "Line 4, Cinderworks, Eriadu. The freight run leaves from the Crossroads. The brochure says that the sky there is orange all year round, as if it were a good thing.",
+	"ChapterId": "Chapter7",
+	"bMainStory": true,
+	"StartConditions": [ { "Type": "QuestCompleted", "Id": "M6_4_EriaduSticker" } ],
+	"Stages": [
+		{
+			"StageId": "Travel",
+			"JournalText": "A freight run leaves the Crossroads terminal for Eriadu every hour.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Land", "Description": "Take the freight run to the Cinderworks", "EventId": "Dialogue.CinderworksArrival" }
+			]
+		},
+		{
+			"StageId": "Ask",
+			"JournalText": "Everyone here walks with their eyes down. One woman looked up.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "MeetNara", "Description": "Speak with the worker by the time clock", "EventId": "Dialogue.NaraShift" },
+				{ "ObjectiveId": "MeetLeston", "Description": "Speak with the contractor, Leston Varr", "EventId": "Dialogue.LestonOffice", "bOptional": true }
+			]
+		},
+		{
+			"StageId": "Components",
+			"JournalText": "Line 4 was closed last winter. The floor is warm.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Crates", "Description": "Examine the component crates in the depot", "EventId": "Cinderworks.Component", "RequiredCount": 3 }
+			]
+		},
+		{
+			"StageId": "Assembly",
+			"JournalText": "Knees, eyes, blades. Somebody is building pirates in here. Something has just moved on the ceiling.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "ClearLine", "Description": "Fight your way through the assembly line", "EventId": "Encounter.Cinderworks.Assembly" }
+			]
+		},
+		{
+			"StageId": "Dark",
+			"JournalText": "Two small droids have opened the switchboxes, and the lights are going out one after the other.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "StopThem", "Description": "Stop the saboteurs, and get the machines running again", "EventId": "Encounter.Cinderworks.Saboteurs" }
+			]
+		},
+		{
+			"StageId": "Guard",
+			"JournalText": "The lift is working again. Something tall has been waiting beside it.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "BeatGuard", "Description": "Defeat the bodyguard droid at the freight lift", "EventId": "Encounter.Cinderworks.Bodyguard" }
+			],
+			"OnComplete": [ { "Type": "RecordDecision", "Text": "You found the pirates' workshop in the Cinderworks." } ]
+		}
+	],
+	"Rewards": [
+		{ "Type": "StartQuest", "Id": "M7_2_CatchTheSignal" },
+		{ "Type": "Autosave" }
+	]
+}

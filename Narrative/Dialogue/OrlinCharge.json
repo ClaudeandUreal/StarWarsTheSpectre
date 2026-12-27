@@ -1,0 +1,30 @@
+{
+	"DialogueId": "OrlinCharge",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Orlin",
+			"Line": "You're back. So they haven't put you off. What did you make of them?",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M6_1_NeutralDelegation", "SubId": "Charge" } ], "NodeId": "Later" } ],
+			"Choices": [
+				{ "ChoiceId": "Frightened", "Text": "They're frightened.", "NextNodeId": "Frightened" },
+				{ "ChoiceId": "Hiding", "Text": "Somebody in that room knows more than they say.", "NextNodeId": "Hiding" },
+				{ "ChoiceId": "Tired", "Text": "I'd like to see the ship now.", "NextNodeId": "Go" }
+			]
+		},
+		{ "NodeId": "Frightened", "SpeakerId": "Orlin", "Line": "Yes. It's the only thing they agree about, and none of them will say it first. I'll say it, then. So am I.", "NextNodeId": "Go" },
+		{ "NodeId": "Hiding", "SpeakerId": "Orlin", "Line": "Everybody in that room knows more than they say. It's called manners. But if you mean what I think you mean, please don't say it aloud until you have something in your hand.", "NextNodeId": "Go" },
+		{
+			"NodeId": "Go",
+			"SpeakerId": "Orlin",
+			"Line": "It's a Harrower-class dreadnought. Three thousand people. I don't ask you to bring me a culprit. Bring me one fact that they'll all have to look at, at the same time. Commander Tern knows how one gets there.",
+			"Interjections": [
+				{ "CompanionId": "Nira", "Line": "A Harrower. I trained on one. You could walk for an hour, and never hear your own footsteps.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Nira" } ] },
+				{ "CompanionId": "Mira", "Line": "Three thousand. And they've spent three days on who may touch it.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Mira" } ] }
+			]
+		},
+		{ "NodeId": "Later", "SpeakerId": "Orlin", "Line": "You're still here. I don't mean that unkindly." }
+	]
+}

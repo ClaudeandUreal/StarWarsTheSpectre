@@ -125,6 +125,10 @@ namespace
 		{
 			Problems.Add(Where + TEXT(": a character action has no Id."));
 		}
+		if (Action.Type == ESpectreActionType::ResolveHarrower && Action.Id != SpectreCharacters::Tovan && Action.Id != SpectreCharacters::Nira)
+		{
+			Problems.Add(Where + TEXT(": a ResolveHarrower action names Tovan or Nira."));
+		}
 	}
 }
 

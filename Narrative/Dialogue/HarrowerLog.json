@@ -1,0 +1,29 @@
+{
+	"DialogueId": "HarrowerLog",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The console takes the log, coughs, and lights up one corner of one screen.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M6_3_HarrowerWreck", "SubId": "Knowledge" } ], "NodeId": "Early" } ],
+			"Choices": [
+				{ "ChoiceId": "Play", "Text": "(Play it.)", "NextNodeId": "Play" }
+			]
+		},
+		{ "NodeId": "Play", "SpeakerId": "SithOfficer", "Line": "\"... new heading, by order, sealed, and not to be logged. For the record, I am logging it. This is the third. Contact. One contact, small, dead ahead. It was not following us. It was here. It was waiting for us.\"", "NextNodeId": "Think" },
+		{
+			"NodeId": "Think",
+			"SpeakerId": "Narrator",
+			"Line": "The change of course was given at 04:10. The small ship was already in position at 03:50. For twenty minutes, the pirates knew where the Harrower was going, and the Harrower did not.",
+			"Interjections": [
+				{ "CompanionId": "Aren", "Line": "Then it isn't a leak on a ship. It's a leak where the orders are written.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Aren" } ] },
+				{ "CompanionId": "Sella", "Line": "Somebody sold them. All three thousand. I hope they got a good price, because I'm going to ask for it back.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Sella" } ] },
+				{ "CompanionId": "Nira", "Line": "Five people knew. The letter said so. I could name four of them.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Nira" } ] },
+				{ "CompanionId": "Tovan", "Line": "The Meridian had sealed orders too.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Tovan" } ] }
+			]
+		},
+		{ "NodeId": "Early", "SpeakerId": "Narrator", "Line": "The console wants something to read." }
+	]
+}

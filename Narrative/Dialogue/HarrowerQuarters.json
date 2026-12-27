@@ -1,0 +1,23 @@
+{
+	"DialogueId": "HarrowerQuarters",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "An officer's cabin. The bed has been made. There is half a letter on the desk.",
+			"Choices": [
+				{ "ChoiceId": "Read", "Text": "(Read it.)", "NextNodeId": "Read" }
+			]
+		},
+		{
+			"NodeId": "Read",
+			"SpeakerId": "Narrator",
+			"Line": "\"... they have changed our course again, and I'm told not to log it. That makes three times since the new year. The captain says that only five people in the Empire know where we are. I said that five is a crowd. He didn't laugh.\"",
+			"OnEnter": [ { "Type": "QuestEvent", "Id": "Harrower.Quarters" } ],
+			"Interjections": [
+				{ "CompanionId": "Elo", "Line": "I used to file letters like this one. One never does get used to the half that isn't there.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Elo" } ] }
+			]
+		}
+	]
+}

@@ -130,6 +130,38 @@ namespace SpectreGreybox
 			Found->bOnce = true;
 		}
 
+		/** Something that is only there while its conditions hold, and cannot be used. */
+		void Scenery(const FString& Label, const FVector& Min, const FVector& Max, UMaterialInterface* Material, TArray<FSpectreCondition> When)
+		{
+			Prop(Label, Min, Max, Material, FText::GetEmpty(), NAME_None, MoveTemp(When))->bHiddenUnlessUsable = true;
+		}
+
+		/** Something to use once a visit that says what it is by itself. */
+		void Reading(const FString& Label, const FVector& Min, const FVector& Max, UMaterialInterface* Material, const FText& Prompt, FName DialogueId, TArray<FSpectreCondition> When)
+		{
+			Prop(Label, Min, Max, Material, Prompt, DialogueId, MoveTemp(When))->bOnce = true;
+		}
+
+		/** Something that takes the player to a Marker with this event. */
+		void Lift(const FString& Label, const FVector& Min, const FVector& Max, UMaterialInterface* Material, const FText& Prompt, FName EventId, TArray<FSpectreCondition> When)
+		{
+			FSpectreAction Action;
+			Action.Type = ESpectreActionType::WorldEvent;
+			Action.Id = EventId;
+			Prop(Label, Min, Max, Material, Prompt, NAME_None, MoveTemp(When))->Actions = { Action };
+		}
+
+		/** Somebody whom no one came for: a shape on the floor. */
+		void Fallen(const FVector2D& Location, float Yaw, UMaterialInterface* Material)
+		{
+			Assembly(TEXT("Fallen"), FVector(Location, 0.f), FRotator(0.f, Yaw, 0.f), {
+				{ FVector(-30.f, -20.f, 2.f), FVector(32.f, 20.f, 24.f), Material },
+				{ FVector(34.f, -10.f, 4.f), FVector(56.f, 10.f, 24.f), Palette.Metal, true },
+				{ FVector(-112.f, -18.f, 2.f), FVector(-30.f, -3.f, 18.f), Material },
+				{ FVector(-104.f, 6.f, 2.f), FVector(-30.f, 21.f, 18.f), Material },
+				{ FVector(-10.f, 22.f, 2.f), FVector(4.f, 76.f, 13.f), Material } });
+		}
+
 		void PanelProp(const FString& Label, const FVector& Min, const FVector& Max, UMaterialInterface* Material, const FText& Prompt, FName PanelId, TArray<FSpectreCondition> When = {})
 		{
 			FSpectreAction Action;

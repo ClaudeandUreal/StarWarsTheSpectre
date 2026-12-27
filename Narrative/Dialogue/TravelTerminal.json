@@ -10,12 +10,32 @@
 				{
 					"ChoiceId": "Temple",
 					"Text": "The Jedi Temple workshop",
+					"Conditions": [ { "Type": "HasFlag", "bNot": true, "Flag": "Story.Archive_Open" } ],
 					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_TempleWorkshop" } ]
+				},
+				{
+					"ChoiceId": "TempleAgain",
+					"Text": "The Jedi Temple",
+					"Conditions": [ { "Type": "HasFlag", "Flag": "Story.Archive_Open" } ],
+					"NextNodeId": "TempleWhere"
 				},
 				{
 					"ChoiceId": "Senate",
 					"Text": "The Senate offices",
+					"Conditions": [ { "Type": "HasFlag", "bNot": true, "Flag": "Story.Senate_AccessGranted" } ],
 					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_SenateOffices" } ]
+				},
+				{
+					"ChoiceId": "SenateAgain",
+					"Text": "The Senate",
+					"Conditions": [ { "Type": "HasFlag", "Flag": "Story.Senate_AccessGranted" } ],
+					"NextNodeId": "SenateWhere"
+				},
+				{
+					"ChoiceId": "Offworld",
+					"Text": "Ships that leave Coruscant",
+					"Conditions": [ { "Type": "HasFlag", "Flag": "Story.Offworld_Open" } ],
+					"NextNodeId": "Offworld"
 				},
 				{
 					"ChoiceId": "Lower",
@@ -56,6 +76,79 @@
 					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_TransportYard" } ]
 				},
 				{ "ChoiceId": "Stay", "Text": "(Stay here.)" }
+			]
+		},
+		{
+			"NodeId": "TempleWhere",
+			"SpeakerId": "Narrator",
+			"Line": "The Jedi Temple. Two lines on the screen, and both of them ask for quiet.",
+			"Choices": [
+				{
+					"ChoiceId": "Workshop",
+					"Text": "The workshop",
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_TempleWorkshop" } ]
+				},
+				{
+					"ChoiceId": "Archive",
+					"Text": "The archive",
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_TempleArchive" } ]
+				},
+				{ "ChoiceId": "Back", "Text": "(Go back.)", "NextNodeId": "Start" }
+			]
+		},
+		{
+			"NodeId": "SenateWhere",
+			"SpeakerId": "Narrator",
+			"Line": "The Senate. The screen asks whether you have an appointment.",
+			"Choices": [
+				{
+					"ChoiceId": "Offices",
+					"Text": "The senators' offices",
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_SenateOffices" } ]
+				},
+				{
+					"ChoiceId": "Hall",
+					"Text": "The hall of the neutral delegation",
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_DelegationHall" } ]
+				},
+				{ "ChoiceId": "Back", "Text": "(Go back.)", "NextNodeId": "Start" }
+			]
+		},
+		{
+			"NodeId": "Offworld",
+			"SpeakerId": "Narrator",
+			"Line": "Departures. Most of the lines say CANCELLED.",
+			"Choices": [
+				{
+					"ChoiceId": "Eriadu",
+					"Text": "Eriadu: the freight run to the Cinderworks",
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Eriadu/L_Cinderworks" } ]
+				},
+				{
+					"ChoiceId": "Vanguard",
+					"Text": "Vanguard Station: military traffic",
+					"Conditions": [ { "Type": "QuestStageCompleted", "Id": "M7_2_CatchTheSignal", "SubId": "Away" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Vanguard/L_VanguardStation" } ]
+				},
+				{
+					"ChoiceId": "DeadDrop",
+					"Text": "An asteroid without a name",
+					"Conditions": [ { "Type": "QuestCompleted", "Id": "M7_3_VanguardStation" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/DeadDrop/L_DeadDrop" } ]
+				},
+				{
+					"ChoiceId": "Korriban",
+					"Text": "Korriban: a ship without a name",
+					"Conditions": [ { "Type": "QuestActive", "Id": "M8_1d_Korriban" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Korriban/L_Korriban" } ]
+				},
+				{
+					"ChoiceId": "KorribanAgain",
+					"Text": "Korriban: a ship without a name",
+					"Conditions": [ { "Type": "QuestCompleted", "Id": "M8_1d_Korriban" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Korriban/L_Korriban" } ]
+				},
+				{ "ChoiceId": "Back", "Text": "(Go back.)", "NextNodeId": "Start" }
 			]
 		}
 	]

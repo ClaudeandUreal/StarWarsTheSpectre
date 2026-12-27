@@ -1,0 +1,74 @@
+{
+	"DialogueId": "ThorneOversight",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Elira",
+			"Line": "Elira Thorne. I'll save you some trouble: I've nothing against you. It's your employers I'd like to see at an election.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Thorne_Offended" } ], "NodeId": "Cold" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.SenateAlliance_Eligible" } ], "NodeId": "Friendly" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Jedi", "Text": "You don't care for the Jedi.", "NextNodeId": "Jedi" },
+				{ "ChoiceId": "Ship", "Text": "I came about the damaged ship.", "NextNodeId": "Ship" }
+			]
+		},
+		{ "NodeId": "Ship", "SpeakerId": "Elira", "Line": "Of course you did. And the Jedi heard about that ship a day before the Senate did. Nobody thought it was odd. That's what I think is odd.", "NextNodeId": "Jedi" },
+		{
+			"NodeId": "Jedi",
+			"SpeakerId": "Elira",
+			"Line": "I'm very fond of them. I'd simply like to know who they answer to. They advise the generals. They sit in on budgets. They can look at a witness and tell the court that he's lying, and we all just write it down. So, tell me. You've lived there. Do they have too much power?",
+			"Choices": [
+				{
+					"ChoiceId": "Agree",
+					"Text": "Yes. The Jedi have too much influence.",
+					"bIrreversible": true,
+					"ConfirmText": "She will remember this, and so may others. Is it what you want to say?",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.SenateAlliance_Eligible" },
+						{ "Type": "RecordDecision", "Text": "You told Senator Thorne that the Jedi have too much influence." },
+						{ "Type": "ChangeReputation", "Faction": "Jedi", "Value": -3 }
+					],
+					"NextNodeId": "Agree"
+				},
+				{ "ChoiceId": "Unsure", "Text": "I'm not ready to answer that.", "NextNodeId": "Unsure" },
+				{
+					"ChoiceId": "Defend",
+					"Text": "They've earned their place. You haven't fought beside them.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Thorne_Offended" },
+						{ "Type": "RecordDecision", "Text": "You defended the Jedi Council to Senator Thorne." },
+						{ "Type": "ChangeReputation", "Faction": "Jedi", "Value": 3 }
+					],
+					"NextNodeId": "Defend"
+				},
+				{
+					"ChoiceId": "Insult",
+					"Text": "Nobody asks a senator before they save her life.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Thorne_Offended" },
+						{ "Type": "RecordDecision", "Text": "You insulted Senator Thorne." }
+					],
+					"NextNodeId": "Insult"
+				}
+			]
+		},
+		{
+			"NodeId": "Agree",
+			"SpeakerId": "Elira",
+			"Line": "Well. I've been asking that question for eleven years, and that's the first time anybody in those boots has given me a straight answer. I won't repeat it. I will write down who said it.",
+			"Interjections": [
+				{ "CompanionId": "Tovan", "Line": "You meant that? No, don't tell me here.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Tovan" } ] },
+				{ "CompanionId": "Aren", "Line": "Put that in a report, and I'd have to lock it up. I'd enjoy reading it, though.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Aren" } ] }
+			]
+		},
+		{ "NodeId": "Unsure", "SpeakerId": "Elira", "Line": "That isn't an answer, but it isn't a sermon either. When you have one, I'll be here. I'm always here. My husband says that it's a pity about the house." },
+		{ "NodeId": "Defend", "SpeakerId": "Elira", "Line": "I haven't. I've only paid for it, and buried some of it. Thank you, that was very clear. Good day." },
+		{ "NodeId": "Insult", "SpeakerId": "Elira", "Line": "No. They never do ask, do they? Thank you. You've made my speech for me. Good day." },
+		{ "NodeId": "Cold", "SpeakerId": "Elira", "Line": "I believe we've had our conversation." },
+		{ "NodeId": "Friendly", "SpeakerId": "Elira", "Line": "Go and look at your ship. If anyone tells you that something in it is a matter for the Order and not for the Senate, I should very much like to know what it was." }
+	]
+}

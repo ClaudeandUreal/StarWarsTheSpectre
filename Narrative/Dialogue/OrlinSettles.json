@@ -1,0 +1,26 @@
+{
+	"DialogueId": "OrlinSettles",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Orlin",
+			"Line": "You've found the leak in my own house. I can see it on you. Please, say it quickly.",
+			"Choices": [
+				{ "ChoiceId": "Give", "Text": "(Give him the receipts.)", "NextNodeId": "Give" },
+				{ "ChoiceId": "Wait", "Text": "I need more time." }
+			]
+		},
+		{
+			"NodeId": "Give",
+			"SpeakerId": "Orlin",
+			"Line": "Ilan. He has put sugar in my tea for nine years. I'll take it before the delegation, all nine of them, with the doors shut. They'll shout, and then they'll be ashamed, and then we may get something done. Thank you. I believe that I'll sit down now.",
+			"OnEnter": [
+				{ "Type": "RemoveItem", "Id": "DaceReceipts" },
+				{ "Type": "SetFlag", "Flag": "Story.SenateLeak_Orlin" },
+				{ "Type": "RecordDecision", "Text": "Senator Orlin took the Senate's leak before the neutral delegation." },
+				{ "Type": "QuestEvent", "Id": "Senate.LeakSettled" }
+			]
+		}
+	]
+}

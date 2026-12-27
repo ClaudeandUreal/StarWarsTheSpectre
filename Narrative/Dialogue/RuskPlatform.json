@@ -1,0 +1,16 @@
+{
+	"DialogueId": "RuskPlatform",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Rusk",
+			"Line": "You're still on your feet. Good. The platform's dead, and my engineer's got a broken arm. It's three breakers and a console, and the only way there is outside.",
+			"Choices": [
+				{ "ChoiceId": "Outside", "Text": "Outside, as in ...", "NextNodeId": "Outside" }
+			]
+		},
+		{ "NodeId": "Outside", "SpeakerId": "Rusk", "Line": "There's a hull walk. It has got a field, so you can breathe. It vents plasma. You'll see it glow before it goes. Don't stop to look at the view. Everybody does, once." }
+	]
+}

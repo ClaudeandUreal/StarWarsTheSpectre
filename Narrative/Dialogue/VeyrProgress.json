@@ -1,0 +1,49 @@
+{
+	"DialogueId": "VeyrProgress",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Veyr",
+			"Line": "I was watching you listen. It's rarer than you'd suppose, in this room. Varnak Veyr. I sit for Dathomir.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestActive", "bNot": true, "Id": "M6_1_NeutralDelegation" } ], "NodeId": "Later" } ],
+			"Choices": [
+				{ "ChoiceId": "Dathomir", "Text": "I don't know much about Dathomir.", "NextNodeId": "Dathomir" },
+				{ "ChoiceId": "Ships", "Text": "What do you make of the lost ships?", "NextNodeId": "Ships" }
+			]
+		},
+		{
+			"NodeId": "Dathomir",
+			"SpeakerId": "Veyr",
+			"Line": "Few people do. When I was a boy the nearest school was four days' walk away, and we went in pairs, because of the animals. There are eleven schools now. I can tell you the names of the teachers.",
+			"Choices": [
+				{ "ChoiceId": "Did", "Text": "You built them?", "NextNodeId": "Did" },
+				{ "ChoiceId": "Ships", "Text": "And the lost ships?", "NextNodeId": "Ships" }
+			]
+		},
+		{ "NodeId": "Did", "SpeakerId": "Veyr", "Line": "A road built them. First the road, then the doctor, then the school. People will talk to you about freedom, and I like the word, but nobody has ever been free on an empty stomach in the rain.", "NextNodeId": "Ships" },
+		{
+			"NodeId": "Ships",
+			"SpeakerId": "Veyr",
+			"Line": "I think of the crews. After that, I'm ashamed to say, I think of the price of grain. Every ship that vanishes is a road that closes, and it isn't Coruscant that goes hungry.",
+			"Choices": [
+				{ "ChoiceId": "Do", "Text": "What would you do about it?", "NextNodeId": "Do" },
+				{ "ChoiceId": "War", "Text": "You blame the war?", "NextNodeId": "War" }
+			]
+		},
+		{ "NodeId": "War", "SpeakerId": "Veyr", "Line": "I try not to blame. It's restful, and it builds nothing. Two old houses are quarrelling over a garden, and they've trodden on everything in it. I'd rather ask who's going to plant it again.", "NextNodeId": "Do" },
+		{
+			"NodeId": "Do",
+			"SpeakerId": "Veyr",
+			"Line": "Something slow. Institutions that go on working when the person in charge is a fool, because sooner or later the person in charge is a fool. It isn't a stirring speech. I've been told so.",
+			"Choices": [
+				{ "ChoiceId": "Agree", "Text": "I'd rather have the dull version.", "NextNodeId": "Agree" },
+				{ "ChoiceId": "Doubt", "Text": "It sounds as if people would have to wait.", "NextNodeId": "Doubt" }
+			]
+		},
+		{ "NodeId": "Agree", "SpeakerId": "Veyr", "Line": "Then there are two of us, and we can be dull together. Go and find out what happened to those people. Their families will want a true answer, even a dull one." },
+		{ "NodeId": "Doubt", "SpeakerId": "Veyr", "Line": "They would, and that's the honest objection to it. I don't have a good answer. If you should find one, my door is the one that doesn't close properly." },
+		{ "NodeId": "Later", "SpeakerId": "Veyr", "Line": "You look tired. Have you eaten? They do a very decent soup here, if you ask for it by the back stairs." }
+	]
+}

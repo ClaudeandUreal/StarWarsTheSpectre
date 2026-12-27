@@ -1,0 +1,39 @@
+{
+	"DialogueId": "TavikRecords",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Tavik",
+			"Line": "You shouldn't talk to me. I mean, for your sake. I'm not good company to be seen with.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M8_1d_Korriban", "SubId": "Evidence" } ], "NodeId": "Later" },
+				{ "Conditions": [ { "Type": "ObjectiveCompleted", "Id": "M8_1d_Korriban", "SubId": "Tavik" } ], "NodeId": "Later" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Copies", "Text": "You copy the orders. How many copies?", "NextNodeId": "Copies" }
+			]
+		},
+		{
+			"NodeId": "Copies",
+			"SpeakerId": "Tavik",
+			"Line": "Three. One for the ship, one for the archive, and ... only two. I meant two.",
+			"Choices": [
+				{ "ChoiceId": "Third", "Text": "Who gets the third?", "NextNodeId": "Third" },
+				{ "ChoiceId": "Safe", "Text": "I won't use your name.", "NextNodeId": "Safe" }
+			]
+		},
+		{ "NodeId": "Safe", "SpeakerId": "Tavik", "Line": "Everybody says that. You're the first one who said it before he asked. The third one is for the Overseer. He says that it's for his files. He hasn't got any files. I've dusted in there.", "OnEnter": [ { "Type": "SetFlag", "Flag": "Story.Tavik_Trusts" } ], "NextNodeId": "Third2" },
+		{ "NodeId": "Third", "SpeakerId": "Tavik", "Line": "Please. I have to go on living here. It's the Overseer. He says that it's for his files. He hasn't got any files.", "NextNodeId": "Third2" },
+		{
+			"NodeId": "Third2",
+			"SpeakerId": "Tavik",
+			"Line": "He puts it in his sleeve, and he goes for a walk to the old tomb. He used to come back frightened. Now he comes back pleased. I liked him better when he was frightened.",
+			"Interjections": [
+				{ "CompanionId": "Nira", "Line": "You'd like to leave this place. Don't tell me. Only tell your face to be more careful.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Nira" } ] }
+			]
+		},
+		{ "NodeId": "Later", "SpeakerId": "Tavik", "Line": "I haven't seen you. I'm doing it now. This is me, not seeing you." }
+	]
+}

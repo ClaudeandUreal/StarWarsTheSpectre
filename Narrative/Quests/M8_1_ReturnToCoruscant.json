@@ -1,0 +1,53 @@
+{
+	"QuestId": "M8_1_ReturnToCoruscant",
+	"DisplayName": "Two Sets of Traitors",
+	"ShortDescription": "Find out who has been selling secrets to the pirates.",
+	"LongDescription": "Republic timetables and Sith orders, in one tidy folder. Somebody in the Temple, somebody in the Senate, somebody below the city, and somebody on Korriban. I can't knock on all four doors at the same time.",
+	"ChapterId": "Chapter8",
+	"bMainStory": true,
+	"StartConditions": [ { "Type": "QuestCompleted", "Id": "M7_4_DeadDrop" } ],
+	"Stages": [
+		{
+			"StageId": "Return",
+			"JournalText": "Senator Orlin asked me for one fact that they would all have to look at. I've got three columns of it.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Show", "Description": "Bring the pirates' data to Senator Orlin in the delegation hall", "EventId": "Dialogue.OrlinEvidence" }
+			],
+			"OnComplete": [
+				{ "Type": "OfferQuest", "Id": "M8_1a_TempleLeak" },
+				{ "Type": "OfferQuest", "Id": "M8_1b_SenateLeak" },
+				{ "Type": "OfferQuest", "Id": "M8_1c_UnderworldLeak" },
+				{ "Type": "OfferQuest", "Id": "M8_1d_Korriban" },
+				{ "Type": "OfferQuest", "Id": "M8_1e_NeutralHands" },
+				{ "Type": "Autosave" }
+			]
+		},
+		{
+			"StageId": "Cases",
+			"JournalText": "Every door I open will warn the one behind it. Two answers ought to be enough to see what they have in common.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Closed", "Description": "Close two of the investigations", "EventId": "Corruption.CaseClosed", "RequiredCount": 2 }
+			]
+		},
+		{
+			"StageId": "Pattern",
+			"JournalText": "Two cases, two traitors who have never met, and the same clerk's habits in both of the files.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Compare", "Description": "Compare the cases with Senator Orlin", "EventId": "Dialogue.OrlinPattern" }
+			],
+			"OnComplete": [
+				{ "Type": "SetFlag", "Flag": "Story.CorruptionEvidence_Acquired" },
+				{ "Type": "RecordDecision", "Text": "You can prove that one hand has been buying secrets from both sides of the war." },
+				{ "Type": "Autosave" }
+			]
+		}
+	],
+	"CompanionReactions": [
+		{ "CompanionId": "Aren", "LoyaltyDelta": 5 },
+		{ "CompanionId": "Sella", "LoyaltyDelta": 3 },
+		{ "CompanionId": "Tovan", "LoyaltyDelta": 3 }
+	]
+}

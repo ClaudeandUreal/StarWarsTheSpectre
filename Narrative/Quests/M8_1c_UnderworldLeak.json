@@ -1,0 +1,66 @@
+{
+	"QuestId": "M8_1c_UnderworldLeak",
+	"DisplayName": "Dirty Money",
+	"ShortDescription": "Trace the pirates' payments through the lower levels.",
+	"LongDescription": "You can hide a secret, but a payment has to go through somebody's hands. Below the city there are people who will count anything, for one part in ten.",
+	"ChapterId": "Chapter8",
+	"bMainStory": false,
+	"StartConditions": [ { "Type": "QuestActive", "Id": "M8_1_ReturnToCoruscant" } ],
+	"Stages": [
+		{
+			"StageId": "Ask",
+			"JournalText": "If anyone has overheard it, then she has, and she'll be careful to say that she hasn't.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "AskMeli", "Description": "Ask Meli Sorn about brokers who move money off-world", "EventId": "Dialogue.MeliBrokers" }
+			]
+		},
+		{
+			"StageId": "Trace",
+			"JournalText": "Three places where the same sum was seen, each time by somebody who was paid not to look.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Payments", "Description": "Trace the payments in the lower levels: the police terminal, the Black Tide's counting house, and the dock", "EventId": "Underworld.Payment", "RequiredCount": 3 }
+			]
+		},
+		{
+			"StageId": "Broker",
+			"JournalText": "His name is Jass Orlo. He calls himself a bridge between people. He keeps an office at the far end of the dock.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Settle", "Description": "Deal with the broker Jass Orlo at the dock", "EventId": "Underworld.BrokerSettled" }
+			],
+			"Branches": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Broker_Attacked" } ], "NextStageId": "Fight" },
+				{ "OutcomeId": "Settled" }
+			]
+		},
+		{
+			"StageId": "Fight",
+			"JournalText": "He has whistled, and it turns out that a bridge has people under it.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Beat", "Description": "Defeat Jass Orlo's guards", "EventId": "Encounter.Underworld.Broker" }
+			]
+		},
+		{
+			"StageId": "Ledger",
+			"JournalText": "He's gone, or as good as gone. His ledger is still on the desk.",
+			"Objectives": [
+				{ "ObjectiveId": "Take", "Description": "Take the broker's ledger", "EventId": "Underworld.LedgerTaken" }
+			],
+			"Branches": [
+				{ "OutcomeId": "Settled" }
+			]
+		}
+	],
+	"Rewards": [
+		{ "Type": "SetFlag", "Flag": "Story.Underworld_LedgerHeld" },
+		{ "Type": "QuestEvent", "Id": "Corruption.CaseClosed" },
+		{ "Type": "Autosave" }
+	],
+	"CompanionReactions": [
+		{ "CompanionId": "Sella", "LoyaltyDelta": 5 },
+		{ "CompanionId": "Raxen", "LoyaltyDelta": 3 }
+	]
+}

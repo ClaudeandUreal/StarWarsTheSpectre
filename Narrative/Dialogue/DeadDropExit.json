@@ -1,0 +1,21 @@
+{
+	"DialogueId": "DeadDropExit",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The door in the rock, and the way out.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestActive", "Id": "M7_4_DeadDrop" } ], "NodeId": "NotYet" } ],
+			"Choices": [
+				{
+					"ChoiceId": "Hub",
+					"Text": "(Return to Coruscant.)",
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_Crossroads" } ]
+				},
+				{ "ChoiceId": "Stay", "Text": "(Stay a little longer.)" }
+			]
+		},
+		{ "NodeId": "NotYet", "SpeakerId": "Narrator", "Line": "You didn't come all this way to look at a mat." }
+	]
+}

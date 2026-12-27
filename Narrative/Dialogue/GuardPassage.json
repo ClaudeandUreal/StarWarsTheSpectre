@@ -1,0 +1,62 @@
+{
+	"DialogueId": "GuardPassage",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "DelegationGuard",
+			"Line": "Pad's closed. Delegation business.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestActive", "bNot": true, "Id": "M6_2_ReachingTheWreck" } ], "NodeId": "Idle" } ],
+			"Choices": [
+				{ "ChoiceId": "Orlin", "Text": "I am delegation business. Senator Orlin sent me.", "NextNodeId": "Orlin" },
+				{ "ChoiceId": "Light", "Text": "You've seen the light in the wreck.", "NextNodeId": "Light" },
+				{ "ChoiceId": "Leave", "Text": "I'll come back." }
+			]
+		},
+		{
+			"NodeId": "Orlin",
+			"SpeakerId": "DelegationGuard",
+			"Line": "He sends everybody. He sent a man about the chairs. The orders are to look, and not to go in, and not to take anyone who'd go in.",
+			"Choices": [
+				{
+					"ChoiceId": "Command",
+					"Text": "Strategic Command will sign for it.",
+					"Conditions": [ { "Type": "FactionAffiliated", "Faction": "RepublicStrategicCommand" } ],
+					"NextNodeId": "Command"
+				},
+				{
+					"ChoiceId": "Jedi",
+					"Text": "You have the word of a Jedi Knight.",
+					"Conditions": [ { "Type": "FactionInitiated", "Faction": "Jedi" } ],
+					"NextNodeId": "Jedi"
+				},
+				{ "ChoiceId": "Light", "Text": "And how does the light feel about your orders?", "NextNodeId": "Light" },
+				{ "ChoiceId": "Leave", "Text": "Never mind." }
+			]
+		},
+		{ "NodeId": "Command", "SpeakerId": "DelegationGuard", "Line": "Will they? In ink? Then it's somebody else's trouble. Those are my favourite words. Get in.", "NextNodeId": "Go" },
+		{ "NodeId": "Jedi", "SpeakerId": "DelegationGuard", "Line": "The Commander says that the last Jedi waved two fingers at him. You're asking. I'll take asking. Get in.", "NextNodeId": "Go" },
+		{
+			"NodeId": "Light",
+			"SpeakerId": "DelegationGuard",
+			"Line": "We don't talk about the light. Neth's on that shuttle. She's got four more hours out there, and she's started telling it jokes.",
+			"Choices": [
+				{ "ChoiceId": "Relieve", "Text": "Then let me be the one who goes in. She can come home.", "NextNodeId": "Relieve" },
+				{ "ChoiceId": "Leave", "Text": "Good luck to her." }
+			]
+		},
+		{ "NodeId": "Relieve", "SpeakerId": "DelegationGuard", "Line": "You'd do that? You'd just walk in there, and she could stop looking at it? Right. I never saw you, you were never here, and mind your head on the hatch.", "NextNodeId": "Go" },
+		{
+			"NodeId": "Go",
+			"SpeakerId": "DelegationGuard",
+			"Line": "We'll dock at the proper collar, with the lamps on, like decent people. There's a medical locker by the inner door. Take what you need out of it, and we'll put it down as spillage.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Passage_Escort" },
+				{ "Type": "GrantItem", "Id": "Medpac", "Value": 2 },
+				{ "Type": "RecordDecision", "Text": "Senator Orlin's guards took you to the wreck." },
+				{ "Type": "QuestEvent", "Id": "Wreck.PassageFound" }
+			]
+		},
+		{ "NodeId": "Idle", "SpeakerId": "DelegationGuard", "Line": "Pad's closed. It's nothing personal. It's a very small pad." }
+	]
+}

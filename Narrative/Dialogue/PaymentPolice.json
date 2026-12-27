@@ -1,0 +1,7 @@
+{
+	"DialogueId": "PaymentPolice",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "Narrator", "Line": "The constables' terminal. One name has a note beside it that says SEE INSPECTOR, and beside that, in another hand, INSPECTOR HAS SEEN. The sum is four thousand, rounded down.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Underworld.Payment" } ] }
+	]
+}

@@ -1,0 +1,19 @@
+{
+	"DialogueId": "KorribanExit",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The gate, and the desert. The ship to Coruscant doesn't have a name on it.",
+			"Choices": [
+				{
+					"ChoiceId": "Hub",
+					"Text": "(Return to the Crossroads.)",
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_Crossroads" } ]
+				},
+				{ "ChoiceId": "Stay", "Text": "(Stay a little longer.)" }
+			]
+		}
+	]
+}

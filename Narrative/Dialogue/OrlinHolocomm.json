@@ -1,0 +1,27 @@
+{
+	"DialogueId": "OrlinHolocomm",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Orlin",
+			"Line": "You're alive. Forgive me, I had a speech ready for the other case. What did you find?",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M6_4_EriaduSticker", "SubId": "Report" } ], "NodeId": "Idle" } ],
+			"Choices": [
+				{ "ChoiceId": "Tell", "Text": "They knew her course before she did. And there's a sticker.", "NextNodeId": "Tell" }
+			]
+		},
+		{
+			"NodeId": "Tell",
+			"SpeakerId": "Orlin",
+			"Line": "A sticker. Nine governments, two intelligence services, and a sticker. Eriadu. Senator Ralen Vos sits for Eriadu. He's a careful man, and he won't enjoy your visit, so perhaps you needn't tell him about it until afterwards.",
+			"Choices": [
+				{ "ChoiceId": "Next", "Text": "What do I do if I find them there?", "NextNodeId": "Next" }
+			]
+		},
+		{ "NodeId": "Next", "SpeakerId": "Orlin", "Line": "Don't be brave. Be clever. Commander Tern has sent something over with the shuttle. It's a tracking device, and he says that a child could use it. If you meet somebody who matters to them, put it on him, and let him go home.", "NextNodeId": "Way" },
+		{ "NodeId": "Way", "SpeakerId": "RaalTern", "Line": "Magnetic. You have to press it on by hand, and hold it for as long as it takes to say \"sorry\". Not the grunts. They get scrapped. Somebody they'd miss. The Crossroads terminal has a freight run to Eriadu. Tern out." },
+		{ "NodeId": "Idle", "SpeakerId": "Orlin", "Line": "I can hardly hear you. Is that frost? Do put something warm on." }
+	]
+}

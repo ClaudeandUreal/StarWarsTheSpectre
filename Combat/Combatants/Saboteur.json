@@ -1,0 +1,32 @@
+{
+	"CombatantId": "Saboteur",
+	"DisplayName": "Saboteur Droid",
+	"MovesetId": "Vibroblade",
+	"Attributes": {
+		"MaxGuard": 30,
+		"MaxHealth": 62,
+		"MaxPosture": 45,
+		"MeleeDamage": 9,
+		"StaggerResistance": 5
+	},
+	"Behaviour": {
+		"BlockChance": 0.15,
+		"FlankChance": 0.6,
+		"MaxDistance": 620,
+		"MaxPause": 2.4,
+		"MinDistance": 320,
+		"MinPause": 1.2,
+		"RunSpeed": 500,
+		"SightRange": 2400,
+		"WalkSpeed": 230,
+		"Attacks": [
+			{ "MoveId": "Slash", "MaxRange": 260, "Weight": 3 },
+			{ "MoveId": "Thrust", "MinRange": 160, "MaxRange": 380, "Weight": 0.8, "Cooldown": 7 }
+		]
+	},
+	"Figure": "PirateDroid",
+	"Weapon": "ShockBaton",
+	"Height": 156,
+	"WeaponColour": { "R": 0.2, "G": 0.7, "B": 1, "A": 1 },
+	"BodyColour": { "R": 0.05, "G": 0.09, "B": 0.12, "A": 1 }
+}

@@ -1,0 +1,27 @@
+{
+	"DialogueId": "HarrowerLocker",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "Some lieutenant's hobby. The locker is behind a panel that is a little too clean.",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Harrower_LockerEmptied" } ], "NodeId": "Empty" } ],
+			"Choices": [
+				{ "ChoiceId": "Open", "Text": "(Open it.)", "NextNodeId": "Open" }
+			]
+		},
+		{
+			"NodeId": "Open",
+			"SpeakerId": "Narrator",
+			"Line": "Two hundred credits in old coins, a medpac, a grenade wrapped in a sock, and a list of people who owed him money. All of them were aboard.",
+			"OnEnter": [
+				{ "Type": "GrantCredits", "Value": 200 },
+				{ "Type": "GrantItem", "Id": "Medpac" },
+				{ "Type": "GrantItem", "Id": "FragGrenade" },
+				{ "Type": "SetFlag", "Flag": "Story.Harrower_LockerEmptied" }
+			]
+		},
+		{ "NodeId": "Empty", "SpeakerId": "Narrator", "Line": "There's only the sock left." }
+	]
+}

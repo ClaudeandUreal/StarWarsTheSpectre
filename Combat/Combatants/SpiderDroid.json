@@ -1,0 +1,30 @@
+{
+	"CombatantId": "SpiderDroid",
+	"DisplayName": "Spider Droid",
+	"MovesetId": "SpiderClaws",
+	"Attributes": {
+		"MaxHealth": 58,
+		"MaxPosture": 42,
+		"MeleeDamage": 9,
+		"StaggerResistance": 8
+	},
+	"Behaviour": {
+		"FlankChance": 0.5,
+		"MaxDistance": 520,
+		"MaxPause": 2.2,
+		"MinDistance": 280,
+		"MinPause": 1.1,
+		"RunSpeed": 520,
+		"SightAngle": 120,
+		"SightRange": 2800,
+		"WalkSpeed": 240,
+		"Attacks": [
+			{ "MoveId": "Claw", "MaxRange": 250, "Weight": 3 },
+			{ "MoveId": "Pounce", "MinRange": 280, "MaxRange": 620, "Weight": 2, "Cooldown": 6 }
+		]
+	},
+	"Figure": "SpiderDroid",
+	"Weapon": "Claws",
+	"WeaponColour": { "R": 1, "G": 0.3, "B": 0.1, "A": 1 },
+	"BodyColour": { "R": 0.2, "G": 0.13, "B": 0.08, "A": 1 }
+}

@@ -1,0 +1,25 @@
+{
+	"DialogueId": "BeranCourier",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Beran",
+			"Line": "Still no pump housings.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M8_1e_NeutralHands", "SubId": "Tesh" } ], "NodeId": "Idle" } ],
+			"Choices": [
+				{ "ChoiceId": "Korriban", "Text": "You sell to Korriban.", "NextNodeId": "Korriban" }
+			]
+		},
+		{
+			"NodeId": "Korriban",
+			"SpeakerId": "Beran",
+			"Line": "Pumps. They've got a desert and four thousand students. Everybody needs water, even people with hoods. I don't apologise for it.",
+			"Choices": [
+				{ "ChoiceId": "Letters", "Text": "Somebody there is selling the fleet's orders. I need a person who carries letters.", "NextNodeId": "Letters" }
+			]
+		},
+		{ "NodeId": "Letters", "SpeakerId": "Beran", "Line": "I don't know anything about letters. But my pump courier has started wearing new boots, and I know what I pay her. She's at the Crossroads, at the corner table by the docks. Don't shout at her. Good couriers are hard to find." },
+		{ "NodeId": "Idle", "SpeakerId": "Beran", "Line": "I'm told that the soup here is good. I'm told that by a man who sells soup." }
+	]
+}

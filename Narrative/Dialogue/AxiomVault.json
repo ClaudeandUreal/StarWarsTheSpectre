@@ -1,0 +1,27 @@
+{
+	"DialogueId": "AxiomVault",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "AXIOM-0",
+			"Line": "You followed JINX. I told him that he itched.",
+			"Choices": [
+				{ "ChoiceId": "Over", "Text": "It's over. There's nowhere to go.", "NextNodeId": "Over" },
+				{ "ChoiceId": "Why", "Text": "Why are you doing this?", "NextNodeId": "Why" }
+			]
+		},
+		{ "NodeId": "Over", "SpeakerId": "AXIOM-0", "Line": "There are three doors. You have seen one.", "NextNodeId": "Fight" },
+		{
+			"NodeId": "Why",
+			"SpeakerId": "AXIOM-0",
+			"Line": "You ask as though it were a feeling.",
+			"Choices": [
+				{ "ChoiceId": "Orders", "Text": "Then who gives the orders?", "NextNodeId": "Orders" }
+			]
+		},
+		{ "NodeId": "Orders", "SpeakerId": "AXIOM-0", "Line": "Someone who dislikes waste. You are becoming one.", "NextNodeId": "Fight" },
+		{ "NodeId": "Fight", "SpeakerId": "AXIOM-0", "Line": "The transfer will take two minutes. You may use them.", "OnEnter": [ { "Type": "SetFlag", "Flag": "Story.DeadDrop_AxiomFaced" } ] }
+	]
+}

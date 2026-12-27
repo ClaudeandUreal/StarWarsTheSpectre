@@ -1,0 +1,15 @@
+{
+	"DialogueId": "ArchiveReports",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "Four mission reports, each of them a page short. Somebody took them apart and sewed them up again, so well that you would never notice. The Temple's binding thread is white. This is blue.",
+			"OnEnter": [ { "Type": "QuestEvent", "Id": "Archive.MissingReports" } ],
+			"Interjections": [
+				{ "CompanionId": "Sella", "Line": "Tidy. If he'd used white, he'd have got away with it. Pride, that is.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Sella" } ] }
+			]
+		}
+	]
+}

@@ -1,0 +1,21 @@
+{
+	"DialogueId": "AxiomDeparture",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "JINX-7", "Line": "Did you hear me scream? I thought that it was very natural. Boss? Boss, there's an itch on my shoulder.", "Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M7_2_CatchTheSignal", "SubId": "Away" } ], "NodeId": "Gone" } ], "NextNodeId": "Leave" },
+		{ "NodeId": "Leave", "SpeakerId": "AXIOM-0", "Line": "You always say that. Close the door.", "NextNodeId": "You" },
+		{ "NodeId": "You", "SpeakerId": "AXIOM-0", "Line": "You fell a long way, and you were not broken. It has been noted. You should consider stopping.", "NextNodeId": "Lift" },
+		{
+			"NodeId": "Lift",
+			"SpeakerId": "Narrator",
+			"Line": "The black ship drops off the edge of the loading deck without a sound. On your sleeve, a small light begins to move.",
+			"Interjections": [
+				{ "CompanionId": "Juno", "Line": "He's got a fast ship and a loud mouth. I've dated worse. That blip's heading for the Rim, by way of a Republic base.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Juno" } ] },
+				{ "CompanionId": "Aren", "Line": "That heading. There's nothing out there but Vanguard Station. I'll warn them.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Aren" } ] },
+				{ "CompanionId": "Tovan", "Line": "You let him go, when you could have finished it. That was harder.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Tovan" } ] }
+			]
+		},
+		{ "NodeId": "Gone", "SpeakerId": "Narrator", "Line": "The loading deck is empty. The song has got stuck in your head." }
+	]
+}

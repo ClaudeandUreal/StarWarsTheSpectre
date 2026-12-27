@@ -1,0 +1,19 @@
+{
+	"DialogueId": "ClawControl",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The loading claw. Two levers and a red button. Somebody has written NOT PEOPLE above the button.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M7_2_CatchTheSignal", "SubId": "Claw" } ], "NodeId": "Idle" } ],
+			"Choices": [
+				{ "ChoiceId": "Drop", "Text": "(Press the red button.)", "NextNodeId": "Drop" },
+				{ "ChoiceId": "Leave", "Text": "(Leave it.)" }
+			]
+		},
+		{ "NodeId": "Drop", "SpeakerId": "Narrator", "Line": "The claw comes down with a noise like a dropped kitchen, and somebody underneath it says, \"Oh, that's not fair.\"", "OnEnter": [ { "Type": "SetFlag", "Flag": "Story.Cinderworks_ClawDown" } ] },
+		{ "NodeId": "Idle", "SpeakerId": "Narrator", "Line": "The claw swings a little on its chain. There's nothing under it." }
+	]
+}

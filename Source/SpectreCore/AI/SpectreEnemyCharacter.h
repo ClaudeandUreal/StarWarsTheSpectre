@@ -28,6 +28,9 @@ public:
 	bool IsOutOfPicture() const { return bOutOfPicture; }
 	/** After a fight in which they went down: back on their feet, with their weapon. */
 	void GetUp();
+	/** Clings to the ceiling it was placed under, creeps up to the player along it, and drops. */
+	void Hang();
+	bool IsHanging() const { return HangTime >= 0.f; }
 
 	virtual void Tick(float DeltaSeconds) override;
 
@@ -37,6 +40,8 @@ protected:
 private:
 	/** Not drawn while the camera is inside the body, or while an ally hides the player from it. */
 	void StepOutOfPicture();
+	void Creep(float DeltaSeconds);
+	void Drop();
 	void HandleStruck();
 	void HandleDied();
 
@@ -45,4 +50,6 @@ private:
 
 	float LastHealth = 0.f;
 	bool bOutOfPicture = false;
+	/** How long it has been up there. Negative on the floor. */
+	float HangTime = -1.f;
 };

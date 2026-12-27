@@ -1,0 +1,26 @@
+{
+	"DialogueId": "JinxCaught",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "JINX-7",
+			"Line": "Hey! No fair! I was going to dodge that! I was just about to! Boss! I'm in a claw!",
+			"Choices": [
+				{ "ChoiceId": "Attach", "Text": "(Press the tracker on, and say sorry.)", "NextNodeId": "Attach" }
+			]
+		},
+		{
+			"NodeId": "Attach",
+			"SpeakerId": "JINX-7",
+			"Line": "Sorry? What for? Aw. You see, boss? That's manners. Nobody ever says sorry to me. Now let go, I'm getting creased!",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Spectre_TrackerAttached" },
+				{ "Type": "QuestEvent", "Id": "Tracker.Attached" }
+			],
+			"NextNodeId": "Free"
+		},
+		{ "NodeId": "Free", "SpeakerId": "Narrator", "Line": "The chain runs out of patience, and the claw opens by itself." }
+	]
+}

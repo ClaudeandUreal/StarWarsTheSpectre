@@ -1,0 +1,16 @@
+{
+	"DialogueId": "RaxusKorriban",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Raxus",
+			"Line": "Kess's pet. Have you come to look at the tombs? They're full of people who got in my way.",
+			"Choices": [
+				{ "ChoiceId": "Money", "Text": "They say that you need money.", "NextNodeId": "Money" },
+				{ "ChoiceId": "Leave", "Text": "They're very fine tombs." }
+			]
+		},
+		{ "NodeId": "Money", "SpeakerId": "Raxus", "Line": "I need legions! Money is for shopkeepers. If I wanted the Harrower destroyed, I'd have done it with my own hands, in daylight, and there would be a song about it. Get out of my light." }
+	]
+}

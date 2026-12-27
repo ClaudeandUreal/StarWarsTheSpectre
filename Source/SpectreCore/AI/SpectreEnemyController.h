@@ -42,6 +42,10 @@ public:
 	bool bPassive = false;
 	/** Companions wait for somebody else to begin, or nobody could sneak past anybody with them. */
 	bool bWaits = false;
+	/** Something it would rather get to than fight: the player has to come close, or hit it, to be noticed. */
+	TWeakObjectPtr<AActor> Errand;
+	/** Standing at its errand with nobody bothering it. */
+	bool IsAtErrand() const;
 
 protected:
 	virtual void OnPossess(APawn* InPawn) override;
@@ -62,6 +66,10 @@ private:
 	bool RunInvestigate(float DeltaTime);
 	void RunPatrol(float DeltaTime);
 	void RunStrafe(float DeltaTime);
+	void UpdateThrow(float DeltaTime);
+	bool IsOnErrand() const;
+	/** Nobody strikes at somebody who is in the middle of a conversation or a cinematic, with their weapon put away. */
+	bool HoldsBack() const;
 	/** Ends its turn and rests. */
 	void EndTurn(float PauseScale = 1.f);
 
@@ -112,6 +120,9 @@ private:
 	bool bCountering = false;
 	float AttackFor = 0.f;
 	float Pause = 0.f;
+	float ThrowIn = 4.f;
+	/** Too busy defending itself to run errands. */
+	float DisturbedFor = 0.f;
 	TMap<FName, float> Cooldowns;
 
 	// Defence.

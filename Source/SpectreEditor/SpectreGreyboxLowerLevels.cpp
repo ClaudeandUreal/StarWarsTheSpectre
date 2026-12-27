@@ -20,6 +20,7 @@ bool SpectreGreybox::BuildLowerLevels(const FPalette& Base)
 	const FName Shipment(TEXT("M5_3d_Shipment"));
 	const FName Match(TEXT("M5_3e_PitMatch"));
 	const FName House(TEXT("M5_5b_Ghakko"));
+	const FName Money(TEXT("M8_1c_UnderworldLeak"));
 	const FLinearColor Amber(1.f, 0.62f, 0.28f);
 	const FLinearColor Green(0.35f, 1.f, 0.5f);
 	const FLinearColor Violet(0.65f, 0.3f, 1.f);
@@ -57,7 +58,9 @@ bool SpectreGreybox::BuildLowerLevels(const FPalette& Base)
 
 	Map.DoorForAny(TEXT("Barricade"), FVector(2190.f, -350.f, 0.f), FVector(2240.f, 350.f, 240.f), FVector(0.f, 0.f, -238.f),
 		{ Condition(ESpectreConditionType::ObjectiveCompleted, Elbows, TEXT("FightIn")) },
-		{ StageDone(Elbows, TEXT("WayIn")), StageDone(Elbows, TEXT("Introduction")), IsFlagged(TEXT("Fang_Admitted")) });
+		{ StageDone(Elbows, TEXT("WayIn")), StageDone(Elbows, TEXT("Introduction")), IsFlagged(TEXT("Fang_Admitted")),
+			// Whoever Meli has not told anything is let through as well.
+			StageDone(Money, TEXT("Ask")) });
 	// The rest of the street is anybody's. The last stretch before the barricade is theirs.
 	Map.Fight(TEXT("Encounter.LowerLevels.Underlings"), AtStage(Elbows, TEXT("WayIn")), { Map.At(TEXT("Underling"), 2000.f, -170.f, 180.f), Map.At(TEXT("Underling"), 2000.f, 160.f, 180.f), Map.At(TEXT("UnderlingGunner"), 2130.f, -40.f, 180.f), Map.At(TEXT("Underling"), 2130.f, 230.f, 180.f) })
 		->Ground = FBox(FVector(1945.f, -350.f, 0.f), FVector(2190.f, 350.f, 240.f));
@@ -195,6 +198,17 @@ bool SpectreGreybox::BuildLowerLevels(const FPalette& Base)
 	const FVector2D DockDoor(2790.f, 1040.f);
 	Map.Watcher(FVector(2950.f, 1420.f, 0.f), 0.f, FVector2D(500.f, 0.f), DockDoor, 90.f, Planting);
 	Map.Watcher(FVector(3600.f, 1080.f, 0.f), 90.f, FVector2D(0.f, 700.f), DockDoor, 90.f, Planting);
+
+	// --- Dirty money: the same sum in three places, and the bridge it went over (GDD 8.1, branch C) ---
+	const TArray<FSpectreCondition> Tracing = { AtStage(Money, TEXT("Trace")) };
+	Map.Reading(TEXT("Prop_PaymentPolice"), FVector(-110.f, -1149.f, 90.f), FVector(-30.f, -1136.f, 190.f), P.GlowOrange, LOCTEXT("PaymentPolice", "Read the note on the board"), TEXT("PaymentPolice"), Tracing);
+	Map.Reading(TEXT("Prop_PaymentCounting"), FVector(1050.f, -1185.f, 88.f), FVector(1098.f, -1145.f, 104.f), P.Cloth, LOCTEXT("PaymentCounting", "Read the Black Tide's books"), TEXT("PaymentCounting"), Tracing);
+	Map.Reading(TEXT("Prop_PaymentDock"), FVector(2606.f, 1560.f, 0.f), FVector(2690.f, 1650.f, 72.f), P.Rust, LOCTEXT("PaymentDock", "Open the box marked TEETH"), TEXT("PaymentDock"), Tracing);
+	Map.Box(TEXT("Orlo_Desk"), FVector(3790.f, 1790.f, 0.f), FVector(3940.f, 1860.f, 80.f), P.Bronze);
+	Map.Lamp(FVector(3850.f, 1740.f, 230.f), Amber, 9.f, 420.f);
+	Map.Talker(TEXT("JassOrlo"), FVector2D(3730.f, 1780.f), -110.f, FLinearColor(0.42f, 0.36f, 0.12f), TEXT("BrokerOrlo"), { StageDone(Money, TEXT("Ask")), IsFlagged(TEXT("Broker_Attacked"), true) });
+	Map.Fight(TEXT("Encounter.Underworld.Broker"), AtStage(Money, TEXT("Fight")), { Map.At(TEXT("HiredMuscle"), 3560.f, 1500.f, 90.f), Map.At(TEXT("HiredGun"), 3500.f, 1800.f, 0.f) }, { Map.At(TEXT("HiredMuscle"), 3880.f, 1580.f, 90.f) });
+	Map.Prop(TEXT("Prop_OrloLedger"), FVector(3840.f, 1800.f, 80.f), FVector(3895.f, 1845.f, 94.f), P.Cloth, LOCTEXT("OrloLedger", "Take the broker's ledger"), TEXT("OrloLedger"), { AtStage(Money, TEXT("Ledger")) })->bHiddenUnlessUsable = true;
 
 	// --- The fighting pit ---
 	Map.Room(TEXT("PitWay"), FVector2D(2500.f, -750.f), FVector2D(2950.f, -400.f), 300.f, {}, { ESide::North, ESide::South });

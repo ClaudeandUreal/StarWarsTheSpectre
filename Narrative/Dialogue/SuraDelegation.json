@@ -1,0 +1,41 @@
+{
+	"DialogueId": "SuraDelegation",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Sura",
+			"Line": "You're young. I'm sorry, that was rude. I have been reading crew lists all morning, and I'm afraid I read them for ages.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestActive", "bNot": true, "Id": "M6_1_NeutralDelegation" } ], "NodeId": "Later" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Delegation_SuraMet" } ], "NodeId": "Later" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Lists", "Text": "You read them all?", "NextNodeId": "Lists" }
+			]
+		},
+		{
+			"NodeId": "Lists",
+			"SpeakerId": "Sura",
+			"Line": "Somebody ought to. Sura Veln, of Ryloth. My people know something about vanishing. When ships are taken, one counts the dead. I would like it if somebody also counted those who aren't among the dead.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Delegation_SuraMet" },
+				{ "Type": "QuestEvent", "Id": "Delegation.OtherSenator" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Missing", "Text": "There are people missing?", "NextNodeId": "Missing" }
+			]
+		},
+		{
+			"NodeId": "Missing",
+			"SpeakerId": "Sura",
+			"Line": "From every ship. Not officers. Welders, and fitters, and one very good cook. It may be nothing. It has been nothing eleven times now. If you find an empty bunk out there with its blanket gone, will you remember that I asked?",
+			"Choices": [
+				{ "ChoiceId": "Yes", "Text": "I'll remember.", "NextNodeId": "Yes" }
+			]
+		},
+		{ "NodeId": "Yes", "SpeakerId": "Sura", "Line": "Thank you. I shall sleep a little better, and I shall go on reading." },
+		{ "NodeId": "Later", "SpeakerId": "Sura", "Line": "I'm on the letter H. I'm trying not to see it as progress." }
+	]
+}

@@ -1,0 +1,43 @@
+{
+	"DialogueId": "CourierMeeting",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "NeutralCourier",
+			"Line": "That seat's taken. By my feet.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M8_1e_NeutralHands", "SubId": "Courier" } ], "NodeId": "Idle" } ],
+			"Choices": [
+				{ "ChoiceId": "Boots", "Text": "They're nice boots.", "NextNodeId": "Boots" }
+			]
+		},
+		{
+			"NodeId": "Boots",
+			"SpeakerId": "NeutralCourier",
+			"Line": "Tesh. I told him that they were a present. All right. I take pumps in, and now and then I take a letter out. It's from an overseer. Nice old man. He always has the right change.",
+			"Choices": [
+				{
+					"ChoiceId": "Pay",
+					"Text": "What would a look at one be worth? Two hundred?",
+					"Conditions": [ { "Type": "CreditsAtLeast", "Value": 200 } ],
+					"Actions": [ { "Type": "SpendCredits", "Value": 200 } ],
+					"NextNodeId": "Show"
+				},
+				{ "ChoiceId": "Truth", "Text": "Three thousand people died of those letters.", "NextNodeId": "Truth" },
+				{ "ChoiceId": "Leave", "Text": "I'll be back." }
+			]
+		},
+		{ "NodeId": "Truth", "SpeakerId": "NeutralCourier", "Line": "Of ... no. They're grocery orders. They're ... he told me that they were grocery orders. I've got one here. I was going to drop it off tonight. Oh, stars. Take it. Take it, I don't want it on me.", "NextNodeId": "Show" },
+		{
+			"NodeId": "Show",
+			"SpeakerId": "NeutralCourier",
+			"Line": "\"Overseer Vethric, the Academy.\" That's him. It goes into a box in a wall, and then it isn't my business. I think that I'd like to go back to only doing pumps.",
+			"OnEnter": [
+				{ "Type": "GrantItem", "Id": "VethricLetter" },
+				{ "Type": "RecordDecision", "Text": "A courier gave you a letter from an overseer on Korriban." },
+				{ "Type": "QuestEvent", "Id": "Korriban.CourierSettled" }
+			]
+		},
+		{ "NodeId": "Idle", "SpeakerId": "NeutralCourier", "Line": "I'm drinking. It's a full-time job." }
+	]
+}

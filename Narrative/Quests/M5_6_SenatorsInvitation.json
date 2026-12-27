@@ -30,9 +30,13 @@
 			],
 			"OnComplete": [
 				{ "Type": "SetFlag", "Flag": "Story.Senate_AccessGranted" },
-				{ "Type": "RecordDecision", "Text": "Senator Cael Orlin invited you to join the Senate's investigation of the lost ships." },
-				{ "Type": "Autosave" }
+				{ "Type": "RecordDecision", "Text": "Senator Cael Orlin invited you to join the Senate's investigation of the lost ships." }
 			]
 		}
+	],
+	"Rewards": [
+		{ "Type": "StartQuest", "Id": "M6_1_NeutralDelegation" },
+		{ "Type": "SetChapter", "Id": "Chapter6", "SubId": "Coruscant" },
+		{ "Type": "Autosave" }
 	]
 }

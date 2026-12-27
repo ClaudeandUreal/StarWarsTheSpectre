@@ -1,0 +1,36 @@
+{
+	"DialogueId": "NaliaRecords",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Nalia",
+			"Line": "You do turn up when the corridor is empty.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M8_1b_SenateLeak", "SubId": "WayIn" } ], "NodeId": "Idle" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.SenateRecords_Open" } ], "NodeId": "Idle" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Nalia_HelpAccepted" } ], "NodeId": "Helped" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Help", "Text": "I could use that ear now.", "NextNodeId": "Refused" },
+				{ "ChoiceId": "Leave", "Text": "It's only a walk." }
+			]
+		},
+		{
+			"NodeId": "Helped",
+			"SpeakerId": "Nalia",
+			"Line": "You find me dull, so I shall be brief. The records room. The secretary has the only key, and he eats his lunch at noon exactly. I had the lock changed on Tuesday, and the old key gave me a chance to have this one made. You want the contracts with the peppermint on them.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.SenateRecords_Open" },
+				{ "Type": "QuestEvent", "Id": "Senate.RecordsOpen" },
+				{ "Type": "RecordDecision", "Text": "Senator Nalia Vos gave you a key to the committee's records." }
+			],
+			"Choices": [
+				{ "ChoiceId": "Peppermint", "Text": "Peppermint?", "NextNodeId": "Peppermint" }
+			]
+		},
+		{ "NodeId": "Peppermint", "SpeakerId": "Nalia", "Line": "He sucks them when he's nervous. Go on. Twenty minutes." },
+		{ "NodeId": "Refused", "SpeakerId": "Nalia", "Line": "You said that you'd sooner owe nobody, and I took you at your word. I always do. People find that it's the cruellest thing about me. I'll give you this, because it isn't mine: two men will be talking by the window at the east end, and later by the stairs. They think that a pillar is a wall." },
+		{ "NodeId": "Idle", "SpeakerId": "Nalia", "Line": "Such a quiet corridor. You could hear a coin drop. I generally do." }
+	]
+}

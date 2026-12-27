@@ -39,19 +39,24 @@ public:
 
 	FSpectreTestGame()
 		: Instance(NewObject<UGameInstance>(GEngine))
+		, bOwned(true)
 	{
 		Instance->InitializeStandalone();
-		Story = Instance->GetSubsystem<USpectreStorySubsystem>();
-		Quests = Instance->GetSubsystem<USpectreQuestSubsystem>();
-		Dialogue = Instance->GetSubsystem<USpectreDialogueSubsystem>();
-		Saves = Instance->GetSubsystem<USpectreSaveSubsystem>();
-		Armoury = Instance->GetSubsystem<USpectreArmourySubsystem>();
+		FindSubsystems();
 		Saves->SlotPrefix = GetSlotPrefix();
 		DeleteSaves();
 	}
 
+	/** The game that is being played in a level right now, to get further on in the story. It is left as it is afterwards. */
+	explicit FSpectreTestGame(UGameInstance& Running)
+		: Instance(&Running)
+	{
+		FindSubsystems();
+	}
+
 	~FSpectreTestGame()
 	{
+		if (!bOwned) { return; }
 		DeleteSaves();
 		UWorld* World = Instance->GetWorld();
 		Instance->Shutdown();
@@ -80,6 +85,15 @@ public:
 	USpectreArmourySubsystem* Armoury = nullptr;
 
 private:
+	void FindSubsystems()
+	{
+		Story = Instance->GetSubsystem<USpectreStorySubsystem>();
+		Quests = Instance->GetSubsystem<USpectreQuestSubsystem>();
+		Dialogue = Instance->GetSubsystem<USpectreDialogueSubsystem>();
+		Saves = Instance->GetSubsystem<USpectreSaveSubsystem>();
+		Armoury = Instance->GetSubsystem<USpectreArmourySubsystem>();
+	}
+
 	void DeleteSaves()
 	{
 		for (const FSpectreSaveMetadata& Save : Saves->ListSaves())
@@ -89,6 +103,7 @@ private:
 	}
 
 	TStrongObjectPtr<UGameInstance> Instance;
+	bool bOwned = false;
 };
 
 /** Plays a conversation to its end: the first of the preferred choices that is on offer, or else the first choice. */

@@ -1,0 +1,11 @@
+{
+	"DialogueId": "AxiomBanter",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "AXIOM-0", "Line": "You lead with the left foot.", "NextNodeId": "B2" },
+		{ "NodeId": "B2", "SpeakerId": "AXIOM-0", "Line": "Again.", "NextNodeId": "B3" },
+		{ "NodeId": "B3", "SpeakerId": "AXIOM-0", "Line": "One minute and thirty seconds.", "NextNodeId": "B4" },
+		{ "NodeId": "B4", "SpeakerId": "AXIOM-0", "Line": "The Harrower's captain was faster. He was also angrier. It cancelled out.", "NextNodeId": "B5" },
+		{ "NodeId": "B5", "SpeakerId": "AXIOM-0", "Line": "One minute." }
+	]
+}

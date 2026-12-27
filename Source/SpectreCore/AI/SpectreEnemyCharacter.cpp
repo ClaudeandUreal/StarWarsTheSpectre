@@ -18,6 +18,12 @@ namespace
 	constexpr float WreckSeconds = 7.f;
 	/** Bodies closer to the camera than this fill the screen. */
 	constexpr float CameraRoom = 85.f;
+	/** How long somebody who gets away stays on one knee first. */
+	constexpr float EscapeSeconds = 1.1f;
+	constexpr float CreepSpeed = 330.f;
+	constexpr float DropDistance = 260.f;
+	/** Nobody can be waited out from the floor. */
+	constexpr float LongestHang = 7.f;
 }
 
 ASpectreEnemyCharacter::ASpectreEnemyCharacter(const FObjectInitializer& ObjectInitializer)
@@ -79,7 +85,54 @@ void ASpectreEnemyCharacter::BeginPlay()
 void ASpectreEnemyCharacter::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	if (IsHanging()) { Creep(DeltaSeconds); }
 	StepOutOfPicture();
+}
+
+void ASpectreEnemyCharacter::Hang()
+{
+	HangTime = 0.f;
+	Combat->bHanging = true;
+	GetCharacterMovement()->StopMovementImmediately();
+	GetCharacterMovement()->DisableMovement();
+	if (ASpectreEnemyController* Mind = Cast<ASpectreEnemyController>(GetController())) { Mind->bPassive = true; }
+}
+
+void ASpectreEnemyCharacter::Creep(float DeltaSeconds)
+{
+	const ASpectreEnemyController* Mind = Cast<ASpectreEnemyController>(GetController());
+	if (Mind && Mind->bWaits) { return; }
+	HangTime += DeltaSeconds;
+	const APlayerController* Viewer = GetWorld()->GetFirstPlayerController();
+	const APawn* Hero = Viewer ? Viewer->GetPawn() : nullptr;
+	if (!Hero || !Combat->IsAlive())
+	{
+		Drop();
+		return;
+	}
+	const FVector Offset = (Hero->GetActorLocation() - GetActorLocation()) * FVector(1.f, 1.f, 0.f);
+	if (Offset.Size() < DropDistance || HangTime > LongestHang)
+	{
+		Drop();
+		return;
+	}
+	SetActorRotation(FRotator(0.f, Offset.Rotation().Yaw, 0.f));
+	AddActorWorldOffset(Offset.GetSafeNormal() * CreepSpeed * DeltaSeconds, true);
+	// For the legs. It also carries the leap when it lets go.
+	GetCharacterMovement()->Velocity = Offset.GetSafeNormal() * CreepSpeed;
+}
+
+void ASpectreEnemyCharacter::Drop()
+{
+	HangTime = -1.f;
+	Combat->bHanging = false;
+	GetCharacterMovement()->SetMovementMode(MOVE_Falling);
+	ASpectreEnemyController* Mind = Cast<ASpectreEnemyController>(GetController());
+	const APlayerController* Viewer = GetWorld()->GetFirstPlayerController();
+	const ASpectreCharacterBase* Hero = Viewer ? Cast<ASpectreCharacterBase>(Viewer->GetPawn()) : nullptr;
+	if (!Mind) { return; }
+	Mind->bPassive = false;
+	if (Hero && Hero->GetCombat() && Hero->GetCombat()->IsAlive()) { Mind->Engage(*Hero->GetCombat(), 0.35f); }
 }
 
 void ASpectreEnemyCharacter::StepOutOfPicture()
@@ -114,6 +167,7 @@ void ASpectreEnemyCharacter::HandleStruck()
 {
 	const float Health = Combat->GetState().Health;
 	if (Health < LastHealth) { GetFigure()->Flash(); }
+	if (IsHanging()) { Drop(); }
 	LastHealth = Health;
 }
 
@@ -123,6 +177,7 @@ void ASpectreEnemyCharacter::HandleDied()
 	Weapon->SetComponentTickEnabled(false);
 	if (Combat->GetFighter().Data->bYields)
 	{
+		if (Combat->GetFighter().Data->bEscapes) { SetLifeSpan(EscapeSeconds); }
 		// On one knee, until the story decides or the fight is over.
 		GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
 		return;

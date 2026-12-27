@@ -1,0 +1,97 @@
+{
+	"QuestId": "M7_3_VanguardStation",
+	"DisplayName": "Vanguard Station",
+	"ShortDescription": "Follow the tracker to Vanguard Station.",
+	"LongDescription": "The blip has gone straight to the largest Republic base in the sector, and it has not slowed down.",
+	"ChapterId": "Chapter7",
+	"bMainStory": true,
+	"StartConditions": [ { "Type": "QuestCompleted", "Id": "M7_2_CatchTheSignal" } ],
+	"Stages": [
+		{
+			"StageId": "Travel",
+			"JournalText": "Vanguard Station is on the Crossroads terminal, under military traffic. All the times next to it say DELAYED.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Dock", "Description": "Travel to Vanguard Station", "EventId": "Vanguard.Arrived" }
+			]
+		},
+		{
+			"StageId": "General",
+			"JournalText": "The hangar is full of people running in good order. The man in the middle isn't running.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "MeetRusk", "Description": "Speak with General Rusk Talven", "EventId": "Dialogue.RuskVanguard" }
+			]
+		},
+		{
+			"StageId": "Hangar",
+			"JournalText": "They're coming in through the open hangar doors, because nothing out there is stopping them.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "HoldHangar", "Description": "Hold the hangar with the General's soldiers", "EventId": "Encounter.Vanguard.Hangar" }
+			]
+		},
+		{
+			"StageId": "Orders",
+			"JournalText": "The hangar is ours again, more or less. The General has already stopped looking at it.",
+			"Objectives": [
+				{ "ObjectiveId": "AskRusk", "Description": "Ask General Rusk Talven what comes next", "EventId": "Dialogue.RuskPlatform" }
+			]
+		},
+		{
+			"StageId": "Platform",
+			"JournalText": "The weapons platform could close the sky. It has no power, and the way to it leads along the outside of the station.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Breakers", "Description": "Reset the three breakers on the way along the hull", "EventId": "Vanguard.Breaker", "RequiredCount": 3 },
+				{ "ObjectiveId": "Fire", "Description": "Fire the weapons platform from its console", "EventId": "Vanguard.PlatformFired" }
+			]
+		},
+		{
+			"StageId": "Reactor",
+			"JournalText": "They've stopped trying the door. They have gone for the reactor.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "HoldReactor", "Description": "Protect the reactor control room", "EventId": "Encounter.Vanguard.Reactor" }
+			]
+		},
+		{
+			"StageId": "Guard",
+			"JournalText": "Something tall has come in behind the others, and the soldiers have stopped shouting.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "BeatGuard", "Description": "Defeat the bodyguard droid in the operations room", "EventId": "Encounter.Vanguard.Bodyguard" }
+			]
+		},
+		{
+			"StageId": "Craft",
+			"JournalText": "One of their boarding craft is still clamped to the hangar deck like a tick.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "ClearCraft", "Description": "Board the pirates' craft, and clear it", "EventId": "Encounter.Vanguard.Craft" },
+				{ "ObjectiveId": "Release", "Description": "Cut its clamps loose", "EventId": "Vanguard.CraftReleased" }
+			]
+		},
+		{
+			"StageId": "Report",
+			"JournalText": "It's quiet. Somebody has started to count.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Thank", "Description": "Speak with General Rusk Talven", "EventId": "Dialogue.RuskAftermath" }
+			],
+			"OnComplete": [
+				{ "Type": "RecordDecision", "Text": "You helped General Rusk Talven to hold Vanguard Station." },
+				{ "Type": "ChangeReputation", "Faction": "RepublicStrategicCommand", "Value": 10 }
+			]
+		}
+	],
+	"Rewards": [
+		{ "Type": "StartQuest", "Id": "M7_4_DeadDrop" },
+		{ "Type": "Autosave" }
+	],
+	"CompanionReactions": [
+		{ "CompanionId": "Aren", "LoyaltyDelta": 5 },
+		{ "CompanionId": "Juno", "LoyaltyDelta": 3 },
+		{ "CompanionId": "Tovan", "LoyaltyDelta": 3 }
+	]
+}

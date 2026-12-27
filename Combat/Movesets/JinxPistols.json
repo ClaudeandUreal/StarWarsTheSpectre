@@ -1,0 +1,34 @@
+{
+	"MovesetId": "JinxPistols",
+	"BasedOn": "Sidearm",
+	"BladeLength": 24,
+	"OffBladeLength": 24,
+	"BladeRadius": 16,
+	"Light": "Fan",
+	"Heavy": "Trick",
+	"Ready": { "Grip": [34, 26, 2], "Blade": [0.8, 0.1, -0.35], "OffHand": [34, -26, 2], "Twist": 6, "Bend": 2, "Crouch": 0.18 },
+	"Guard": { "Grip": [34, 12, 30], "Blade": [0.35, -0.4, 0.85], "OffHand": [34, -12, 30], "Twist": 4, "Crouch": 0.3 },
+	"Moves": [
+		{
+			"MoveId": "Fan", "Windup": 0.62, "Active": 0.6, "Recovery": 0.55, "CancelUntil": 0, "CancelFrom": 2.6, "Damage": 1, "Stagger": 10, "Shots": 4, "Spread": 2.6,
+			"Keys": [
+				{ "At": 0.6, "Pose": { "Grip": [50, 18, 46], "Blade": [1, 0, 0], "OffHand": [50, -18, 46], "Twist": 6, "Bend": 2, "Crouch": 0.25 } },
+				{ "At": 1, "Pose": { "Grip": [52, 16, 48], "Blade": [1, 0, 0], "OffHand": [48, -18, 48], "Twist": -8, "Bend": 2, "Crouch": 0.28 } },
+				{ "At": 1.25, "Pose": { "Grip": [44, 18, 50], "Blade": [1, 0, 0.05], "OffHand": [54, -16, 48], "Twist": 14, "Bend": 0, "Crouch": 0.28 } },
+				{ "At": 1.5, "Pose": { "Grip": [54, 16, 48], "Blade": [1, 0, 0], "OffHand": [44, -18, 50], "Twist": -10, "Bend": 0, "Crouch": 0.28 } },
+				{ "At": 1.75, "Pose": { "Grip": [44, 18, 50], "Blade": [1, 0, 0.05], "OffHand": [54, -16, 48], "Twist": 14, "Bend": 0, "Crouch": 0.28 } },
+				{ "At": 2, "Pose": { "Grip": [50, 18, 48], "Blade": [1, 0, 0], "OffHand": [50, -18, 48], "Twist": 0, "Bend": 2, "Crouch": 0.25 } }
+			]
+		},
+		{
+			"MoveId": "Trick", "Windup": 0.95, "Active": 0.3, "Recovery": 0.75, "CancelUntil": 0, "CancelFrom": 2.7, "Damage": 1.5, "Stagger": 22, "Shots": 2, "Spread": 0.8,
+			"Keys": [
+				{ "At": 0.35, "Pose": { "Grip": [16, 34, 40], "Blade": [0.3, 0.2, 0.93], "OffHand": [16, -34, 40], "Twist": 40, "Bend": -8, "Crouch": 0.1 } },
+				{ "At": 0.7, "Pose": { "Grip": [30, 30, 50], "Blade": [0.7, -0.1, 0.7], "OffHand": [30, -30, 50], "Twist": -30, "Bend": -4, "Crouch": 0.45 } },
+				{ "At": 1, "Pose": { "Grip": [52, 10, 48], "Blade": [1, 0, 0], "OffHand": [52, -10, 48], "Twist": 0, "Bend": 6, "Crouch": 0.5 } },
+				{ "At": 1.5, "Pose": { "Grip": [46, 10, 52], "Blade": [1, 0, 0.08], "OffHand": [46, -10, 52], "Twist": 0, "Bend": 0, "Crouch": 0.5 } },
+				{ "At": 2, "Pose": { "Grip": [40, 22, 48], "Blade": [0.9, 0, 0.4], "OffHand": [40, -22, 48], "Twist": 10, "Bend": -4, "Crouch": 0.3 } }
+			]
+		}
+	]
+}

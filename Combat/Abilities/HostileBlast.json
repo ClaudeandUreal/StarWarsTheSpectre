@@ -1,0 +1,15 @@
+{
+	"AbilityId": "HostileBlast",
+	"DisplayName": "Grenade",
+	"MoveId": "PushGesture",
+	"Cooldown": 0,
+	"Damage": 20,
+	"FocusCost": 0,
+	"GuardDamage": 40,
+	"HalfAngle": 180,
+	"Impulse": 420,
+	"Lift": 140,
+	"PostureDamage": 20,
+	"Range": 270,
+	"Stagger": 40
+}

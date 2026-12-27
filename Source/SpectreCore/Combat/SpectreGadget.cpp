@@ -1,4 +1,4 @@
-// Star Wars: The Spectre - what the player throws or puts down in a fight: grenade, mine and turret (GDD 5.1).
+// Star Wars: The Spectre - what is thrown or put down in a fight: grenade, mine and turret (GDD 5.1).
 
 #include "Combat/SpectreGadget.h"
 #include "Combat/SpectreCombatArt.h"
@@ -17,6 +17,9 @@ namespace SpectreGadgets
 	constexpr float ThrowSeconds = 0.75f;
 	constexpr float ThrowDistance = 750.f;
 	constexpr float FuseSeconds = 1.3f;
+	/** The player gets time to step out of the ring, and nothing goes off in their face. */
+	constexpr float HostileFuseSeconds = 2.2f;
+	const FName HostileBlast(TEXT("HostileBlast"));
 	/** Close enough to go off before the fuse has burnt down. */
 	constexpr float GrenadeReach = 170.f;
 	constexpr float ArmSeconds = 1.f;
@@ -63,7 +66,8 @@ ASpectreGadget* ASpectreGadget::Deploy(USpectreCombatComponent& InThrower, ESpec
 		Gadget->bLanded = !bThrown;
 		if (bThrown)
 		{
-			const FVector Goal = Target ? Target->GetOwner()->GetActorLocation() + Target->GetOwner()->GetVelocity() * (ThrowSeconds * 0.8f) - FVector(0.f, 0.f, 80.f) : Floor + Ahead * ThrowDistance;
+			const FVector Lead = Gadget->IsHostile() || !Target ? FVector::ZeroVector : Target->GetOwner()->GetVelocity() * (ThrowSeconds * 0.8f);
+			const FVector Goal = Target ? Target->GetOwner()->GetActorLocation() + Lead - FVector(0.f, 0.f, 80.f) : Floor + Ahead * ThrowDistance;
 			Gadget->Velocity = (Goal - From) / ThrowSeconds - FVector(0.f, 0.f, ThrowGravity * ThrowSeconds * 0.5f);
 		}
 		Gadget->Build();
@@ -81,7 +85,7 @@ void ASpectreGadget::Build()
 		Part->SetRelativeScale3D(Size / 100.0);
 	};
 	const FLinearColor Metal(0.12f, 0.13f, 0.14f);
-	const FLinearColor Warning(9.f, 1.2f, 0.3f);
+	const FLinearColor Signal(9.f, 1.2f, 0.3f);
 	const FLinearColor Friendly(0.5f, 3.f, 9.f);
 	Head = NewObject<USceneComponent>(this, NAME_None, RF_Transient);
 	Head->SetupAttachment(RootComponent);
@@ -90,11 +94,20 @@ void ASpectreGadget::Build()
 	{
 	case ESpectreGadgetKind::Grenade:
 		Add(*Head, EShape::Sphere, FVector::ZeroVector, FVector(13.f), Metal, false);
-		Add(*Head, EShape::Cylinder, FVector::ZeroVector, FVector(14.f, 14.f, 2.f), Warning, true);
+		Add(*Head, EShape::Cylinder, FVector::ZeroVector, FVector(14.f, 14.f, 2.f), Signal, true);
+		if (IsHostile())
+		{
+			const USpectreCombatLibrary* Library = GetGameInstance()->GetSubsystem<USpectreCombatLibrary>();
+			const FSpectreAbilityData* Blast = Library ? Library->GetDatabase().Abilities.Find(SpectreGadgets::HostileBlast) : nullptr;
+			Warning = AddPart(*RootComponent, EShape::Cylinder, ELook::Halo, FLinearColor(1.f, 0.12f, 0.03f));
+			Warning->SetRelativeLocation(FVector(0.f, 0.f, -4.f));
+			Warning->SetRelativeScale3D(FVector(Blast ? Blast->Range / 50.f : 5.f, Blast ? Blast->Range / 50.f : 5.f, 0.012f));
+			Warning->SetVisibility(false);
+		}
 		break;
 	case ESpectreGadgetKind::Mine:
 		Add(*Head, EShape::Cylinder, FVector(0.f, 0.f, 3.f), FVector(42.f, 42.f, 6.f), Metal, false);
-		Add(*Head, EShape::Sphere, FVector(0.f, 0.f, 6.f), FVector(9.f, 9.f, 6.f), Warning, true);
+		Add(*Head, EShape::Sphere, FVector(0.f, 0.f, 6.f), FVector(9.f, 9.f, 6.f), Signal, true);
 		break;
 	default:
 		for (int32 Leg = 0; Leg < 3; ++Leg)
@@ -117,6 +130,19 @@ void ASpectreGadget::Build()
 	Light->SetIntensity(0.f);
 	Light->SetLightColor(Kind == ESpectreGadgetKind::Turret ? FLinearColor(0.1f, 0.5f, 1.f) : FLinearColor(1.f, 0.15f, 0.05f));
 	Light->RegisterComponent();
+}
+
+bool ASpectreGadget::IsHostile() const
+{
+	return Thrower.IsValid() && Thrower->Team == ESpectreTeam::Enemies;
+}
+
+float ASpectreGadget::GetDangerTo(const USpectreCombatComponent& Fighter) const
+{
+	if (Kind != ESpectreGadgetKind::Grenade || !Thrower.IsValid() || !Thrower->IsHostileTo(Fighter)) { return 0.f; }
+	const USpectreCombatLibrary* Library = GetGameInstance()->GetSubsystem<USpectreCombatLibrary>();
+	const FSpectreAbilityData* Blast = Library ? Library->GetDatabase().Abilities.Find(SpectreGadgets::HostileBlast) : nullptr;
+	return Blast ? Blast->Range : 0.f;
 }
 
 USpectreCombatComponent* ASpectreGadget::FindNearestEnemy(const FVector& From, float Range) const
@@ -148,14 +174,17 @@ void ASpectreGadget::Tick(float DeltaSeconds)
 	Age += DeltaSeconds;
 	if (!bLanded) { Fly(DeltaSeconds); }
 	// It blinks faster the closer it gets.
-	const float Urgency = Kind == ESpectreGadgetKind::Grenade ? Age / FuseSeconds : Triggered >= 0.f ? 1.f : 0.f;
+	const float Fuse = IsHostile() ? HostileFuseSeconds : FuseSeconds;
+	const float Urgency = Kind == ESpectreGadgetKind::Grenade ? Age / Fuse : Triggered >= 0.f ? 1.f : 0.f;
 	const bool bBlink = FMath::Frac(Age * FMath::Lerp(1.2f, 9.f, Urgency)) < 0.5f;
 	if (Light) { Light->SetIntensity(Kind == ESpectreGadgetKind::Turret ? 3.f : bBlink ? 8.f : 0.f); }
 
 	switch (Kind)
 	{
 	case ESpectreGadgetKind::Grenade:
-		if (Age >= FuseSeconds || (Age >= ThrowSeconds * 0.7f && FindNearestEnemy(GetActorLocation(), GrenadeReach))) { GoOff(TEXT("FragBlast")); }
+		if (Warning) { Warning->SetVisibility(Age >= ThrowSeconds * 0.8f); }
+		if (Age >= Fuse) { GoOff(IsHostile() ? HostileBlast : FName(TEXT("FragBlast"))); }
+		else if (!IsHostile() && Age >= ThrowSeconds * 0.7f && FindNearestEnemy(GetActorLocation(), GrenadeReach)) { GoOff(TEXT("FragBlast")); }
 		break;
 	case ESpectreGadgetKind::Mine:
 		if (Triggered >= 0.f)

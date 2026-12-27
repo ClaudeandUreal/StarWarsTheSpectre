@@ -1,0 +1,23 @@
+{
+	"QuestId": "M6_2_ReachingTheWreck",
+	"DisplayName": "Reaching the Wreck",
+	"ShortDescription": "Find a way to the wrecked Harrower.",
+	"LongDescription": "The wreck lies in neutral space, and nobody is allowed near it. Commander Tern can think of at least four ways to get there. He told me about one of them by complaining about it.",
+	"ChapterId": "Chapter6",
+	"bMainStory": true,
+	"Stages": [
+		{
+			"StageId": "Passage",
+			"JournalText": "A broker, a captain, two bored guards, or the third crate on the left.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "FindPassage", "Description": "Find a way to the wreck: the transport broker or Captain Juno Vey at the Crossroads, or Senator Orlin's guards and the supply shuttle on the delegation's pad", "EventId": "Wreck.PassageFound" }
+			]
+		}
+	],
+	"Rewards": [
+		{ "Type": "StartQuest", "Id": "M6_3_HarrowerWreck" },
+		{ "Type": "Autosave" },
+		{ "Type": "Travel", "Id": "/Game/Levels/Harrower/L_HarrowerWreck" }
+	]
+}

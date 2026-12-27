@@ -1,0 +1,65 @@
+{
+	"DialogueId": "BrokerPassage",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "TransportBroker",
+			"Line": "Transport! Anywhere, any time, no questions, small deposit. Where to?",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestActive", "bNot": true, "Id": "M6_2_ReachingTheWreck" } ], "NodeId": "Idle" } ],
+			"Choices": [
+				{ "ChoiceId": "Wreck", "Text": "There's a Harrower adrift in neutral space.", "NextNodeId": "Wreck" },
+				{ "ChoiceId": "Leave", "Text": "Nowhere." }
+			]
+		},
+		{
+			"NodeId": "Wreck",
+			"SpeakerId": "TransportBroker",
+			"Line": "Ah. That's three questions, that is. It's forbidden, it's guarded, and it's haunted. Three hundred.",
+			"Choices": [
+				{
+					"ChoiceId": "Pay",
+					"Text": "(Pay three hundred credits.)",
+					"Conditions": [ { "Type": "CreditsAtLeast", "Value": 300 } ],
+					"Actions": [ { "Type": "SpendCredits", "Value": 300 } ],
+					"NextNodeId": "Deal"
+				},
+				{ "ChoiceId": "Haggle", "Text": "Haunted ought to be cheaper.", "NextNodeId": "Haggle" },
+				{
+					"ChoiceId": "Fang",
+					"Text": "Vorga Nesh would take it as a kindness.",
+					"Conditions": [ { "Type": "FactionInitiated", "Faction": "GildedFang" } ],
+					"NextNodeId": "Fang"
+				},
+				{ "ChoiceId": "Leave", "Text": "I'll find another way." }
+			]
+		},
+		{
+			"NodeId": "Haggle",
+			"SpeakerId": "TransportBroker",
+			"Line": "You'd think so, wouldn't you? It's the pilots. They read. All right, listen. My usual fellow owes me a trip. A hundred and fifty, and you bring your own torch.",
+			"Choices": [
+				{
+					"ChoiceId": "PayLess",
+					"Text": "(Pay a hundred and fifty credits.)",
+					"Conditions": [ { "Type": "CreditsAtLeast", "Value": 150 } ],
+					"Actions": [ { "Type": "SpendCredits", "Value": 150 } ],
+					"NextNodeId": "Deal"
+				},
+				{ "ChoiceId": "Leave", "Text": "I'll find another way." }
+			]
+		},
+		{ "NodeId": "Fang", "SpeakerId": "TransportBroker", "Line": "You might have said so before I named a price! It's on the house. It was always on the house. You'll tell her how quick I was?", "OnEnter": [ { "Type": "SetFlag", "Flag": "Story.Passage_Broker" } ], "NextNodeId": "Deal" },
+		{
+			"NodeId": "Deal",
+			"SpeakerId": "TransportBroker",
+			"Line": "He'll put you down by the big hole in the side. You can't miss it. That's the trouble with it. Off you go, before I start asking what you want there.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Passage_Broker" },
+				{ "Type": "RecordDecision", "Text": "You hired a ship to reach the wreck." },
+				{ "Type": "QuestEvent", "Id": "Wreck.PassageFound" }
+			]
+		},
+		{ "NodeId": "Idle", "SpeakerId": "TransportBroker", "Line": "I've a lovely old barge going to Corellia. No? Nobody ever wants the barge." }
+	]
+}

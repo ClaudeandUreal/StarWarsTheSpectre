@@ -1,0 +1,17 @@
+{
+	"DialogueId": "ColumnKeys",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "Narrator", "Line": "Access credentials. Hangar codes for Vanguard Station. Temple archive passes. A pass to the Senate's committee rooms, and one to the academy on Korriban, in the same folder, in alphabetical order.", "OnEnter": [ { "Type": "QuestEvent", "Id": "DeadDrop.Credentials" } ], "NextNodeId": "Think" },
+		{
+			"NodeId": "Think",
+			"SpeakerId": "Narrator",
+			"Line": "It isn't one traitor. It's a whole trade, on both sides of the war, and somebody has been keeping it very tidy.",
+			"Interjections": [
+				{ "CompanionId": "Sella", "Line": "Nobody is this neat about stolen goods, unless it's their job to be neat.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Sella" } ] },
+				{ "CompanionId": "Juno", "Line": "So both sides are being sold to the same droids. Then who's buying the war?", "Conditions": [ { "Type": "CompanionInParty", "Id": "Juno" } ] }
+			]
+		}
+	]
+}

@@ -1,0 +1,15 @@
+{
+	"DialogueId": "PaymentCounting",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The Black Tide's own books. Four thousand in, four hundred kept, and the rest passed on \"to the bridge\". Whoever sent it had added it up for them already, in the margin, in case they couldn't.",
+			"OnEnter": [ { "Type": "QuestEvent", "Id": "Underworld.Payment" } ],
+			"Interjections": [
+				{ "CompanionId": "Sella", "Line": "He did their sums for them. That's not a criminal. That's a schoolteacher.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Sella" } ] }
+			]
+		}
+	]
+}

@@ -25,6 +25,10 @@ struct SPECTRECORE_API FSpectreSpawn
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spawn")
 	float Yaw = 180.f;
+
+	/** Hangs from a ceiling at this height and drops on the player. 0 stands on the floor. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spawn")
+	float Overhead = 0.f;
 };
 
 USTRUCT(BlueprintType)
@@ -92,6 +96,27 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
 	bool bExplainsControls = false;
 
+	/** A dialogue whose lines are called out during the fight, one after another. Nobody stops to listen. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
+	FName Banter;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
+	float BanterPause = 6.5f;
+
+	/** Something the enemies are after: they run for it and break it unless they are stopped. If it breaks, the fight starts over. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
+	TObjectPtr<AActor> Protects;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
+	FText ProtectsName;
+
+	/** How long a single enemy needs for it, in seconds. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
+	float ProtectsFor = 22.f;
+
+	/** 1 is whole, 0 is broken. */
+	float GetIntegrity() const { return Integrity; }
+
 	UFUNCTION(BlueprintCallable, Category = "Spectre")
 	void Start();
 	/** Removes everyone who is still standing. */
@@ -120,10 +145,15 @@ private:
 	void HandleRetry();
 	void WatchGround();
 	void HandleEnemyDied();
+	void CallOut();
+	void WatchOver();
 	void SpawnWave();
 	void Win();
 	/** People of the story who fight here themselves are not standing about at the same time. */
 	void SetDoublesAway(FName CharacterId, bool bAway) const;
+
+	/** Who gets away when beaten. They are gone before the fight is won, and turn up again in the story. */
+	TArray<FName> Escaping;
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ASpectreEnemyCharacter>> Enemies;
@@ -134,6 +164,10 @@ private:
 	FTimerHandle WaveTimer;
 	FTimerHandle GroundTimer;
 	FTimerHandle StartTimer;
+	FTimerHandle BanterTimer;
+	FTimerHandle ProtectTimer;
+	FName NextLine;
+	float Integrity = 1.f;
 	int32 Wave = 0;
 	bool bRunning = false;
 };

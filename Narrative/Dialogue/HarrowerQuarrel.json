@@ -1,0 +1,72 @@
+{
+	"DialogueId": "HarrowerQuarrel",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "Tovan", "Line": "This is where they stood. You knew them, didn't you? You knew what this ship did at Ferra's Landing.", "NextNodeId": "One" },
+		{ "NodeId": "One", "SpeakerId": "Nira", "Line": "I was fourteen. I carried the captain's helmet. Do you want me to weep for the town, or for him? I've been trying to do both, and you keep breathing at me.", "NextNodeId": "Two" },
+		{ "NodeId": "Two", "SpeakerId": "Tovan", "Line": "Eleven thousand people. I buried some of them. And you come aboard, and you say good morning to the dead, by name.", "NextNodeId": "Three" },
+		{ "NodeId": "Three", "SpeakerId": "Nira", "Line": "They had names. That's what you can't stand. I've listened to you be sad at me for weeks, Jedi. I'm done with it. Draw, or be quiet for ever.", "NextNodeId": "Four" },
+		{
+			"NodeId": "Four",
+			"SpeakerId": "Tovan",
+			"Line": "No. I'm not going to carry this out of here again. Not beside her. You'll have to say which of us is wrong.",
+			"Choices": [
+				{ "ChoiceId": "Stop", "Text": "Both of you, stop this.", "NextNodeId": "Stop" },
+				{
+					"ChoiceId": "Tovan",
+					"Text": "Tovan is right.",
+					"bIrreversible": true,
+					"ConfirmText": "Nira will die here, and the path of the Sith will be closed to you for good. Stand with Tovan?",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Harrower_SideTovanChosen" },
+						{ "Type": "QuestEvent", "Id": "Harrower.SideTaken" }
+					],
+					"NextNodeId": "SideTovan"
+				},
+				{
+					"ChoiceId": "Nira",
+					"Text": "Nira is right.",
+					"bIrreversible": true,
+					"ConfirmText": "Tovan will die here, and the path of the Jedi will be closed to you for good. Stand with Nira?",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Harrower_SideNiraChosen" },
+						{ "Type": "QuestEvent", "Id": "Harrower.SideTaken" }
+					],
+					"NextNodeId": "SideNira"
+				}
+			]
+		},
+		{
+			"NodeId": "Stop",
+			"SpeakerId": "Nira",
+			"Line": "He isn't listening, and neither am I. It isn't up to you whether. Only who.",
+			"Choices": [
+				{
+					"ChoiceId": "Tovan",
+					"Text": "Tovan is right.",
+					"bIrreversible": true,
+					"ConfirmText": "Nira will die here, and the path of the Sith will be closed to you for good. Stand with Tovan?",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Harrower_SideTovanChosen" },
+						{ "Type": "QuestEvent", "Id": "Harrower.SideTaken" }
+					],
+					"NextNodeId": "SideTovan"
+				},
+				{
+					"ChoiceId": "Nira",
+					"Text": "Nira is right.",
+					"bIrreversible": true,
+					"ConfirmText": "Tovan will die here, and the path of the Jedi will be closed to you for good. Stand with Nira?",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Harrower_SideNiraChosen" },
+						{ "Type": "QuestEvent", "Id": "Harrower.SideTaken" }
+					],
+					"NextNodeId": "SideNira"
+				}
+			]
+		},
+		{ "NodeId": "SideTovan", "SpeakerId": "Nira", "Line": "Of course. Of course you do. Come on, then, the pair of you. I've been outnumbered by better." },
+		{ "NodeId": "SideNira", "SpeakerId": "Tovan", "Line": "I see. I did wonder. I'd like you to know that I counted you as a friend, and I'm not taking it back. Defend yourself." }
+	]
+}

@@ -1,0 +1,89 @@
+{
+	"QuestId": "M8_1d_Korriban",
+	"DisplayName": "A Traitor on Korriban",
+	"ShortDescription": "Find out which Sith Master sells the Empire's orders.",
+	"LongDescription": "The academy pass in the pirates' folder is real. Vorun Kess says that I may come to Korriban as his guest, and that a guest who asks questions there is either very stupid or very well advised.",
+	"ChapterId": "Chapter8",
+	"bMainStory": false,
+	"StartConditions": [
+		{ "Type": "FactionInitiated", "Faction": "Sith" },
+		{ "Type": "HasFlag", "bNot": true, "Flag": "Story.JediTrials_Completed" },
+		{ "Type": "CommittedPath", "bNot": true, "Path": "Jedi" },
+		{ "Type": "QuestActive", "Id": "M8_1_ReturnToCoruscant" }
+	],
+	"Stages": [
+		{
+			"StageId": "Travel",
+			"JournalText": "The house behind the laundry has a door that I hadn't noticed before. It's on the terminal now.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Land", "Description": "Travel to the academy on Korriban", "EventId": "Korriban.Arrived" }
+			]
+		},
+		{
+			"StageId": "Audience",
+			"JournalText": "Everything here is very big, very old, and facing the wrong way, so that you have to turn your back on somebody.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "MeetVorun", "Description": "Speak with Darth Vorun Kess in the academy's court", "EventId": "Dialogue.VorunKorriban" }
+			]
+		},
+		{
+			"StageId": "Evidence",
+			"JournalText": "Three people could have sent those orders: Darth Raxus Kel, who shouts, Darth Shyrra Kain, who smiles, and Overseer Vethric, whom nobody mentions.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Comm", "Description": "Read the records in the overseers' holocomm room", "EventId": "Korriban.CommRecords" },
+				{ "ObjectiveId": "Tomb", "Description": "Search the old tomb where the courier leaves his letters", "EventId": "Korriban.TombCache" },
+				{ "ObjectiveId": "Tavik", "Description": "Speak with the initiate who copies the orders, Tavik Ren", "EventId": "Dialogue.TavikRecords" }
+			]
+		},
+		{
+			"StageId": "Judgement",
+			"JournalText": "It is Vethric. I can prove it. That's one of the things that I could do with it.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Choose", "Description": "Tell Darth Shyrra Kain what you have found, or what you would like her to believe", "EventId": "Korriban.Settled" }
+			],
+			"Branches": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Korriban_Concealed" } ], "OutcomeId": "Concealed" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Korriban_FramedRaxus" } ], "NextStageId": "Rival" },
+				{ "NextStageId": "Traitor" }
+			]
+		},
+		{
+			"StageId": "Rival",
+			"JournalText": "Darth Raxus Kel has never been so quiet. He has worked out that it isn't about what he did.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "DefeatRaxus", "Description": "Defeat Darth Raxus Kel before the court", "EventId": "Encounter.Korriban.Raxus" }
+			],
+			"OnComplete": [ { "Type": "KillCharacter", "Id": "Raxus", "SubId": "Framed" } ],
+			"Branches": [
+				{ "OutcomeId": "Framed" }
+			]
+		},
+		{
+			"StageId": "Traitor",
+			"JournalText": "The court has gone quiet, and an old man has put down his stamp.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "DefeatVethric", "Description": "Defeat Overseer Vethric before the court", "EventId": "Encounter.Korriban.Vethric" }
+			],
+			"OnComplete": [ { "Type": "KillCharacter", "Id": "Vethric", "SubId": "Executed" } ],
+			"Branches": [
+				{ "OutcomeId": "Exposed" }
+			]
+		}
+	],
+	"FailWhenAny": [ { "Type": "HasFlag", "Flag": "Story.JediTrials_Completed" } ],
+	"Rewards": [
+		{ "Type": "QuestEvent", "Id": "Corruption.CaseClosed" },
+		{ "Type": "Autosave" }
+	],
+	"OnFailed": [ { "Type": "OfferQuest", "Id": "M8_1e_NeutralHands" } ],
+	"CompanionReactions": [
+		{ "CompanionId": "Nira", "OutcomeId": "Exposed", "LoyaltyDelta": 5 },
+		{ "CompanionId": "Nira", "OutcomeId": "Framed", "LoyaltyDelta": -5 }
+	]
+}

@@ -1,0 +1,15 @@
+{
+	"DialogueId": "ComponentEyes",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "Droid eyes, packed in straw. They're live. All of them turn to look at you, and then they turn away again, politely.",
+			"OnEnter": [ { "Type": "QuestEvent", "Id": "Cinderworks.Component" } ],
+			"Interjections": [
+				{ "CompanionId": "Raxen", "Line": "Nope. No. I'm going to go and look at the knees.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Raxen" } ] }
+			]
+		}
+	]
+}

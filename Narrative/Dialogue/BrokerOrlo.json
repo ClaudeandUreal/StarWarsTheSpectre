@@ -1,0 +1,85 @@
+{
+	"DialogueId": "BrokerOrlo",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "JassOrlo",
+			"Line": "Jass Orlo. I'm a bridge between people. What are you, and who would you like to be on the other side of?",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M8_1c_UnderworldLeak", "SubId": "Broker" } ], "NodeId": "Idle" } ],
+			"Choices": [
+				{ "ChoiceId": "Teeth", "Text": "Four thousand, rounded down. And some teeth.", "NextNodeId": "Teeth" }
+			]
+		},
+		{
+			"NodeId": "Teeth",
+			"SpeakerId": "JassOrlo",
+			"Line": "Ah. You've been reading. I do wish that people wouldn't. It's such a small part of my business, and I've never opened a box.",
+			"Choices": [
+				{
+					"ChoiceId": "Bargain",
+					"Text": "I'll buy the ledger. Six hundred.",
+					"Conditions": [ { "Type": "CreditsAtLeast", "Value": 600 } ],
+					"Actions": [
+						{ "Type": "SpendCredits", "Value": 600 },
+						{ "Type": "SetFlag", "Flag": "Story.Broker_Bargain" },
+						{ "Type": "RecordDecision", "Text": "You bought the broker's ledger from Jass Orlo." },
+						{ "Type": "QuestEvent", "Id": "Underworld.BrokerSettled" }
+					],
+					"NextNodeId": "Bargain"
+				},
+				{
+					"ChoiceId": "Share",
+					"Text": "You keep your trade, and from now on I see every page.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Broker_Bargain" },
+						{ "Type": "ChangeReputation", "Faction": "GildedFang", "Value": 3 },
+						{ "Type": "RecordDecision", "Text": "You made a bargain with the broker Jass Orlo." },
+						{ "Type": "QuestEvent", "Id": "Underworld.BrokerSettled" }
+					],
+					"NextNodeId": "Bargain"
+				},
+				{
+					"ChoiceId": "Frighten",
+					"Text": "Three thousand people are dead, and only your name is written down.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Broker_Frightened" },
+						{ "Type": "RecordDecision", "Text": "You frightened Jass Orlo into giving up his ledger." },
+						{ "Type": "QuestEvent", "Id": "Underworld.BrokerSettled" }
+					],
+					"NextNodeId": "Frighten"
+				},
+				{
+					"ChoiceId": "Vorga",
+					"Text": "Vorga Nesh would be interested to hear whose money goes under her dock.",
+					"Conditions": [ { "Type": "FactionInitiated", "Faction": "GildedFang" } ],
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Broker_Frightened" },
+						{ "Type": "ChangeReputation", "Faction": "GildedFang", "Value": 5 },
+						{ "Type": "RecordDecision", "Text": "You reminded Jass Orlo whose dock it is." },
+						{ "Type": "QuestEvent", "Id": "Underworld.BrokerSettled" }
+					],
+					"NextNodeId": "Frighten"
+				},
+				{
+					"ChoiceId": "End",
+					"Text": "You've crossed your last bridge.",
+					"bIrreversible": true,
+					"ConfirmText": "He has guards, and there will be no talking afterwards. Attack him?",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Broker_Attacked" },
+						{ "Type": "ChangeReputation", "Faction": "GildedFang", "Value": -3 },
+						{ "Type": "RecordDecision", "Text": "You decided to put an end to Jass Orlo's business." },
+						{ "Type": "QuestEvent", "Id": "Underworld.BrokerSettled" }
+					],
+					"NextNodeId": "End"
+				}
+			]
+		},
+		{ "NodeId": "Bargain", "SpeakerId": "JassOrlo", "Line": "Now, that's civilised. Take it. It's all there. You'll see that they never once argued over the price. I ought to have known. Honest people always argue." },
+		{ "NodeId": "Frighten", "SpeakerId": "JassOrlo", "Line": "Three ... no. No, they said that it was insurance. I'm a bridge! Nobody asks a bridge! Take it. Take it, and if anybody should want to know, I fell in the water." },
+		{ "NodeId": "End", "SpeakerId": "JassOrlo", "Line": "Oh, what a shame. Gentlemen?" },
+		{ "NodeId": "Idle", "SpeakerId": "JassOrlo", "Line": "I'm between bridges at present." }
+	]
+}

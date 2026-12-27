@@ -44,6 +44,8 @@ public:
 
 	/** Turns towards the target while standing and walking, not only while attacking. */
 	bool bFaceTarget = false;
+	/** Upside down under a ceiling. */
+	bool bHanging = false;
 
 	/** Loads the fighter's data and starts it at full health. Returns false if the data does not exist. */
 	bool Setup(FName InCombatantId, bool bArmed, const FSpectreOutfit* InOutfit = nullptr);

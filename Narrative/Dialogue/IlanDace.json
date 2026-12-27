@@ -1,0 +1,75 @@
+{
+	"DialogueId": "IlanDace",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "IlanDace", "Line": "The committee is not in session. If it's a complaint, there's a slot.", "Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "Id": "M8_1b_SenateLeak", "SubId": "Aide" } ], "NodeId": "Confront" } ], "NextNodeId": "Idle" },
+		{
+			"NodeId": "Confront",
+			"SpeakerId": "IlanDace",
+			"Line": "Is that dust on your shoulder? That's our dust. Oh dear. Would you care for a peppermint?",
+			"Choices": [
+				{ "ChoiceId": "Forty", "Text": "Forty contracts, nine senators' letters, and a great deal of stationery.", "NextNodeId": "Forty" }
+			]
+		},
+		{
+			"NodeId": "Forty",
+			"SpeakerId": "IlanDace",
+			"Line": "He never reads them, you know. I've put a recipe in front of him, and he signed it. After a while I began to think, well, if it matters so little to him.",
+			"Choices": [
+				{ "ChoiceId": "People", "Text": "People died of it.", "NextNodeId": "People" }
+			]
+		},
+		{
+			"NodeId": "People",
+			"SpeakerId": "IlanDace",
+			"Line": "I only ever sent paper. You send a piece of paper out of a room, and it's so light. I honestly thought ... no, I didn't. I thought about it every single night. That's what the peppermints are for.",
+			"Choices": [
+				{ "ChoiceId": "Who", "Text": "Who paid you?", "NextNodeId": "Who" }
+			]
+		},
+		{
+			"NodeId": "Who",
+			"SpeakerId": "IlanDace",
+			"Line": "It came with the post. I open the post. I have the receipts. I kept all of them, I don't know why. I suppose that I'm a secretary. Take them. Somebody is going to have to decide what becomes of me, and I'd be glad if it weren't me.",
+			"OnEnter": [
+				{ "Type": "GrantItem", "Id": "DaceReceipts" },
+				{ "Type": "QuestEvent", "Id": "Senate.AideConfronted" }
+			]
+		},
+		{ "NodeId": "Idle", "SpeakerId": "IlanDace", "Line": "The committee will consider your remarks in the order in which they were ignored.", "Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "Id": "M8_1b_SenateLeak", "SubId": "Decide" } ], "NodeId": "Waiting" } ] },
+		{
+			"NodeId": "Waiting",
+			"SpeakerId": "IlanDace",
+			"Line": "I've packed a bag. Tell me when. Or you could say how much, and then nobody need be told at all.",
+			"Choices": [
+				{ "ChoiceId": "Sell", "Text": "How much is there?", "NextNodeId": "Sell" },
+				{ "ChoiceId": "No", "Text": "You'll hear from me.", "NextNodeId": "No" }
+			]
+		},
+		{
+			"NodeId": "Sell",
+			"SpeakerId": "IlanDace",
+			"Line": "Two thousand. It's all of the stationery. I'd go to my sister's. I'd never open anybody's post again.",
+			"Choices": [
+				{
+					"ChoiceId": "Take",
+					"Text": "(Take the money.)",
+					"bIrreversible": true,
+					"ConfirmText": "Nobody will ever answer for this. Take the money?",
+					"Actions": [
+						{ "Type": "GrantCredits", "Value": 2000 },
+						{ "Type": "SetFlag", "Flag": "Story.SenateLeak_Sold" },
+						{ "Type": "RemoveItem", "Id": "DaceReceipts" },
+						{ "Type": "RecordDecision", "Text": "You let Ilan Dace buy your silence." },
+						{ "Type": "QuestEvent", "Id": "Senate.LeakSettled" }
+					],
+					"NextNodeId": "Taken"
+				},
+				{ "ChoiceId": "No", "Text": "Keep it.", "NextNodeId": "No" }
+			]
+		},
+		{ "NodeId": "Taken", "SpeakerId": "IlanDace", "Line": "Thank you. I think. It's odd. I'd rather hoped that you'd say no." },
+		{ "NodeId": "No", "SpeakerId": "IlanDace", "Line": "Yes. I thought not. I'll wait here, then." }
+	]
+}

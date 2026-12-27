@@ -1,0 +1,19 @@
+{
+	"DialogueId": "PlatformConsole",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "Narrator", "Line": "The platform's fire control. Every lamp on it is red except one, which is broken.", "Redirects": [ { "Conditions": [ { "Type": "ObjectiveCompleted", "Id": "M7_3_VanguardStation", "SubId": "Breakers" } ], "NodeId": "Ready" } ], "NextNodeId": "Dead" },
+		{ "NodeId": "Dead", "SpeakerId": "Narrator", "Line": "There are three empty sockets on the power board. The breakers along the hull will have to be set first." },
+		{
+			"NodeId": "Ready",
+			"SpeakerId": "Narrator",
+			"Line": "The lamps turn green, one after another. On the screen there are eleven small dark shapes. A label under the trigger says: ASK FIRST.",
+			"Choices": [
+				{ "ChoiceId": "Fire", "Text": "(Fire.)", "NextNodeId": "Fire" },
+				{ "ChoiceId": "Wait", "Text": "(Wait.)" }
+			]
+		},
+		{ "NodeId": "Fire", "SpeakerId": "Narrator", "Line": "The whole station rings like a bell. When you can see again, there are four small dark shapes, and they're leaving. One of them is still blinking.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Vanguard.PlatformFired" } ] }
+	]
+}

@@ -1,0 +1,7 @@
+{
+	"DialogueId": "RecordsLetters",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "Narrator", "Line": "Private letters to nine senators, opened with steam, copied, and closed again. The copies are filed under \"Weather\". They are in the committee secretary's handwriting.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Senate.Letters" } ] }
+	]
+}

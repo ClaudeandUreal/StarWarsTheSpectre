@@ -1,0 +1,26 @@
+{
+	"DialogueId": "EavesdropStairs",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "From under the stairs: \"... behind the old Chancellor, where it always is. Nobody looks at him. Nobody did when he was alive.\"",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestActive", "bNot": true, "Id": "M8_1b_SenateLeak" } ], "NodeId": "Idle" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Eavesdrop_First" } ], "NodeId": "Both" }
+			],
+			"OnEnter": [ { "Type": "SetFlag", "Flag": "Story.Eavesdrop_Second" } ]
+		},
+		{ "NodeId": "Idle", "SpeakerId": "Narrator", "Line": "A portrait of a Chancellor whom nobody remembers." },
+		{
+			"NodeId": "Both",
+			"SpeakerId": "Narrator",
+			"Line": "You look behind the portrait. There's a key, and a peppermint.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.SenateRecords_Open" },
+				{ "Type": "QuestEvent", "Id": "Senate.RecordsOpen" }
+			]
+		}
+	]
+}

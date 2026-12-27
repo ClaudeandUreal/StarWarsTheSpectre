@@ -1,0 +1,54 @@
+{
+	"QuestId": "M6_1_NeutralDelegation",
+	"DisplayName": "The Neutral Delegation",
+	"ShortDescription": "Meet the senators who want to know what is happening to the ships.",
+	"LongDescription": "Nine worlds that belong to neither side have sent somebody to one room, because ships are vanishing and everybody blames everybody else. Senator Orlin would like a pair of eyes that nobody has bought yet.",
+	"ChapterId": "Chapter6",
+	"bMainStory": true,
+	"StartConditions": [ { "Type": "HasFlag", "Flag": "Story.Senate_AccessGranted" } ],
+	"Stages": [
+		{
+			"StageId": "Session",
+			"JournalText": "The session is over. Commander Tern's line on the floor is only a line now, and the delegation hall is on the other side of it.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "GoIn", "Description": "Go through the doors behind Commander Tern, at the Senate offices", "EventId": "Delegation.Arrived" }
+			]
+		},
+		{
+			"StageId": "Audience",
+			"JournalText": "An old man in a plain coat is stacking the chairs that other people left untidy. That is Senator Orlin.",
+			"Objectives": [
+				{ "ObjectiveId": "MeetOrlin", "Description": "Speak with Senator Cael Orlin", "EventId": "Dialogue.OrlinWelcome" }
+			]
+		},
+		{
+			"StageId": "Introductions",
+			"JournalText": "He wants me to hear all of them before I see the ship. He says that afterwards I will only hear the ship.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "MeetVeyr", "Description": "Speak with Senator Varnak Veyr of Dathomir", "EventId": "Dialogue.VeyrProgress" },
+				{ "ObjectiveId": "MeetThorne", "Description": "Speak with Senator Elira Thorne", "EventId": "Dialogue.ThorneOversight" },
+				{ "ObjectiveId": "MeetOthers", "Description": "Speak with two of the senators Vos, Tesh and Veln", "EventId": "Delegation.OtherSenator", "RequiredCount": 2 },
+				{ "ObjectiveId": "MeetTern", "Description": "Ask Commander Raal Tern about the delegation's security", "EventId": "Dialogue.TernSecurity" }
+			]
+		},
+		{
+			"StageId": "Charge",
+			"JournalText": "I have heard all of them. They are frightened of different things, and every one of them has noticed how many times the word unlucky gets used.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Accept", "Description": "Tell Senator Orlin that you will look at the ship", "EventId": "Dialogue.OrlinCharge" }
+			],
+			"OnComplete": [ { "Type": "RecordDecision", "Text": "You agreed to examine a wrecked ship for the neutral delegation." } ]
+		}
+	],
+	"Rewards": [
+		{ "Type": "StartQuest", "Id": "M6_2_ReachingTheWreck" },
+		{ "Type": "Autosave" }
+	],
+	"CompanionReactions": [
+		{ "CompanionId": "Mira", "LoyaltyDelta": 3 },
+		{ "CompanionId": "Aren", "LoyaltyDelta": 3 }
+	]
+}

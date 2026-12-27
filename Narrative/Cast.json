@@ -90,6 +90,15 @@
 		{ "CharacterId": "Doorman", "DisplayName": "Doorman", "DesignRole": "On the door of Ghakko's gambling den." },
 		{ "CharacterId": "Dealer", "DisplayName": "Dealer", "DesignRole": "Deals cards in Ghakko's gambling den." },
 		{ "CharacterId": "HiredMuscle", "DisplayName": "Hired Muscle", "DesignRole": "Unnamed fighters paid by the bounty targets." },
-		{ "CharacterId": "TrainingDroid", "DisplayName": "Training Droid", "DesignRole": "Takes the blows in training halls." }
+		{ "CharacterId": "TrainingDroid", "DisplayName": "Training Droid", "DesignRole": "Takes the blows in training halls." },
+		{ "CharacterId": "TransportBroker", "DisplayName": "Transport Broker", "DesignRole": "Sells passage at the Crossroads. Has a barge." },
+		{ "CharacterId": "DelegationGuard", "DisplayName": "Delegation Guard", "DesignRole": "Guards the neutral delegation's landing pad." },
+		{ "CharacterId": "StationTechnician", "DisplayName": "Station Technician", "DesignRole": "Keeps the reactor of Vanguard Station." },
+		{ "CharacterId": "Davin", "DisplayName": "Knight Davin Orr", "DesignRole": "Sold the Temple's records (M8.1a). Mends his own robes with blue thread." },
+		{ "CharacterId": "NightNovice", "DisplayName": "Night Novice", "DesignRole": "Ilse. Shares the lower door of the archive at night." },
+		{ "CharacterId": "IlanDace", "DisplayName": "Ilan Dace", "DesignRole": "Secretary of a Senate committee. Sold its letters (M8.1b)." },
+		{ "CharacterId": "JassOrlo", "DisplayName": "Jass Orlo", "DesignRole": "Broker in the lower levels. Calls himself a bridge (M8.1c)." },
+		{ "CharacterId": "Vethric", "DisplayName": "Overseer Vethric", "DesignRole": "Stamps the fleet's orders on Korriban, and sold them (M8.1d)." },
+		{ "CharacterId": "NeutralCourier", "DisplayName": "Courier", "DesignRole": "Flies pumps to Korriban, and now and then a letter (M8.1e)." }
 	]
 }

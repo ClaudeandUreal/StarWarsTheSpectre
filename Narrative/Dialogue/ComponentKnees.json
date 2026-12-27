@@ -1,0 +1,7 @@
+{
+	"DialogueId": "ComponentKnees",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "Narrator", "Line": "Knees, forty to a crate. Each one has an orange sticker, and each sticker has a pencilled N.T.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Cinderworks.Component" } ] }
+	]
+}

@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "Armoury/SpectreArmouryTypes.h"
 #include "Combat/SpectreCombatPose.h"
 #include "CoreMinimal.h"
 #include "SpectreCombatTypes.generated.h"
@@ -425,6 +426,18 @@ struct SPECTRECORE_API FSpectreCombatantData
 	/** Gives up when beaten: goes down on one knee, and cannot be finished off. What happens next is up to the story. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combatant")
 	bool bYields = false;
+
+	/** Gets away when beaten: the story is not done with them. Needs bYields as well. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combatant")
+	bool bEscapes = false;
+
+	/** What it throws at the player from time to time. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combatant")
+	ESpectreGadgetKind Throws = ESpectreGadgetKind::None;
+
+	/** Seconds between two throws. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combatant")
+	float ThrowPause = 9.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combatant")
 	FName MovesetId;

@@ -1,0 +1,13 @@
+{
+	"DialogueId": "PaymentDock",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "A box marked TEETH. It has a false bottom, and under it is a receipt: \"Paid, with thanks. Kindly count it.\" There are also some teeth.",
+			"OnEnter": [ { "Type": "QuestEvent", "Id": "Underworld.Payment" } ],
+			"Interjections": [ { "CompanionId": "Raxen", "Line": "Why are there also teeth?", "Conditions": [ { "Type": "CompanionInParty", "Id": "Raxen" } ] } ]
+		}
+	]
+}

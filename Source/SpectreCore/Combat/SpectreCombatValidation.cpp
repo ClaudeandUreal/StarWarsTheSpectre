@@ -93,6 +93,7 @@ namespace
 		}
 
 		Report.Check(!Combatant.DisplayName.IsEmpty(), TEXT("has no name."));
+		Report.Check(!Combatant.bEscapes || Combatant.bYields, TEXT("escapes, but does not yield."));
 		Report.Check(Attributes.MaxHealth > 0.f, TEXT("has no health."));
 		Report.Check(Attributes.ParrySkill <= 0.f || Attributes.MaxGuard > 0.f, TEXT("can parry but not raise a guard."));
 		Report.Check(bPlayer || Attributes.MaxPosture > 0.f, TEXT("has no posture, so nothing can expose it to a finisher."));

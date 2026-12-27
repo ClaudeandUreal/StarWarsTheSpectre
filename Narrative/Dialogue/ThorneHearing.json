@@ -1,0 +1,37 @@
+{
+	"DialogueId": "ThorneHearing",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Elira",
+			"Line": "The Senate's own leak, in the Senate's own building. Don't tell me that you've got it in writing.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Thorne_Offended" } ], "NodeId": "Cold" },
+				{ "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M8_1b_SenateLeak", "SubId": "Decide" } ], "NodeId": "Idle" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Give", "Text": "(Give her the receipts.)", "NextNodeId": "Give" },
+				{ "ChoiceId": "Wait", "Text": "Not yet." }
+			]
+		},
+		{
+			"NodeId": "Give",
+			"SpeakerId": "Elira",
+			"Line": "In public. All of it. With the doors open, and the names read out, and Senator Vos of Eriadu made to say aloud that he signed a recipe. I'll be hated for it. I shall enjoy that very much. Will you stand beside me?",
+			"OnEnter": [
+				{ "Type": "RemoveItem", "Id": "DaceReceipts" },
+				{ "Type": "SetFlag", "Flag": "Story.SenateHearing_WithThorne" },
+				{ "Type": "RecordDecision", "Text": "You brought the Senate's leak into the open with Senator Thorne." },
+				{ "Type": "ChangeReputation", "Faction": "RepublicStrategicCommand", "Value": 5 },
+				{ "Type": "QuestEvent", "Id": "Senate.LeakSettled" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Stand", "Text": "(Stand beside her.)", "NextNodeId": "Stand" }
+			]
+		},
+		{ "NodeId": "Stand", "SpeakerId": "Elira", "Line": "They're used to hearing a senator say it. They aren't used to seeing a Jedi let her. Remember this afternoon. I shall." },
+		{ "NodeId": "Cold", "SpeakerId": "Elira", "Line": "If you've brought me something, put it in writing, and send it to somebody else." },
+		{ "NodeId": "Idle", "SpeakerId": "Elira", "Line": "The gallery's open to the public. I had to fight for that. It took three years, and now it's always full of schoolchildren." }
+	]
+}

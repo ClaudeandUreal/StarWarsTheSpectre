@@ -1,0 +1,26 @@
+{
+	"DialogueId": "HarrowerOvercharge",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The main power trunk. It ought to be as thick as a tree. It has run like wax, along its whole length, all in the same instant, and nothing around it is even singed.",
+			"Choices": [
+				{ "ChoiceId": "Look", "Text": "(Look closer.)", "NextNodeId": "Look" }
+			]
+		},
+		{
+			"NodeId": "Look",
+			"SpeakerId": "Narrator",
+			"Line": "The breakers tripped, and then they melted while they were open. Something put more power into this ship than the ship has ever owned. The Meridian's trunk would look the same, if there were any of it left to look at.",
+			"OnEnter": [ { "Type": "QuestEvent", "Id": "Harrower.Overcharge" } ],
+			"Interjections": [
+				{ "CompanionId": "Raxen", "Line": "That's not a weapon that breaks things. It's a weapon that makes your own things break you. I hate it. It's beautiful. I hate it.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Raxen" } ] },
+				{ "CompanionId": "Juno", "Line": "One small ship did that. I've been in the way of big ones. I'd rather have those.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Juno" } ] },
+				{ "CompanionId": "Aren", "Line": "Shields, guns, engines, doors. In that order, I'd guess. They had time to board before the lights cooled.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Aren" } ] }
+			]
+		}
+	]
+}

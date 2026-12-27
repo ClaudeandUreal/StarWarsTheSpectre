@@ -1,0 +1,30 @@
+{
+	"DialogueId": "SenateVent",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "A ventilation shaft, warm and just wide enough. The guard walks past it once a minute.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M8_1b_SenateLeak", "SubId": "WayIn" } ], "NodeId": "Idle" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.SenateRecords_Open" } ], "NodeId": "Idle" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Crawl", "Text": "(Crawl in.)", "NextNodeId": "Crawl" },
+				{ "ChoiceId": "Leave", "Text": "(Leave it.)" }
+			]
+		},
+		{
+			"NodeId": "Crawl",
+			"SpeakerId": "Narrator",
+			"Line": "You come out behind a filing cabinet, covered in the dust of six administrations. The door opens from the inside.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.SenateRecords_Open" },
+				{ "Type": "QuestEvent", "Id": "Senate.RecordsOpen" },
+				{ "Type": "RecordDecision", "Text": "You broke into the committee's records room." }
+			]
+		},
+		{ "NodeId": "Idle", "SpeakerId": "Narrator", "Line": "A ventilation shaft. It sighs." }
+	]
+}

@@ -1,0 +1,40 @@
+{
+	"CombatantId": "Jinx",
+	"CharacterId": "JINX-7",
+	"DisplayName": "JINX-7",
+	"bElite": true,
+	"bYields": true,
+	"bEscapes": true,
+	"MovesetId": "JinxPistols",
+	"Throws": "Grenade",
+	"ThrowPause": 9,
+	"Attributes": {
+		"ForceResistance": 0.4,
+		"MaxHealth": 300,
+		"MaxPosture": 70,
+		"MeleeDamage": 9,
+		"RangedDamage": 6,
+		"StaggerResistance": 18
+	},
+	"Behaviour": {
+		"MaxDistance": 800,
+		"MaxPause": 2,
+		"MinDistance": 420,
+		"MinPause": 1,
+		"RetreatDistance": 230,
+		"RunSpeed": 470,
+		"SightRange": 3200,
+		"WalkSpeed": 260,
+		"WoundedSpeed": 1.1,
+		"Attacks": [
+			{ "MoveId": "Fan", "MinRange": 220, "MaxRange": 2400, "Weight": 3, "Cooldown": 3 },
+			{ "MoveId": "Trick", "MinRange": 300, "MaxRange": 2600, "Weight": 1.4, "Cooldown": 6 },
+			{ "MoveId": "Shove", "MaxRange": 210, "Weight": 3, "Cooldown": 2.5 }
+		]
+	},
+	"Figure": "PirateDroid",
+	"Weapon": "Pistol",
+	"Height": 178,
+	"WeaponColour": { "R": 1, "G": 0.55, "B": 0.05, "A": 1 },
+	"BodyColour": { "R": 0.42, "G": 0.2, "B": 0.04, "A": 1 }
+}

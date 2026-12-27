@@ -1,0 +1,18 @@
+{
+	"DialogueId": "CinderworksArrival",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The sky is orange, and it tastes of pennies. A loudspeaker thanks everybody for their patience.",
+			"Interjections": [
+				{ "CompanionId": "Raxen", "Line": "I can smell solder. Fresh solder. In a closed factory.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Raxen" } ] },
+				{ "CompanionId": "Juno", "Line": "I've flown freight out of here. They weigh you when you land, and again when you leave.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Juno" } ] },
+				{ "CompanionId": "Sella", "Line": "Two guards on the wages office, and none on the droid works. That's backwards.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Sella" } ] },
+				{ "CompanionId": "Mira", "Line": "Look at their hands. No, don't let them see you looking.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Mira" } ] }
+			]
+		}
+	]
+}

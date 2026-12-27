@@ -1,0 +1,27 @@
+{
+	"DialogueId": "VorunKorriban",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Vorun",
+			"Line": "You came. Stand a little to the left. There. Now three people can see you, and each of them thinks that you belong to one of the others.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M8_1d_Korriban", "SubId": "Audience" } ], "NodeId": "Later" } ],
+			"Choices": [
+				{ "ChoiceId": "Traitor", "Text": "Somebody here sold the Harrower.", "NextNodeId": "Traitor" }
+			]
+		},
+		{
+			"NodeId": "Traitor",
+			"SpeakerId": "Vorun",
+			"Line": "Yes. I lost eleven officers whom I had taught to write their names. I'd very much like to know who it was, and it would be most unwise for me to ask. You, on the other hand, are nobody. It's a remarkable advantage. Do try not to lose it.",
+			"Choices": [
+				{ "ChoiceId": "Suspects", "Text": "Whom do you suspect?", "NextNodeId": "Suspects" }
+			]
+		},
+		{ "NodeId": "Suspects", "SpeakerId": "Vorun", "Line": "One suspects everybody. It's only polite. Lord Kel is loud, and he needs money. Lady Kain is quiet, and she needs time. The orders themselves go through Overseer Vethric, and a boy copies them. There's a holocomm room, a tomb, and the boy. I have a sore throat, and I shall be sitting over there." },
+		{ "NodeId": "Later", "SpeakerId": "Vorun", "Line": "I haven't asked you how it's going. Please note how carefully I haven't asked.", "Redirects": [ { "Conditions": [ { "Type": "QuestCompleted", "Id": "M8_1d_Korriban" } ], "NodeId": "Done" } ] },
+		{ "NodeId": "Done", "SpeakerId": "Vorun", "Line": "I've read your report. I admired how much of it wasn't there." }
+	]
+}

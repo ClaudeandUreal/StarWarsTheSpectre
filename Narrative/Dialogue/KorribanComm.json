@@ -1,0 +1,7 @@
+{
+	"DialogueId": "KorribanComm",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "Narrator", "Line": "The overseers' holocomm. The log lists every order that was sent to the fleet. Three of them were sent twice, a few minutes apart: once to the Harrower, and once to a tomb.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Korriban.CommRecords" } ] }
+	]
+}

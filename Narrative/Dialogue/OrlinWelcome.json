@@ -1,0 +1,37 @@
+{
+	"DialogueId": "OrlinWelcome",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Orlin",
+			"Line": "You must be the one who came back. Forgive the chairs. If I leave them, somebody will tell me that it's a statement.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M6_1_NeutralDelegation", "SubId": "Audience" } ], "NodeId": "Later" } ],
+			"Choices": [
+				{ "ChoiceId": "Help", "Text": "Can I help?", "NextNodeId": "Help" },
+				{ "ChoiceId": "Ship", "Text": "You have a damaged ship.", "NextNodeId": "Ship" }
+			]
+		},
+		{ "NodeId": "Help", "SpeakerId": "Orlin", "Line": "You're the first person to ask today, and there were nine senators in here. Take that end. Thank you. Now I shall have to tell you the truth, or I'd feel I had cheated you.", "NextNodeId": "Ship" },
+		{
+			"NodeId": "Ship",
+			"SpeakerId": "Orlin",
+			"Line": "A Harrower. Sith built, and very large. It went silent last month, and it was found drifting three days ago. The Sith say that the Republic did it. The Republic says that it would have been proud to, and it didn't.",
+			"Choices": [
+				{ "ChoiceId": "Neutral", "Text": "Why does it come to you?", "NextNodeId": "Neutral" }
+			]
+		},
+		{
+			"NodeId": "Neutral",
+			"SpeakerId": "Orlin",
+			"Line": "Because it drifted into neutral space, and nobody will let anybody else touch it. That is what we're for. We hold the coat while other people fight. I'd like us to be for something better, and I haven't much time left to manage it.",
+			"Choices": [
+				{ "ChoiceId": "Want", "Text": "What do you want from me?", "NextNodeId": "Want" }
+			]
+		},
+		{ "NodeId": "Want", "SpeakerId": "Orlin", "Line": "Eyes. But first I want your ears. Speak with Senator Veyr, and with Senator Thorne. Speak with two or three of the others, and with poor Commander Tern. Then come back, and tell me that you still want to go." },
+		{ "NodeId": "Later", "SpeakerId": "Orlin", "Line": "Take your time with them. They have all been rehearsing. It's the bit just after the speech that you want.", "Redirects": [ { "Conditions": [ { "Type": "QuestCompleted", "Id": "M6_1_NeutralDelegation" } ], "NodeId": "Wreck" } ] },
+		{ "NodeId": "Wreck", "SpeakerId": "Orlin", "Line": "Whatever you find out there, bring it to me before you bring it to anyone who'll thank you for it." }
+	]
+}

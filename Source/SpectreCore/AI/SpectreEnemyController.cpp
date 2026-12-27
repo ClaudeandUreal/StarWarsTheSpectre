@@ -4,6 +4,7 @@
 #include "AI/SpectreEnemyCharacter.h"
 #include "Combat/SpectreCombatComponent.h"
 #include "Combat/SpectreCombatSubsystem.h"
+#include "Combat/SpectreGadget.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/StateTreeAIComponent.h"
 #include "Engine/World.h"
@@ -11,6 +12,7 @@
 #include "Misc/PackageName.h"
 #include "NavigationPath.h"
 #include "NavigationSystem.h"
+#include "Player/SpectrePlayerController.h"
 #include "SpectreCore.h"
 #include "StateTree.h"
 
@@ -26,6 +28,10 @@ namespace
 	/** It decides to block this long before a strike arrives. */
 	constexpr float ReactionBeforeStrike = 0.26f;
 	constexpr float FollowUpChance = 0.7f;
+	constexpr float ErrandReach = 190.f;
+	/** Whoever comes closer than this is in the way. */
+	constexpr float ErrandRoom = 270.f;
+	constexpr float DisturbedSeconds = 3.5f;
 	constexpr float PatrolRadius = 320.f;
 	/** Allies walk beside the player, where they neither stand in the way nor in the picture. */
 	constexpr float FollowAside = 150.f;
@@ -232,7 +238,11 @@ void ASpectreEnemyController::Sense(float DeltaTime)
 void ASpectreEnemyController::HandleImpact(const FSpectreImpact& Impact)
 {
 	// Being hit is hard to miss.
-	if (Impact.Defender == Combat) { bWaits = false; }
+	if (Impact.Defender == Combat)
+	{
+		bWaits = false;
+		DisturbedFor = DisturbedSeconds;
+	}
 	if (Impact.Defender != Combat || !Impact.Attacker || !Combat->IsHostileTo(*Impact.Attacker))
 	{
 		return;
@@ -276,11 +286,12 @@ void ASpectreEnemyController::Tick(float DeltaSeconds)
 	{
 		if (bWaits && !bEngaged) { bSees = false; }
 		else { Sense(DeltaSeconds); }
-		if (Situation.bHelpless && (Chosen || bCountering)) { EndTurn(0.5f); }
+		if ((Situation.bHelpless || HoldsBack()) && (Chosen || bCountering)) { EndTurn(0.5f); }
 		if (!Situation.bHelpless)
 		{
 			UpdateGuard(DeltaSeconds);
 			UpdateTurn(DeltaSeconds);
+			UpdateThrow(DeltaSeconds);
 		}
 	}
 	Situation.bEngaged = bEngaged;
@@ -331,13 +342,44 @@ void ASpectreEnemyController::UpdateGuard(float DeltaTime)
 	Combat->SetGuard(GuardFor > 0.f && !Combat->IsActing(EAction::Attacking));
 }
 
+bool ASpectreEnemyController::IsOnErrand() const
+{
+	return Errand.IsValid() && !bWaits && DisturbedFor <= 0.f && !Chosen && !bCountering;
+}
+
+bool ASpectreEnemyController::HoldsBack() const
+{
+	const APawn* Other = Opponent.IsValid() ? Cast<APawn>(Opponent->GetOwner()) : nullptr;
+	const ASpectrePlayerController* Player = Other ? Cast<ASpectrePlayerController>(Other->GetController()) : nullptr;
+	return bPassive || (Player && Player->GetControlMode() != ESpectreControlMode::Exploration);
+}
+
+bool ASpectreEnemyController::IsAtErrand() const
+{
+	return IsOnErrand() && Combat && Combat->IsAlive() && !FRules::IsHelpless(Combat->GetState()) && FVector::Dist2D(Errand->GetActorLocation(), GetLocation()) < ErrandReach;
+}
+
+void ASpectreEnemyController::UpdateThrow(float DeltaTime)
+{
+	const FSpectreCombatantData& Data = *Combat->GetFighter().Data;
+	ThrowIn -= bEngaged && bSees ? DeltaTime : 0.f;
+	const float Distance = GetDistance();
+	if (Data.Throws == ESpectreGadgetKind::None || ThrowIn > 0.f || HoldsBack() || !Combat->IsActing(EAction::Ready) || !Opponent.IsValid() || Distance < 380.f || Distance > 1500.f)
+	{
+		return;
+	}
+	ThrowIn = Data.ThrowPause * FMath::FRandRange(0.8f, 1.2f);
+	ASpectreGadget::Deploy(*Combat, Data.Throws, Opponent->GetOwner()->GetActorLocation() - GetLocation(), Opponent.Get());
+}
+
 void ASpectreEnemyController::UpdateTurn(float DeltaTime)
 {
 	const FSpectreBehaviour& Behaviour = GetBehaviour();
 	Pause = FMath::Max(Pause - DeltaTime, 0.f);
 	FlankTimer = FMath::Max(FlankTimer - DeltaTime, 0.f);
 	const bool bFree = Combat->IsActing(EAction::Ready);
-	if (!bEngaged || !bSees || Chosen || bCountering || Pause > 0.f || !bFree || GuardFor > 0.f || bPassive || !Opponent->IsAlive())
+	DisturbedFor = GetDistance() < ErrandRoom ? DisturbedSeconds : FMath::Max(DisturbedFor - DeltaTime, 0.f);
+	if (!bEngaged || !bSees || Chosen || bCountering || Pause > 0.f || !bFree || GuardFor > 0.f || HoldsBack() || !Opponent->IsAlive() || IsOnErrand())
 	{
 		return;
 	}
@@ -415,6 +457,11 @@ bool ASpectreEnemyController::RunTactic(ESpectreTactic Tactic, float DeltaTime)
 	TacticTime += DeltaTime;
 	const FSpectreBehaviour& Behaviour = GetBehaviour();
 	bool bContinues = true;
+	if (IsOnErrand() && Tactic != ESpectreTactic::Nothing)
+	{
+		WalkTo(Errand->GetActorLocation(), Behaviour.RunSpeed, ErrandReach * 0.7f, DeltaTime);
+		Tactic = ESpectreTactic::Nothing;
+	}
 	switch (Tactic)
 	{
 	case ESpectreTactic::Nothing:

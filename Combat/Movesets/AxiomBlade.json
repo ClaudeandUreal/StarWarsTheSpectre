@@ -1,0 +1,21 @@
+{
+	"MovesetId": "AxiomBlade",
+	"BasedOn": "Vibroblade",
+	"BladeLength": 92,
+	"BladeRadius": 13,
+	"Light": "Slash",
+	"Heavy": "Thrust",
+	"Ready": { "Grip": [26, 26, -4], "Blade": [0.3, 0.1, 0.95], "OffHand": [14, -26, -6], "Twist": 8, "Crouch": 0.05, "Bend": 0 },
+	"Guard": { "Grip": [38, 22, 10], "Blade": [0.2, -0.8, 0.56], "OffHand": [30, -20, 14], "Twist": 4, "Crouch": 0.15, "Bend": 2 },
+	"Moves": [
+		{
+			"MoveId": "Precision", "Windup": 1.05, "Active": 0.12, "Recovery": 0.6, "CancelUntil": 0, "CancelFrom": 2.7, "Damage": 1.9, "Stagger": 30, "Shots": 1, "Spread": 0.2,
+			"Keys": [
+				{ "At": 0.5, "Pose": { "Grip": [46, 10, 50], "Blade": [1, 0, 0], "OffHand": [30, -18, 36], "Twist": 26, "Bend": 0, "Crouch": 0.08 } },
+				{ "At": 1, "Pose": { "Grip": [48, 10, 52], "Blade": [1, 0, 0], "OffHand": [32, -18, 38], "Twist": 26, "Bend": 0, "Crouch": 0.08 } },
+				{ "At": 1.5, "Pose": { "Grip": [48, 10, 52], "Blade": [1, 0, 0], "OffHand": [32, -18, 38], "Twist": 26, "Bend": 0, "Crouch": 0.08 } },
+				{ "At": 2, "Pose": { "Grip": [40, 12, 56], "Blade": [0.98, 0, 0.16], "OffHand": [28, -20, 34], "Twist": 28, "Bend": -3, "Crouch": 0.08 } }
+			]
+		}
+	]
+}

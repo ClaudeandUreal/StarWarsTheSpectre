@@ -1,0 +1,17 @@
+{
+	"DialogueId": "JinxBanter",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "JINX-7", "Line": "\"Oh, the captain had a parrot ...\" Everybody!", "NextNodeId": "B2" },
+		{ "NodeId": "B2", "SpeakerId": "JINX-7", "Line": "Is that a real one? It's lovely! Mine only go pew!", "NextNodeId": "B3" },
+		{ "NodeId": "B3", "SpeakerId": "JINX-7", "Line": "\"... and the parrot had a gun ...\" You don't know the words, do you?", "NextNodeId": "B4" },
+		{ "NodeId": "B4", "SpeakerId": "JINX-7", "Line": "Boss! Boss! Did you see that? He didn't see it.", "NextNodeId": "B5" },
+		{ "NodeId": "B5", "SpeakerId": "AXIOM-0", "Line": "Three minutes.", "NextNodeId": "B6" },
+		{ "NodeId": "B6", "SpeakerId": "JINX-7", "Line": "Knock, knock! No? Nobody? It's a grenade!", "NextNodeId": "B7" },
+		{ "NodeId": "B7", "SpeakerId": "JINX-7", "Line": "I was built on a Tuesday. You can tell, can't you?", "NextNodeId": "B8" },
+		{ "NodeId": "B8", "SpeakerId": "JINX-7", "Line": "\"... and they never sold a biscuit, till the parrot said they'd won ...\"", "NextNodeId": "B9" },
+		{ "NodeId": "B9", "SpeakerId": "JINX-7", "Line": "Careful! That's my good arm! They're both my good arm!", "NextNodeId": "B10" },
+		{ "NodeId": "B10", "SpeakerId": "AXIOM-0", "Line": "Your left side is open, JINX.", "NextNodeId": "B11" },
+		{ "NodeId": "B11", "SpeakerId": "JINX-7", "Line": "I know it's open, I'm airing it!" }
+	]
+}

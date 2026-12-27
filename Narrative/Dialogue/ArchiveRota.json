@@ -1,0 +1,7 @@
+{
+	"DialogueId": "ArchiveRota",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "Narrator", "Line": "The guard rota for the lower door, in Meral's tiny hand. On the four nights: Rusk and Orr. Orr and a novice, Ilse. Orr, alone. Rusk and Orr.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Archive.GuardRota" } ] }
+	]
+}

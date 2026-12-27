@@ -1,0 +1,7 @@
+{
+	"DialogueId": "KorribanTomb",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "Narrator", "Line": "Behind a stone king's left foot is a very small, very modern box. In it are a receipt, rounded down to the nearest ten, and a note in a beautiful hand: \"Overseer: your punctuality is an example to us all.\"", "OnEnter": [ { "Type": "QuestEvent", "Id": "Korriban.TombCache" } ] }
+	]
+}

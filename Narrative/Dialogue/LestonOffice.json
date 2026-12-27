@@ -1,0 +1,65 @@
+{
+	"DialogueId": "LestonOffice",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Leston",
+			"Line": "Leston Varr. Welcome to the Cinderworks. You'll have to wear a hat.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Cinderworks_LestonPressed" } ], "NodeId": "Pressed" },
+				{ "Conditions": [ { "Type": "QuestActive", "bNot": true, "Id": "M7_1_Cinderworks" } ], "NodeId": "Pressed" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Line", "Text": "I'd like to see Line 4.", "NextNodeId": "Line" },
+				{ "ChoiceId": "Leave", "Text": "It's a nice office." }
+			]
+		},
+		{
+			"NodeId": "Line",
+			"SpeakerId": "Leston",
+			"Line": "Closed! Closed since the winter. It breaks my heart. Such a good line.",
+			"Choices": [
+				{ "ChoiceId": "Warm", "Text": "The floor's warm.", "NextNodeId": "Warm" },
+				{ "ChoiceId": "Workers", "Text": "Four people are missing from the night shift.", "NextNodeId": "Workers" },
+				{
+					"ChoiceId": "Ralen",
+					"Text": "Senator Vos has asked for the electricity bills.",
+					"Conditions": [ { "Type": "HasFlag", "Flag": "Story.Ralen_Asked" } ],
+					"NextNodeId": "Ralen"
+				}
+			]
+		},
+		{
+			"NodeId": "Warm",
+			"SpeakerId": "Leston",
+			"Line": "It holds the heat. It's a quality floor.",
+			"Choices": [
+				{ "ChoiceId": "Workers", "Text": "And four people are missing from the night shift.", "NextNodeId": "Workers" },
+				{ "ChoiceId": "Leave", "Text": "I'll look for myself." }
+			]
+		},
+		{
+			"NodeId": "Workers",
+			"SpeakerId": "Leston",
+			"Line": "They were offered better positions. I have the forms. I have all the forms.",
+			"Choices": [
+				{ "ChoiceId": "Leave", "Text": "I'm sure that you do." }
+			]
+		},
+		{
+			"NodeId": "Ralen",
+			"SpeakerId": "Leston",
+			"Line": "Has he? He never ... I see. Listen. I rent out a hall. Crates come, and crates go, and they go without papers, and I'm paid for not being curious. I have a family. I'm a very small part of whatever it is.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Cinderworks_LestonPressed" },
+				{ "Type": "RecordDecision", "Text": "Leston Varr admitted that droid parts leave the Cinderworks without papers." }
+			],
+			"Choices": [
+				{ "ChoiceId": "Whom", "Text": "Who pays you?", "NextNodeId": "Whom" }
+			]
+		},
+		{ "NodeId": "Whom", "SpeakerId": "Leston", "Line": "A number. It's always a different number, and it always pays on time. You have no idea how rare that is in this trade. I never wanted to know more about anybody in my life." },
+		{ "NodeId": "Pressed", "SpeakerId": "Leston", "Line": "I have nothing further to add, and I have already added too much." }
+	]
+}

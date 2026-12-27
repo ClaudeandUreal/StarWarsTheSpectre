@@ -1,0 +1,25 @@
+{
+	"DialogueId": "CinderworksExit",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The freight run back to Coruscant. The loudspeaker thanks you for your patience.",
+			"Choices": [
+				{
+					"ChoiceId": "Hub",
+					"Text": "The Crossroads",
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_Crossroads" } ]
+				},
+				{
+					"ChoiceId": "Vanguard",
+					"Text": "Vanguard Station: follow the tracker",
+					"Conditions": [ { "Type": "QuestActive", "Id": "M7_3_VanguardStation" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Vanguard/L_VanguardStation" } ]
+				},
+				{ "ChoiceId": "Stay", "Text": "(Stay here.)" }
+			]
+		}
+	]
+}

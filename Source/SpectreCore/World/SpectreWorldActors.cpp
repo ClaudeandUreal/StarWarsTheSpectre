@@ -86,7 +86,8 @@ ASpectreInteractableProp::ASpectreInteractableProp()
 
 bool ASpectreInteractableProp::CanInteract() const
 {
-	return !bUsed && UsableWhen->ArePassing();
+	// Without anything to do it is only scenery that comes and goes.
+	return !bUsed && UsableWhen->ArePassing() && (!Actions.IsEmpty() || !DialogueId.IsNone());
 }
 
 void ASpectreInteractableProp::PostInitializeComponents()
@@ -117,7 +118,6 @@ void ASpectreInteractableProp::Interact(APawn& User)
 ASpectreQuestTrigger::ASpectreQuestTrigger()
 {
 	PrimaryActorTick.bCanEverTick = true;
-	PrimaryActorTick.bStartWithTickEnabled = false;
 
 	Box = CreateDefaultSubobject<UBoxComponent>(TEXT("Box"));
 	Box->SetBoxExtent(FVector(100.f));
@@ -140,7 +140,9 @@ void ASpectreQuestTrigger::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 
 	const APawn* Pawn = UGameplayStatics::GetPlayerPawn(this, 0);
-	if (!Pawn || !Box->IsOverlappingActor(Pawn))
+	// It starts out ticking: whoever arrives inside of it never comes in.
+	if (!Pawn) { return; }
+	if (!Box->IsOverlappingActor(Pawn))
 	{
 		SetActorTickEnabled(false);
 	}

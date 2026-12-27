@@ -1,0 +1,44 @@
+{
+	"DialogueId": "TernSecurity",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "RaalTern",
+			"Line": "You again. Good. You're the only one today who hasn't told me that they're too important for the scanner.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestActive", "bNot": true, "Id": "M6_1_NeutralDelegation" } ], "NodeId": "Later" } ],
+			"Choices": [
+				{ "ChoiceId": "Arrangements", "Text": "What arrangements have you made for the wreck?", "NextNodeId": "Arrangements" }
+			]
+		},
+		{
+			"NodeId": "Arrangements",
+			"SpeakerId": "RaalTern",
+			"Line": "Two of my people sit by it in a shuttle, so that nobody can say we didn't. They've orders to look at it and not to go in. They called an hour ago. There's a light moving about inside.",
+			"Choices": [
+				{ "ChoiceId": "Light", "Text": "Survivors?", "NextNodeId": "Light" }
+			]
+		},
+		{
+			"NodeId": "Light",
+			"SpeakerId": "RaalTern",
+			"Line": "It's been cold in there for a month. No.",
+			"Choices": [
+				{ "ChoiceId": "Getting", "Text": "How do I get there?", "NextNodeId": "Getting" }
+			]
+		},
+		{
+			"NodeId": "Getting",
+			"SpeakerId": "RaalTern",
+			"Line": "There's more than one way. There's a transport broker down at the Crossroads who'll sell you a ship and call it a favour. There's a captain with a berth there who doesn't like brokers. My own guards are on the pad downstairs. You could talk them round. I'd like to see it.",
+			"Choices": [
+				{ "ChoiceId": "Else", "Text": "Is there any other way?", "NextNodeId": "Else" },
+				{ "ChoiceId": "Thanks", "Text": "Thank you, Commander." }
+			]
+		},
+		{ "NodeId": "Else", "SpeakerId": "RaalTern", "Line": "No. And our supply shuttle leaves every evening, and nobody ever looks in the third crate on the left. I'm telling you that as a complaint." },
+		{ "NodeId": "Later", "SpeakerId": "RaalTern", "Line": "Shuttle's still out there. So is the light.", "Redirects": [ { "Conditions": [ { "Type": "QuestCompleted", "Id": "M6_1_NeutralDelegation" } ], "NodeId": "Ways" } ] },
+		{ "NodeId": "Ways", "SpeakerId": "RaalTern", "Line": "The broker, the captain, or the pad downstairs. And I don't want to hear about any crates." }
+	]
+}

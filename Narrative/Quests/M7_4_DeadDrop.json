@@ -1,0 +1,71 @@
+{
+	"QuestId": "M7_4_DeadDrop",
+	"DisplayName": "The Dead Drop",
+	"ShortDescription": "Attack the pirates' hideout, and find out what they know.",
+	"LongDescription": "It's an asteroid with a door in it. The blip is inside, and it isn't moving.",
+	"ChapterId": "Chapter7",
+	"bMainStory": true,
+	"StartConditions": [ { "Type": "QuestCompleted", "Id": "M7_3_VanguardStation" } ],
+	"Stages": [
+		{
+			"StageId": "Travel",
+			"JournalText": "General Rusk has marked the gap in the field. It is on the terminal at Vanguard Station, and on the one at the Crossroads.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Land", "Description": "Travel to the asteroid", "EventId": "Dialogue.DeadDropArrival" }
+			]
+		},
+		{
+			"StageId": "RepairBay",
+			"JournalText": "Half of the droids in here have no legs yet. The other half have noticed me.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Clear", "Description": "Fight through the repair bay", "EventId": "Encounter.DeadDrop.RepairBay" }
+			]
+		},
+		{
+			"StageId": "Signals",
+			"JournalText": "The masts in the next hall are what keeps this place off the charts. While they run, I can't call anybody.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Masts", "Description": "Shut down the three signal masts", "EventId": "DeadDrop.MastDown", "RequiredCount": 3 },
+				{ "ObjectiveId": "ClearArray", "Description": "Deal with the droids in the array", "EventId": "Encounter.DeadDrop.Array" }
+			]
+		},
+		{
+			"StageId": "Axiom",
+			"JournalText": "The vault is open. He has been standing in it for some time, I think. He doesn't fidget.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Face", "Description": "Face AXIOM-0", "EventId": "Encounter.DeadDrop.Axiom" }
+			]
+		},
+		{
+			"StageId": "Farewell",
+			"JournalText": "He has gone, and I didn't beat him. He had simply finished. JINX-7 is on the vault's speaker.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Listen", "Description": "Answer the vault's speaker", "EventId": "Dialogue.JinxFarewell" }
+			]
+		},
+		{
+			"StageId": "Evidence",
+			"JournalText": "They have left in a hurry, for the first time since I've known them.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Republic", "Description": "Read the first data column", "EventId": "DeadDrop.RepublicRecords" },
+				{ "ObjectiveId": "Sith", "Description": "Read the second data column", "EventId": "DeadDrop.SithRecords" },
+				{ "ObjectiveId": "Keys", "Description": "Read the third data column", "EventId": "DeadDrop.Credentials" }
+			],
+			"OnComplete": [
+				{ "Type": "GrantItem", "Id": "PirateData" },
+				{ "Type": "RecordDecision", "Text": "The hideout holds Republic and Sith secrets side by side. Somebody on each side has been selling them." }
+			]
+		}
+	],
+	"Rewards": [
+		{ "Type": "StartQuest", "Id": "M8_1_ReturnToCoruscant" },
+		{ "Type": "SetChapter", "Id": "Chapter8", "SubId": "Coruscant" },
+		{ "Type": "Autosave" }
+	]
+}

@@ -1,0 +1,17 @@
+{
+	"DialogueId": "ReactorTechnician",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "StationTechnician",
+			"Line": "Don't touch anything! Sorry. Sorry. If they get to that console, it isn't an explosion. It's more of an absence.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestCompleted", "Id": "M7_3_VanguardStation" } ], "NodeId": "After" } ],
+			"Choices": [
+				{ "ChoiceId": "Hold", "Text": "Then they won't get to it.", "NextNodeId": "Hold" }
+			]
+		},
+		{ "NodeId": "Hold", "SpeakerId": "StationTechnician", "Line": "That's what the last two said. No, they're fine, they're in the cupboard." },
+		{ "NodeId": "After", "SpeakerId": "StationTechnician", "Line": "Still here! It's all still here! I've checked twice!" }
+	]
+}

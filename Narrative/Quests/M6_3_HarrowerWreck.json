@@ -1,0 +1,75 @@
+{
+	"QuestId": "M6_3_HarrowerWreck",
+	"DisplayName": "The Harrower",
+	"ShortDescription": "Find out what happened aboard the Harrower.",
+	"LongDescription": "Three thousand people were on this ship when the lights went out. The shape of it is wrong for a battle. Nothing has been shot to pieces. It simply stopped.",
+	"ChapterId": "Chapter6",
+	"bMainStory": true,
+	"StartConditions": [ { "Type": "QuestCompleted", "Id": "M6_2_ReachingTheWreck" } ],
+	"Stages": [
+		{
+			"StageId": "Arrive",
+			"JournalText": "The deck is cold enough to feel through my boots. Somewhere forward, something is moving about, and it isn't troubling to be quiet.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "StepIn", "Description": "Go aboard the wreck", "EventId": "Dialogue.HarrowerArrival" }
+			]
+		},
+		{
+			"StageId": "Search",
+			"JournalText": "It died from the inside. I should see the bridge, and find what remembers, and find what burnt.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Bridge", "Description": "Examine the bridge", "EventId": "Harrower.Bridge" },
+				{ "ObjectiveId": "Log", "Description": "Recover the tactical log", "EventId": "Harrower.LogRecovered" },
+				{ "ObjectiveId": "Overcharge", "Description": "Examine the damage in the power trunk", "EventId": "Harrower.Overcharge" },
+				{ "ObjectiveId": "Quarters", "Description": "Search the officers' quarters", "EventId": "Harrower.Quarters", "RequiredCount": 2, "bOptional": true },
+				{ "ObjectiveId": "Cargo", "Description": "Search the cargo hold", "EventId": "Harrower.Cargo", "bOptional": true },
+				{ "ObjectiveId": "Scavengers", "Description": "Deal with the droids that were left behind", "EventId": "Encounter.Harrower.Scavengers", "bOptional": true }
+			],
+			"Branches": [
+				{ "Conditions": [ { "Type": "CompanionInParty", "Id": "Tovan" }, { "Type": "CompanionInParty", "Id": "Nira" }, { "Type": "CharacterAlive", "Id": "Tovan" }, { "Type": "CharacterAlive", "Id": "Nira" } ], "NextStageId": "Quarrel" },
+				{ "NextStageId": "Knowledge" }
+			]
+		},
+		{
+			"StageId": "Quarrel",
+			"JournalText": "Tovan and Nira have stopped speaking, and it is not a peaceful sort of quiet. They are on the bridge, and so are the marks on the floor where people died.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "HearThem", "Description": "Go to Tovan and Nira on the bridge", "EventId": "Harrower.SideTaken" }
+			]
+		},
+		{
+			"StageId": "Duel",
+			"JournalText": "I have chosen, and there is no way to choose again.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "EndIt", "Description": "Fight", "EventId": "Encounter.Harrower.Quarrel" }
+			]
+		},
+		{
+			"StageId": "Aftermath",
+			"JournalText": "It is over, and one of them is on the floor.",
+			"Objectives": [
+				{ "ObjectiveId": "SeeIt", "Description": "Go to the one who has lost", "EventId": "Harrower.QuarrelResolved" }
+			]
+		},
+		{
+			"StageId": "Knowledge",
+			"JournalText": "The log is damaged, but the bridge console may still be able to read it.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Play", "Description": "Play the tactical log on the bridge", "EventId": "Dialogue.HarrowerLog" }
+			],
+			"OnComplete": [
+				{ "Type": "SetFlag", "Flag": "Story.Harrower_InsideInformation" },
+				{ "Type": "RecordDecision", "Text": "The Harrower's log shows that the pirates knew her course before she did." }
+			]
+		}
+	],
+	"Rewards": [
+		{ "Type": "StartQuest", "Id": "M6_4_EriaduSticker" },
+		{ "Type": "Autosave" }
+	]
+}

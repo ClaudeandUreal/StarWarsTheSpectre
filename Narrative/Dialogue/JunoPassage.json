@@ -1,0 +1,135 @@
+{
+	"DialogueId": "JunoPassage",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Juno",
+			"Line": "Mind the paint. She's called the Second Opinion, and she's only just stopped sulking.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "CompanionRecruited", "Id": "Juno" } ], "NodeId": "Mate" },
+				{ "Conditions": [ { "Type": "QuestActive", "bNot": true, "Id": "M6_2_ReachingTheWreck" } ], "NodeId": "Idle" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Paint", "Text": "What happened to the paint?", "NextNodeId": "Paint" },
+				{ "ChoiceId": "Fly", "Text": "I need a pilot.", "NextNodeId": "Fly" }
+			]
+		},
+		{
+			"NodeId": "Idle",
+			"SpeakerId": "Juno",
+			"Line": "Captain Juno Vey. She isn't for hire, and she isn't for sale. I'm for conversation, if it's short.",
+			"Choices": [
+				{
+					"ChoiceId": "Join",
+					"Text": "I could use a pilot who asks why. Come with me.",
+					"Conditions": [ { "Type": "QuestCompleted", "Id": "M6_3_HarrowerWreck" }, { "Type": "CanRecruit", "Id": "Juno" } ],
+					"NextNodeId": "Join"
+				},
+				{ "ChoiceId": "Leave", "Text": "It was only going to be short." }
+			]
+		},
+		{
+			"NodeId": "Join",
+			"SpeakerId": "Juno",
+			"Line": "You're the one who walked into that wreck. I heard that you came out again and told people. All right. I'll keep the engine warm, and I'll shoot whoever is rude about the paint.",
+			"OnEnter": [
+				{ "Type": "RecruitCompanion", "Id": "Juno" },
+				{ "Type": "RecordDecision", "Text": "You asked Captain Juno Vey to come with you." }
+			]
+		},
+		{
+			"NodeId": "Paint",
+			"SpeakerId": "Juno",
+			"Line": "A man in a very good uniform told me to leave some people behind. I didn't fancy it. We had a bit of an argument on the way out.",
+			"Choices": [
+				{ "ChoiceId": "People", "Text": "Did you get them out?", "NextNodeId": "People" }
+			]
+		},
+		{ "NodeId": "People", "SpeakerId": "Juno", "Line": "Those ones. Yes. Not every time. You ask better questions than the broker does. What do you want?", "NextNodeId": "Fly" },
+		{
+			"NodeId": "Fly",
+			"SpeakerId": "Juno",
+			"Line": "The broker's over there. He's got a barge.",
+			"Choices": [
+				{ "ChoiceId": "Wreck", "Text": "There's a wreck that nobody is allowed to look at.", "NextNodeId": "Wreck" }
+			]
+		},
+		{
+			"NodeId": "Wreck",
+			"SpeakerId": "Juno",
+			"Line": "The Harrower. I heard. Everyone who flies has heard. We've all been making jokes about it, and then nobody goes home. Why you?",
+			"Choices": [
+				{ "ChoiceId": "Family", "Text": "Because I was on one of the ships that they hit.", "NextNodeId": "Family" },
+				{ "ChoiceId": "Orders", "Text": "A senator asked me.", "NextNodeId": "Orders" },
+				{ "ChoiceId": "Know", "Text": "Because someone has to go and look.", "NextNodeId": "Look" }
+			]
+		},
+		{
+			"NodeId": "Orders",
+			"SpeakerId": "Juno",
+			"Line": "Did he? I've been asked by senators. Have you got a better reason? I'm not being clever. I'm the one who'll be parked outside.",
+			"Choices": [
+				{ "ChoiceId": "Family", "Text": "I was on one of the ships that they hit.", "NextNodeId": "Family" },
+				{ "ChoiceId": "Know", "Text": "Then because someone has to go and look.", "NextNodeId": "Look" }
+			]
+		},
+		{ "NodeId": "Family", "SpeakerId": "Juno", "Line": "Oh. Well, that's me told. Which one? No. Tell me when we're up. It's easier with something to look at.", "NextNodeId": "Yes" },
+		{ "NodeId": "Look", "SpeakerId": "Juno", "Line": "Hm. That's what I said about the paint. All right.", "NextNodeId": "Yes" },
+		{
+			"NodeId": "Yes",
+			"SpeakerId": "Juno",
+			"Line": "I can put her down on the officers' deck. There's a little cargo lock there that isn't on the drawings, and don't ask how I know about it. No charge. You can buy the fuel when you're famous.",
+			"Choices": [
+				{ "ChoiceId": "Go", "Text": "Let's go.", "NextNodeId": "Go" },
+				{
+					"ChoiceId": "Crew",
+					"Text": "Don't only fly me there. Come with me.",
+					"Conditions": [ { "Type": "CanRecruit", "Id": "Juno" } ],
+					"NextNodeId": "Crew"
+				},
+				{ "ChoiceId": "Wait", "Text": "Give me a minute." }
+			]
+		},
+		{
+			"NodeId": "Crew",
+			"SpeakerId": "Juno",
+			"Line": "What, inside? With the ... Hm. I've been the one who waits outside for eleven years. All right. I've got two pistols and a bad knee. Which way do you want them?",
+			"OnEnter": [
+				{ "Type": "RecruitCompanion", "Id": "Juno" },
+				{ "Type": "RecordDecision", "Text": "You asked Captain Juno Vey to come with you." }
+			],
+			"NextNodeId": "Go"
+		},
+		{
+			"NodeId": "Go",
+			"SpeakerId": "Juno",
+			"Line": "Strap in. Not that one, that one's decorative.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Passage_Juno" },
+				{ "Type": "RecordDecision", "Text": "Captain Juno Vey flew you to the wreck." },
+				{ "Type": "ChangeLoyalty", "Id": "Juno", "Value": 5 },
+				{ "Type": "QuestEvent", "Id": "Wreck.PassageFound" }
+			]
+		},
+		{
+			"NodeId": "Mate",
+			"SpeakerId": "Juno",
+			"Line": "She's fuelled, and I'm bored. Say the word.",
+			"Choices": [
+				{
+					"ChoiceId": "Party",
+					"Text": "Let's talk about who comes with me.",
+					"Actions": [ { "Type": "OpenPanel", "Id": "Companions" } ]
+				},
+				{
+					"ChoiceId": "Wreck",
+					"Text": "Take me to the Harrower.",
+					"Conditions": [ { "Type": "QuestActive", "Id": "M6_2_ReachingTheWreck" } ],
+					"NextNodeId": "Go"
+				},
+				{ "ChoiceId": "Leave", "Text": "Not yet." }
+			]
+		}
+	]
+}

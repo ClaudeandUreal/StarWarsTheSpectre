@@ -1,0 +1,50 @@
+{
+	"DialogueId": "OrlinPattern",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Orlin",
+			"Line": "Put them on the table. No, side by side.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M8_1_ReturnToCoruscant", "SubId": "Pattern" } ], "NodeId": "Later" } ],
+			"Choices": [
+				{ "ChoiceId": "Lay", "Text": "(Lay the two cases side by side.)", "NextNodeId": "Lay" }
+			]
+		},
+		{
+			"NodeId": "Lay",
+			"SpeakerId": "Orlin",
+			"Line": "They never met, these two. They were never paid by the same person. But look at the receipts. The date is written in the same way. The same rounding, always down, always to the nearest ten. Somebody honest did these accounts.",
+			"Choices": [
+				{ "ChoiceId": "Honest", "Text": "Honest?", "NextNodeId": "Honest" }
+			]
+		},
+		{
+			"NodeId": "Honest",
+			"SpeakerId": "Orlin",
+			"Line": "Scrupulous, then. It's a person who would never steal a credit, and who has had thousands of people killed. I don't think that I've ever been so frightened of a sum.",
+			"Choices": [
+				{ "ChoiceId": "Where", "Text": "Where was the money sent from?", "NextNodeId": "Where" }
+			]
+		},
+		{
+			"NodeId": "Where",
+			"SpeakerId": "Orlin",
+			"Line": "It has been through a dozen hands. The last ones that anybody can put a name to are Mandalorian. They're being paid as well, and I'd wager that they don't know by whom.",
+			"Choices": [
+				{ "ChoiceId": "Next", "Text": "What happens now?", "NextNodeId": "Next" }
+			]
+		},
+		{
+			"NodeId": "Next",
+			"SpeakerId": "Orlin",
+			"Line": "Now it's proof, and everybody will want it. The Council, the Sith, that settlement of Jorad's, the lady downstairs, and this Senate. Whoever gets it first decides what it means. Sleep on it. That's not politics. You really do look dreadful.",
+			"Interjections": [
+				{ "CompanionId": "Aren", "Line": "I'd hand it to someone who can be voted out. But it's your evidence.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Aren" } ] },
+				{ "CompanionId": "Raxen", "Line": "Or we could just keep it? Nobody ever thinks of just keeping it.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Raxen" } ] }
+			]
+		},
+		{ "NodeId": "Later", "SpeakerId": "Orlin", "Line": "One at a time. I'm old, and I like to be sure." }
+	]
+}

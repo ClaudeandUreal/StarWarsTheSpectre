@@ -1,0 +1,102 @@
+{
+	"DialogueId": "DavinReading",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Davin",
+			"Line": "Hello. Pull up a chair. I'm only mending. One doesn't like to ask for a new one, when there's a war on.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M8_1a_TempleLeak", "SubId": "Settle" } ], "NodeId": "Idle" } ],
+			"Choices": [
+				{ "ChoiceId": "Thread", "Text": "That's blue thread.", "NextNodeId": "Thread" }
+			]
+		},
+		{
+			"NodeId": "Thread",
+			"SpeakerId": "Davin",
+			"Line": "Yes. It's what I had. Ah. Yes, I see.",
+			"Choices": [
+				{ "ChoiceId": "Why", "Text": "Why, Davin?", "NextNodeId": "Why" }
+			]
+		},
+		{
+			"NodeId": "Why",
+			"SpeakerId": "Davin",
+			"Line": "The first time, it was to stop a battle. I thought that if both sides knew, neither of them would come. And nobody came! Four hundred people went home. The second time I didn't ask what it was for. By the fourth, I was told that it would be a pity if anyone should hear about the first.",
+			"Choices": [
+				{ "ChoiceId": "Meridian", "Text": "You sold the Meridian. My master was on it.", "NextNodeId": "Meridian" },
+				{ "ChoiceId": "Whom", "Text": "Who bought them?", "NextNodeId": "Whom" }
+			]
+		},
+		{ "NodeId": "Meridian", "SpeakerId": "Davin", "Line": "I know. I was at the memorial. I stood at the back. I've never been able to say it to you, and I still can't, can I?", "NextNodeId": "Whom" },
+		{
+			"NodeId": "Whom",
+			"SpeakerId": "Davin",
+			"Line": "A box in the wall of a tea house. Money in, paper out. It was always polite. I never saw a hand. What are you going to do?",
+			"Choices": [
+				{
+					"ChoiceId": "Expose",
+					"Text": "The whole Temple is going to hear this.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Archive_Exposed" },
+						{ "Type": "RecordDecision", "Text": "You exposed Davin Orr before the Temple." },
+						{ "Type": "ChangeReputation", "Faction": "Jedi", "Value": 6 },
+						{ "Type": "QuestEvent", "Id": "Archive.Settled" }
+					],
+					"NextNodeId": "Expose"
+				},
+				{
+					"ChoiceId": "Private",
+					"Text": "You're going to tell the Council yourself. Tonight.",
+					"Actions": [ { "Type": "SetFlag", "Flag": "Story.Archive_Private" } ],
+					"NextNodeId": "Private"
+				},
+				{
+					"ChoiceId": "Leverage",
+					"Text": "Nothing. And from now on, you work for me.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Archive_Leverage" },
+						{ "Type": "RecordDecision", "Text": "You kept Davin Orr's secret, and let him know what it costs." },
+						{ "Type": "ChangeReputation", "Faction": "Jedi", "Value": -4 },
+						{ "Type": "GrantCredits", "Value": 400 },
+						{ "Type": "QuestEvent", "Id": "Archive.Settled" }
+					],
+					"NextNodeId": "Leverage"
+				}
+			]
+		},
+		{
+			"NodeId": "Expose",
+			"SpeakerId": "Davin",
+			"Line": "Good. Yes. In the great hall, I should think. There's an echo. Would you let me finish this sleeve first?",
+			"Interjections": [
+				{ "CompanionId": "Tovan", "Line": "I trained beside him. I'll walk in with him. Nobody should walk in there alone.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Tovan" } ] }
+			]
+		},
+		{
+			"NodeId": "Private",
+			"SpeakerId": "Davin",
+			"Line": "Tonight? I can't. You don't understand. They'd ask me for all of them. They'd ask me for the names.",
+			"Choices": [
+				{ "ChoiceId": "Yes", "Text": "Yes. They will.", "NextNodeId": "Draw" }
+			]
+		},
+		{
+			"NodeId": "Draw",
+			"SpeakerId": "Davin",
+			"Line": "Then I'm sorry. I'm so sorry. I really did think that I'd be braver than this.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Archive_Resisted" },
+				{ "Type": "QuestEvent", "Id": "Archive.Settled" }
+			]
+		},
+		{
+			"NodeId": "Leverage",
+			"SpeakerId": "Davin",
+			"Line": "I see. I'd got used to its being somebody I didn't know. Four hundred credits. That's all that's left of it. I'd rather that you had it. I couldn't think what to buy.",
+			"Interjections": [ { "CompanionId": "Mira", "Line": "You're going to leave him like that? Mending?", "Conditions": [ { "Type": "CompanionInParty", "Id": "Mira" } ] } ]
+		},
+		{ "NodeId": "Idle", "SpeakerId": "Davin", "Line": "You look tired. Shall I send for some soup?" }
+	]
+}

@@ -1,0 +1,34 @@
+{
+	"DialogueId": "HarrowerCargo",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The hold is nearly full. Rations, coats, a crated statue of the Emperor. The pirates left all of it.",
+			"Choices": [
+				{ "ChoiceId": "Gap", "Text": "(Look for what is missing.)", "NextNodeId": "Gap" },
+				{
+					"ChoiceId": "Tin",
+					"Text": "(Look for what is missing, and pocket the paymaster's tin.)",
+					"Conditions": [ { "Type": "HasFlag", "bNot": true, "Flag": "Story.Harrower_CargoSearched" } ],
+					"Actions": [
+						{ "Type": "GrantCredits", "Value": 120 },
+						{ "Type": "SetFlag", "Flag": "Story.Harrower_CargoSearched" }
+					],
+					"NextNodeId": "Gap"
+				}
+			]
+		},
+		{
+			"NodeId": "Gap",
+			"SpeakerId": "Narrator",
+			"Line": "One bay is empty. The label is still on the rail: \"navigation cores, sealed, six\". Somebody has ticked it off, very neatly, in a hand that has never held a pen before.",
+			"OnEnter": [ { "Type": "QuestEvent", "Id": "Harrower.Cargo" } ],
+			"Interjections": [
+				{ "CompanionId": "Sella", "Line": "They left the coats. Do you know what these are worth? I feel sick.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Sella" } ] },
+				{ "CompanionId": "Brakk", "Line": "Pirates who do not take. Not pirates.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Brakk" } ] }
+			]
+		}
+	]
+}

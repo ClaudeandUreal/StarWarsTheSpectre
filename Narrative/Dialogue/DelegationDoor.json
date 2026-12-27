@@ -1,0 +1,19 @@
+{
+	"DialogueId": "DelegationDoor",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The doors behind Commander Tern. A great many people are talking quietly on the other side.",
+			"Choices": [
+				{
+					"ChoiceId": "In",
+					"Text": "(Go in.)",
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_DelegationHall" } ]
+				},
+				{ "ChoiceId": "Stay", "Text": "(Stay here.)" }
+			]
+		}
+	]
+}

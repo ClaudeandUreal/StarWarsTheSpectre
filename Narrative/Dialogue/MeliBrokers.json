@@ -1,0 +1,25 @@
+{
+	"DialogueId": "MeliBrokers",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Meli",
+			"Line": "You have a question that you don't want to have asked. They're my favourites.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M8_1c_UnderworldLeak", "SubId": "Ask" } ], "NodeId": "Idle" } ],
+			"Choices": [
+				{ "ChoiceId": "Money", "Text": "Who moves money off-world, and never asks what it's for?", "NextNodeId": "Money" }
+			]
+		},
+		{
+			"NodeId": "Money",
+			"SpeakerId": "Meli",
+			"Line": "Dear me. Nobody. I certainly haven't heard about a man called Orlo, who says that he's a bridge. I'd not know that the police have a note of him, and that the Black Tide does as well, and that something of his came through the dock in a box marked \"teeth\".",
+			"Choices": [
+				{ "ChoiceId": "Teeth", "Text": "Teeth?", "NextNodeId": "Teeth" }
+			]
+		},
+		{ "NodeId": "Teeth", "SpeakerId": "Meli", "Line": "That's what I didn't say. If you'd found all three, you might be able to talk to him as if you already knew. He hates that. I'm told." },
+		{ "NodeId": "Idle", "SpeakerId": "Meli", "Line": "It's gone very quiet at the next table. They've started writing things down. How flattering." }
+	]
+}

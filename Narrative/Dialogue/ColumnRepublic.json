@@ -1,0 +1,17 @@
+{
+	"DialogueId": "ColumnRepublic",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "Republic fleet timetables. Patrols, convoys, the Meridian's sealed route. The formatting is perfect. They're still wearing their file numbers.",
+			"OnEnter": [ { "Type": "QuestEvent", "Id": "DeadDrop.RepublicRecords" } ],
+			"Interjections": [
+				{ "CompanionId": "Aren", "Line": "Those are our originals. These weren't stolen. These were sent.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Aren" } ] },
+				{ "CompanionId": "Tovan", "Line": "The Temple's seal is on some of them. Not a copy of it. The seal.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Tovan" } ] }
+			]
+		}
+	]
+}

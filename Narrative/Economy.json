@@ -30,7 +30,12 @@
 		{ "ItemId": "DataCylinder", "Kind": "Story", "DisplayName": "Data cylinder", "Description": "Taken from the Black Tide. It is still warm from their safe." },
 		{ "ItemId": "FalseManifest", "Kind": "Story", "DisplayName": "False shipment record", "Description": "Forty crates of medical gauze that never existed." },
 		{ "ItemId": "ShapedCharges", "Kind": "Story", "MaxCount": 3, "DisplayName": "Shaped charge", "Description": "One for each crate. Raxen has written the word careful on all of them." },
-		{ "ItemId": "CommandKey", "Kind": "Story", "DisplayName": "Command key", "Description": "Opens every door that Strategic Command would rather keep shut." }
+		{ "ItemId": "CommandKey", "Kind": "Story", "DisplayName": "Command key", "Description": "Opens every door that Strategic Command would rather keep shut." },
+		{ "ItemId": "TacticalLog", "Kind": "Story", "DisplayName": "Tactical log", "Description": "From the bridge of the Harrower. One corner has melted." },
+		{ "ItemId": "TrackingDevice", "Kind": "Story", "DisplayName": "Tracking device", "Description": "As big as a coin. Press it on, and hold it for as long as it takes to say sorry." },
+		{ "ItemId": "PirateData", "Kind": "Story", "DisplayName": "The pirates' data", "Description": "Three columns: the Republic's secrets, the Empire's, and the keys to both." },
+		{ "ItemId": "DaceReceipts", "Kind": "Story", "DisplayName": "Ilan Dace's receipts", "Description": "He kept all of them. They smell of peppermint." },
+		{ "ItemId": "VethricLetter", "Kind": "Story", "DisplayName": "A letter from Korriban", "Description": "It says that it is a grocery order. It lists three changes of course." }
 	],
 	"Shops": [
 		{

@@ -5,6 +5,7 @@
 #include "AI/SpectreEnemyController.h"
 #include "Combat/SpectreCombatComponent.h"
 #include "Combat/SpectreCombatSubsystem.h"
+#include "Dialogue/SpectreDialogueSubsystem.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -17,10 +18,20 @@
 #include "World/SpectreConditionComponent.h"
 #include "World/SpectreWorldActors.h"
 
+#define LOCTEXT_NAMESPACE "SpectreEncounter"
+
 namespace
 {
 	constexpr float WavePause = 1.6f;
 	constexpr float RetryPause = 1.2f;
+	constexpr float LineSeconds = 3.6f;
+	constexpr float WatchEvery = 0.25f;
+
+	ASpectreHUD* GetScreen(const UWorld& World)
+	{
+		const APlayerController* Controller = World.GetFirstPlayerController();
+		return Controller ? Cast<ASpectreHUD>(Controller->GetHUD()) : nullptr;
+	}
 
 	ASpectreCharacter* GetPlayer(const UWorld& World)
 	{
@@ -108,6 +119,9 @@ void ASpectreEncounter::Start()
 		}
 	}
 	if (USpectreCombatSubsystem* Fights = USpectreCombatSubsystem::Get(this)) { Fights->bExplainControls = bExplainsControls; }
+	if (!Banter.IsNone()) { GetWorldTimerManager().SetTimer(BanterTimer, this, &ThisClass::CallOut, BanterPause, true, 1.5f); }
+	Integrity = 1.f;
+	if (Protects) { GetWorldTimerManager().SetTimer(ProtectTimer, this, &ThisClass::WatchOver, WatchEvery, true); }
 	SpawnWave();
 }
 
@@ -115,6 +129,12 @@ void ASpectreEncounter::Stop()
 {
 	bRunning = false;
 	GetWorldTimerManager().ClearTimer(WaveTimer);
+	GetWorldTimerManager().ClearTimer(ProtectTimer);
+	if (GetWorldTimerManager().IsTimerActive(BanterTimer))
+	{
+		GetWorldTimerManager().ClearTimer(BanterTimer);
+		if (ASpectreHUD* Screen = GetScreen(*GetWorld())) { Screen->ShowSubtitle(FText::GetEmpty(), FText::GetEmpty()); }
+	}
 	// The fallen clear themselves away.
 	for (ASpectreEnemyCharacter* Fighter : Enemies)
 	{
@@ -128,6 +148,8 @@ void ASpectreEncounter::Stop()
 		SetDoublesAway(Fighter->GetCombat()->GetFighter().Data->CharacterId, false);
 		Fighter->Destroy();
 	}
+	for (const FName CharacterId : Escaping) { SetDoublesAway(CharacterId, false); }
+	Escaping.Reset();
 	Enemies.Reset();
 	Allies.Reset();
 	if (USpectreCombatSubsystem* Fights = USpectreCombatSubsystem::Get(this))
@@ -162,7 +184,7 @@ void ASpectreEncounter::SpawnWave()
 	ASpectreCharacter* Player = GetPlayer(*GetWorld());
 	for (const FSpectreSpawn& Spawn : Waves[Wave].Spawns)
 	{
-		const FTransform Where(FRotator(0.f, Spawn.Yaw, 0.f), GetActorTransform().TransformPosition(Spawn.Location) + FVector(0.f, 0.f, 94.f));
+		const FTransform Where(FRotator(0.f, Spawn.Yaw, 0.f), GetActorTransform().TransformPosition(Spawn.Location) + FVector(0.f, 0.f, Spawn.Overhead > 0.f ? Spawn.Overhead - 70.f : 94.f));
 		ASpectreEnemyCharacter* Enemy = GetWorld()->SpawnActorDeferred<ASpectreEnemyCharacter>(ASpectreEnemyCharacter::StaticClass(), Where, this, nullptr, ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn);
 		Enemy->CombatantId = Spawn.CombatantId;
 		Enemy->FinishSpawning(Where);
@@ -173,6 +195,7 @@ void ASpectreEncounter::SpawnWave()
 			continue;
 		}
 		SetDoublesAway(Enemy->GetCombat()->GetFighter().Data->CharacterId, true);
+		if (Enemy->GetCombat()->GetFighter().Data->bEscapes) { Escaping.AddUnique(Enemy->GetCombat()->GetFighter().Data->CharacterId); }
 		if (Enemy->GetCombat()->Team == ESpectreTeam::Heroes)
 		{
 			Allies.Add(Enemy);
@@ -184,8 +207,56 @@ void ASpectreEncounter::SpawnWave()
 		// Reinforcements come because they know.
 		if ((bAlert || Wave > 0) && Player && Controller && Player->GetCombat()->IsAlive()) { Controller->Engage(*Player->GetCombat(), FMath::FRandRange(0.3f, 0.7f)); }
 		if (Ground.IsValid && Wave == 0 && Controller) { Controller->bWaits = true; }
+		if (Controller) { Controller->Errand = Protects; }
+		if (Spawn.Overhead > 0.f) { Enemy->Hang(); }
 	}
 	if (Ground.IsValid && Wave == 0) { GetWorldTimerManager().SetTimer(GroundTimer, this, &ThisClass::WatchGround, 0.1f, true); }
+}
+
+void ASpectreEncounter::CallOut()
+{
+	// Lines are heard when nobody is in the middle of a conversation or a menu, and by whoever is still there to say them.
+	const APlayerController* Viewer = GetWorld()->GetFirstPlayerController();
+	const ASpectrePlayerController* Controller = Cast<ASpectrePlayerController>(Viewer);
+	ASpectreHUD* Screen = GetScreen(*GetWorld());
+	const FSpectreDialogueData* Script = GetGameInstance()->GetSubsystem<USpectreDialogueSubsystem>()->FindDefinition(Banter);
+	if (!Screen || !Script || !Controller || Controller->GetControlMode() != ESpectreControlMode::Exploration)
+	{
+		return;
+	}
+	const FSpectreDialogueNode* Node = Script->FindNode(NextLine.IsNone() ? Script->StartNodeId : NextLine);
+	if (!Node)
+	{
+		return;
+	}
+	NextLine = Node->NextNodeId;
+	const USpectreStorySubsystem* Story = GetGameInstance()->GetSubsystem<USpectreStorySubsystem>();
+	Screen->ShowSubtitle(Story->GetDisplayName(Node->SpeakerId), Story->FillIn(Node->Line));
+	FTimerHandle Silence;
+	GetWorldTimerManager().SetTimer(Silence, FTimerDelegate::CreateWeakLambda(this, [this]
+	{
+		if (ASpectreHUD* Shown = bRunning ? GetScreen(*GetWorld()) : nullptr) { Shown->ShowSubtitle(FText::GetEmpty(), FText::GetEmpty()); }
+	}), LineSeconds, false);
+}
+
+void ASpectreEncounter::WatchOver()
+{
+	const float Before = Integrity;
+	for (const ASpectreEnemyCharacter* Enemy : Enemies)
+	{
+		const ASpectreEnemyController* Controller = IsValid(Enemy) ? Cast<ASpectreEnemyController>(Enemy->GetController()) : nullptr;
+		if (Controller && Controller->IsAtErrand()) { Integrity -= WatchEvery / ProtectsFor; }
+	}
+	ASpectreHUD* Screen = GetScreen(*GetWorld());
+	for (const float Step : { 0.75f, 0.5f, 0.25f })
+	{
+		if (Screen && Before > Step && Integrity <= Step) { Screen->ShowNotice(FText::Format(LOCTEXT("Damage", "{0}: {1} left"), ProtectsName, FText::AsPercent(Step))); }
+	}
+	if (Integrity <= 0.f)
+	{
+		if (Screen) { Screen->ShowNotice(FText::Format(LOCTEXT("Broken", "{0} is lost. Once more, from the beginning."), ProtectsName)); }
+		HandleRetry();
+	}
 }
 
 void ASpectreEncounter::WatchGround()
@@ -231,11 +302,19 @@ void ASpectreEncounter::SetDoublesAway(FName CharacterId, bool bAway) const
 void ASpectreEncounter::Win()
 {
 	bRunning = false;
+	GetWorldTimerManager().ClearTimer(ProtectTimer);
+	if (!Banter.IsNone())
+	{
+		GetWorldTimerManager().ClearTimer(BanterTimer);
+		if (ASpectreHUD* Screen = GetScreen(*GetWorld())) { Screen->ShowSubtitle(FText::GetEmpty(), FText::GetEmpty()); }
+	}
+	for (const FName CharacterId : Escaping) { SetDoublesAway(CharacterId, false); }
+	Escaping.Reset();
 	// Whoever gave up is somebody to talk to now, right where they went down.
 	for (ASpectreEnemyCharacter* Fighter : Enemies)
 	{
 		const FSpectreCombatantData* Data = IsValid(Fighter) ? Fighter->GetCombat()->GetFighter().Data : nullptr;
-		if (!Data || !Data->bYields || Data->CharacterId.IsNone()) { continue; }
+		if (!Data || !Data->bYields || Data->bEscapes || Data->CharacterId.IsNone()) { continue; }
 		bool bReplaced = false;
 		for (TActorIterator<ASpectreNPC> Person(GetWorld()); Person; ++Person)
 		{
@@ -253,3 +332,5 @@ void ASpectreEncounter::Win()
 	if (!CompletedEvent.IsNone()) { GetGameInstance()->GetSubsystem<USpectreQuestSubsystem>()->DispatchEvent(CompletedEvent); }
 	OnWon.Broadcast(*this);
 }
+
+#undef LOCTEXT_NAMESPACE

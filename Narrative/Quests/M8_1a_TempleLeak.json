@@ -1,0 +1,80 @@
+{
+	"QuestId": "M8_1a_TempleLeak",
+	"DisplayName": "The Missing Pages",
+	"ShortDescription": "Find out who sells the Jedi Temple's records.",
+	"LongDescription": "Some of the pirates' papers carry the Temple's own seal. Archivist Meral Osk has reported missing pages three times. Each time somebody thanked him for his diligence.",
+	"ChapterId": "Chapter8",
+	"bMainStory": false,
+	"StartConditions": [
+		{ "Type": "CommittedPath", "bNot": true, "Path": "Sith" },
+		{ "Type": "QuestActive", "Id": "M8_1_ReturnToCoruscant" }
+	],
+	"Stages": [
+		{
+			"StageId": "Meral",
+			"JournalText": "The archive is on the Temple's quiet side. From the Crossroads there's a terminal line that goes straight to it.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "AskMeral", "Description": "Speak with Archivist Meral Osk in the Temple archive", "EventId": "Dialogue.MeralArchive" }
+			],
+			"OnEnter": [ { "Type": "SetFlag", "Flag": "Story.Archive_Open" } ]
+		},
+		{
+			"StageId": "Traces",
+			"JournalText": "He has kept notes. He has kept them in a very small hand, in case anybody should find them.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "AccessLog", "Description": "Read the archive's access log", "EventId": "Archive.AccessLog" },
+				{ "ObjectiveId": "Reports", "Description": "Look at the mission reports that came back a page short", "EventId": "Archive.MissingReports" },
+				{ "ObjectiveId": "Rota", "Description": "Compare the guard rota for the lower door", "EventId": "Archive.GuardRota" }
+			]
+		},
+		{
+			"StageId": "Name",
+			"JournalText": "Three Jedi had the chance. Only one of them had it every time.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Accuse", "Description": "Tell Meral who sold the records", "EventId": "Archive.CulpritNamed" }
+			]
+		},
+		{
+			"StageId": "Settle",
+			"JournalText": "It is a strange thing, to know it about somebody who once held a door for me.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Face", "Description": "Settle the matter with Knight Davin Orr", "EventId": "Archive.Settled" }
+			],
+			"Branches": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Archive_Resisted" } ], "NextStageId": "Fight" },
+				{ "OutcomeId": "Settled" }
+			]
+		},
+		{
+			"StageId": "Fight",
+			"JournalText": "He has drawn on me, among the books.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Beat", "Description": "Defeat Davin Orr", "EventId": "Encounter.Archive.Davin" }
+			]
+		},
+		{
+			"StageId": "Surrender",
+			"JournalText": "He's on one knee, and he looks relieved.",
+			"Objectives": [
+				{ "ObjectiveId": "Hear", "Description": "Speak with Davin Orr", "EventId": "Dialogue.DavinBeaten" }
+			],
+			"Branches": [
+				{ "OutcomeId": "Settled" }
+			]
+		}
+	],
+	"FailWhenAny": [ { "Type": "CommittedPath", "Path": "Sith" } ],
+	"Rewards": [
+		{ "Type": "QuestEvent", "Id": "Corruption.CaseClosed" },
+		{ "Type": "Autosave" }
+	],
+	"CompanionReactions": [
+		{ "CompanionId": "Tovan", "LoyaltyDelta": 5 },
+		{ "CompanionId": "Mira", "LoyaltyDelta": 3 }
+	]
+}

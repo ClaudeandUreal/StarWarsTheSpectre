@@ -1,0 +1,26 @@
+{
+	"DialogueId": "EavesdropWindow",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "Behind the pillar by the window you can hear two voices, and a peppermint being unwrapped. \"... the same shelf as last time. He'll never miss it. He never even reads what he signs.\" \"And the key?\" \"Not here.\"",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestActive", "bNot": true, "Id": "M8_1b_SenateLeak" } ], "NodeId": "Idle" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Eavesdrop_Second" } ], "NodeId": "Both" }
+			],
+			"OnEnter": [ { "Type": "SetFlag", "Flag": "Story.Eavesdrop_First" } ]
+		},
+		{ "NodeId": "Idle", "SpeakerId": "Narrator", "Line": "A window, a pillar, and a very good echo." },
+		{
+			"NodeId": "Both",
+			"SpeakerId": "Narrator",
+			"Line": "The key is behind the portrait on the stairs. It fits.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.SenateRecords_Open" },
+				{ "Type": "QuestEvent", "Id": "Senate.RecordsOpen" }
+			]
+		}
+	]
+}

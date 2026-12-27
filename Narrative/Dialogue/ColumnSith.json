@@ -1,0 +1,16 @@
+{
+	"DialogueId": "ColumnSith",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "Sith movement orders. The Harrower's three changes of course, and the Keizar-Volvec's patrol. Each one arrived here within the hour, from somebody whose name has been left out with great courtesy.",
+			"OnEnter": [ { "Type": "QuestEvent", "Id": "DeadDrop.SithRecords" } ],
+			"Interjections": [
+				{ "CompanionId": "Nira", "Line": "Only a Master's chamber sends orders in that form. One of ours did this. One of ours.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Nira" } ] }
+			]
+		}
+	]
+}

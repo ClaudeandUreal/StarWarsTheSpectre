@@ -1,0 +1,42 @@
+{
+	"CombatantId": "Axiom",
+	"CharacterId": "AXIOM-0",
+	"DisplayName": "AXIOM-0",
+	"bElite": true,
+	"bYields": true,
+	"bEscapes": true,
+	"MovesetId": "AxiomBlade",
+	"Attributes": {
+		"Defence": 0.1,
+		"ForceResistance": 0.7,
+		"MaxGuard": 120,
+		"MaxHealth": 330,
+		"MaxPosture": 150,
+		"MeleeDamage": 16,
+		"RangedDamage": 9,
+		"StaggerResistance": 40
+	},
+	"Behaviour": {
+		"BlockChance": 0.5,
+		"CounterAfterBlocks": 3,
+		"CounterMove": "BackSlash",
+		"MaxDistance": 460,
+		"MaxPause": 1.7,
+		"MinDistance": 260,
+		"MinPause": 0.9,
+		"RunSpeed": 480,
+		"SightRange": 3200,
+		"WalkSpeed": 190,
+		"WoundedSpeed": 1.1,
+		"Attacks": [
+			{ "MoveId": "Slash", "MaxRange": 280, "Weight": 3 },
+			{ "MoveId": "Thrust", "MinRange": 160, "MaxRange": 390, "Weight": 1.6, "Cooldown": 5 },
+			{ "MoveId": "Precision", "MinRange": 420, "MaxRange": 3000, "Weight": 2.4, "Cooldown": 5 }
+		]
+	},
+	"Figure": "PirateDroid",
+	"Weapon": "Vibroblade",
+	"Height": 202,
+	"WeaponColour": { "R": 1, "G": 0.1, "B": 0.03, "A": 1 },
+	"BodyColour": { "R": 0.03, "G": 0.03, "B": 0.035, "A": 1 }
+}

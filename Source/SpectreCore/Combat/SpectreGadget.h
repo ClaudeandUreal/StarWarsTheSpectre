@@ -9,6 +9,7 @@
 
 class ACharacter;
 class UPointLightComponent;
+class UStaticMeshComponent;
 class USpectreCombatComponent;
 
 UCLASS()
@@ -25,6 +26,8 @@ public:
 	ESpectreGadgetKind GetKind() const { return Kind; }
 	/** Seconds since it left the hand. */
 	float GetAge() const { return Age; }
+	/** How far to stay away from it, for this fighter. 0 if it is no danger. */
+	float GetDangerTo(const USpectreCombatComponent& Fighter) const;
 
 	virtual void Tick(float DeltaSeconds) override;
 
@@ -33,11 +36,16 @@ private:
 	void Fly(float DeltaSeconds);
 	void WatchForFeet();
 	void Shoot(float DeltaSeconds);
+	bool IsHostile() const;
 	void GoOff(FName AbilityId);
 	USpectreCombatComponent* FindNearestEnemy(const FVector& From, float Range) const;
 
 	UPROPERTY(Transient)
 	TObjectPtr<USceneComponent> Head;
+
+	/** On the floor under an enemy's grenade: how far to run. */
+	UPROPERTY(Transient)
+	TObjectPtr<UStaticMeshComponent> Warning;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UPointLightComponent> Light;

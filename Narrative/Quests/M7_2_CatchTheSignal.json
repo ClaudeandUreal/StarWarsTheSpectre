@@ -1,0 +1,54 @@
+{
+	"QuestId": "M7_2_CatchTheSignal",
+	"DisplayName": "Catch the Signal",
+	"ShortDescription": "Put a tracking device on a droid that the pirates would miss.",
+	"LongDescription": "Not the grunts. Somebody they'd miss. I've got a tracker as big as a coin, and I have to hold it on for as long as it takes to say sorry.",
+	"ChapterId": "Chapter7",
+	"bMainStory": true,
+	"StartConditions": [ { "Type": "QuestCompleted", "Id": "M7_1_Cinderworks" } ],
+	"Stages": [
+		{
+			"StageId": "Gantry",
+			"JournalText": "The freight lift goes up to the loading deck. There's somebody up there, and he's singing.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "GoUp", "Description": "Ride the freight lift to the loading deck", "EventId": "Dialogue.JinxMeeting" }
+			]
+		},
+		{
+			"StageId": "Duel",
+			"JournalText": "There are two of them who give orders. The tall one is watching. The other one is called JINX-7, and he hasn't stopped talking since I came in.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Window", "Description": "Knock JINX-7 off balance, and attach the tracker while he is down", "EventId": "Tracker.DuelOver" }
+			],
+			"Branches": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Spectre_TrackerAttached" } ], "NextStageId": "Away" },
+				{ "NextStageId": "Claw" }
+			]
+		},
+		{
+			"StageId": "Claw",
+			"JournalText": "He got away from me, and he's making for his ship. There's a loading claw over the deck, and it still has power.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Hold", "Description": "Catch JINX-7 with the loading claw, and attach the tracker while it holds him", "EventId": "Tracker.Attached", "SatisfiedWhen": [ { "Type": "HasFlag", "Flag": "Story.Spectre_TrackerAttached" } ] }
+			]
+		},
+		{
+			"StageId": "Away",
+			"JournalText": "It's on him. Somewhere behind his left shoulder, a very small light is blinking.",
+			"Objectives": [
+				{ "ObjectiveId": "LetGo", "Description": "Let them get away", "EventId": "Dialogue.AxiomDeparture" }
+			],
+			"OnComplete": [
+				{ "Type": "RecordDecision", "Text": "You attached a tracking device to JINX-7." },
+				{ "Type": "RemoveItem", "Id": "TrackingDevice" }
+			]
+		}
+	],
+	"Rewards": [
+		{ "Type": "StartQuest", "Id": "M7_3_VanguardStation" },
+		{ "Type": "Autosave" }
+	]
+}

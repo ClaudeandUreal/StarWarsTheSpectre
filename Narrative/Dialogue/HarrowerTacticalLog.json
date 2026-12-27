@@ -1,0 +1,24 @@
+{
+	"DialogueId": "HarrowerTacticalLog",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The tactical officer is still holding the log. It's a flat grey case, and one of its corners has melted.",
+			"Choices": [
+				{ "ChoiceId": "Take", "Text": "(Take it out of his hands.)", "NextNodeId": "Take" }
+			]
+		},
+		{
+			"NodeId": "Take",
+			"SpeakerId": "Narrator",
+			"Line": "It comes away easily. You find that you have said \"excuse me\".",
+			"OnEnter": [
+				{ "Type": "GrantItem", "Id": "TacticalLog" },
+				{ "Type": "QuestEvent", "Id": "Harrower.LogRecovered" }
+			]
+		}
+	]
+}

@@ -10,6 +10,7 @@
 #include "AI/SpectreEnemyCharacter.h"
 #include "Combat/SpectreCombatComponent.h"
 #include "Combat/SpectreCombatSubsystem.h"
+#include "Combat/SpectreGadget.h"
 #include "Components/CapsuleComponent.h"
 #include "NavigationPath.h"
 #include "NavigationSystem.h"
@@ -190,6 +191,22 @@ public:
 		return false;
 	}
 
+	/** Out of the ring, straight away from the middle. */
+	bool RunFromGrenade()
+	{
+		for (TActorIterator<ASpectreGadget> It(&Pilot.World()); It; ++It)
+		{
+			const FVector Away = (Pilot.Player().GetActorLocation() - It->GetActorLocation()) * FVector(1.f, 1.f, 0.f);
+			const float Danger = It->GetDangerTo(Me());
+			if (Danger <= 0.f || Away.Size() > Danger + 40.f) { continue; }
+			Pilot.Controller().SetControlRotation(FRotator(-8.0, Away.IsNearlyZero(5.0) ? Pilot.Player().GetActorRotation().Yaw : Away.Rotation().Yaw, 0.0));
+			for (const FKey& Key : { EKeys::A, EKeys::S, EKeys::D }) { Pilot.SetHeld(Key, false); }
+			Pilot.SetHeld(EKeys::W, true);
+			return true;
+		}
+		return false;
+	}
+
 	void Stand()
 	{
 		for (const FKey& Key : { EKeys::W, EKeys::A, EKeys::S, EKeys::D }) { Pilot.SetHeld(Key, false); }
@@ -299,6 +316,7 @@ inline void Duelist(FSpectreFighterBot& Bot, float DeltaTime)
 		Bot.Stand();
 		return;
 	}
+	if (Bot.RunFromGrenade()) { return; }
 	Bot.LookAt(*Foe);
 	float Seconds = 0.f;
 	const USpectreCombatComponent* Striker = Bot.NextStriker(Seconds);
@@ -360,11 +378,13 @@ inline void Brawler(FSpectreFighterBot& Bot, float DeltaTime)
 /** The encounter that reports this event to the quests. */
 inline ASpectreEncounter* FindStoryFight(const FSpectreAutopilot& Pilot, FName CompletedEvent)
 {
+	// Two fights may report the same event: whichever is on, then.
+	ASpectreEncounter* Found = nullptr;
 	for (TActorIterator<ASpectreEncounter> It(&Pilot.World()); It; ++It)
 	{
-		if (It->CompletedEvent == CompletedEvent) { return *It; }
+		if (It->CompletedEvent == CompletedEvent && (!Found || It->IsRunning())) { Found = *It; }
 	}
-	return nullptr;
+	return Found;
 }
 
 /** Wins a fight of the story. Being beaten is an error: whoever parries should get through at the first attempt. */
