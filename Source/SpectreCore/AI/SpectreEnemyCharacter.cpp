@@ -55,6 +55,7 @@ void ASpectreEnemyCharacter::BeginPlay()
 	{
 		const FSpectreCombatantData& Data = *Combat->GetFighter().Data;
 		const float Before = GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+		if (!Data.CharacterId.IsNone()) { CharacterId = Data.CharacterId; }
 		Combat->Team = Data.bAlly ? ESpectreTeam::Heroes : ESpectreTeam::Enemies;
 		FigureKind = Data.Figure;
 		PlaceholderColour = Data.BodyColour;
@@ -120,6 +121,12 @@ void ASpectreEnemyCharacter::HandleDied()
 {
 	Weapon->SetVisibility(false, true);
 	Weapon->SetComponentTickEnabled(false);
+	if (Combat->GetFighter().Data->bYields)
+	{
+		// On one knee, until the story decides or the fight is over.
+		GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+		return;
+	}
 	SetLifeSpan(WreckSeconds);
 	if (FigureKind == ESpectreFigure::Person)
 	{
@@ -132,4 +139,14 @@ void ASpectreEnemyCharacter::HandleDied()
 	GetCharacterMovement()->StopMovementImmediately();
 	GetCharacterMovement()->DisableMovement();
 	GetFigure()->Shatter(Velocity);
+}
+
+void ASpectreEnemyCharacter::GetUp()
+{
+	Combat->Restore();
+	LastHealth = Combat->GetState().Health;
+	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+	Weapon->SetVisibility(true, true);
+	Weapon->SetComponentTickEnabled(true);
+	Weapon->Build(*Combat);
 }

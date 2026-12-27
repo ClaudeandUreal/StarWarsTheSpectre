@@ -1,0 +1,33 @@
+{
+	"MovesetId": "Vibroblade",
+	"CombatantId": "Underling",
+	"DisplayName": "Gilded Fang Underling",
+	"Attributes": {
+		"MaxGuard": 25,
+		"MaxHealth": 60,
+		"MaxPosture": 45,
+		"MeleeDamage": 10,
+		"StaggerResistance": 8
+	},
+	"Behaviour": {
+		"BlockChance": 0.15,
+		"CallRange": 450,
+		"FlankChance": 0.3,
+		"HearingRange": 350,
+		"MaxDistance": 400,
+		"MaxPause": 2.4,
+		"MinDistance": 240,
+		"MinPause": 1.2,
+		"RunSpeed": 450,
+		"SightRange": 1100,
+		"WalkSpeed": 190,
+		"Attacks": [
+			{ "MoveId": "Slash", "MaxRange": 270, "Weight": 3 },
+			{ "MoveId": "Thrust", "MinRange": 160, "MaxRange": 380, "Weight": 1, "Cooldown": 6 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "Vibroblade",
+	"WeaponColour": { "R": 1, "G": 0.5, "B": 0.15, "A": 1 },
+	"BodyColour": { "R": 0.22, "G": 0.17, "B": 0.12, "A": 1 }
+}

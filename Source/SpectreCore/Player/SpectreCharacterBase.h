@@ -11,6 +11,7 @@ class UAnimInstance;
 class USpectreCombatComponent;
 class USpectreFigureComponent;
 struct FSpectreBodyMotion;
+struct FSpectreLook;
 
 /**
  * Uses a skeletal mesh when the project has one at SkeletalBody, and a figure made of simple shapes otherwise. Epic's
@@ -58,6 +59,8 @@ public:
 protected:
 	virtual void BeginPlay() override;
 	void ApplyBody();
+	/** Skin and hair of the stand-in. */
+	virtual FSpectreLook GetLook() const;
 
 	/** Created by the classes that fight. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Spectre|Combat")

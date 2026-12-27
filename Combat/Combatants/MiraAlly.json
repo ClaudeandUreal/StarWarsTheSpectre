@@ -1,0 +1,36 @@
+{
+	"MovesetId": "SingleSaber",
+	"CombatantId": "MiraAlly",
+	"CharacterId": "Mira",
+	"DisplayName": "Mira Tal",
+	"bAlly": true,
+	"bYields": true,
+	"Support": "Healing",
+	"Attributes": {
+		"MaxGuard": 120,
+		"MaxHealth": 140,
+		"MaxPosture": 130,
+		"MeleeDamage": 8,
+		"ParrySkill": 0.8,
+		"StaggerResistance": 22
+	},
+	"Behaviour": {
+		"BlockChance": 0.7,
+		"MaxDistance": 380,
+		"MaxPause": 3,
+		"MinDistance": 220,
+		"MinPause": 1.8,
+		"RunSpeed": 560,
+		"SightAngle": 140,
+		"SightRange": 2400,
+		"WalkSpeed": 240,
+		"Attacks": [
+			{ "MoveId": "Light1", "MaxRange": 270, "Weight": 3 },
+			{ "MoveId": "Heavy1", "MaxRange": 310, "Weight": 1, "Cooldown": 6 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "Lightsaber",
+	"WeaponColour": { "R": 0.06, "G": 1, "B": 0.12, "A": 1 },
+	"BodyColour": { "R": 0.5, "G": 0.46, "B": 0.36, "A": 1 }
+}

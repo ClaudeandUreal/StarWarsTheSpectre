@@ -31,7 +31,9 @@ private:
 
 	void FindBones();
 	FBranch MakeBranch(FName BoneName) const;
-	void ApplyPose(TArray<FTransform>& Bones, const FTransform& Space, const FSpectrePose& Pose, float Weight, bool bArmed) const;
+	void ApplyPose(TArray<FTransform>& Bones, const FTransform& Space, const FSpectrePose& Pose, float Weight, bool bArmed, bool bBothHands) const;
+	/** Lowers the body between its feet, down to one knee. The animations know no such thing. */
+	void Kneel(TArray<FTransform>& Bones, float Amount, const FVector& Up, const FVector& Ahead) const;
 	static void Rotate(TArray<FTransform>& Bones, const FBranch& Branch, const FQuat& Delta, const FVector& Pivot);
 	void SolveArm(TArray<FTransform>& Bones, const FBranch& Upper, const FBranch& Lower, const FBranch& Hand, const FVector& Target, const FVector& Pole, float Weight) const;
 
@@ -42,6 +44,9 @@ private:
 	FBranch UpperArm[2];
 	FBranch LowerArm[2];
 	FBranch Hand[2];
+	FBranch Thigh[2];
+	FBranch Calf[2];
+	FBranch Foot[2];
 	TArray<FBranch> Fingers[2];
 	/** The hilt in the space of the right hand, from the skeleton's weapon socket. */
 	FTransform GripInHand;

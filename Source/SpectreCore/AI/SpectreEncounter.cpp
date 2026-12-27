@@ -15,6 +15,7 @@
 #include "TimerManager.h"
 #include "UI/SpectreHUD.h"
 #include "World/SpectreConditionComponent.h"
+#include "World/SpectreWorldActors.h"
 
 namespace
 {
@@ -117,11 +118,15 @@ void ASpectreEncounter::Stop()
 	// The fallen clear themselves away.
 	for (ASpectreEnemyCharacter* Fighter : Enemies)
 	{
-		if (IsValid(Fighter) && Fighter->GetCombat()->IsAlive()) { Fighter->Destroy(); }
+		if (!IsValid(Fighter)) { continue; }
+		SetDoublesAway(Fighter->GetCombat()->GetFighter().Data->CharacterId, false);
+		if (Fighter->GetCombat()->IsAlive() || Fighter->GetCombat()->GetFighter().Data->bYields) { Fighter->Destroy(); }
 	}
 	for (ASpectreEnemyCharacter* Fighter : Allies)
 	{
-		if (IsValid(Fighter)) { Fighter->Destroy(); }
+		if (!IsValid(Fighter)) { continue; }
+		SetDoublesAway(Fighter->GetCombat()->GetFighter().Data->CharacterId, false);
+		Fighter->Destroy();
 	}
 	Enemies.Reset();
 	Allies.Reset();
@@ -161,6 +166,13 @@ void ASpectreEncounter::SpawnWave()
 		ASpectreEnemyCharacter* Enemy = GetWorld()->SpawnActorDeferred<ASpectreEnemyCharacter>(ASpectreEnemyCharacter::StaticClass(), Where, this, nullptr, ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn);
 		Enemy->CombatantId = Spawn.CombatantId;
 		Enemy->FinishSpawning(Where);
+		if (!Enemy->GetCombat()->IsReady())
+		{
+			// The data is missing, and the log says so.
+			Enemy->Destroy();
+			continue;
+		}
+		SetDoublesAway(Enemy->GetCombat()->GetFighter().Data->CharacterId, true);
 		if (Enemy->GetCombat()->Team == ESpectreTeam::Heroes)
 		{
 			Allies.Add(Enemy);
@@ -171,6 +183,31 @@ void ASpectreEncounter::SpawnWave()
 		ASpectreEnemyController* Controller = Cast<ASpectreEnemyController>(Enemy->GetController());
 		// Reinforcements come because they know.
 		if ((bAlert || Wave > 0) && Player && Controller && Player->GetCombat()->IsAlive()) { Controller->Engage(*Player->GetCombat(), FMath::FRandRange(0.3f, 0.7f)); }
+		if (Ground.IsValid && Wave == 0 && Controller) { Controller->bWaits = true; }
+	}
+	if (Ground.IsValid && Wave == 0) { GetWorldTimerManager().SetTimer(GroundTimer, this, &ThisClass::WatchGround, 0.1f, true); }
+}
+
+void ASpectreEncounter::WatchGround()
+{
+	const APlayerController* Viewer = GetWorld()->GetFirstPlayerController();
+	const ASpectreCharacter* Player = Viewer ? Cast<ASpectreCharacter>(Viewer->GetPawn()) : nullptr;
+	if (!bRunning || Wave > 0)
+	{
+		GetWorldTimerManager().ClearTimer(GroundTimer);
+		return;
+	}
+	if (!Player || !Player->GetCombat()->IsAlive() || !Ground.IsInsideOrOn(Player->GetActorLocation()))
+	{
+		return;
+	}
+	GetWorldTimerManager().ClearTimer(GroundTimer);
+	for (ASpectreEnemyCharacter* Enemy : Enemies)
+	{
+		ASpectreEnemyController* Controller = IsValid(Enemy) ? Cast<ASpectreEnemyController>(Enemy->GetController()) : nullptr;
+		if (!Controller) { continue; }
+		Controller->bWaits = false;
+		Controller->Engage(*Player->GetCombat(), FMath::FRandRange(0.1f, 0.5f));
 	}
 }
 
@@ -183,9 +220,31 @@ void ASpectreEncounter::HandleEnemyDied()
 	}
 }
 
+void ASpectreEncounter::SetDoublesAway(FName CharacterId, bool bAway) const
+{
+	for (TActorIterator<ASpectreNPC> Person(GetWorld()); Person && !CharacterId.IsNone(); ++Person)
+	{
+		if (Person->CharacterId == CharacterId) { Person->SetAway(bAway); }
+	}
+}
+
 void ASpectreEncounter::Win()
 {
 	bRunning = false;
+	// Whoever gave up is somebody to talk to now, right where they went down.
+	for (ASpectreEnemyCharacter* Fighter : Enemies)
+	{
+		const FSpectreCombatantData* Data = IsValid(Fighter) ? Fighter->GetCombat()->GetFighter().Data : nullptr;
+		if (!Data || !Data->bYields || Data->CharacterId.IsNone()) { continue; }
+		bool bReplaced = false;
+		for (TActorIterator<ASpectreNPC> Person(GetWorld()); Person; ++Person)
+		{
+			if (Person->CharacterId != Data->CharacterId) { continue; }
+			Person->TakePlace(Fighter->GetActorLocation() - FVector(0.f, 0.f, Fighter->GetSimpleCollisionHalfHeight()), Fighter->GetActorRotation().Yaw);
+			bReplaced = true;
+		}
+		if (bReplaced) { Fighter->Destroy(); }
+	}
 	const APlayerController* Controller = GetWorld()->GetFirstPlayerController();
 	if (ASpectreHUD* Hud = Controller ? Cast<ASpectreHUD>(Controller->GetHUD()) : nullptr; Hud && !VictoryNotice.IsEmpty())
 	{

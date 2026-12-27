@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Story/SpectreStoryState.h"
 #include "Widgets/SCompoundWidget.h"
 
 class ASpectrePlayerController;
@@ -35,9 +36,18 @@ private:
 	void AddParagraph(const FText& Paragraph, bool bMuted = false);
 	bool HasValidName() const;
 	void BeginNewGame();
+	/** One line of the character sheet: a name, a value and a button on each side. */
+	void AddChoice(const FText& Name, TFunction<FText()> Value, TFunction<void(int32)> Step, TFunction<FLinearColor()> Swatch = nullptr);
+	/** Shows the choice on whoever stands behind the menu. */
+	void PreviewLooks();
 
 	TWeakObjectPtr<ASpectrePlayerController> Controller;
 	bool bTitleScreen = false;
 	TSharedPtr<SVerticalBox> Page;
 	TSharedPtr<SEditableTextBox> NameBox;
+	FSpectreAppearance Looks;
+	int32 Skin = 1;
+	int32 HairStyle = 0;
+	int32 HairColour = 0;
+	int32 Robe = 0;
 };

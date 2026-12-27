@@ -32,8 +32,20 @@ void ASpectreNPC::PostInitializeComponents()
 
 void ASpectreNPC::SetPresent(bool bPresent)
 {
-	SetActorHiddenInGame(!bPresent);
-	SetActorEnableCollision(bPresent);
+	SetActorHiddenInGame(!bPresent || bAway);
+	SetActorEnableCollision(bPresent && !bAway);
+}
+
+void ASpectreNPC::SetAway(bool bInAway)
+{
+	bAway = bInAway;
+	SetPresent(PresentWhen->ArePassing());
+}
+
+void ASpectreNPC::TakePlace(const FVector& Feet, float Yaw)
+{
+	SetActorLocationAndRotation(Feet + FVector(0.f, 0.f, GetSimpleCollisionHalfHeight()), FRotator(0.f, Yaw, 0.f), false, nullptr, ETeleportType::TeleportPhysics);
+	SetAway(false);
 }
 
 FName ASpectreNPC::FindDialogue() const
@@ -44,7 +56,7 @@ FName ASpectreNPC::FindDialogue() const
 
 bool ASpectreNPC::CanInteract() const
 {
-	return PresentWhen->ArePassing() && !FindDialogue().IsNone();
+	return PresentWhen->ArePassing() && !bAway && !FindDialogue().IsNone();
 }
 
 FText ASpectreNPC::GetInteractionPrompt() const

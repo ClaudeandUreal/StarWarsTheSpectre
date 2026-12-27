@@ -86,6 +86,20 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat")
 	TObjectPtr<UInputAction> SwitchTarget;
 
+	/** Lightsaber, its other shape if it has one, blaster. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat")
+	TObjectPtr<UInputAction> SwapWeapon;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat")
+	TObjectPtr<UInputAction> UseItem;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat")
+	TObjectPtr<UInputAction> NextItem;
+
+	/** Weapons, armour and what the quick key uses. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Exploration")
+	TObjectPtr<UInputAction> OpenLoadout;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Dialogue")
 	TObjectPtr<UInputAction> DialogueAdvance;
 

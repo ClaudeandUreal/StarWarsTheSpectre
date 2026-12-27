@@ -3,6 +3,7 @@
 #pragma once
 
 #include "Armoury/SpectreArmouryTypes.h"
+#include "Combat/SpectreCombatTypes.h"
 #include "CoreMinimal.h"
 #include "Story/SpectreStoryRules.h"
 
@@ -37,6 +38,26 @@ struct SPECTRECORE_API FSpectreArmouryRules
 
 	/** Replaces a colour that the committed path forbids. Returns true if the weapon changed. */
 	static bool EnforcePath(const FSpectreSaberCatalogue& Catalogue, const FSpectreStoryState& State, FSpectreLightsaber& Lightsaber);
+
+	// --- Gear in a fight (GDD 5.1, 5.3) ---
+
+	/** The blaster on the player's back: the one they picked, or else the first they own. Null if there is none. */
+	static const FSpectreItemData* GetBlaster(const FSpectreEconomyData& Economy, const FSpectreStoryState& State);
+	static FSpectreRuleResult ChooseBlaster(const FSpectreEconomyData& Economy, FName ItemId, FSpectreStoryState& State);
+	/** What the quick key uses, or null. */
+	static const FSpectreItemData* GetQuickItem(const FSpectreEconomyData& Economy, const FSpectreStoryState& State);
+	/** On to the next thing that can be used. */
+	static FSpectreRuleResult NextQuickItem(const FSpectreEconomyData& Economy, FSpectreStoryState& State);
+	static FSpectreRuleResult ChooseQuickItem(const FSpectreEconomyData& Economy, FName ItemId, FSpectreStoryState& State);
+	/** Takes one out of the bag. */
+	static FSpectreRuleResult UseItem(const FSpectreEconomyData& Economy, FName ItemId, FSpectreStoryState& State);
+	/** The best piece for each part of the body. */
+	static TArray<const FSpectreItemData*> GetWorn(const FSpectreEconomyData& Economy, const FSpectreStoryState& State);
+
+	/** Armour alone, for bare hands. */
+	static FSpectreOutfit MakeOutfit(const FSpectreEconomyData& Economy, const FSpectreStoryState& State);
+	static FSpectreOutfit MakeSaberOutfit(const FSpectreEconomyData& Economy, const FSpectreSaberCatalogue& Catalogue, const FSpectreStoryState& State, bool bOtherShape);
+	static FSpectreOutfit MakeBlasterOutfit(const FSpectreEconomyData& Economy, const FSpectreStoryState& State);
 
 	// --- Data checks ---
 

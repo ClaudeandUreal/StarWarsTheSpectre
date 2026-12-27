@@ -21,6 +21,17 @@ struct FSpectreBodyMotion
 	TOptional<FVector> LookAt;
 };
 
+/** Skin, hair and how a person is built. Droids have none of it. */
+struct FSpectreLook
+{
+	FLinearColor Skin = FLinearColor(0.42f, 0.24f, 0.15f);
+	FLinearColor HairColour = FLinearColor(0.05f, 0.03f, 0.02f);
+	/** None, Short, Long, Tied or Hood. */
+	FName Hair;
+	/** 1 is average. */
+	float Breadth = 1.f;
+};
+
 /**
  * A jointed figure that needs no assets, so a fresh clone shows readable fights. Arms and legs are solved from where the
  * weapon and the feet are; the poses are the ones the combat rules use.
@@ -33,7 +44,7 @@ class SPECTRECORE_API USpectreFigureComponent : public USceneComponent
 public:
 	USpectreFigureComponent();
 
-	void Build(ESpectreFigure InFigure, const FLinearColor& Colour);
+	void Build(ESpectreFigure InFigure, const FLinearColor& Colour, const FSpectreLook& Look = FSpectreLook());
 	void Clear();
 	bool IsBuilt() const { return !Parts.IsEmpty(); }
 
@@ -71,7 +82,13 @@ private:
 		/** A robe, or the plates over a droid's shoulders. */
 		Dress,
 		ShoulderLeft,
-		ShoulderRight
+		ShoulderRight,
+		Hair,
+		/** What hangs down the back. */
+		HairBack,
+		/** Six legs of a spider droid, each in two pieces. */
+		LegFirst,
+		LegLast = LegFirst + 11
 	};
 
 	struct FPart
@@ -104,4 +121,6 @@ private:
 	float WalkAmount = 0.f;
 	float LookYaw = 0.f;
 	bool bShattered = false;
+	void AnimateSpider(const FVector& Local, float DeltaTime);
+	void FadeFlash(float DeltaTime);
 };

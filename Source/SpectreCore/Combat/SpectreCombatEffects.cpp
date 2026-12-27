@@ -101,6 +101,7 @@ void ASpectreCombatEffects::BeginPlay()
 	Subsystem->OnEvent.AddUObject(this, &ThisClass::HandleEvent);
 	Subsystem->OnForce.AddUObject(this, &ThisClass::HandleForce);
 	Subsystem->OnDeath.AddUObject(this, &ThisClass::HandleDeath);
+	Subsystem->OnBlast.AddUObject(this, &ThisClass::HandleBlast);
 }
 
 void ASpectreCombatEffects::EndPlay(const EEndPlayReason::Type Reason)
@@ -111,6 +112,7 @@ void ASpectreCombatEffects::EndPlay(const EEndPlayReason::Type Reason)
 		Subsystem->OnEvent.RemoveAll(this);
 		Subsystem->OnForce.RemoveAll(this);
 		Subsystem->OnDeath.RemoveAll(this);
+		Subsystem->OnBlast.RemoveAll(this);
 	}
 	Super::EndPlay(Reason);
 }
@@ -234,6 +236,15 @@ void ASpectreCombatEffects::HandleDeath(USpectreCombatComponent& Fighter)
 		Flash(At, Hot, 24.f, 0.3f);
 		Play(SpectreSounds::DroidBreak, At);
 	}
+}
+
+void ASpectreCombatEffects::HandleBlast(const FVector& Origin, float Range)
+{
+	Sparks(Origin, FVector::UpVector, Hot, 90, Range * 2.2f, 1.f);
+	Flash(Origin, Hot, 90.f, 0.35f);
+	Scorch(Origin, FVector::UpVector, 90.f);
+	Play(SpectreSounds::GuardBreak, Origin, 1.f, 0.55f);
+	Play(SpectreSounds::DroidBreak, Origin, 1.f, 0.7f);
 }
 
 // --- Pools ---

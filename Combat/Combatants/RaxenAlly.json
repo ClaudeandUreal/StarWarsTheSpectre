@@ -1,0 +1,36 @@
+{
+	"MovesetId": "Sidearm",
+	"CombatantId": "RaxenAlly",
+	"CharacterId": "Raxen",
+	"DisplayName": "Raxen Noll",
+	"bAlly": true,
+	"bYields": true,
+	"Support": "Turret",
+	"Attributes": {
+		"MaxHealth": 125,
+		"MaxPosture": 130,
+		"MeleeDamage": 8,
+		"RangedDamage": 7,
+		"StaggerResistance": 22
+	},
+	"Behaviour": {
+		"MaxDistance": 1000,
+		"MaxPause": 2.2,
+		"MinDistance": 500,
+		"MinPause": 1.1,
+		"RetreatDistance": 300,
+		"RunSpeed": 560,
+		"SightAngle": 140,
+		"SightRange": 3000,
+		"WalkSpeed": 240,
+		"Attacks": [
+			{ "MoveId": "DoubleTap", "MinRange": 220, "MaxRange": 2200, "Weight": 3 },
+			{ "MoveId": "AimedShot", "MinRange": 500, "MaxRange": 2800, "Weight": 1, "Cooldown": 7 },
+			{ "MoveId": "Shove", "MaxRange": 200, "Weight": 3, "Cooldown": 3 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "Pistol",
+	"WeaponColour": { "R": 0.4, "G": 1, "B": 0.3, "A": 1 },
+	"BodyColour": { "R": 0.2, "G": 0.3, "B": 0.18, "A": 1 }
+}

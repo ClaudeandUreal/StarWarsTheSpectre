@@ -1,0 +1,33 @@
+{
+	"MovesetId": "Brawl",
+	"CombatantId": "HiredMuscle",
+	"DisplayName": "Hired Muscle",
+	"Attributes": {
+		"MaxGuard": 40,
+		"MaxHealth": 70,
+		"MaxPosture": 60,
+		"MeleeDamage": 8,
+		"StaggerResistance": 14
+	},
+	"Behaviour": {
+		"BlockChance": 0.2,
+		"CallRange": 900,
+		"FlankChance": 0.3,
+		"HearingRange": 700,
+		"MaxDistance": 400,
+		"MaxPause": 2.6,
+		"MinDistance": 240,
+		"MinPause": 1.2,
+		"RunSpeed": 450,
+		"SightRange": 2400,
+		"WalkSpeed": 190,
+		"Attacks": [
+			{ "MoveId": "Jab", "MaxRange": 240, "Weight": 3 },
+			{ "MoveId": "Haymaker", "MaxRange": 300, "Weight": 1.2, "Cooldown": 6 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "BareHands",
+	"WeaponColour": { "R": 1, "G": 0.5, "B": 0.15, "A": 1 },
+	"BodyColour": { "R": 0.2, "G": 0.16, "B": 0.13, "A": 1 }
+}

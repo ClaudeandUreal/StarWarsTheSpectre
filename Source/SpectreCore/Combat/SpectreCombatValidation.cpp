@@ -36,6 +36,11 @@ namespace
 			Report.Check(!Key.Pose.Blade.IsNearlyZero(), FString::Printf(TEXT("pose at %.2f has no blade direction."), Key.At));
 			const float Stretch = FVector::Dist(Key.Pose.Grip, SpectrePose::GetShoulder(Key.Pose, 1.f)) - SpectreBody::ArmReach;
 			Report.Check(Stretch <= 0.f, FString::Printf(TEXT("pose at %.2f holds the weapon %.0f cm out of arm's reach."), Key.At, Stretch));
+			if (Moveset.OffBladeLength > 0.f)
+			{
+				const float Left = FVector::Dist(Key.Pose.OffHand, SpectrePose::GetShoulder(Key.Pose, -1.f)) - SpectreBody::ArmReach;
+				Report.Check(Left <= 0.f || !Move.IsAttack(), FString::Printf(TEXT("pose at %.2f holds the second blade %.0f cm out of arm's reach."), Key.At, Left));
+			}
 			Previous = Key.At;
 		}
 		if (Move.IsAttack())
@@ -51,7 +56,7 @@ namespace
 		const FReport Report{ Problems, Name };
 		Report.Check(Moveset.BasedOn.IsNone() || Database.Movesets.Contains(Moveset.BasedOn), FString::Printf(TEXT("is based on %s, which does not exist."), *Moveset.BasedOn.ToString()));
 		using namespace SpectreMoves;
-		for (const FName Required : { ParryLeft, ParryRight, ParryHigh, Flinch, Recoil, GuardBroken, Broken, Airborne, Down, Finished, Death })
+		for (const FName Required : { ParryLeft, ParryRight, ParryHigh, Flinch, Recoil, GuardBroken, Broken, Airborne, Down, Finished, Death, Yield })
 		{
 			Report.Check(Moveset.Find(Required) != nullptr, FString::Printf(TEXT("the reaction %s is missing."), *Required.ToString()));
 		}

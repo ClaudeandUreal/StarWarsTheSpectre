@@ -55,6 +55,16 @@ public:
 		});
 	}
 
+	/** For tests that start a game the way a player does. The player's own saves stay out of it. */
+	void UseOwnSaves()
+	{
+		Do(TEXT("use other save slots"), [this]
+		{
+			PlayersPrefix = Saves().SlotPrefix;
+			Saves().SlotPrefix = FSpectreTestGame::GetSlotPrefix();
+		});
+	}
+
 	void End()
 	{
 		Do(TEXT("tidy up"), [this] { Controller().CloseMenu(); CleanUp(); });
@@ -182,32 +192,6 @@ public:
 		Check(TEXT("The guard is down"), [Guard] { return Guard->IsValid() && (*Guard)->IsDown(); });
 	}
 
-	/** Strikes down everyone who belongs to an encounter, nearest first. */
-	void StrikeDown(FName EncounterEvent, int32 Count)
-	{
-		for (int32 Index = 0; Index < Count; ++Index)
-		{
-			const TSharedRef<TWeakObjectPtr<ASpectreStandInFoe>> Foe = MakeShared<TWeakObjectPtr<ASpectreStandInFoe>>();
-			Add(FString::Printf(TEXT("reach opponent %d of %s"), Index + 1, *EncounterEvent.ToString()), [this, Foe, EncounterEvent](float)
-			{
-				if (!Foe->IsValid())
-				{
-					for (TActorIterator<ASpectreStandInFoe> It(&World()); It; ++It)
-					{
-						if (It->EncounterEvent == EncounterEvent && It->CanInteract() && (!Foe->IsValid() || DistanceTo(**It) < DistanceTo(**Foe))) { *Foe = *It; }
-					}
-					return false;
-				}
-				Face((*Foe)->GetActorLocation());
-				const bool bThere = Player().GetInteraction()->GetFocus() == Foe->Get();
-				Send(EKeys::W, bThere ? IE_Released : IE_Pressed);
-				return bThere;
-			});
-			Tap(EKeys::E);
-			Check(EncounterEvent.ToString() + TEXT(": an opponent falls"), [Foe] { return Foe->IsValid() && (*Foe)->IsDown(); });
-		}
-	}
-
 	/** Uses the thing in the level that sends this quest event. */
 	void UseSwitch(FName EventId)
 	{
@@ -225,13 +209,24 @@ public:
 		Tap(EKeys::E);
 	}
 
-	/** Clicks a button on the screen by the beginning of its label. */
-	void ClickButton(const FString& Label)
+	/** Types into whatever has the keyboard focus. */
+	void TypeOnPanel(const FString& Text)
 	{
-		Add(TEXT("click ") + Label, [this, Label](float)
+		Do(TEXT("type ") + Text, [Text]
+		{
+			for (const TCHAR Letter : Text) { FSlateApplication::Get().ProcessKeyCharEvent(FCharacterEvent(Letter, FModifierKeysState(), 0, false)); }
+		});
+		Wait(0.2f);
+	}
+
+	/** Clicks a button on the screen by the beginning of its label, the first one or a later one. */
+	void ClickButton(const FString& Label, int32 Skip = 0)
+	{
+		Add(TEXT("click ") + Label, [this, Label, Skip](float)
 		{
 			const TSharedPtr<SWindow> Window = World().GetGameViewport() ? World().GetGameViewport()->GetWindow() : nullptr;
-			const TSharedPtr<SButton> Button = Window ? FindButton(Window.ToSharedRef(), Label) : nullptr;
+			int32 Left = Skip;
+			const TSharedPtr<SButton> Button = Window ? FindButton(Window.ToSharedRef(), Label, Left) : nullptr;
 			if (Button) { Button->SimulateClick(); }
 			return Button.IsValid();
 		});
@@ -648,11 +643,13 @@ public:
 		}
 		if (Steps[Current].Run(StepTime))
 		{
+			Trail.Add(FString::Printf(TEXT("%s at %s after %.1f s"), *Steps[Current].Name, *Player().GetActorLocation().ToCompactString(), StepTime));
 			++Current;
 			StepTime = 0.f;
 			return !Steps.IsValidIndex(Current);
 		}
 		StepTime += FApp::GetDeltaTime();
+		if (StepTime < 4.f && FMath::Fmod(StepTime, 0.2f) < FApp::GetDeltaTime()) { Trail.Add(FString::Printf(TEXT("%.1f s into %s at %s, moving %s"), StepTime, *Steps[Current].Name, *Player().GetActorLocation().ToCompactString(), *Player().GetVelocity().ToCompactString())); }
 		return StepTime > Steps[Current].Timeout ? Fail(FString::Printf(TEXT("stuck at step %d (%s) in %s, standing at %s"), Current, *Steps[Current].Name, *GetMap(), *Player().GetActorLocation().ToCompactString())) : false;
 	}
 
@@ -662,6 +659,9 @@ public:
 	FAutomationTestBase& GetTest() const { return Test; }
 
 private:
+	/** What went well before something went wrong. */
+	TArray<FString> Trail;
+
 	struct FEntry
 	{
 		FString Name;
@@ -669,15 +669,15 @@ private:
 		float Timeout;
 	};
 
-	static TSharedPtr<SButton> FindButton(const TSharedRef<SWidget>& Root, const FString& Label, TSharedPtr<SButton> Within = nullptr)
+	static TSharedPtr<SButton> FindButton(const TSharedRef<SWidget>& Root, const FString& Label, int32& Skip, TSharedPtr<SButton> Within = nullptr)
 	{
 		if (Root->GetVisibility() == EVisibility::Collapsed) { return nullptr; }
 		if (Root->GetType() == TEXT("SButton")) { Within = StaticCastSharedRef<SButton>(Root); }
-		if (Within && Within->IsEnabled() && Root->GetType() == TEXT("STextBlock") && StaticCastSharedRef<STextBlock>(Root)->GetText().ToString().StartsWith(Label)) { return Within; }
+		if (Within && Within->IsEnabled() && Root->GetType() == TEXT("STextBlock") && StaticCastSharedRef<STextBlock>(Root)->GetText().ToString().StartsWith(Label) && Skip-- == 0) { return Within; }
 		FChildren* Children = Root->GetAllChildren();
 		for (int32 Index = 0; Index < Children->Num(); ++Index)
 		{
-			if (const TSharedPtr<SButton> Found = FindButton(Children->GetChildAt(Index), Label, Within)) { return Found; }
+			if (const TSharedPtr<SButton> Found = FindButton(Children->GetChildAt(Index), Label, Skip, Within)) { return Found; }
 		}
 		return nullptr;
 	}
@@ -718,6 +718,7 @@ private:
 
 	bool Fail(const FString& Reason)
 	{
+		for (int32 Index = FMath::Max(Trail.Num() - 24, 0); Index < Trail.Num(); ++Index) { Test.AddInfo(TEXT("Autopilot: before that: ") + Trail[Index]); }
 		Test.AddError(TEXT("Autopilot: ") + Reason);
 		if (IsPlayable() && !PlayersPrefix.IsEmpty())
 		{

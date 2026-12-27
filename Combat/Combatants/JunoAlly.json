@@ -1,0 +1,35 @@
+{
+	"MovesetId": "Sidearm",
+	"CombatantId": "JunoAlly",
+	"CharacterId": "Juno",
+	"DisplayName": "Captain Juno Vey",
+	"bAlly": true,
+	"bYields": true,
+	"Attributes": {
+		"MaxHealth": 125,
+		"MaxPosture": 130,
+		"MeleeDamage": 8,
+		"RangedDamage": 9,
+		"StaggerResistance": 22
+	},
+	"Behaviour": {
+		"MaxDistance": 850,
+		"MaxPause": 2.2,
+		"MinDistance": 400,
+		"MinPause": 1.1,
+		"RetreatDistance": 300,
+		"RunSpeed": 560,
+		"SightAngle": 140,
+		"SightRange": 3000,
+		"WalkSpeed": 240,
+		"Attacks": [
+			{ "MoveId": "DoubleTap", "MinRange": 220, "MaxRange": 2200, "Weight": 3 },
+			{ "MoveId": "AimedShot", "MinRange": 500, "MaxRange": 2800, "Weight": 1, "Cooldown": 7 },
+			{ "MoveId": "Shove", "MaxRange": 200, "Weight": 3, "Cooldown": 3 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "Pistol",
+	"WeaponColour": { "R": 1, "G": 0.5, "B": 0.1, "A": 1 },
+	"BodyColour": { "R": 0.4, "G": 0.22, "B": 0.12, "A": 1 }
+}

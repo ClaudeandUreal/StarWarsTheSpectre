@@ -1,0 +1,36 @@
+{
+	"MovesetId": "Brawl",
+	"CombatantId": "StallGuard",
+	"CharacterId": "StallGuard",
+	"DisplayName": "Hired Guard",
+	"bYields": true,
+	"Attributes": {
+		"FinisherDamage": 0.5,
+		"MaxGuard": 60,
+		"MaxHealth": 130,
+		"MaxPosture": 80,
+		"MeleeDamage": 11,
+		"StaggerResistance": 18
+	},
+	"Behaviour": {
+		"BlockChance": 0.35,
+		"CallRange": 900,
+		"FlankChance": 0.3,
+		"HearingRange": 700,
+		"MaxDistance": 400,
+		"MaxPause": 2,
+		"MinDistance": 240,
+		"MinPause": 1,
+		"RunSpeed": 450,
+		"SightRange": 2400,
+		"WalkSpeed": 190,
+		"Attacks": [
+			{ "MoveId": "Jab", "MaxRange": 240, "Weight": 3 },
+			{ "MoveId": "Haymaker", "MaxRange": 300, "Weight": 1.2, "Cooldown": 6 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "BareHands",
+	"WeaponColour": { "R": 1, "G": 0.5, "B": 0.15, "A": 1 },
+	"BodyColour": { "R": 0.16, "G": 0.12, "B": 0.1, "A": 1 }
+}

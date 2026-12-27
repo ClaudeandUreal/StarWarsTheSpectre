@@ -119,28 +119,6 @@ namespace SpectreGreybox
 			return Npc(CharacterId, Location, Yaw, Colour, MoveTemp(When), { { {}, DialogueId } });
 		}
 
-		/** Somebody who falls to one blow, until this faction has fighters of its own. */
-		void Foe(FName CharacterId, const FVector2D& Location, float Yaw, FLinearColor Colour, FName EncounterEvent, TArray<FSpectreCondition> PresentWhen)
-		{
-			ASpectreStandInFoe* Actor = Spawn<ASpectreStandInFoe>(TEXT("Foe_") + CharacterId.ToString(), FVector(Location, NpcHeight), FRotator(0.f, Yaw, 0.f));
-			Actor->CharacterId = CharacterId;
-			Actor->PlaceholderColour = Colour;
-			Actor->EncounterEvent = EncounterEvent;
-			Actor->PresentWhen->Conditions = MoveTemp(PresentWhen);
-			Actor->SetFolderPath(TEXT("Encounters"));
-			Actor->RerunConstructionScripts();
-		}
-
-		/** Opponents who count as one encounter. */
-		void Group(FName EncounterEvent, FName CharacterId, const TArray<FVector2D>& Posts, float Yaw, FLinearColor Colour, const TArray<FSpectreCondition>& When)
-		{
-			for (const FVector2D& Post : Posts) { Foe(CharacterId, Post, Yaw, Colour, EncounterEvent, When); }
-			for (TActorIterator<ASpectreStandInFoe> It(World); It; ++It)
-			{
-				if (It->EncounterEvent == EncounterEvent) { It->bGroup = true; }
-			}
-		}
-
 		/** One of several clues that a quest counts. */
 		void Clue(const FString& Label, const FVector& Min, const FVector& Max, UMaterialInterface* Material, const FText& Prompt, FName EventId, TArray<FSpectreCondition> When)
 		{

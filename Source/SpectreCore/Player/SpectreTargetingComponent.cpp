@@ -12,6 +12,7 @@ namespace
 	constexpr float HiddenSeconds = 2.5f;
 	constexpr float FlickSize = 9.f;
 	constexpr float AttackRange = 520.f;
+	constexpr float ShotAngle = 16.f;
 	constexpr float ThreatRange = 900.f;
 
 	float AngleBetween(const FVector& A, const FVector& B)
@@ -129,7 +130,7 @@ void USpectreTargetingComponent::HandleLook(FVector2D Look)
 	}
 }
 
-USpectreCombatComponent* USpectreTargetingComponent::FindForAttack(const FVector& Direction) const
+USpectreCombatComponent* USpectreTargetingComponent::FindForAttack(const FVector& Direction, bool bRanged) const
 {
 	if (USpectreCombatComponent* Current = GetLocked())
 	{
@@ -137,6 +138,11 @@ USpectreCombatComponent* USpectreTargetingComponent::FindForAttack(const FVector
 	}
 	USpectreCombatComponent* Best = nullptr;
 	float BestScore = MAX_flt;
+	if (bAssistAim && bRanged)
+	{
+		// Whoever is under the sights, however far away.
+		return FindBest(ShotAngle, LockRange * 1.6f, nullptr);
+	}
 	if (bAssistAim)
 	{
 		for (USpectreCombatComponent* Other : Subsystem->GetFighters())

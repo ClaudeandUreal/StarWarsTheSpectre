@@ -1,0 +1,38 @@
+{
+	"MovesetId": "Blaster",
+	"CombatantId": "VornKade",
+	"CharacterId": "VornKade",
+	"DisplayName": "Vorn Kade",
+	"bElite": true,
+	"bYields": true,
+	"Attributes": {
+		"FinisherDamage": 0.4,
+		"MaxHealth": 185,
+		"MaxPosture": 110,
+		"MeleeDamage": 12,
+		"RangedDamage": 9,
+		"StaggerResistance": 25
+	},
+	"Behaviour": {
+		"CallRange": 900,
+		"FlankChance": 0.4,
+		"HearingRange": 700,
+		"MaxDistance": 1250,
+		"MaxPause": 1.6,
+		"MinDistance": 650,
+		"MinPause": 0.8,
+		"RetreatDistance": 460,
+		"RunSpeed": 430,
+		"SightRange": 3200,
+		"WalkSpeed": 190,
+		"Attacks": [
+			{ "MoveId": "Burst", "MinRange": 260, "MaxRange": 2600, "Weight": 3 },
+			{ "MoveId": "AimedShot", "MinRange": 600, "MaxRange": 3200, "Weight": 1, "Cooldown": 7 },
+			{ "MoveId": "Shove", "MaxRange": 200, "Weight": 3, "Cooldown": 3 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "Blaster",
+	"WeaponColour": { "R": 1, "G": 0.06, "B": 0.03, "A": 1 },
+	"BodyColour": { "R": 0.3, "G": 0.26, "B": 0.2, "A": 1 }
+}

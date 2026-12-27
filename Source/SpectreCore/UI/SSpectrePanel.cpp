@@ -82,6 +82,7 @@ void SSpectrePanel::Refresh()
 	Buttons.Reset();
 	if (PanelId == TEXT("Workshop")) { ShowWorkshop(); }
 	else if (PanelId == TEXT("Companions")) { ShowCompanions(); }
+	else if (PanelId == TEXT("Loadout")) { ShowLoadout(); }
 	else { ShowShop(); }
 	if (!Notice.IsEmpty())
 	{
@@ -307,20 +308,31 @@ TSharedRef<SWidget> SSpectrePanel::MakeSaberPreview() const
 	{
 		return SNew(SBox).WidthOverride(Width).HeightOverride(Height)[SNew(SBorder).BorderImage(SpectreStyle::Solid()).BorderBackgroundColor(Tint)];
 	};
-	return SNew(SBox).HeightOverride(56.f).VAlign(VAlign_Center)
-	[
-		SNew(SHorizontalBox)
-		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Bar(16.f, 30.f, Metal * 0.7f)]
-		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Bar(HiltLength, 24.f, Metal)]
-		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Bar(18.f, 32.f, Metal * 0.8f)]
-		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+	const FName Shape = Draft.ConfigurationId;
+	const bool bBothEnds = Shape == TEXT("DoubleBladed") || Shape == TEXT("Split");
+	const float Length = (bBothEnds || Shape == TEXT("Dual") ? 2.6f : Shape == TEXT("Pike") ? 2.4f : 5.f) * Draft.BladeLength;
+	const float Handle = Shape == TEXT("Pike") ? 380.f : HiltLength;
+	const TSharedRef<SHorizontalBox> Weapon = SNew(SHorizontalBox);
+	auto AddBlade = [&]
+	{
+		Weapon->AddSlot().AutoWidth().VAlign(VAlign_Center)
 		[
-			SNew(SBorder).BorderImage(SpectreStyle::Solid()).BorderBackgroundColor(FLinearColor(Blade.R, Blade.G, Blade.B, 0.35f)).Padding(FMargin(0.f, 6.f, 6.f, 6.f))
+			SNew(SBorder).BorderImage(SpectreStyle::Solid()).BorderBackgroundColor(FLinearColor(Blade.R, Blade.G, Blade.B, 0.35f)).Padding(FMargin(6.f))
 			[
-				Bar(5.f * Draft.BladeLength, 10.f, FMath::Lerp(Blade, FLinearColor::White, 0.55f))
+				Bar(Length, 10.f, FMath::Lerp(Blade, FLinearColor::White, 0.55f))
 			]
-		]
-	];
+		];
+	};
+	if (bBothEnds) { AddBlade(); }
+	const int32 Hilts = Shape == TEXT("Dual") ? 2 : 1;
+	for (int32 Index = 0; Index < Hilts; ++Index)
+	{
+		Weapon->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(Index > 0 ? 24.f : 0.f, 0.f, 0.f, 0.f)[Bar(16.f, 30.f, Metal * 0.7f)];
+		Weapon->AddSlot().AutoWidth().VAlign(VAlign_Center)[Bar(Handle, 24.f, Metal)];
+		Weapon->AddSlot().AutoWidth().VAlign(VAlign_Center)[Bar(18.f, 32.f, Metal * 0.8f)];
+		AddBlade();
+	}
+	return SNew(SBox).HeightOverride(56.f).VAlign(VAlign_Center)[Weapon];
 }
 
 // --- Companions ---
@@ -367,6 +379,77 @@ void SSpectrePanel::ShowCompanions()
 	if (!bAnyone)
 	{
 		AddParagraph(LOCTEXT("Nobody", "There is nobody to ask."), true);
+	}
+}
+
+// --- Loadout ---
+
+void SSpectrePanel::AddSection(const FText& Name)
+{
+	Page->AddSlot().AutoHeight().Padding(0.f, 16.f, 0.f, 4.f)
+	[
+		SNew(STextBlock).Font(SpectreStyle::Bold(13)).ColorAndOpacity(SpectreStyle::Accent).Text(Name)
+	];
+}
+
+void SSpectrePanel::AddEntry(const FText& Name, const FText& Description, const FText& Label, TFunction<void()> OnClick, bool bEnabled)
+{
+	Page->AddSlot().AutoHeight().Padding(0.f, 4.f)
+	[
+		SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
+		[
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Font(SpectreStyle::Bold(16)).ColorAndOpacity(SpectreStyle::Text).Text(Name)]
+			+ SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Font(SpectreStyle::Body(13)).AutoWrapText(true).ColorAndOpacity(SpectreStyle::Muted).Text(Description)]
+		]
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(16.f, 0.f, 0.f, 0.f)
+		[
+			SNew(SBox).WidthOverride(230.f)[MakeButton(Label, MoveTemp(OnClick), bEnabled)]
+		]
+	];
+}
+
+void SSpectrePanel::ShowLoadout()
+{
+	const FSpectreStoryState& State = Story->GetState();
+	const FSpectreEconomyData& Economy = Armoury->GetEconomy();
+	SetHeading(LOCTEXT("Loadout", "What you carry"), LOCTEXT("LoadoutUnder", "X changes weapon. G uses the quick item, B picks the next one."));
+
+	const FSpectreItemData* Chosen = Armoury->GetBlaster();
+	const FSpectreItemData* Quick = Armoury->GetQuickItem();
+	const FSpectreSaberConfiguration* Shape = Armoury->GetSaberCatalogue().FindConfiguration(Armoury->GetLightsaber().ConfigurationId);
+	if (State.Lightsaber.IsBuilt() && Shape)
+	{
+		AddSection(LOCTEXT("LightsaberSection", "LIGHTSABER"));
+		AddParagraph(FText::Format(LOCTEXT("SaberLine", "{0}. {1}"), Shape->DisplayName, Shape->Description), true);
+	}
+	bool bBlasters = false;
+	for (const FSpectreItemData& Item : Economy.Items)
+	{
+		if (!Item.IsBlaster() || State.Items.FindRef(Item.ItemId) < 1) { continue; }
+		if (!bBlasters) { AddSection(LOCTEXT("BlasterSection", "BLASTER")); }
+		bBlasters = true;
+		AddEntry(Item.DisplayName, Item.Description, Chosen == &Item ? LOCTEXT("Holstered", "At your side") : LOCTEXT("Take", "Take this one"), [this, Id = Item.ItemId] { Armoury->ChooseBlaster(Id); Update(); }, Chosen != &Item);
+	}
+	const TArray<const FSpectreItemData*> Worn = FSpectreArmouryRules::GetWorn(Economy, State);
+	if (!Worn.IsEmpty()) { AddSection(LOCTEXT("ArmourSection", "ARMOUR")); }
+	for (const FSpectreItemData* Piece : Worn)
+	{
+		AddParagraph(FText::Format(LOCTEXT("ArmourLine", "{0}: stops {1} of every hit, {2} more health"), Piece->DisplayName, FText::AsPercent(Piece->Defence), FMath::RoundToInt(Piece->Health)), true);
+	}
+	bool bItems = false;
+	for (const FSpectreItemData& Item : Economy.Items)
+	{
+		const int32 Count = State.Items.FindRef(Item.ItemId);
+		if (!Item.IsUsable() || Count < 1) { continue; }
+		if (!bItems) { AddSection(LOCTEXT("ItemSection", "QUICK ITEM")); }
+		bItems = true;
+		AddEntry(FText::Format(LOCTEXT("ItemCount", "{0} ({1} of {2})"), Item.DisplayName, Count, Item.MaxCount), Item.Description, Quick == &Item ? LOCTEXT("Ready", "Ready to use") : LOCTEXT("Pick", "Keep it ready"), [this, Id = Item.ItemId] { Armoury->ChooseQuickItem(Id); Update(); }, Quick != &Item);
+	}
+	if (!bBlasters && !bItems && Worn.IsEmpty())
+	{
+		AddParagraph(LOCTEXT("EmptyPockets", "Two pockets and nothing in either. The Crossroads has shops."), true);
 	}
 }
 

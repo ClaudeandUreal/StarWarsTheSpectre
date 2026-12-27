@@ -3,7 +3,9 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Combat/SpectreCombatTypes.h"
 #include "Player/SpectreCharacterBase.h"
+#include "Player/SpectreFigureComponent.h"
 #include "SpectreCharacter.generated.h"
 
 class UCameraComponent;
@@ -13,6 +15,7 @@ class USpectreTargetingComponent;
 class USpectreWeaponComponent;
 class USpringArmComponent;
 struct FInputActionValue;
+struct FSpectreAppearance;
 struct FSpectreImpact;
 
 /**
@@ -45,6 +48,18 @@ public:
 	void Guard(bool bRaised);
 	void Dodge();
 	void UseForce(FName AbilityId);
+	/** On to the next weapon: lightsaber, its other shape, blaster. Happens between moves. */
+	void SwapWeapon();
+	/** Medpac, stim, energy cell, grenade, mine or turret: whatever the quick key is set to. */
+	void UseItem();
+	void NextItem();
+	/** True with a blaster in hand. */
+	bool IsShooting() const;
+	/** Climbs onto something up to head height, if there is something. */
+	bool TryMantle();
+	bool IsMantling() const { return MantleLeft > 0.f; }
+	/** Takes on the looks chosen before the game began. */
+	void ApplyAppearance(const FSpectreAppearance& Appearance);
 	/** Lets go of everything that is held down: used before menus and conversations. */
 	void ReleaseControls();
 	/** On its feet with full health, at a place. */
@@ -88,12 +103,14 @@ protected:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 	virtual void Tick(float DeltaSeconds) override;
+	virtual FSpectreLook GetLook() const override { return Look; }
 
 private:
 	void HandleMove(const FInputActionValue& Value);
 	void HandleMoveEnded();
 	void HandleLook(const FInputActionValue& Value);
-	void HandleAttack() { Attack(false); }
+	void HandleAttack() { bFiring = true; Attack(false); }
+	void HandleAttackEnded() { bFiring = false; }
 	void HandleHeavyAttack() { Attack(true); }
 	void HandleGuardStarted();
 	void HandleGuardEnded();
@@ -103,11 +120,16 @@ private:
 	void HandleLockOn();
 	void HandleSwitchTarget(const FInputActionValue& Value);
 	void HandleImpact(const FSpectreImpact& Impact);
-	/** With or without the lightsaber, as the story has it. */
+	/** What the player holds, as far as story and purse allow. */
+	enum class EStance : uint8 { Saber, OtherShape, Blaster };
+	TArray<EStance> GetStances() const;
 	FName ChooseCombatant() const;
+	FSpectreOutfit ChooseOutfit() const;
 	void Equip(bool bDrawn);
-	/** The crystal chosen at the workbench. */
-	void UpdateBladeColour();
+	/** Puts on what has been bought, built or chosen, as soon as the hands are free. */
+	void UpdateLoadout();
+	void UpdateMantle(float DeltaSeconds);
+	void Tell(const FText& Notice) const;
 	void HandleStoryChanged();
 	/** Where the player steers, in world space, or zero. */
 	FVector GetSteering() const;
@@ -141,6 +163,15 @@ private:
 	/** From the calm camera to the one for fights, 0 to 1. */
 	float FightView = 0.f;
 	bool bWantsWeapon = false;
+	bool bFiring = false;
+	bool bLoadoutChanged = false;
+	EStance Stance = EStance::Saber;
+	FSpectreOutfit Worn;
+	FSpectreLook Look;
+	FVector MantleFrom = FVector::ZeroVector;
+	FVector MantleTo = FVector::ZeroVector;
+	float MantleSeconds = 1.f;
+	float MantleLeft = 0.f;
 	bool bSprinting = false;
 	bool bWalking = false;
 };

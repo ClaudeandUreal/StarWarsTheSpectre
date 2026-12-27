@@ -8,29 +8,33 @@
 	"MinBladeLength": 90,
 	"MaxBladeLength": 110,
 	"Configurations": [
-		{ "ConfigurationId": "Single", "DisplayName": "Single blade", "Description": "One hilt, one blade. Quick to guard with and forgiving to learn.", "MovesetId": "SingleSaber" }
+		{ "ConfigurationId": "Single", "DisplayName": "Single blade", "Description": "One hilt, one blade. Quick to guard with and forgiving to learn.", "MovesetId": "SingleSaber" },
+		{ "ConfigurationId": "Dual", "DisplayName": "Two blades", "Description": "One in each hand. Fast and close; a guard made of two halves tires sooner.", "MovesetId": "DualSaber" },
+		{ "ConfigurationId": "DoubleBladed", "DisplayName": "Double-bladed", "Description": "One hilt, a blade at either end. Holds off a circle of people and reaches less far.", "MovesetId": "DoubleSaber" },
+		{ "ConfigurationId": "Pike", "DisplayName": "Lightsaber pike", "Description": "Most of it is handle. Keeps others at a distance and forgives nobody who gets past it.", "MovesetId": "PikeSaber" },
+		{ "ConfigurationId": "Split", "DisplayName": "Split saber", "Description": "A double blade that comes apart into two. Change weapon in a fight to take it apart and join it again.", "MovesetId": "DoubleSaber", "OtherMovesetId": "DualSaber", "Conditions": [ { "Type": "HasItem", "Id": "Part_SplitCoupling" } ] }
 	],
 	"Parts": [
 		{ "PartId": "Hilt_Temple", "Slot": "Hilt", "DisplayName": "Temple hilt", "Description": "The plain hilt every Padawan is handed." },
-		{ "PartId": "Hilt_Slim", "Slot": "Hilt", "DisplayName": "Slim hilt", "Description": "Narrow in the hand and light at the wrist." },
-		{ "PartId": "Hilt_First", "Slot": "Hilt", "DisplayName": "Your first hilt", "Description": "The first one you ever built, with the mistakes left in.", "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Saber_KeptAsPattern" } ] },
-		{ "PartId": "Hilt_Long", "Slot": "Hilt", "DisplayName": "Long hilt", "Description": "Room for both hands, with some to spare.", "Conditions": [ { "Type": "HasItem", "Id": "Part_LongHilt" } ] },
+		{ "PartId": "Hilt_Slim", "Slot": "Hilt", "DisplayName": "Slim hilt", "Description": "Narrow in the hand and light at the wrist.", "Parry": 0.05, "Guard": -5 },
+		{ "PartId": "Hilt_First", "Slot": "Hilt", "DisplayName": "Your first hilt", "Description": "The first one you ever built, with the mistakes left in.", "Focus": 10, "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Saber_KeptAsPattern" } ] },
+		{ "PartId": "Hilt_Long", "Slot": "Hilt", "DisplayName": "Long hilt", "Description": "Room for both hands, with some to spare.", "Damage": 0.05, "Parry": -0.03, "Conditions": [ { "Type": "HasItem", "Id": "Part_LongHilt" } ] },
 
 		{ "PartId": "Grip_Ribbed", "Slot": "Grip", "DisplayName": "Ribbed grip", "Description": "It never slips, and never feels like anything but a tool." },
-		{ "PartId": "Grip_Wrapped", "Slot": "Grip", "DisplayName": "Wrapped grip", "Description": "Cloth over cord. It wants replacing every season." },
-		{ "PartId": "Grip_Leather", "Slot": "Grip", "DisplayName": "Leather grip", "Description": "Darkens with use until it fits one hand only.", "Conditions": [ { "Type": "HasItem", "Id": "Part_LeatherGrip" } ] },
+		{ "PartId": "Grip_Wrapped", "Slot": "Grip", "DisplayName": "Wrapped grip", "Description": "Cloth over cord. It wants replacing every season.", "Focus": 5 },
+		{ "PartId": "Grip_Leather", "Slot": "Grip", "DisplayName": "Leather grip", "Description": "Darkens with use until it fits one hand only.", "Parry": 0.06, "Conditions": [ { "Type": "HasItem", "Id": "Part_LeatherGrip" } ] },
 
 		{ "PartId": "Emitter_Open", "Slot": "Emitter", "DisplayName": "Open emitter", "Description": "Simple, honest and easy to clean." },
-		{ "PartId": "Emitter_Angled", "Slot": "Emitter", "DisplayName": "Angled emitter", "Description": "Cut on a slant, so the thumb always knows which way is forward." },
-		{ "PartId": "Emitter_Shrouded", "Slot": "Emitter", "DisplayName": "Shrouded emitter", "Description": "A collar of metal around the root of the blade.", "Conditions": [ { "Type": "HasItem", "Id": "Part_ShroudedEmitter" } ] },
+		{ "PartId": "Emitter_Angled", "Slot": "Emitter", "DisplayName": "Angled emitter", "Description": "Cut on a slant, so the thumb always knows which way is forward.", "Parry": 0.04, "Guard": -4 },
+		{ "PartId": "Emitter_Shrouded", "Slot": "Emitter", "DisplayName": "Shrouded emitter", "Description": "A collar of metal around the root of the blade.", "Guard": 12, "Conditions": [ { "Type": "HasItem", "Id": "Part_ShroudedEmitter" } ] },
 
 		{ "PartId": "Pommel_Plain", "Slot": "Pommel", "DisplayName": "Plain pommel", "Description": "A cap. It keeps the power cell in." },
-		{ "PartId": "Pommel_Ring", "Slot": "Pommel", "DisplayName": "Ring pommel", "Description": "Hangs from a belt without swinging." },
-		{ "PartId": "Pommel_Weighted", "Slot": "Pommel", "DisplayName": "Weighted pommel", "Description": "Moves the balance back into the palm.", "Conditions": [ { "Type": "HasItem", "Id": "Part_WeightedPommel" } ] },
+		{ "PartId": "Pommel_Ring", "Slot": "Pommel", "DisplayName": "Ring pommel", "Description": "Hangs from a belt without swinging.", "Focus": 5, "Guard": -4 },
+		{ "PartId": "Pommel_Weighted", "Slot": "Pommel", "DisplayName": "Weighted pommel", "Description": "Moves the balance back into the palm.", "Damage": 0.06, "Conditions": [ { "Type": "HasItem", "Id": "Part_WeightedPommel" } ] },
 
 		{ "PartId": "Material_Steel", "Slot": "Material", "DisplayName": "Brushed steel", "Description": "What the Temple has most of." },
-		{ "PartId": "Material_Bronze", "Slot": "Material", "DisplayName": "Old bronze", "Description": "The colour of the Temple doors, and about as patient." },
-		{ "PartId": "Material_Blackened", "Slot": "Material", "DisplayName": "Blackened steel", "Description": "Burnt dark in oil. It shows every fingerprint and no light.", "Conditions": [ { "Type": "HasItem", "Id": "Part_BlackenedSteel" } ] }
+		{ "PartId": "Material_Bronze", "Slot": "Material", "DisplayName": "Old bronze", "Description": "The colour of the Temple doors, and about as patient.", "Guard": 5, "Parry": -0.02 },
+		{ "PartId": "Material_Blackened", "Slot": "Material", "DisplayName": "Blackened steel", "Description": "Burnt dark in oil. It shows every fingerprint and no light.", "Damage": 0.03, "Conditions": [ { "Type": "HasItem", "Id": "Part_BlackenedSteel" } ] }
 	],
 	"Colours": [
 		{ "ColourId": "Blue", "DisplayName": "Blue", "Colour": { "R": 0.05, "G": 0.25, "B": 1.0, "A": 1.0 }, "Paths": [ "None", "Jedi", "NewOrder" ] },

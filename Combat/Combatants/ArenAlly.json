@@ -1,0 +1,35 @@
+{
+	"MovesetId": "Blaster",
+	"CombatantId": "ArenAlly",
+	"CharacterId": "Aren",
+	"DisplayName": "Commander Aren Sol",
+	"bAlly": true,
+	"bYields": true,
+	"Attributes": {
+		"MaxHealth": 130,
+		"MaxPosture": 130,
+		"MeleeDamage": 9,
+		"RangedDamage": 9,
+		"StaggerResistance": 22
+	},
+	"Behaviour": {
+		"MaxDistance": 1500,
+		"MaxPause": 2.2,
+		"MinDistance": 800,
+		"MinPause": 1.1,
+		"RetreatDistance": 300,
+		"RunSpeed": 560,
+		"SightAngle": 140,
+		"SightRange": 3000,
+		"WalkSpeed": 240,
+		"Attacks": [
+			{ "MoveId": "AimedShot", "MinRange": 300, "MaxRange": 3200, "Weight": 3 },
+			{ "MoveId": "Burst", "MinRange": 200, "MaxRange": 2400, "Weight": 1 },
+			{ "MoveId": "Shove", "MaxRange": 200, "Weight": 3, "Cooldown": 3 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "Blaster",
+	"WeaponColour": { "R": 0.05, "G": 0.3, "B": 1, "A": 1 },
+	"BodyColour": { "R": 0.2, "G": 0.26, "B": 0.36, "A": 1 }
+}

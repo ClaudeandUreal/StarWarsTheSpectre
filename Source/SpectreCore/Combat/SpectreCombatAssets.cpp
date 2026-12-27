@@ -54,6 +54,13 @@ void USpectreCombatLibrary::Initialize(FSubsystemCollectionBase& Collection)
 	UE_CLOG(Database.Combatants.IsEmpty(), LogSpectre, Error, TEXT("No combat data. Run the SpectreContent commandlet with -Combat."));
 }
 
+FSpectreFighter USpectreCombatLibrary::MakeFighter(FName CombatantId, const FSpectreOutfit* Outfit) const
+{
+	FSpectreFighter Fighter = Database.MakeFighter(CombatantId, Difficulty);
+	if (Outfit) { Fighter.Wear(*Outfit, Database.Movesets); }
+	return Fighter;
+}
+
 void USpectreCombatLibrary::SetDifficulty(ESpectreDifficulty NewDifficulty)
 {
 	if (Difficulty != NewDifficulty)

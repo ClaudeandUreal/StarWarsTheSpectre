@@ -22,6 +22,16 @@ enum class ESpectreItemKind : uint8
 	SaberPart
 };
 
+/** Things that are thrown or put down. */
+UENUM(BlueprintType)
+enum class ESpectreGadgetKind : uint8
+{
+	None,
+	Grenade,
+	Mine,
+	Turret
+};
+
 USTRUCT(BlueprintType)
 struct SPECTRECORE_API FSpectreItemData
 {
@@ -42,6 +52,49 @@ struct SPECTRECORE_API FSpectreItemData
 	/** How many the player can carry. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Item")
 	int32 MaxCount = 1;
+
+	// --- What it does in a fight. Zero or none: nothing. ---
+
+	/** For blasters: Combat/Movesets/<MovesetId>.json. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon")
+	FName MovesetId;
+
+	/** Of one bolt. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon")
+	float RangedDamage = 0.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon")
+	FLinearColor BoltColour = FLinearColor(1.f, 0.12f, 0.04f);
+
+	/** Armour is worn as soon as it is owned: the best piece on each part of the body counts. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armour")
+	FName WornOn;
+
+	/** The part of every hit that it stops. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armour")
+	float Defence = 0.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Armour")
+	float Health = 0.f;
+
+	/** Health given back at once. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Use")
+	float Heals = 0.f;
+
+	/** Seconds of harder blows and faster focus. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Use")
+	float BoostSeconds = 0.f;
+
+	/** Empties the heat out of a blaster. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Use")
+	bool bCools = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Use")
+	ESpectreGadgetKind Gadget = ESpectreGadgetKind::None;
+
+	bool IsBlaster() const { return Kind == ESpectreItemKind::Pistol || Kind == ESpectreItemKind::Rifle; }
+	/** Can be used up in a fight. */
+	bool IsUsable() const { return Heals > 0.f || BoostSeconds > 0.f || bCools || Gadget != ESpectreGadgetKind::None; }
 };
 
 USTRUCT(BlueprintType)
@@ -125,6 +178,22 @@ struct SPECTRECORE_API FSpectreSaberPart
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Part")
 	FText Description;
 
+	// Small differences: a lightsaber should feel like its maker, not make the others useless.
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Part")
+	float Guard = 0.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Part")
+	float Focus = 0.f;
+
+	/** Parts of the usual damage. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Part")
+	float Damage = 0.f;
+
+	/** Parts of the usual time in which a parry works. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Part")
+	float Parry = 0.f;
+
 	/** Hidden until these pass. Parts from a shop ask for the item. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Part")
 	TArray<FSpectreCondition> Conditions;
@@ -175,6 +244,10 @@ struct SPECTRECORE_API FSpectreSaberConfiguration
 	/** Combat/Movesets/<MovesetId>.json. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Configuration")
 	FName MovesetId;
+
+	/** What it turns into when it is taken apart in the middle of a fight. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Configuration")
+	FName OtherMovesetId;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Configuration")
 	TArray<FSpectreCondition> Conditions;

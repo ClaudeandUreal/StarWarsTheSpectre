@@ -7,9 +7,9 @@ FSpectrePose FSpectrePose::Lerp(const FSpectrePose& A, const FSpectrePose& B, fl
 	FSpectrePose Result;
 	Result.Grip = FMath::Lerp(A.Grip, B.Grip, Alpha);
 	// Along the shorter arc at full length, so a swing does not shrink towards the hand halfway.
-	const FVector From = A.GetBladeDirection();
-	const FVector To = B.GetBladeDirection();
-	Result.Blade = FQuat::Slerp(FQuat::Identity, FQuat::FindBetweenNormals(From, To), Alpha).RotateVector(From);
+	auto Swing = [Alpha](const FVector& From, const FVector& To) { return FQuat::Slerp(FQuat::Identity, FQuat::FindBetweenNormals(From, To), Alpha).RotateVector(From); };
+	Result.Blade = Swing(A.GetBladeDirection(), B.GetBladeDirection());
+	Result.OffBlade = Swing(A.GetOffBladeDirection(), B.GetOffBladeDirection());
 	Result.OffHand = FMath::Lerp(A.OffHand, B.OffHand, Alpha);
 	Result.TwoHanded = FMath::Lerp(A.TwoHanded, B.TwoHanded, Alpha);
 	Result.Twist = FMath::Lerp(A.Twist, B.Twist, Alpha);

@@ -24,7 +24,13 @@ struct SPECTRECORE_API FSpectreAppearance
 	TMap<FName, FName> CosmeticSlots;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Appearance")
-	FLinearColor SkinTone = FLinearColor(0.55f, 0.36f, 0.26f);
+	FLinearColor SkinTone = FLinearColor(0.42f, 0.24f, 0.15f);
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Appearance")
+	FLinearColor HairColour = FLinearColor(0.05f, 0.03f, 0.02f);
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Appearance")
+	FLinearColor RobeColour = FLinearColor(0.45f, 0.32f, 0.2f);
 };
 
 /** Standing with one organisation. Commitment lives in FSpectreStoryState::CommittedPath, never here (GDD 14.1). */
@@ -179,6 +185,13 @@ struct SPECTRECORE_API FSpectreStoryState
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Player")
 	FSpectreAppearance Appearance;
+
+	/** The blaster within reach, and what the quick key uses. Both may name something that has been sold or used up since. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Player")
+	FName BlasterId;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Player")
+	FName QuickItemId;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Player")
 	int32 Credits = 0;

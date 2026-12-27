@@ -124,6 +124,146 @@ bool FSpectreArmouryRules::EnforcePath(const FSpectreSaberCatalogue& Catalogue, 
 	return true;
 }
 
+// --- Gear in a fight ---
+
+const FSpectreItemData* FSpectreArmouryRules::GetBlaster(const FSpectreEconomyData& Economy, const FSpectreStoryState& State)
+{
+	auto Owned = [&State](const FSpectreItemData* Item) { return Item && Item->IsBlaster() && State.Items.FindRef(Item->ItemId) > 0; };
+	const FSpectreItemData* Chosen = Economy.FindItem(State.BlasterId);
+	return Owned(Chosen) ? Chosen : Economy.Items.FindByPredicate([&](const FSpectreItemData& Item) { return Owned(&Item); });
+}
+
+FSpectreRuleResult FSpectreArmouryRules::ChooseBlaster(const FSpectreEconomyData& Economy, FName ItemId, FSpectreStoryState& State)
+{
+	const FSpectreItemData* Item = Economy.FindItem(ItemId);
+	if (!Item || !Item->IsBlaster() || State.Items.FindRef(ItemId) < 1)
+	{
+		return FSpectreRuleResult::Refuse(FString::Printf(TEXT("The player has no blaster called %s."), *ItemId.ToString()));
+	}
+	State.BlasterId = ItemId;
+	return FSpectreRuleResult::Allow();
+}
+
+const FSpectreItemData* FSpectreArmouryRules::GetQuickItem(const FSpectreEconomyData& Economy, const FSpectreStoryState& State)
+{
+	auto Ready = [&State](const FSpectreItemData* Item) { return Item && Item->IsUsable() && State.Items.FindRef(Item->ItemId) > 0; };
+	const FSpectreItemData* Chosen = Economy.FindItem(State.QuickItemId);
+	return Ready(Chosen) ? Chosen : Economy.Items.FindByPredicate([&](const FSpectreItemData& Item) { return Ready(&Item); });
+}
+
+FSpectreRuleResult FSpectreArmouryRules::NextQuickItem(const FSpectreEconomyData& Economy, FSpectreStoryState& State)
+{
+	const FSpectreItemData* Now = GetQuickItem(Economy, State);
+	if (!Now)
+	{
+		return FSpectreRuleResult::Refuse(TEXT("The player carries nothing that can be used."));
+	}
+	const int32 At = static_cast<int32>(Now - Economy.Items.GetData());
+	for (int32 Step = 1; Step <= Economy.Items.Num(); ++Step)
+	{
+		const FSpectreItemData& Item = Economy.Items[(At + Step) % Economy.Items.Num()];
+		if (Item.IsUsable() && State.Items.FindRef(Item.ItemId) > 0)
+		{
+			State.QuickItemId = Item.ItemId;
+			break;
+		}
+	}
+	return FSpectreRuleResult::Allow();
+}
+
+FSpectreRuleResult FSpectreArmouryRules::ChooseQuickItem(const FSpectreEconomyData& Economy, FName ItemId, FSpectreStoryState& State)
+{
+	const FSpectreItemData* Item = Economy.FindItem(ItemId);
+	if (!Item || !Item->IsUsable() || State.Items.FindRef(ItemId) < 1)
+	{
+		return FSpectreRuleResult::Refuse(FString::Printf(TEXT("%s cannot be used."), *ItemId.ToString()));
+	}
+	State.QuickItemId = ItemId;
+	return FSpectreRuleResult::Allow();
+}
+
+FSpectreRuleResult FSpectreArmouryRules::UseItem(const FSpectreEconomyData& Economy, FName ItemId, FSpectreStoryState& State)
+{
+	const FSpectreItemData* Item = Economy.FindItem(ItemId);
+	int32* Count = State.Items.Find(ItemId);
+	if (!Item || !Item->IsUsable() || !Count || *Count < 1)
+	{
+		return FSpectreRuleResult::Refuse(FString::Printf(TEXT("There is no %s left."), *ItemId.ToString()));
+	}
+	if (--*Count == 0) { State.Items.Remove(ItemId); }
+	return FSpectreRuleResult::Allow();
+}
+
+TArray<const FSpectreItemData*> FSpectreArmouryRules::GetWorn(const FSpectreEconomyData& Economy, const FSpectreStoryState& State)
+{
+	TArray<const FSpectreItemData*> Worn;
+	for (const FSpectreItemData& Item : Economy.Items)
+	{
+		if (Item.WornOn.IsNone() || State.Items.FindRef(Item.ItemId) < 1)
+		{
+			continue;
+		}
+		const FSpectreItemData** Other = Worn.FindByPredicate([&Item](const FSpectreItemData* Piece) { return Piece->WornOn == Item.WornOn; });
+		if (!Other) { Worn.Add(&Item); }
+		else if (Item.Defence > (*Other)->Defence) { *Other = &Item; }
+	}
+	return Worn;
+}
+
+FSpectreOutfit FSpectreArmouryRules::MakeOutfit(const FSpectreEconomyData& Economy, const FSpectreStoryState& State)
+{
+	FSpectreOutfit Outfit;
+	for (const FSpectreItemData* Piece : GetWorn(Economy, State))
+	{
+		Outfit.Defence += Piece->Defence;
+		Outfit.Health += Piece->Health;
+	}
+	return Outfit;
+}
+
+FSpectreOutfit FSpectreArmouryRules::MakeSaberOutfit(const FSpectreEconomyData& Economy, const FSpectreSaberCatalogue& Catalogue, const FSpectreStoryState& State, bool bOtherShape)
+{
+	FSpectreOutfit Outfit = MakeOutfit(Economy, State);
+	const FSpectreLightsaber& Lightsaber = GetCarried(Catalogue, State);
+	if (const FSpectreSaberConfiguration* Shape = Catalogue.FindConfiguration(Lightsaber.ConfigurationId))
+	{
+		Outfit.MovesetId = bOtherShape && !Shape->OtherMovesetId.IsNone() ? Shape->OtherMovesetId : Shape->MovesetId;
+	}
+	if (State.Lightsaber.IsBuilt())
+	{
+		if (const FSpectreBladeColour* Colour = Catalogue.FindColour(Lightsaber.ColourId)) { Outfit.WeaponColour = Colour->Colour; }
+	}
+	if (Lightsaber.BladeLength > 0) { Outfit.BladeScale = Lightsaber.BladeLength / 100.f; }
+	// Longer reaches further, shorter comes back sooner: that is what the workbench promises.
+	Outfit.Parry += (100 - Lightsaber.BladeLength) * 0.012f;
+	for (const TPair<ESpectreSaberSlot, FName>& Fitted : Lightsaber.Parts)
+	{
+		if (const FSpectreSaberPart* Part = Catalogue.FindPart(Fitted.Value))
+		{
+			Outfit.Guard += Part->Guard;
+			Outfit.Focus += Part->Focus;
+			Outfit.Damage += Part->Damage;
+			Outfit.Parry += Part->Parry;
+		}
+	}
+	const FName Material = Lightsaber.Parts.FindRef(ESpectreSaberSlot::Material);
+	Outfit.HiltColour = Material == TEXT("Material_Bronze") ? FLinearColor(0.35f, 0.2f, 0.08f) : Material == TEXT("Material_Blackened") ? FLinearColor(0.03f, 0.03f, 0.035f) : FLinearColor(0.32f, 0.33f, 0.35f);
+	return Outfit;
+}
+
+FSpectreOutfit FSpectreArmouryRules::MakeBlasterOutfit(const FSpectreEconomyData& Economy, const FSpectreStoryState& State)
+{
+	FSpectreOutfit Outfit = MakeOutfit(Economy, State);
+	if (const FSpectreItemData* Blaster = GetBlaster(Economy, State))
+	{
+		Outfit.MovesetId = Blaster->MovesetId;
+		Outfit.RangedDamage = Blaster->RangedDamage;
+		Outfit.WeaponColour = Blaster->BoltColour;
+		Outfit.Weapon = Blaster->Kind == ESpectreItemKind::Pistol ? ESpectreWeapon::Pistol : ESpectreWeapon::Blaster;
+	}
+	return Outfit;
+}
+
 // --- Data checks ---
 
 TArray<FString> FSpectreArmouryRules::Validate(const FSpectreEconomyData& Economy)
@@ -138,6 +278,9 @@ TArray<FString> FSpectreArmouryRules::Validate(const FSpectreEconomyData& Econom
 		if (Item.ItemId.IsNone() || bDuplicate) { Problems.Add(Name + TEXT(": the ItemId is empty or repeated.")); }
 		if (Item.DisplayName.IsEmpty() || Item.Description.IsEmpty()) { Problems.Add(Name + TEXT(": an item needs a DisplayName and a Description.")); }
 		if (Item.MaxCount < 1) { Problems.Add(Name + TEXT(": MaxCount must be at least 1.")); }
+		if (Item.IsBlaster() && (Item.MovesetId.IsNone() || Item.RangedDamage <= 0.f)) { Problems.Add(Name + TEXT(": a blaster needs a MovesetId and RangedDamage.")); }
+		if (Item.Kind == ESpectreItemKind::Armour && (Item.WornOn.IsNone() || Item.Defence <= 0.f)) { Problems.Add(Name + TEXT(": armour needs WornOn and Defence.")); }
+		if (Item.Kind == ESpectreItemKind::Healing && !Item.IsUsable()) { Problems.Add(Name + TEXT(": does nothing when it is used.")); }
 	}
 	for (const FSpectreShopData& Shop : Economy.Shops)
 	{

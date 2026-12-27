@@ -42,6 +42,7 @@ private:
 	void HandleEvent(USpectreCombatComponent& Fighter, const FSpectreCombatEvent& Event);
 	void HandleForce(USpectreCombatComponent& User, const FSpectreAbilityData& Ability, const FVector& Direction);
 	void HandleDeath(USpectreCombatComponent& Fighter);
+	void HandleBlast(const FVector& Origin, float Range);
 	void Play(FName Sound, const FVector& Location, float Volume = 1.f, float Pitch = 1.f);
 	void UpdateSparks(float DeltaTime);
 	void UpdateBolts();

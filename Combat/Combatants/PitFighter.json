@@ -1,0 +1,41 @@
+{
+	"MovesetId": "Brawl",
+	"CombatantId": "PitFighter",
+	"CharacterId": "PitFighter",
+	"DisplayName": "The Champion",
+	"bElite": true,
+	"bYields": true,
+	"Attributes": {
+		"FinisherDamage": 0.4,
+		"MaxGuard": 100,
+		"MaxHealth": 210,
+		"MaxPosture": 120,
+		"MeleeDamage": 13,
+		"StaggerResistance": 30
+	},
+	"Behaviour": {
+		"BlockChance": 0.45,
+		"CallRange": 900,
+		"CounterAfterBlocks": 3,
+		"CounterMove": "Backhand",
+		"FlankChance": 0.3,
+		"HearingRange": 700,
+		"MaxDistance": 400,
+		"MaxPause": 1.6,
+		"MinDistance": 240,
+		"MinPause": 0.8,
+		"RunSpeed": 450,
+		"SightRange": 2400,
+		"WalkSpeed": 190,
+		"Attacks": [
+			{ "MoveId": "Jab", "MaxRange": 250, "Weight": 3 },
+			{ "MoveId": "Haymaker", "MaxRange": 310, "Weight": 1.6, "Cooldown": 5 },
+			{ "MoveId": "Rush", "MinRange": 280, "MaxRange": 650, "Weight": 2, "Cooldown": 9 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "BareHands",
+	"Height": 194,
+	"WeaponColour": { "R": 1, "G": 0.5, "B": 0.15, "A": 1 },
+	"BodyColour": { "R": 0.42, "G": 0.12, "B": 0.08, "A": 1 }
+}

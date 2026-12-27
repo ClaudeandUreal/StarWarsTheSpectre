@@ -94,7 +94,7 @@ void USpectreFigureComponent::Clear()
 	bShattered = false;
 }
 
-void USpectreFigureComponent::Build(ESpectreFigure InFigure, const FLinearColor& Colour)
+void USpectreFigureComponent::Build(ESpectreFigure InFigure, const FLinearColor& Colour, const FSpectreLook& Look)
 {
 	Clear();
 	Figure = InFigure;
@@ -113,13 +113,25 @@ void USpectreFigureComponent::Build(ESpectreFigure InFigure, const FLinearColor&
 	{
 	case ESpectreFigure::Person:
 	{
-		const FLinearColor Skin(0.42f, 0.24f, 0.15f);
+		const FLinearColor Skin = Look.Skin;
+		const float Wide = Look.Breadth;
 		const FLinearColor Boots(0.05f, 0.035f, 0.025f);
-		Add(EPart::Chest, Cylinder, FVector(24.f, 36.f, 50.f), Colour, 0.f, 0.85f);
-		Add(EPart::Pelvis, Cylinder, FVector(23.f, 31.f, 20.f), Boots, 0.f, 0.6f);
+		Add(EPart::Chest, Cylinder, FVector(24.f, 36.f * Wide, 50.f), Colour, 0.f, 0.85f);
+		Add(EPart::Pelvis, Cylinder, FVector(23.f, 31.f * Wide, 20.f), Boots, 0.f, 0.6f);
 		Add(EPart::Neck, Cylinder, FVector(10.f, 10.f, 12.f), Skin, 0.f, 0.6f);
 		Add(EPart::Head, Sphere, FVector(20.f, 18.f, 25.f), Skin, 0.f, 0.6f);
 		Add(EPart::Dress, Cone, FVector(46.f, 50.f, 74.f), Dark, 0.f, 0.9f);
+		if (Look.Hair == TEXT("Hood"))
+		{
+			Add(EPart::Hair, Sphere, FVector(26.f, 25.f, 30.f), Dark, 0.f, 0.95f);
+			Add(EPart::HairBack, Cone, FVector(30.f, 34.f, 30.f), Dark, 0.f, 0.95f);
+		}
+		else if (!Look.Hair.IsNone() && Look.Hair != TEXT("Bald"))
+		{
+			Add(EPart::Hair, Sphere, FVector(21.f, 20.f, 18.f), Look.HairColour, 0.f, 0.75f);
+			if (Look.Hair == TEXT("Long")) { Add(EPart::HairBack, Sphere, FVector(9.f, 19.f, 34.f), Look.HairColour, 0.f, 0.75f); }
+			else if (Look.Hair == TEXT("Tied")) { Add(EPart::HairBack, Sphere, FVector(7.f, 7.f, 30.f), Look.HairColour, 0.f, 0.75f); }
+		}
 		Both(EPart::ShoulderLeft, EPart::ShoulderRight, Sphere, FVector(15.f), Colour, 0.f, 0.85f);
 		Both(EPart::UpperArmLeft, EPart::UpperArmRight, Cylinder, FVector(12.f, 12.f, 0.f), Colour, 0.f, 0.85f);
 		Both(EPart::ForearmLeft, EPart::ForearmRight, Cylinder, FVector(10.f, 10.f, 0.f), Dark, 0.f, 0.8f);
@@ -145,6 +157,21 @@ void USpectreFigureComponent::Build(ESpectreFigure InFigure, const FLinearColor&
 		Both(EPart::ThighLeft, EPart::ThighRight, Cylinder, FVector(8.f, 8.f, 0.f), Dark, 0.85f, 0.45f);
 		Both(EPart::ShinLeft, EPart::ShinRight, Cylinder, FVector(7.f, 7.f, 0.f), Colour, 0.85f, 0.45f);
 		Both(EPart::FootLeft, EPart::FootRight, Cube, FVector(27.f, 9.f, 6.f), Joint, 0.7f, 0.4f);
+		break;
+	}
+	case ESpectreFigure::SpiderDroid:
+	{
+		const FLinearColor Joint(0.03f, 0.03f, 0.035f);
+		Add(EPart::Pelvis, Sphere, FVector(62.f, 52.f, 30.f), Colour, 0.85f, 0.4f);
+		Add(EPart::Chest, Sphere, FVector(42.f, 38.f, 26.f), Dark, 0.85f, 0.4f);
+		Add(EPart::Head, Cube, FVector(18.f, 24.f, 12.f), Joint, 0.7f, 0.4f);
+		Add(EPart::EyeLeft, Sphere, FVector(5.f), FLinearColor(9.f, 0.5f, 0.2f), 0.f, 1.f, true);
+		Add(EPart::EyeRight, Sphere, FVector(5.f), FLinearColor(9.f, 0.5f, 0.2f), 0.f, 1.f, true);
+		Both(EPart::HandLeft, EPart::HandRight, Cone, FVector(7.f, 7.f, 26.f), FLinearColor(0.35f, 0.36f, 0.38f), 0.9f, 0.25f);
+		for (int32 Piece = 0; Piece < 12; ++Piece)
+		{
+			Add(static_cast<EPart>(static_cast<int32>(EPart::LegFirst) + Piece), Cylinder, FVector(Piece % 2 ? 5.f : 7.f, Piece % 2 ? 5.f : 7.f, 0.f), Piece % 2 ? Joint : Dark, 0.85f, 0.45f);
+		}
 		break;
 	}
 	case ESpectreFigure::BodyguardDroid:
@@ -233,6 +260,11 @@ void USpectreFigureComponent::Animate(const FTransform& Space, const FSpectrePos
 	const float Bob = FMath::Sin(StepCycle * 2.f * UE_TWO_PI) * 2.2f * WalkAmount + FMath::Sin(Breath * 1.7f) * 0.5f * (1.f - WalkAmount);
 	const FVector Bobbing(0.f, 0.f, Bob);
 	const bool bLying = FMath::Abs(Pose.Tilt) > 30.f;
+	if (Figure == ESpectreFigure::SpiderDroid)
+	{
+		AnimateSpider(Local, DeltaTime);
+		return;
+	}
 
 	const FQuat Upper = Lean(Body);
 	const FQuat Hips(FVector::UpVector, FMath::DegreesToRadians(Body.Twist * 0.35f));
@@ -286,6 +318,9 @@ void USpectreFigureComponent::Animate(const FTransform& Space, const FSpectrePos
 	const FVector Skull = Chest + Up * 14.0 + FVector(0.f, 0.f, 13.f) + Gaze.GetForwardVector() * 2.0;
 	PlaceBone(EPart::Neck, Chest, Skull, Forward);
 	Place(EPart::Head, Skull, Gaze);
+	const bool bHood = Parts.Contains(EPart::Hair) && Parts[EPart::Hair].Size.X > 24.0;
+	Place(EPart::Hair, Skull + Gaze.RotateVector(bHood ? FVector(-5.f, 0.f, 2.f) : FVector(-2.6f, 0.f, 5.5f)), Gaze);
+	Place(EPart::HairBack, Skull + Gaze.RotateVector(bHood ? FVector(-6.f, 0.f, -13.f) : FVector(-10.f, 0.f, -9.f)), Gaze);
 	if (Figure == ESpectreFigure::BodyguardDroid)
 	{
 		Place(EPart::EyeLeft, Skull + Gaze.RotateVector(FVector(8.2f, 0.f, 3.f)), Gaze);
@@ -322,6 +357,45 @@ void USpectreFigureComponent::Animate(const FTransform& Space, const FSpectrePos
 		Place(EPart::Dress, Top + FVector(-8.0 - FMath::Clamp(Local.X * 0.05, -4.0, 22.0), 0.0, -44.0), Upper * FQuat(FVector::RightVector, 0.14f + FMath::Clamp(static_cast<float>(Local.X) * 0.0007f, 0.f, 0.5f)));
 	}
 
+	FadeFlash(DeltaTime);
+}
+
+void USpectreFigureComponent::AnimateSpider(const FVector& Local, float DeltaTime)
+{
+	// The claws are where the pose has the hands; the body rears up with them and crouches before it leaps.
+	const FQuat Tilted(FVector::RightVector, FMath::DegreesToRadians(-CurrentPose.Bend * 0.5f - 6.f));
+	const float Height = SpectreBody::FeetZ + 48.f - 16.f * CurrentPose.Crouch + FMath::Sin(Breath * 2.1f) * 1.2f;
+	const FVector Middle(-8.f, 0.f, Height);
+	Place(EPart::Pelvis, Middle, Tilted);
+	const FVector Front = Middle + Tilted.RotateVector(FVector(36.f, 0.f, 4.f));
+	Place(EPart::Chest, Front, Tilted);
+	const FVector Face = Front + Tilted.RotateVector(FVector(22.f, 0.f, 2.f));
+	Place(EPart::Head, Face, Tilted);
+	Place(EPart::EyeLeft, Face + Tilted.RotateVector(FVector(9.f, -6.f, 3.f)), Tilted);
+	Place(EPart::EyeRight, Face + Tilted.RotateVector(FVector(9.f, 6.f, 3.f)), Tilted);
+	const FVector Blade = CurrentPose.GetBladeDirection();
+	Place(EPart::HandRight, CurrentPose.Grip + Blade * 10.0, FRotationMatrix::MakeFromZX(Blade, FVector::UpVector).ToQuat());
+	Place(EPart::HandLeft, CurrentPose.OffHand + FVector(10.f, 0.f, 0.f), FRotationMatrix::MakeFromZX(FVector(1.f, 0.f, 0.1f), FVector::UpVector).ToQuat());
+	const FVector Step = Local.GetSafeNormal2D();
+	for (int32 Leg = 0; Leg < 6; ++Leg)
+	{
+		const float Side = Leg % 2 ? 1.f : -1.f;
+		const float Along = 30.f - 32.f * (Leg / 2);
+		// Three legs stand while the other three step.
+		const float Phase = FMath::Frac(StepCycle * 2.f + ((Leg + Leg / 2) % 2 ? 0.5f : 0.f));
+		const float Swing = FMath::Sin(Phase * UE_TWO_PI) * 22.f * WalkAmount;
+		const float Lift = FMath::Max(FMath::Cos(Phase * UE_TWO_PI), 0.f) * 16.f * WalkAmount;
+		const FVector Hip = Middle + FVector(Along * 0.5f, Side * 20.f, 0.f);
+		FVector Foot(Along * 1.5f + Step.X * Swing, Side * 72.f + Step.Y * Swing, SpectreBody::FeetZ + Lift + 3.f + 24.f * AirAmount);
+		const FVector Knee = SolveJoint(Hip, Foot, 46.f, 58.f, FVector(0.f, Side * 0.4f, 1.f));
+		PlaceBone(static_cast<EPart>(static_cast<int32>(EPart::LegFirst) + Leg * 2), Hip, Knee, FVector::ForwardVector);
+		PlaceBone(static_cast<EPart>(static_cast<int32>(EPart::LegFirst) + Leg * 2 + 1), Knee, Foot, FVector::ForwardVector);
+	}
+	FadeFlash(DeltaTime);
+}
+
+void USpectreFigureComponent::FadeFlash(float DeltaTime)
+{
 	if (FlashLeft > 0.f)
 	{
 		FlashLeft = FMath::Max(FlashLeft - DeltaTime * 7.f, 0.f);

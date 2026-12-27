@@ -4,8 +4,10 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
+#include "Story/SpectreStoryState.h"
 #include "SpectrePlayerController.generated.h"
 
+class ACameraActor;
 class ASpectreCinematic;
 class ASpectreHUD;
 class USpectreDialogueSubsystem;
@@ -45,7 +47,11 @@ public:
 
 	// --- Menus ---
 
-	void StartNewGame(const FString& PlayerName);
+	void StartNewGame(const FString& PlayerName, const FSpectreAppearance& Appearance = FSpectreAppearance());
+	/** Weapons, armour and quick items. */
+	void OpenLoadout();
+	/** On the title screen the camera looks the player's character in the face. */
+	void ShowPortrait(bool bShow);
 	void OpenMenu(bool bOnJournal);
 	/** Shop, Workshop or Companions. Waits until the conversation is over. */
 	void OpenPanel(FName PanelId, FName SubId = NAME_None);
@@ -115,6 +121,10 @@ private:
 	FTransform RetryPoint;
 	FTimerHandle RetryTimer;
 	bool bDefeated = false;
+	bool bOnTitle = false;
+
+	UPROPERTY(Transient)
+	TObjectPtr<ACameraActor> Portrait;
 
 	TWeakObjectPtr<ASpectreCinematic> Watching;
 	/** Real time until which a second press skips the cinematic. */

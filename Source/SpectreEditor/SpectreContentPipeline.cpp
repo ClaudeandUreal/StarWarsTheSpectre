@@ -432,6 +432,10 @@ bool SpectreContentPipeline::BuildInput(bool bRebuild)
 	Config->ForcePull = Build.Action(TEXT("IA_ForcePull"), EInputActionValueType::Boolean);
 	Config->LockOn = Build.Action(TEXT("IA_LockOn"), EInputActionValueType::Boolean);
 	Config->SwitchTarget = Build.Action(TEXT("IA_SwitchTarget"), EInputActionValueType::Axis1D);
+	Config->SwapWeapon = Build.Action(TEXT("IA_SwapWeapon"), EInputActionValueType::Boolean);
+	Config->UseItem = Build.Action(TEXT("IA_UseItem"), EInputActionValueType::Boolean);
+	Config->NextItem = Build.Action(TEXT("IA_NextItem"), EInputActionValueType::Boolean);
+	Config->OpenLoadout = Build.Action(TEXT("IA_OpenLoadout"), EInputActionValueType::Boolean);
 	Config->DialogueAdvance = Build.Action(TEXT("IA_DialogueAdvance"), EInputActionValueType::Boolean);
 	Config->DialogueNavigate = Build.Action(TEXT("IA_DialogueNavigate"), EInputActionValueType::Axis1D);
 	Config->DialogueSelect = Build.Action(TEXT("IA_DialogueSelect"), EInputActionValueType::Axis1D);
@@ -470,7 +474,11 @@ bool SpectreContentPipeline::BuildInput(bool bRebuild)
 			{ Config->Interact, EKeys::E }, { Config->Interact, EKeys::Gamepad_FaceButton_Left },
 			// Escape stops Play In Editor, so P opens the menu there.
 			{ Config->OpenMenu, EKeys::Escape }, { Config->OpenMenu, EKeys::P }, { Config->OpenMenu, EKeys::Gamepad_Special_Right },
-			{ Config->OpenJournal, EKeys::J }, { Config->OpenJournal, EKeys::Gamepad_Special_Left } })
+			{ Config->OpenJournal, EKeys::J }, { Config->OpenJournal, EKeys::Gamepad_Special_Left },
+			{ Config->OpenLoadout, EKeys::I },
+			{ Config->SwapWeapon, EKeys::X }, { Config->SwapWeapon, EKeys::Gamepad_DPad_Down },
+			{ Config->UseItem, EKeys::G }, { Config->UseItem, EKeys::Gamepad_DPad_Right },
+			{ Config->NextItem, EKeys::B }, { Config->NextItem, EKeys::Gamepad_DPad_Left } })
 		{
 			Explore->MapKey(Key.Key, Key.Value);
 		}
@@ -491,11 +499,11 @@ bool SpectreContentPipeline::BuildInput(bool bRebuild)
 			{ Config->ForcePush, EKeys::Q }, { Config->ForcePush, EKeys::Gamepad_LeftTrigger },
 			{ Config->ForcePull, EKeys::R }, { Config->ForcePull, EKeys::Gamepad_FaceButton_Top },
 			{ Config->LockOn, EKeys::Tab }, { Config->LockOn, EKeys::MiddleMouseButton }, { Config->LockOn, EKeys::Gamepad_RightThumbstick },
-			{ Config->SwitchTarget, EKeys::MouseWheelAxis }, { Config->SwitchTarget, EKeys::Gamepad_DPad_Right } })
+			{ Config->SwitchTarget, EKeys::MouseWheelAxis } })
 		{
 			Fight->MapKey(Key.Key, Key.Value);
 		}
-		FInputBuilder::Modifier<UInputModifierNegate>(*Fight, Fight->MapKey(Config->SwitchTarget, EKeys::Gamepad_DPad_Left));
+		// On a gamepad a flick of the right stick changes the target: see USpectreTargetingComponent::HandleLook.
 	}
 
 	UInputMappingContext* Talk = Build.Context(TEXT("IMC_Dialogue"));

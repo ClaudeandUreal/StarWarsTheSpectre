@@ -101,6 +101,36 @@ bool FSpectrePlayOpeningTest::RunTest(const FString&)
 	});
 }
 
+SPECTRE_TEST(FSpectrePlayLooksTest, "Play.NameAndLooks")
+bool FSpectrePlayLooksTest::RunTest(const FString&)
+{
+	return LaunchJourney(*this, [](FSpectreAutopilot& P)
+	{
+		// GDD 1.3: the player has a name and a face before the tutorial begins.
+		P.Wait(1.f);
+		P.Shot(TEXT("Title"));
+		P.UseOwnSaves();
+		P.TypeOnPanel(TEXT("Kaelen Ro"));
+		for (int32 Row = 0; Row < 5; ++Row)
+		{
+			for (int32 Press = 0; Press <= Row; ++Press) { P.ClickButton(TEXT(">"), Row); }
+		}
+		P.Wait(0.3f);
+		P.Shot(TEXT("Title_Changed"));
+		const TSharedRef<FSpectreAppearance> Chosen = MakeShared<FSpectreAppearance>();
+		P.ClickButton(TEXT("Begin"));
+		P.Wait(1.f);
+		P.Check(TEXT("The story knows both"), [&P, Chosen]
+		{
+			const FSpectreStoryState& State = P.Subsystem<USpectreStorySubsystem>().GetState();
+			*Chosen = State.Appearance;
+			return State.PlayerName == TEXT("Kaelen Ro") && State.Appearance.BodyId == TEXT("Broad") && State.Appearance.CosmeticSlots.FindRef(TEXT("Hair")) == TEXT("Bald");
+		});
+		P.Add(TEXT("the game has begun"), [&P](float) { return P.Controller().GetControlMode() == ESpectreControlMode::Exploration || P.Controller().GetControlMode() == ESpectreControlMode::Cinematic; });
+		P.Check(TEXT("The body wears what was chosen"), [&P, Chosen] { return P.Player().PlaceholderColour.Equals(Chosen->RobeColour) && Chosen->RobeColour != FSpectreAppearance().RobeColour && Chosen->SkinTone != FSpectreAppearance().SkinTone; });
+	});
+}
+
 SPECTRE_TEST(FSpectrePlayMeridianTest, "Play.MeridianToThePrison")
 bool FSpectrePlayMeridianTest::RunTest(const FString&)
 {

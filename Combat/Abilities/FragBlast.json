@@ -1,0 +1,16 @@
+{
+	"AbilityId": "FragBlast",
+	"DisplayName": "Fragmentation grenade",
+	"MoveId": "PushGesture",
+	"Cooldown": 0,
+	"Damage": 45,
+	"FocusCost": 0,
+	"GuardDamage": 70,
+	"HalfAngle": 180,
+	"Impulse": 900,
+	"Lift": 320,
+	"PostureDamage": 60,
+	"Range": 520,
+	"Stagger": 90,
+	"bKnocksDown": true
+}

@@ -93,7 +93,10 @@ namespace SpectreCombatants
 	/** The player while somebody else has the lightsaber. */
 	inline const FName PlayerUnarmed(TEXT("PlayerUnarmed"));
 
-	inline bool IsPlayer(FName CombatantId) { return CombatantId == Player || CombatantId == PlayerUnarmed; }
+	/** The player with a blaster in hand. Which one is up to the outfit. */
+	inline const FName PlayerRanged(TEXT("PlayerRanged"));
+
+	inline bool IsPlayer(FName CombatantId) { return CombatantId == Player || CombatantId == PlayerUnarmed || CombatantId == PlayerRanged; }
 }
 
 /** Holds the combat data and the chosen difficulty for as long as the game runs. */
@@ -106,7 +109,7 @@ public:
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 
 	const FSpectreCombatDatabase& GetDatabase() const { return Database; }
-	FSpectreFighter MakeFighter(FName CombatantId) const { return Database.MakeFighter(CombatantId, Difficulty); }
+	FSpectreFighter MakeFighter(FName CombatantId, const FSpectreOutfit* Outfit = nullptr) const;
 
 	UFUNCTION(BlueprintPure, Category = "Spectre|Combat")
 	ESpectreDifficulty GetDifficulty() const { return Difficulty; }

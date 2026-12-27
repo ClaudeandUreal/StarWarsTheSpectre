@@ -1,0 +1,42 @@
+{
+	"MovesetId": "DuelSaber",
+	"CombatantId": "Selan",
+	"CharacterId": "Selan",
+	"DisplayName": "Knight Selan Rusk",
+	"bElite": true,
+	"bYields": true,
+	"Attributes": {
+		"FinisherDamage": 0.4,
+		"MaxGuard": 120,
+		"MaxHealth": 200,
+		"MaxPosture": 120,
+		"MeleeDamage": 12,
+		"ParrySkill": 0.5,
+		"StaggerResistance": 25
+	},
+	"Behaviour": {
+		"BlockChance": 0.55,
+		"CallRange": 900,
+		"CounterAfterBlocks": 3,
+		"CounterMove": "ReturnCut",
+		"FlankChance": 0.3,
+		"HearingRange": 700,
+		"MaxDistance": 400,
+		"MaxPause": 1.7,
+		"MinDistance": 240,
+		"MinPause": 0.9,
+		"RunSpeed": 450,
+		"SightRange": 2400,
+		"WalkSpeed": 190,
+		"Attacks": [
+			{ "MoveId": "Cut", "MaxRange": 280, "Weight": 3 },
+			{ "MoveId": "Whirl", "MaxRange": 310, "Weight": 1.6, "Cooldown": 4 },
+			{ "MoveId": "Overhead", "MaxRange": 330, "Weight": 1.3, "Cooldown": 6 },
+			{ "MoveId": "Leap", "MinRange": 280, "MaxRange": 560, "Weight": 1.8, "Cooldown": 6 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "Lightsaber",
+	"WeaponColour": { "R": 0.06, "G": 1, "B": 0.12, "A": 1 },
+	"BodyColour": { "R": 0.34, "G": 0.4, "B": 0.5, "A": 1 }
+}

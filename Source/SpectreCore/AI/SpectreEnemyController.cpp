@@ -232,6 +232,7 @@ void ASpectreEnemyController::Sense(float DeltaTime)
 void ASpectreEnemyController::HandleImpact(const FSpectreImpact& Impact)
 {
 	// Being hit is hard to miss.
+	if (Impact.Defender == Combat) { bWaits = false; }
 	if (Impact.Defender != Combat || !Impact.Attacker || !Combat->IsHostileTo(*Impact.Attacker))
 	{
 		return;
@@ -273,7 +274,8 @@ void ASpectreEnemyController::Tick(float DeltaSeconds)
 	Situation.bHelpless = Situation.bAlive && FRules::IsHelpless(Combat->GetState());
 	if (Situation.bAlive)
 	{
-		Sense(DeltaSeconds);
+		if (bWaits && !bEngaged) { bSees = false; }
+		else { Sense(DeltaSeconds); }
 		if (Situation.bHelpless && (Chosen || bCountering)) { EndTurn(0.5f); }
 		if (!Situation.bHelpless)
 		{

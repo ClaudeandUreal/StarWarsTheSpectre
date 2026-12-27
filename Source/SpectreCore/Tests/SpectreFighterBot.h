@@ -13,6 +13,7 @@
 #include "Components/CapsuleComponent.h"
 #include "NavigationPath.h"
 #include "NavigationSystem.h"
+#include "World/SpectreWorldActors.h"
 
 /** What happened in a fight, collected from the same events the effects and sounds use. */
 struct FSpectreFightTally
@@ -302,6 +303,8 @@ inline void Duelist(FSpectreFighterBot& Bot, float DeltaTime)
 	float Seconds = 0.f;
 	const USpectreCombatComponent* Striker = Bot.NextStriker(Seconds);
 	const FSpectreMove* Move = Striker ? FSpectreCombatRules::GetMove(Striker->GetState(), Striker->GetFighter()) : nullptr;
+	// Nobody parries with their back.
+	if (Striker && Seconds < 0.4f) { Bot.LookAt(*Striker); }
 	if (Move && Move->Kind == ESpectreStrikeKind::Unblockable)
 	{
 		Bot.Stand();
@@ -432,6 +435,37 @@ inline void CheckWay(FSpectreAutopilot& Pilot, const FString& Name, const FVecto
 		P->GetTest().TestTrue(FString::Printf(TEXT("There is a way: %s (%s)"), *Name, !Found || !Found->IsValid() ? TEXT("none") : Found->IsPartial() ? TEXT("only part of it") : TEXT("found")),
 			Found && Found->IsValid() && !Found->IsPartial());
 	});
+}
+
+/** Walks up to somebody, wherever they are by now. */
+inline void Meet(FSpectreAutopilot& Pilot, FName CharacterId)
+{
+	FSpectreAutopilot* P = &Pilot;
+	const TSharedRef<FSpectreFighterBot> Bot = MakeShared<FSpectreFighterBot>(Pilot);
+	Pilot.Add(TEXT("walk up to ") + CharacterId.ToString(), [P, Bot, CharacterId](float Elapsed)
+	{
+		for (TActorIterator<ASpectreNPC> Person(&P->World()); Person; ++Person)
+		{
+			if (Person->CharacterId != CharacterId || Person->IsHidden()) { continue; }
+			const FVector There = Person->GetActorLocation();
+			const FVector2D Offset = FVector2D(P->Player().GetActorLocation() - There);
+			if (Offset.Size() < 150.0)
+			{
+				Bot->Stand();
+				return true;
+			}
+			Bot->Travel(FVector2D(There) + Offset.GetSafeNormal() * 60.0, FApp::GetDeltaTime());
+			// Held up by a table or an onlooker: a step to one side, then to the other.
+			const bool bStuck = P->Player().GetVelocity().Size2D() < 40.0;
+			Bot->Pause = bStuck && Bot->Pause <= 0.f ? 0.7f : Bot->Pause - FApp::GetDeltaTime();
+			const bool bLeft = FMath::Fmod(Elapsed, 3.f) < 1.5f;
+			P->SetHeld(EKeys::A, Elapsed > 0.5f && Bot->Pause > 0.f && bLeft);
+			P->SetHeld(EKeys::D, Elapsed > 0.5f && Bot->Pause > 0.f && !bLeft);
+			return false;
+		}
+		return false;
+	}, 40.f);
+	Pilot.Wait(0.2f);
 }
 
 /** Walks there from wherever a fight has ended. */

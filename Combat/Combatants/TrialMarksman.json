@@ -1,0 +1,34 @@
+{
+	"MovesetId": "Blaster",
+	"CombatantId": "TrialMarksman",
+	"DisplayName": "Trial Projection",
+	"Attributes": {
+		"MaxHealth": 60,
+		"MaxPosture": 45,
+		"MeleeDamage": 8,
+		"RangedDamage": 8,
+		"StaggerResistance": 5
+	},
+	"Behaviour": {
+		"CallRange": 900,
+		"FlankChance": 0.2,
+		"HearingRange": 700,
+		"MaxDistance": 1250,
+		"MaxPause": 2.1,
+		"MinDistance": 650,
+		"MinPause": 1,
+		"RetreatDistance": 400,
+		"RunSpeed": 430,
+		"SightRange": 3200,
+		"WalkSpeed": 190,
+		"Attacks": [
+			{ "MoveId": "Burst", "MinRange": 260, "MaxRange": 2600, "Weight": 3 },
+			{ "MoveId": "AimedShot", "MinRange": 600, "MaxRange": 3200, "Weight": 1, "Cooldown": 7 },
+			{ "MoveId": "Shove", "MaxRange": 200, "Weight": 3, "Cooldown": 3 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "Blaster",
+	"WeaponColour": { "R": 0.3, "G": 0.75, "B": 1, "A": 1 },
+	"BodyColour": { "R": 0.2, "G": 0.5, "B": 0.8, "A": 1 }
+}

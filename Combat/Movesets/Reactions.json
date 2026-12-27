@@ -63,7 +63,7 @@
 			"MoveId": "Down", "Windup": 0.14, "Active": 0.75, "Recovery": 0.6,
 			"Keys": [
 				{ "At": 1, "Pose": { "Grip": [6, 54, 20], "Blade": [0.1, 0.9, 0.3], "OffHand": [6, -54, 22], "Tilt": -86 } },
-				{ "At": 2, "Pose": { "Grip": [8, 50, 8], "Blade": [0.2, 0.9, 0.2], "OffHand": [8, -50, 8], "Tilt": -84, "Crouch": 0.1 } },
+				{ "At": 2, "Pose": { "Grip": [8, 50, 8], "Blade": [0.2, 0.9, 0.2], "OffHand": [8, -50, 8], "Crouch": 0.1, "Tilt": -84 } },
 				{ "At": 2.5, "Pose": { "Grip": [26, 36, -14], "Blade": [0.6, 0.5, -0.4], "OffHand": [26, -30, -24], "Bend": 40, "Crouch": 0.95, "Tilt": -14 } }
 			]
 		},
@@ -79,6 +79,15 @@
 			"Keys": [
 				{ "At": 1, "Pose": { "Grip": [6, 42, -22], "Blade": [0.3, 0.6, -0.7], "OffHand": [10, -40, -20], "Bend": -14, "Crouch": 1, "Tilt": -18 } },
 				{ "At": 2, "Pose": { "Grip": [0, 54, 10], "Blade": [0.1, 0.95, 0], "OffHand": [0, -54, 10], "Crouch": 0.15, "Tilt": -88 } }
+			]
+		},
+		{
+			"MoveId": "Yield", "Windup": 0.45, "Active": 0.5, "Recovery": 0.1,
+			"Keys": [
+				{ "At": 0.5, "Pose": { "Grip": [16, 38, -10], "Blade": [0.4, 0.6, -0.6], "OffHand": [18, -30, -14], "Twist": 12, "Bend": 18, "Crouch": 0.6 } },
+				{ "At": 1, "Pose": { "Grip": [20, 24, -34], "Blade": [0.3, 0.4, -0.85], "OffHand": [22, -22, -34], "Twist": 4, "Bend": 24, "Crouch": 1 } },
+				{ "At": 2, "Pose": { "Grip": [20, 24, -36], "Blade": [0.3, 0.4, -0.85], "OffHand": [22, -22, -34], "Twist": 4, "Bend": 28, "Crouch": 1 } },
+				{ "At": 2.9, "Pose": { "Grip": [20, 24, -36], "Blade": [0.3, 0.4, -0.85], "OffHand": [22, -22, -34], "Twist": 4, "Bend": 28, "Crouch": 1 } }
 			]
 		}
 	]

@@ -37,6 +37,20 @@ public:
 	/** Sends the quest event "Lightsaber.Built". */
 	bool BuildLightsaber(const FSpectreLightsaber& Lightsaber);
 
+	// --- Gear in a fight ---
+
+	const FSpectreItemData* GetBlaster() const;
+	const FSpectreItemData* GetQuickItem() const;
+	bool ChooseBlaster(FName ItemId);
+	bool ChooseQuickItem(FName ItemId);
+	bool NextQuickItem();
+	bool UseItem(FName ItemId);
+	/** Whether the lightsaber can be taken apart in a fight. */
+	bool HasOtherShape() const;
+	FSpectreOutfit MakeOutfit() const;
+	FSpectreOutfit MakeSaberOutfit(bool bOtherShape) const;
+	FSpectreOutfit MakeBlasterOutfit() const;
+
 private:
 	void HandleStoryChanged();
 

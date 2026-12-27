@@ -1,6 +1,9 @@
 // Star Wars: The Spectre - level actors for staged missions: lighting, timers, checkpoints, extras and stealth.
 
 #include "World/SpectreStageActors.h"
+#include "Combat/SpectreCombatComponent.h"
+#include "Combat/SpectreCombatSubsystem.h"
+#include "Components/BoxComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/SpotLightComponent.h"
@@ -86,63 +89,6 @@ void USpectreStageMovement::ShowMotion(const FVector& InVelocity, bool bFalling)
 	Velocity = InVelocity;
 	Acceleration = InVelocity;
 	MovementMode = bFalling ? MOVE_Falling : MOVE_Walking;
-}
-
-// --- ASpectreStandInFoe ---
-
-ASpectreStandInFoe::ASpectreStandInFoe(const FObjectInitializer& ObjectInitializer)
-	: Super(ObjectInitializer)
-{
-	PrimaryActorTick.bCanEverTick = true;
-}
-
-bool ASpectreStandInFoe::CanInteract() const
-{
-	return !bDown && PresentWhen->ArePassing();
-}
-
-FText ASpectreStandInFoe::GetInteractionPrompt() const
-{
-	return LOCTEXT("StrikeDown", "Strike down");
-}
-
-void ASpectreStandInFoe::Interact(APawn& User)
-{
-	if (bDown)
-	{
-		return;
-	}
-	bDown = true;
-	SetActorEnableCollision(false);
-	for (TActorIterator<ASpectreStandInFoe> It(GetWorld()); bGroup && It; ++It)
-	{
-		if (It->EncounterEvent == EncounterEvent && It->CanInteract())
-		{
-			return;
-		}
-	}
-	GetGameInstance()->GetSubsystem<USpectreQuestSubsystem>()->DispatchEvent(EncounterEvent);
-}
-
-void ASpectreStandInFoe::SetPresent(bool bPresent)
-{
-	if (!bDown)
-	{
-		Super::SetPresent(bPresent);
-	}
-}
-
-void ASpectreStandInFoe::Tick(float DeltaSeconds)
-{
-	Super::Tick(DeltaSeconds);
-	if (bDown && Fallen < 1.f)
-	{
-		const float Before = Fallen;
-		Fallen = FMath::Min(Fallen + DeltaSeconds * 2.5f, 1.f);
-		const float Step = FMath::Square(Fallen) - FMath::Square(Before);
-		AddActorLocalRotation(FRotator(88.f * Step, 0.f, 0.f));
-		AddActorWorldOffset(FVector(0.f, 0.f, -70.f * Step));
-	}
 }
 
 // --- ASpectreLamp ---
@@ -408,4 +354,77 @@ void ASpectreWatcher::Tick(float DeltaSeconds)
 	}
 }
 
+// --- ASpectreHazard ---
+
+ASpectreHazard::ASpectreHazard()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
+	Box = CreateDefaultSubobject<UBoxComponent>(TEXT("Box"));
+	Box->SetCollisionProfileName(TEXT("NoCollision"));
+	SetRootComponent(Box);
+	Glow = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Glow"));
+	Glow->SetupAttachment(Box);
+	Glow->SetStaticMesh(Cube.Object);
+	Glow->SetCollisionProfileName(TEXT("NoCollision"));
+	Glow->SetCastShadow(false);
+	Light = CreateDefaultSubobject<UPointLightComponent>(TEXT("Light"));
+	Light->SetupAttachment(Box);
+	Light->SetIntensityUnits(ELightUnits::Candelas);
+	Light->SetLightColor(FLinearColor(1.f, 0.16f, 0.05f));
+	Light->SetAttenuationRadius(420.f);
+	Light->SetCastShadows(false);
+	Light->SetIntensity(0.f);
+	ActiveWhen = CreateDefaultSubobject<USpectreConditionComponent>(TEXT("ActiveWhen"));
+	SetExtent(FVector(100.f, 100.f, 60.f));
+}
+
+void ASpectreHazard::SetExtent(const FVector& Extent)
+{
+	Box->SetBoxExtent(Extent);
+	Glow->SetRelativeLocation(FVector(0.f, 0.f, -Extent.Z + 1.2f));
+	Glow->SetRelativeScale3D(FVector(Extent.X / 50.f, Extent.Y / 50.f, 0.015f));
+}
+
+void ASpectreHazard::BeginPlay()
+{
+	Super::BeginPlay();
+	Clock = Offset;
+}
+
+bool ASpectreHazard::IsLive() const
+{
+	return ActiveWhen->ArePassing() && FMath::Fmod(Clock, QuietSeconds + WarningSeconds + LiveSeconds) >= QuietSeconds + WarningSeconds;
+}
+
+void ASpectreHazard::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	Clock += DeltaSeconds;
+	const float Moment = FMath::Fmod(Clock, QuietSeconds + WarningSeconds + LiveSeconds);
+	const bool bLive = IsLive();
+	const bool bWarns = ActiveWhen->ArePassing() && Moment >= QuietSeconds;
+	Glow->SetVisibility(bLive || (bWarns && FMath::Frac(Clock * 6.f) < 0.5f));
+	Light->SetIntensity(bLive ? 22.f : bWarns ? 5.f : 0.f);
+	if (!bLive)
+	{
+		Burnt.Reset();
+		return;
+	}
+	for (USpectreCombatComponent* Fighter : TArray<USpectreCombatComponent*>(USpectreCombatSubsystem::Get(this)->GetFighters()))
+	{
+		const FVector Local = GetActorTransform().InverseTransformPosition(Fighter->GetOwner()->GetActorLocation() - FVector(0.f, 0.f, Fighter->GetOwner()->GetSimpleCollisionHalfHeight()));
+		const FVector Extent = Box->GetScaledBoxExtent();
+		const bool bInside = FMath::Abs(Local.X) < Extent.X + 15.0 && FMath::Abs(Local.Y) < Extent.Y + 15.0 && Local.Z > -Extent.Z - 20.0 && Local.Z < Extent.Z;
+		// Companions watch their feet.
+		const bool bSpared = Fighter->Team == ESpectreTeam::Enemies ? bSparesEnemies : !Fighter->GetFighter().bPlayer;
+		if (bInside && !bSpared && Fighter->IsAlive() && !Burnt.Contains(Fighter->GetUniqueID()))
+		{
+			Burnt.Add(Fighter->GetUniqueID());
+			Fighter->Burn(Damage);
+		}
+	}
+}
+
 #undef LOCTEXT_NAMESPACE
+

@@ -1,0 +1,34 @@
+{
+	"MovesetId": "DuelSaber",
+	"CombatantId": "SithInitiate",
+	"DisplayName": "Sith Initiate",
+	"Attributes": {
+		"MaxGuard": 35,
+		"MaxHealth": 80,
+		"MaxPosture": 55,
+		"MeleeDamage": 11,
+		"StaggerResistance": 12
+	},
+	"Behaviour": {
+		"BlockChance": 0.2,
+		"CallRange": 900,
+		"FlankChance": 0.3,
+		"HearingRange": 700,
+		"MaxDistance": 400,
+		"MaxPause": 1.7,
+		"MinDistance": 240,
+		"MinPause": 0.9,
+		"RunSpeed": 450,
+		"SightRange": 2400,
+		"WalkSpeed": 190,
+		"Attacks": [
+			{ "MoveId": "Cut", "MaxRange": 280, "Weight": 3 },
+			{ "MoveId": "Leap", "MinRange": 260, "MaxRange": 560, "Weight": 1.4, "Cooldown": 6 },
+			{ "MoveId": "Overhead", "MaxRange": 330, "Weight": 1, "Cooldown": 7 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "Lightsaber",
+	"WeaponColour": { "R": 1, "G": 0.03, "B": 0.02, "A": 1 },
+	"BodyColour": { "R": 0.28, "G": 0.05, "B": 0.05, "A": 1 }
+}

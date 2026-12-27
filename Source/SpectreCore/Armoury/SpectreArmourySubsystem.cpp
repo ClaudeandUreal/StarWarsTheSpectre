@@ -121,6 +121,34 @@ bool USpectreArmourySubsystem::BuildLightsaber(const FSpectreLightsaber& Lightsa
 	return bBuilt;
 }
 
+// --- Gear in a fight ---
+
+bool USpectreArmourySubsystem::ChooseBlaster(FName ItemId)
+{
+	return Story->Change(TEXT("Choose blaster"), [&](FSpectreStoryState& State) { return FSpectreArmouryRules::ChooseBlaster(Economy, ItemId, State); });
+}
+
+bool USpectreArmourySubsystem::ChooseQuickItem(FName ItemId)
+{
+	return Story->Change(TEXT("Choose quick item"), [&](FSpectreStoryState& State) { return FSpectreArmouryRules::ChooseQuickItem(Economy, ItemId, State); });
+}
+
+bool USpectreArmourySubsystem::NextQuickItem()
+{
+	return GetQuickItem() && Story->Change(TEXT("Next quick item"), [&](FSpectreStoryState& State) { return FSpectreArmouryRules::NextQuickItem(Economy, State); });
+}
+
+bool USpectreArmourySubsystem::UseItem(FName ItemId)
+{
+	return Story->Change(TEXT("Use item"), [&](FSpectreStoryState& State) { return FSpectreArmouryRules::UseItem(Economy, ItemId, State); });
+}
+
+bool USpectreArmourySubsystem::HasOtherShape() const
+{
+	const FSpectreSaberConfiguration* Shape = Catalogue.FindConfiguration(GetLightsaber().ConfigurationId);
+	return Shape && !Shape->OtherMovesetId.IsNone();
+}
+
 void USpectreArmourySubsystem::HandleStoryChanged()
 {
 	// A commitment, or a save from before one, may leave the player with a colour their path forbids (GDD 5.3).
@@ -134,4 +162,29 @@ void USpectreArmourySubsystem::HandleStoryChanged()
 			return FSpectreRuleResult::Allow();
 		});
 	}
+}
+
+const FSpectreItemData* USpectreArmourySubsystem::GetBlaster() const
+{
+	return FSpectreArmouryRules::GetBlaster(Economy, Story->GetState());
+}
+
+const FSpectreItemData* USpectreArmourySubsystem::GetQuickItem() const
+{
+	return FSpectreArmouryRules::GetQuickItem(Economy, Story->GetState());
+}
+
+FSpectreOutfit USpectreArmourySubsystem::MakeOutfit() const
+{
+	return FSpectreArmouryRules::MakeOutfit(Economy, Story->GetState());
+}
+
+FSpectreOutfit USpectreArmourySubsystem::MakeSaberOutfit(bool bOtherShape) const
+{
+	return FSpectreArmouryRules::MakeSaberOutfit(Economy, Catalogue, Story->GetState(), bOtherShape);
+}
+
+FSpectreOutfit USpectreArmourySubsystem::MakeBlasterOutfit() const
+{
+	return FSpectreArmouryRules::MakeBlasterOutfit(Economy, Story->GetState());
 }

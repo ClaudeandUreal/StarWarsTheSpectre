@@ -1,6 +1,8 @@
 // Star Wars: The Spectre - input contexts and the flow between playing, talking and menus.
 
 #include "Player/SpectrePlayerController.h"
+#include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
 #include "Combat/SpectreCombatComponent.h"
 #include "Dialogue/SpectreDialogueSubsystem.h"
 #include "Engine/GameInstance.h"
@@ -42,11 +44,13 @@ void ASpectrePlayerController::BeginPlay()
 	}
 	else
 	{
+		bOnTitle = true;
 		SetControlMode(ESpectreControlMode::Menu);
 		if (ASpectreHUD* HUD = GetSpectreHUD())
 		{
 			HUD->ShowTitleScreen();
 		}
+		ShowPortrait(true);
 	}
 	GetGameInstance()->GetSubsystem<USpectreSaveSubsystem>()->HandleArrival();
 }
@@ -79,6 +83,7 @@ void ASpectrePlayerController::SetupInputComponent()
 	}
 	Input->BindAction(InputConfig->Interact, ETriggerEvent::Started, this, &ThisClass::HandleInteract);
 	Input->BindAction(InputConfig->OpenMenu, ETriggerEvent::Started, this, &ThisClass::HandleOpenMenu);
+	Input->BindAction(InputConfig->OpenLoadout, ETriggerEvent::Started, this, &ThisClass::OpenLoadout);
 	Input->BindAction(InputConfig->OpenJournal, ETriggerEvent::Started, this, &ThisClass::HandleOpenJournal);
 	Input->BindAction(InputConfig->DialogueAdvance, ETriggerEvent::Started, this, &ThisClass::HandleDialogueAdvance);
 	Input->BindAction(InputConfig->DialogueNavigate, ETriggerEvent::Started, this, &ThisClass::HandleDialogueNavigate);
@@ -163,7 +168,8 @@ void ASpectrePlayerController::SetControlMode(ESpectreControlMode NewMode)
 		SetInputMode(FInputModeUIOnly());
 		break;
 	}
-	SetPause(Mode == ESpectreControlMode::Menu);
+	// The title screen has nothing to pause, and somebody who breathes in front of the camera.
+	SetPause(Mode == ESpectreControlMode::Menu && !bOnTitle);
 }
 
 // --- Dialogue ---
@@ -333,6 +339,11 @@ void ASpectrePlayerController::HandleOpenJournal()
 	OpenMenu(true);
 }
 
+void ASpectrePlayerController::OpenLoadout()
+{
+	OpenPanel(TEXT("Loadout"));
+}
+
 void ASpectrePlayerController::OpenMenu(bool bOnJournal)
 {
 	if (Mode == ESpectreControlMode::Exploration)
@@ -421,12 +432,38 @@ void ASpectrePlayerController::HandleSkip()
 	}
 }
 
-void ASpectrePlayerController::StartNewGame(const FString& PlayerName)
+void ASpectrePlayerController::StartNewGame(const FString& PlayerName, const FSpectreAppearance& Appearance)
 {
 	const ASpectreGameMode* GameMode = GetWorld()->GetAuthGameMode<ASpectreGameMode>();
 	const FName OpeningQuest = GameMode ? GameMode->OpeningQuest : GetDefault<ASpectreGameMode>()->OpeningQuest;
 	GetGameInstance()->GetSubsystem<USpectreSaveSubsystem>()->StartNewGame(PlayerName, OpeningQuest);
+	GetGameInstance()->GetSubsystem<USpectreStorySubsystem>()->SetAppearance(Appearance);
+	if (ASpectreCharacter* PlayerCharacter = Cast<ASpectreCharacter>(GetPawn())) { PlayerCharacter->ApplyAppearance(Appearance); }
+	bOnTitle = false;
+	ShowPortrait(false);
 	CloseMenu();
+}
+
+void ASpectrePlayerController::ShowPortrait(bool bShow)
+{
+	APawn* Body = GetPawn();
+	if (Portrait)
+	{
+		SetViewTarget(Body);
+		Portrait->Destroy();
+		Portrait = nullptr;
+	}
+	if (!bShow || !Body)
+	{
+		return;
+	}
+	// The menu covers the left of the screen, so the face belongs on the right.
+	const FVector Ahead = Body->GetActorForwardVector();
+	const FRotator View(-4.f, (-Ahead).Rotation().Yaw - 24.f, 0.f);
+	Portrait = GetWorld()->SpawnActor<ACameraActor>(Body->GetActorLocation() + Ahead * 235.0 + FVector(0.f, 0.f, 38.f), View);
+	Portrait->GetCameraComponent()->SetFieldOfView(70.f);
+	Portrait->GetCameraComponent()->SetConstraintAspectRatio(false);
+	SetViewTarget(Portrait);
 }
 
 // --- Defeat ---

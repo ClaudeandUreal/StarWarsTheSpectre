@@ -14,11 +14,14 @@ The game is built in the order of the design document's production plan. In plac
   corner, and the way into each organisation: the Jedi trials, the Sith house, the founding of the New Order, the Gilded
   Fang, Strategic Command and three independent bounties. Any one of them leads to the senator's letter.
 
-Everything can be played from a new game to the Senate's door, in greybox levels. The Meridian and the prison have real
-fights, in which Talia, Tovan and the freed soldiers stand beside the player. On Coruscant the opponents are still stand-ins that
-fall to one press of E, so what a shop sells changes no fight yet, and Ghakko's trapped floor glows but does no harm. The only
-lightsaber shape is the single blade, until the others have movesets. The cinematics are blocked out with the same placeholder
-figures, and only combat has sound.
+Everything can be played from a new game to the Senate's door, in greybox levels with real fights. What the shops sell counts
+in them: eight blasters that overheat, armour, medpacs and stims, grenades, mines and a turret, and lightsaber parts. The
+lightsaber comes in five shapes with moves of their own. Active companions come along, fight and get up again. People of the
+story who are beaten kneel, and the story decides what becomes of them.
+
+Still rough: the cinematics are blocked out with placeholder figures, only combat has sound, and with Epic's mannequins
+installed only the build and the colour of the robe show, because the mannequins have neither skin nor hair. Lightsaber forms
+and Force powers beyond Push and Pull are not in yet.
 
 ## Running it
 
@@ -39,7 +42,11 @@ figures, and only combat has sound.
 | Crouch | C or Ctrl | B / Circle |
 | Interact | E | X / Square |
 | Answer in dialogue | 1-9, or W/S and E | D-pad and A / Cross |
+| Climb onto something up to chest height | Space, facing it | A / Cross |
 | Journal | J | View / Create |
+| Equipment | I, or in the menu | In the menu |
+| Change weapon: lightsaber, its other shape, blaster | X | D-pad down |
+| Use the quick item, pick the next | G, B | D-pad right, left |
 | Menu, save and load | P (or Esc outside the editor) | Menu / Options |
 | Leave a shop or the workbench | Esc | B / Circle |
 | Light or put away the lightsaber | T; the left mouse button also lights it | D-pad up |
@@ -53,7 +60,7 @@ With the lightsaber lit:
 | Block (hold), parry (press just before the hit) | Right mouse button | LB / L1 |
 | Dodge | C or mouse button 4, with a direction | B / Circle |
 | Force Push, Force Pull | Q, R | LT / L2, Y / Triangle |
-| Lock on, switch target | Tab or middle button, mouse wheel | Right stick click, D-pad left and right |
+| Lock on, switch target | Tab or middle button, mouse wheel | Right stick click, flick the right stick |
 | Crouch | Ctrl | |
 
 An attack announces itself above the opponent. White can be blocked, parried or dodged; an amber "guard breaker" goes through
@@ -62,6 +69,9 @@ posture leaves an opponent open to a finisher.
 
 Between the capture and a new lightsaber the player fights with bare hands and the Force, with the same keys: T raises them.
 They turn blades and bolts aside, but do not send bolts back.
+
+A blaster keeps firing while the light attack is held. Watch the heat bar: at the end of it the weapon stops until it has
+cooled down.
 
 ## How it fits together
 
@@ -77,7 +87,6 @@ They turn blades and bolts aside, but do not send bolts back.
 | `Source/SpectreCore/Player`, `Interaction`, `World`, `UI` | The character, interaction, level actors and the prototype interface |
 | `Source/SpectreEditor` | Builds assets from their sources |
 | `Narrative/` | The cast, quests, dialogue, shops and lightsaber parts, as JSON |
-| `Narrative/` | The cast, quests and dialogue, as JSON |
 | `Combat/` | Moves, fighters, Force powers, tuning and difficulty, as JSON |
 
 A choice in dialogue or a trigger in a level sends an event or changes the story; quests react to it. Nothing polls. Rules
@@ -98,11 +107,15 @@ a strike the blade that is drawn is also the blade that is tested for contact.
   the stage of a mission, and runs for as long as that holds: it is there again after loading a save, starts over after a
   defeat, and reports `CompletedEvent` to the quests once, when it is won. An exercise gets a `StartEvent` instead.
 - A fighter with `bAlly` in its file fights beside the player and follows them. It leaves the last blow to the player: whoever
-  it would have beaten stands open to a finisher. It cannot be beaten itself: who lives
-  is up to the story.
+  it would have beaten stands open to a finisher. It cannot be beaten itself, unless it has `bYields`, like the companions:
+  they go down on one knee and get up after the fight.
+- `ASpectreParty` brings the active companions into a level. `Cast.json` says which fighter each of them is.
+- `bYields` also marks opponents the story still needs. When the encounter is won, the character with the same `CharacterId`
+  takes the fighter's place, right there, and can be spoken to.
+- What the player wears and holds reaches the rules as an `FSpectreOutfit`, made by `FSpectreArmouryRules` from
+  `Narrative/Economy.json` and `Narrative/Lightsaber.json`.
 - The flag `Story.Lightsaber_Confiscated` decides whether the player has the lightsaber (`Player`) or not (`PlayerUnarmed`).
-  Building
-  one at the workbench clears it, and the blade then has the colour of the crystal chosen there.
+  Building one at the workbench clears it.
 - Attributes and states carry the names the design document plans for the Gameplay Ability System (`State.Combat.*` and so
   on), but the prototype does not use that system: the rules are plain functions that tests can run without a level.
 - Sounds are computed by `FSpectreAudioSynth` and figures are built from simple shapes. `DA_CombatSounds` is where recorded

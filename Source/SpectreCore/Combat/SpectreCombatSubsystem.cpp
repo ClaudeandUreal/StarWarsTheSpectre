@@ -8,6 +8,7 @@
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Misc/App.h"
+#include "SpectreCore.h"
 
 using FRules = FSpectreCombatRules;
 using EAction = ESpectreCombatAction;
@@ -210,43 +211,7 @@ void USpectreCombatSubsystem::UseForce(USpectreCombatComponent& User, const FSpe
 	}
 
 	OnForce.Broadcast(User, Ability, Direction);
-	for (USpectreCombatComponent* Other : Affected)
-	{
-		const FSpectreForceResult Result = FRules::ResolveAbility(User.GetFighter(), Other->EditState(), Other->GetFighter(), Ability);
-		if (!Result.bAffected)
-		{
-			continue;
-		}
-		const FVector Offset = Other->GetOwner()->GetActorLocation() - User.GetOwner()->GetActorLocation();
-		const FVector Away = Offset.GetSafeNormal2D();
-		FVector Velocity;
-		if (Ability.Impulse >= 0.f)
-		{
-			const float Falloff = 1.f - 0.35f * FMath::Clamp(static_cast<float>(Offset.Size()) / Ability.Range, 0.f, 1.f);
-			Velocity = (Away * Ability.Impulse * Falloff + FVector(0.f, 0.f, Ability.Lift)) * Result.Throw;
-		}
-		else
-		{
-			// A thrown body follows an arc that ends in front of the user, wherever it started.
-			const float Distance = FMath::Max(static_cast<float>(Offset.Size2D()) - Ability.StopDistance, 0.f);
-			const float Seconds = FMath::Clamp(Distance / -Ability.Impulse, 0.25f, 1.2f);
-			const float Fall = -CastChecked<ACharacter>(Other->GetOwner())->GetCharacterMovement()->GetGravityZ();
-			Velocity = (-Away * Distance / Seconds + FVector(0.f, 0.f, 0.5f * Fall * Seconds - Offset.Z / Seconds)) * Result.Throw;
-		}
-		Other->Throw(Velocity);
-
-		FSpectreImpact Impact;
-		Impact.Attacker = &User;
-		Impact.Defender = Other;
-		Impact.MoveId = Ability.AbilityId;
-		Impact.Location = Other->GetChestLocation();
-		Impact.Normal = -Away;
-		Impact.Result.Outcome = Result.bKilled ? ESpectreHitOutcome::Killed : Result.bGuardBroken ? ESpectreHitOutcome::GuardBroken : ESpectreHitOutcome::Hit;
-		Impact.Result.Damage = Result.Damage;
-		Impact.Result.bPostureBroken = Result.bPostureBroken;
-		ReportImpact(Impact);
-		Other->HandleStruck();
-	}
+	for (USpectreCombatComponent* Other : Affected) { Affect(User, *Other, Ability, User.GetOwner()->GetActorLocation()); }
 
 	if (Ability.bTurnsBolts)
 	{
@@ -254,6 +219,62 @@ void USpectreCombatSubsystem::UseForce(USpectreCombatComponent& User, const FSpe
 		{
 			if (!Bolt.bSpent && Bolt.Shooter.IsValid() && User.IsHostileTo(*Bolt.Shooter) && InReach(Bolt.Position)) { TurnBolt(Bolt, User); }
 		}
+	}
+}
+
+void USpectreCombatSubsystem::Affect(USpectreCombatComponent& User, USpectreCombatComponent& Other, const FSpectreAbilityData& Ability, const FVector& Origin)
+{
+	const FSpectreForceResult Result = FRules::ResolveAbility(User.GetFighter(), Other.EditState(), Other.GetFighter(), Ability);
+	if (!Result.bAffected)
+	{
+		return;
+	}
+	const FVector Offset = Other.GetOwner()->GetActorLocation() - Origin;
+	const FVector Away = Offset.GetSafeNormal2D();
+	FVector Velocity;
+	if (Ability.Impulse >= 0.f)
+	{
+		const float Falloff = 1.f - 0.35f * FMath::Clamp(static_cast<float>(Offset.Size()) / Ability.Range, 0.f, 1.f);
+		Velocity = (Away * Ability.Impulse * Falloff + FVector(0.f, 0.f, Ability.Lift)) * Result.Throw;
+	}
+	else
+	{
+		// A thrown body follows an arc that ends in front of the user, wherever it started.
+		const float Distance = FMath::Max(static_cast<float>(Offset.Size2D()) - Ability.StopDistance, 0.f);
+		const float Seconds = FMath::Clamp(Distance / -Ability.Impulse, 0.25f, 1.2f);
+		const float Fall = -CastChecked<ACharacter>(Other.GetOwner())->GetCharacterMovement()->GetGravityZ();
+		Velocity = (-Away * Distance / Seconds + FVector(0.f, 0.f, 0.5f * Fall * Seconds - Offset.Z / Seconds)) * Result.Throw;
+	}
+	Other.Throw(Velocity);
+
+	FSpectreImpact Impact;
+	Impact.Attacker = &User;
+	Impact.Defender = &Other;
+	Impact.MoveId = Ability.AbilityId;
+	Impact.Location = Other.GetChestLocation();
+	Impact.Normal = -Away;
+	Impact.Result.Outcome = Result.bKilled ? ESpectreHitOutcome::Killed : Result.bGuardBroken ? ESpectreHitOutcome::GuardBroken : ESpectreHitOutcome::Hit;
+	Impact.Result.Damage = Result.Damage;
+	Impact.Result.bPostureBroken = Result.bPostureBroken;
+	ReportImpact(Impact);
+	Other.HandleStruck();
+}
+
+void USpectreCombatSubsystem::Blast(USpectreCombatComponent& User, const FSpectreAbilityData& Ability, const FVector& Origin)
+{
+	OnBlast.Broadcast(Origin, Ability.Range);
+	for (USpectreCombatComponent* Other : TArray<USpectreCombatComponent*>(Fighters))
+	{
+		const float Distance = FVector::Dist(Other->GetOwner()->GetActorLocation(), Origin);
+		if (!Other->IsAlive() || !User.IsHostileTo(*Other) || Distance > Ability.Range || !HasLineOfSight(Origin, Other->GetChestLocation()))
+		{
+			continue;
+		}
+		FSpectreAbilityData Weaker = Ability;
+		const float Strength = FMath::GetMappedRangeValueClamped(FVector2f(Ability.Range * 0.4f, Ability.Range), FVector2f(1.f, 0.35f), Distance);
+		Weaker.Damage *= Strength;
+		Weaker.PostureDamage *= Strength;
+		Affect(User, *Other, Weaker, Origin);
 	}
 }
 
@@ -384,4 +405,14 @@ bool USpectreCombatSubsystem::MoveBolt(FSpectreBolt& Bolt, float DeltaTime)
 	ReportImpact(Impact);
 	Victim->HandleStruck();
 	return bFliesOn;
+}
+
+void USpectreCombatSubsystem::ReportImpact(const FSpectreImpact& Impact)
+{
+	if (Impact.Defender && Impact.Defender->GetFighter().bPlayer)
+	{
+		UE_LOG(LogSpectre, Verbose, TEXT("The player takes %.0f from %s at %s, %.0f left"), Impact.Result.Damage, Impact.Attacker ? *Impact.Attacker->CombatantId.ToString() : TEXT("the surroundings"),
+			Impact.Attacker ? *Impact.Attacker->GetOwner()->GetActorLocation().ToCompactString() : TEXT("no place"), Impact.Defender->GetState().Health);
+	}
+	OnImpact.Broadcast(Impact);
 }

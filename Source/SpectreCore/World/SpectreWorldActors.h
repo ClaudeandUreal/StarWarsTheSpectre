@@ -41,6 +41,11 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Spectre")
 	TObjectPtr<USpectreConditionComponent> PresentWhen;
 
+	/** Out of the picture while somebody fights in their name. */
+	void SetAway(bool bInAway);
+	/** Takes over from the fighter, where the fight ended. */
+	void TakePlace(const FVector& Feet, float Yaw);
+
 	virtual bool CanInteract() const override;
 	virtual FText GetInteractionPrompt() const override;
 	virtual void Interact(APawn& User) override;
@@ -52,6 +57,8 @@ protected:
 
 private:
 	FName FindDialogue() const;
+
+	bool bAway = false;
 };
 
 /** A console, datapad, crate or display the player can use while its conditions pass. */

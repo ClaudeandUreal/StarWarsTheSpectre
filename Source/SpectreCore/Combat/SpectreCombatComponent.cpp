@@ -79,13 +79,15 @@ void USpectreCombatComponent::RefreshFighter()
 {
 	if (Library.IsValid())
 	{
-		Fighter = Library->MakeFighter(CombatantId);
+		Fighter = Library->MakeFighter(CombatantId, Outfit.GetPtrOrNull());
 	}
 }
 
-bool USpectreCombatComponent::Setup(FName InCombatantId, bool bArmed)
+bool USpectreCombatComponent::Setup(FName InCombatantId, bool bArmed, const FSpectreOutfit* InOutfit)
 {
 	CombatantId = InCombatantId;
+	Outfit.Reset();
+	if (InOutfit) { Outfit = *InOutfit; }
 	const UGameInstance* Game = GetWorld() ? GetWorld()->GetGameInstance() : nullptr;
 	Library = Game ? Game->GetSubsystem<USpectreCombatLibrary>() : nullptr;
 	RefreshFighter();
@@ -98,6 +100,50 @@ bool USpectreCombatComponent::Setup(FName InCombatantId, bool bArmed)
 	State.bArmed = bArmed;
 	Restore();
 	return true;
+}
+
+bool USpectreCombatComponent::Swap(FName InCombatantId, const FSpectreOutfit& InOutfit)
+{
+	if (!CanSwap() || !Library.IsValid() || !Library->MakeFighter(InCombatantId, &InOutfit).IsValid())
+	{
+		return false;
+	}
+	const float OldHealth = Fighter.Attributes().MaxHealth;
+	State.From = FRules::GetPose(State, Fighter);
+	State.Time = 0.f;
+	CombatantId = InCombatantId;
+	Outfit = InOutfit;
+	RefreshFighter();
+	// New armour protects at once; taking it off never kills.
+	const FSpectreAttributes& Attributes = Fighter.Attributes();
+	State.Health = FMath::Clamp(State.Health + FMath::Max(Attributes.MaxHealth - OldHealth, 0.f), 1.f, Attributes.MaxHealth);
+	State.Guard = FMath::Min(State.Guard, Attributes.MaxGuard);
+	State.Focus = FMath::Min(State.Focus, Attributes.MaxFocus);
+	Trail.Reset();
+	SecondTrail.Reset();
+	UpdatePose(GetPoseSpace());
+	return true;
+}
+
+float USpectreCombatComponent::Burn(float Damage)
+{
+	const float Taken = IsReady() ? FRules::ResolveHazard(State, Fighter, Damage) : 0.f;
+	if (Taken > 0.f)
+	{
+		FSpectreImpact Impact;
+		Impact.Defender = this;
+		Impact.Result.Outcome = State.IsAlive() ? ESpectreHitOutcome::Hit : ESpectreHitOutcome::Killed;
+		Impact.Result.Damage = Taken;
+		Impact.Location = Character->GetActorLocation() - FVector(0.f, 0.f, 60.f);
+		if (Subsystem) { Subsystem->ReportImpact(Impact); }
+		HandleStruck();
+	}
+	return Taken;
+}
+
+void USpectreCombatComponent::Heal(float Amount)
+{
+	if (IsAlive()) { State.Health = FMath::Min(State.Health + Amount, Fighter.Attributes().MaxHealth); }
 }
 
 void USpectreCombatComponent::Restore()
@@ -113,6 +159,7 @@ void USpectreCombatComponent::Restore()
 	Target.Reset();
 	FinisherTarget.Reset();
 	Trail.Reset();
+	SecondTrail.Reset();
 	bDeathAnnounced = false;
 	bImpactPending = false;
 	HitStop = 0.f;
@@ -443,6 +490,23 @@ void USpectreCombatComponent::UpdatePose(const FTransform& Space)
 
 	BladeBase = ToWorld(Space, Pose, Pose.Grip);
 	BladeTip = ToWorld(Space, Pose, Pose.Grip + Pose.GetBladeDirection() * Fighter.Moveset->BladeLength);
+	if (Fighter.Moveset->OffBladeLength > 0.f)
+	{
+		SecondBase = ToWorld(Space, Pose, Pose.OffHand);
+		SecondTip = ToWorld(Space, Pose, Pose.OffHand + Pose.GetOffBladeDirection() * Fighter.Moveset->OffBladeLength);
+	}
+	else if (Fighter.Moveset->RearBladeLength > 0.f)
+	{
+		SecondBase = BladeBase;
+		SecondTip = ToWorld(Space, Pose, Pose.Grip - Pose.GetBladeDirection() * Fighter.Moveset->RearBladeLength);
+	}
+}
+
+bool USpectreCombatComponent::GetSecondBlade(FVector& OutBase, FVector& OutTip) const
+{
+	OutBase = SecondBase;
+	OutTip = SecondTip;
+	return IsReady() && (Fighter.Moveset->OffBladeLength > 0.f || Fighter.Moveset->RearBladeLength > 0.f);
 }
 
 // --- Time ---
@@ -463,8 +527,11 @@ void USpectreCombatComponent::TickComponent(float DeltaTime, ELevelTick TickType
 
 	UpdateFacing(DeltaTime);
 	CrouchAmount = FMath::FInterpConstantTo(CrouchAmount, Character->bIsCrouched ? 0.75f : 0.f, DeltaTime, 5.f);
-	for (FTrailPoint& Point : Trail) { Point.Age += DeltaTime; }
-	Trail.RemoveAll([](const FTrailPoint& Point) { return Point.Age > TrailSeconds; });
+	for (TArray<FTrailPoint>* Points : { &Trail, &SecondTrail })
+	{
+		for (FTrailPoint& Point : *Points) { Point.Age += DeltaTime; }
+		Points->RemoveAll([](const FTrailPoint& Point) { return Point.Age > TrailSeconds; });
+	}
 
 	const FTransform Space = GetPoseSpace();
 	float Elapsed = 0.f;
@@ -485,6 +552,9 @@ void USpectreCombatComponent::TickComponent(float DeltaTime, ELevelTick TickType
 			Between.Blend(PreviousSpace, Space, Elapsed / DeltaTime);
 			UpdatePose(Between);
 			Trail.Add({ BladeBase, BladeTip, DeltaTime - Elapsed });
+			FVector Base;
+			FVector Tip;
+			if (GetSecondBlade(Base, Tip)) { SecondTrail.Add({ Base, Tip, DeltaTime - Elapsed }); }
 			const float PauseBefore = HitStop;
 			SweepStrike();
 			// The pause begins at the contact, not at the end of the frame: otherwise the blade is drawn past what it hit.
@@ -567,6 +637,9 @@ void USpectreCombatComponent::SweepStrike()
 		return;
 	}
 	const FVector Chest = GetChestLocation();
+	FVector OtherBase;
+	FVector OtherTip;
+	const bool bSecond = GetSecondBlade(OtherBase, OtherTip);
 	for (USpectreCombatComponent* Other : TArray<USpectreCombatComponent*>(Subsystem->GetFighters()))
 	{
 		if (!Other->IsAlive() || !IsHostileTo(*Other) || State.Struck.Contains(Other->GetUniqueID()))
@@ -585,6 +658,18 @@ void USpectreCombatComponent::SweepStrike()
 		FVector OnBlade;
 		FVector OnBody;
 		FMath::SegmentDistToSegmentSafe(BladeBase, BladeTip, Centre - HalfAxis, Centre + HalfAxis, OnBlade, OnBody);
+		if (bSecond)
+		{
+			// Whichever blade gets there.
+			FVector OnOther;
+			FVector OnOtherBody;
+			FMath::SegmentDistToSegmentSafe(OtherBase, OtherTip, Centre - HalfAxis, Centre + HalfAxis, OnOther, OnOtherBody);
+			if (FVector::DistSquared(OnOther, OnOtherBody) < FVector::DistSquared(OnBlade, OnBody))
+			{
+				OnBlade = OnOther;
+				OnBody = OnOtherBody;
+			}
+		}
 		const float Reach = Other->GetBodyRadius() + Fighter.Moveset->BladeRadius + (bGuarding ? GuardDepth : 0.f);
 		if (FVector::DistSquared(OnBlade, OnBody) > FMath::Square(Reach) || !Subsystem->HasLineOfSight(Chest, Other->GetChestLocation()))
 		{

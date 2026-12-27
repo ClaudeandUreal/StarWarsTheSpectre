@@ -1,0 +1,43 @@
+{
+	"MovesetId": "DuelSaber",
+	"CombatantId": "SithExaminer",
+	"CharacterId": "SithExaminer",
+	"DisplayName": "The Examiner",
+	"bElite": true,
+	"bYields": true,
+	"Attributes": {
+		"FinisherDamage": 0.4,
+		"MaxGuard": 130,
+		"MaxHealth": 230,
+		"MaxPosture": 140,
+		"MeleeDamage": 13,
+		"ParrySkill": 0.5,
+		"StaggerResistance": 30
+	},
+	"Behaviour": {
+		"BlockChance": 0.5,
+		"CallRange": 900,
+		"CounterAfterBlocks": 3,
+		"CounterMove": "ReturnCut",
+		"FlankChance": 0.3,
+		"HearingRange": 700,
+		"MaxDistance": 400,
+		"MaxPause": 1.6,
+		"MinDistance": 240,
+		"MinPause": 0.8,
+		"RunSpeed": 450,
+		"SightRange": 2400,
+		"WalkSpeed": 190,
+		"WoundedSpeed": 1.15,
+		"Attacks": [
+			{ "MoveId": "Cut", "MaxRange": 280, "Weight": 3 },
+			{ "MoveId": "Whirl", "MaxRange": 310, "Weight": 1.6, "Cooldown": 4 },
+			{ "MoveId": "Overhead", "MaxRange": 330, "Weight": 1.3, "Cooldown": 6 },
+			{ "MoveId": "Leap", "MinRange": 280, "MaxRange": 560, "Weight": 1.8, "Cooldown": 6 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "Lightsaber",
+	"WeaponColour": { "R": 1, "G": 0.03, "B": 0.02, "A": 1 },
+	"BodyColour": { "R": 0.3, "G": 0.28, "B": 0.26, "A": 1 }
+}

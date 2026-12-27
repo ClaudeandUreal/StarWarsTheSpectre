@@ -46,6 +46,10 @@ struct SPECTRECORE_API FSpectreCastMember
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cast")
 	bool bCompanion = false;
 
+	/** Who fights when they come along: Combat/Combatants/<CombatantId>.json. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cast")
+	FName CombatantId;
+
 	/** Preferred executioner when Veyr is spared (GDD 11.4). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cast")
 	bool bMorallyOpposesVeyr = false;

@@ -51,11 +51,13 @@ bool SpectreGreybox::BuildTempleWorkshop(const FPalette& P)
 	Map.Npc(TEXT("Rhyne"), FVector2D(850.f, 430.f), -120.f, FLinearColor(0.55f, 0.5f, 0.42f), {}, {
 		{ { AtStage(Trials, TEXT("Knighthood")) }, TEXT("RhyneKnighting") },
 		{ {}, TEXT("RhyneTrials") } });
-	Map.Group(TEXT("Encounter.Trials.Duelist"), TEXT("TrialProjection"), { FVector2D(1450.f, 0.f) }, 180.f, Ghost, { AtStage(Trials, TEXT("Projections")) });
-	Map.Group(TEXT("Encounter.Trials.Pair"), TEXT("TrialProjection"), { FVector2D(1850.f, -330.f), FVector2D(1850.f, 330.f) }, 180.f, Ghost, { AtStage(Trials, TEXT("Projections")) });
-	Map.Group(TEXT("Encounter.Trials.Marksman"), TEXT("TrialProjection"), { FVector2D(2330.f, 0.f) }, 180.f, Ghost, { AtStage(Trials, TEXT("Projections")) });
+	Map.Navigation(FVector(-600.f, -1150.f, -50.f), FVector(2700.f, 900.f, 300.f));
+	auto Beaten = [&](const TCHAR* Objective, bool bNot = false) { return Condition(ESpectreConditionType::ObjectiveCompleted, Trials, Objective, bNot); };
+	Map.FightWhile(TEXT("Encounter.Trials.Duelist"), { AtStage(Trials, TEXT("Projections")), Beaten(TEXT("Duelist"), true) }, { Map.At(TEXT("TrialProjection"), 1450.f, 0.f, 180.f) })->bExplainsControls = true;
+	Map.FightWhile(TEXT("Encounter.Trials.Pair"), { AtStage(Trials, TEXT("Projections")), Beaten(TEXT("Duelist")), Beaten(TEXT("Pair"), true) }, { Map.At(TEXT("TrialProjection"), 1850.f, -330.f, 180.f), Map.At(TEXT("TrialProjection"), 1850.f, 330.f, 180.f) });
+	Map.FightWhile(TEXT("Encounter.Trials.Marksman"), { AtStage(Trials, TEXT("Projections")), Beaten(TEXT("Pair")), Beaten(TEXT("Marksman"), true) }, { Map.At(TEXT("TrialMarksman"), 2330.f, 0.f, 180.f) });
 	Map.Npc(TEXT("Selan"), FVector2D(1150.f, 560.f), -110.f, FLinearColor(0.34f, 0.4f, 0.5f), { AtStage(Trials, TEXT("Duel"), true) }, { { {}, TEXT("SelanChallenge") } });
-	Map.Group(TEXT("Encounter.Trials.Duel"), TEXT("Selan"), { FVector2D(1700.f, 0.f) }, 180.f, FLinearColor(0.34f, 0.4f, 0.5f), { AtStage(Trials, TEXT("Duel")) });
+	Map.Fight(TEXT("Encounter.Trials.Duel"), AtStage(Trials, TEXT("Duel")), { Map.At(TEXT("Selan"), 1700.f, 0.f, 180.f) });
 	Map.Droids(FVector2D(1550.f, 0.f), 620.f, 720.f, NAME_None, TEXT("Trials.RemotesSurvived"), { AtStage(Trials, TEXT("Remotes")) });
 	Map.Box(TEXT("TrialDoor_Frame"), FVector(2400.f, -760.f, 0.f), FVector(2450.f, -440.f, 320.f), P.Bronze);
 	Map.Prop(TEXT("Prop_TrialDoor"), FVector(2385.f, -710.f, 0.f), FVector(2405.f, -490.f, 270.f), P.Metal, LOCTEXT("TrialDoor", "Take your place at the door"), TEXT("TrialDoor"), { AtStage(Trials, TEXT("Judgement")) });
@@ -75,6 +77,8 @@ bool SpectreGreybox::BuildCrossroads(const FPalette& Base)
 	FRoomMap Map(TEXT("/Game/Levels/Coruscant/L_Crossroads"), P);
 	Map.Indoors(-0.4f, 1.6f, 0.6f);
 	Map.Start(FVector2D(-1250.f, 0.f), 0.f);
+	Map.Navigation(FVector(-1350.f, -1750.f, -50.f), FVector(3050.f, 1450.f, 300.f));
+	Map.Party();
 
 	Map.Room(TEXT("Lift"), FVector2D(-1350.f, -200.f), FVector2D(-1050.f, 200.f), 320.f, {}, { ESide::East });
 	Map.Lamp(FVector(-1200.f, 0.f, 290.f), Teal, 12.f, 500.f);
@@ -174,7 +178,7 @@ bool SpectreGreybox::BuildCrossroads(const FPalette& Base)
 	Map.Prop(TEXT("Prop_Berth1"), FVector(2290.f, 1050.f, 0.f), FVector(2340.f, 1080.f, 130.f), P.Black, LOCTEXT("Berth", "Knock on the hatch"), TEXT("BerthEmpty"), Looking);
 	Map.Prop(TEXT("Prop_Berth3"), FVector(2290.f, -950.f, 0.f), FVector(2340.f, -920.f, 130.f), P.Black, LOCTEXT("Berth", "Knock on the hatch"), TEXT("BerthEmpty"), Looking);
 	Map.Talker(TEXT("Tarin"), FVector2D(2240.f, 130.f), 180.f, FLinearColor(0.5f, 0.36f, 0.1f), TEXT("TarinVale"), Looking);
-	Map.Group(TEXT("Encounter.Bounty.TarinVale"), TEXT("HiredMuscle"), { FVector2D(2230.f, -210.f), FVector2D(2230.f, 290.f), FVector2D(1900.f, 0.f) }, 180.f, FLinearColor(0.2f, 0.16f, 0.13f), { AtStage(Tarin, TEXT("Launch")) });
+	Map.Fight(TEXT("Encounter.Bounty.TarinVale"), AtStage(Tarin, TEXT("Launch")), { Map.At(TEXT("HiredMuscle"), 2230.f, -210.f, 180.f), Map.At(TEXT("HiredGun"), 2230.f, 290.f, 180.f), Map.At(TEXT("HiredMuscle"), 1900.f, 0.f, 180.f) });
 	Map.Switch(TEXT("Prop_Clamps"), FVector(2180.f, -440.f, 0.f), FVector(2250.f, -395.f, 130.f), P.Hazard, LOCTEXT("Clamps", "Lock the docking clamps"), TEXT("Bounty.ClampsLocked"), { AtStage(Tarin, TEXT("Launch")), Condition(ESpectreConditionType::ObjectiveCompleted, Tarin, TEXT("LockClamps"), true) });
 	Map.Talker(TEXT("Tarin"), FVector2D(2240.f, 60.f), 180.f, FLinearColor(0.5f, 0.36f, 0.1f), TEXT("TarinFate"), { AtStage(Tarin, TEXT("Fate")) });
 	return Map.Save();
@@ -194,6 +198,7 @@ bool SpectreGreybox::BuildSithHouse(const FPalette& Base)
 	FRoomMap Map(TEXT("/Game/Levels/Coruscant/L_SithHouse"), P);
 	Map.Indoors(-1.2f, 0.8f, 0.7f);
 	Map.Start(FVector2D(-280.f, 0.f), 0.f);
+	Map.Navigation(FVector(-400.f, -850.f, -50.f), FVector(2250.f, 850.f, 300.f));
 
 	Map.Room(TEXT("Threshold"), FVector2D(-400.f, -300.f), FVector2D(300.f, 300.f), 350.f, {}, { ESide::East });
 	Map.Lamp(FVector(-50.f, 0.f, 310.f), Pale, 22.f, 750.f);
@@ -219,12 +224,12 @@ bool SpectreGreybox::BuildSithHouse(const FPalette& Base)
 	Map.Box(TEXT("Gallery_Rail"), FVector(2040.f, -850.f, 360.f), FVector(2052.f, 850.f, 445.f), P.Black);
 	Map.Crowd(TEXT("SithInitiate"), { FVector(560.f, -700.f, 40.f), FVector(560.f, 700.f, -40.f), FVector(1600.f, 740.f, -100.f) }, Robe);
 
-	Map.Group(TEXT("Encounter.Sith.Initiates"), TEXT("SithInitiate"), { FVector2D(1000.f, -220.f), FVector2D(1000.f, 220.f), FVector2D(1250.f, 0.f) }, 180.f, FLinearColor(0.28f, 0.05f, 0.05f), { AtStage(Door, TEXT("Initiates")) });
-	Map.Group(TEXT("Encounter.Sith.Droids"), TEXT("TrainingDroid"), { FVector2D(1650.f, -350.f), FVector2D(1650.f, 0.f), FVector2D(1650.f, 350.f) }, 180.f, FLinearColor(0.3f, 0.32f, 0.35f), { AtStage(Door, TEXT("Droids")) });
+	Map.Fight(TEXT("Encounter.Sith.Initiates"), AtStage(Door, TEXT("Initiates")), { Map.At(TEXT("SithInitiate"), 1000.f, -220.f, 180.f), Map.At(TEXT("SithInitiate"), 1000.f, 220.f, 180.f), Map.At(TEXT("SithInitiate"), 1250.f, 0.f, 180.f) });
+	Map.Fight(TEXT("Encounter.Sith.Droids"), AtStage(Door, TEXT("Droids")), { Map.At(TEXT("TrainingDroid"), 1650.f, -350.f, 180.f), Map.At(TEXT("TrainingDroid"), 1650.f, 0.f, 180.f), Map.At(TEXT("TrainingDroid"), 1650.f, 350.f, 180.f) })->bAlert = false;
 	Map.Prop(TEXT("Prop_DroidConsole"), FVector(1010.f, 800.f, 0.f), FVector(1110.f, 848.f, 140.f), P.Metal, LOCTEXT("Console", "Look at the training console"), TEXT("SithDroidConsole"), { AtStage(Door, TEXT("Droids")) });
 	Map.Decor(TEXT("Console_Light"), FVector(1030.f, 795.f, 110.f), FVector(1090.f, 800.f, 130.f), P.GlowOrange);
 	Map.Npc(TEXT("SithExaminer"), FVector2D(1850.f, 0.f), 180.f, FLinearColor(0.3f, 0.28f, 0.26f), { AtStage(Door, TEXT("Examiner")) }, { { {}, TEXT("SithExaminer") } });
-	Map.Group(TEXT("Encounter.Sith.Examiner"), TEXT("SithExaminer"), { FVector2D(1850.f, 0.f) }, 180.f, FLinearColor(0.3f, 0.28f, 0.26f), { AtStage(Door, TEXT("ExaminerFight")) });
+	Map.Fight(TEXT("Encounter.Sith.Examiner"), AtStage(Door, TEXT("ExaminerFight")), { Map.At(TEXT("SithExaminer"), 1850.f, 0.f, 180.f) });
 	Map.Talker(TEXT("SithInitiate"), FVector2D(1150.f, 0.f), 180.f, FLinearColor(0.28f, 0.05f, 0.05f), TEXT("SithRival"), { AtStage(Door, TEXT("Rival")) });
 	Map.Column(TEXT("Holocomm"), FVector2D(1850.f, -480.f), 130.f, 0.f, 6.f, P.Glow);
 	Map.LampWhen(FVector(1850.f, -480.f, 220.f), FLinearColor(0.3f, 0.6f, 1.f), 18.f, 500.f, { AtStage(Door, TEXT("Welcome")) });
@@ -301,6 +306,7 @@ bool SpectreGreybox::BuildStrategicCommand(const FPalette& Base)
 	FRoomMap Map(TEXT("/Game/Levels/Coruscant/L_StrategicCommand"), P);
 	Map.Indoors(-0.6f, 1.4f, 0.6f);
 	Map.Start(FVector2D(-330.f, 0.f), 0.f);
+	Map.Navigation(FVector(-450.f, -750.f, -50.f), FVector(1750.f, 1200.f, 300.f));
 
 	Map.Room(TEXT("Entrance"), FVector2D(-450.f, -250.f), FVector2D(300.f, 250.f), 320.f, {}, { ESide::East });
 	Map.Lamp(FVector(-80.f, 0.f, 290.f), Cold, 18.f, 700.f);
@@ -332,7 +338,7 @@ bool SpectreGreybox::BuildStrategicCommand(const FPalette& Base)
 	Map.Box(TEXT("Annexe_Desk"), FVector(1280.f, 880.f, 0.f), FVector(1360.f, 1080.f, 80.f), P.Bronze);
 	Map.Prop(TEXT("Prop_CommandKey"), FVector(1290.f, 950.f, 80.f), FVector(1330.f, 1010.f, 88.f), P.Hazard, LOCTEXT("Key", "Look at the command key"), TEXT("CommandKeyDrawer"), { AtStage(Boots, TEXT("CommandKey")), IsFlagged(TEXT("Command_DoorForced")) });
 	Map.Npc(TEXT("Adjutant"), FVector2D(1000.f, 1040.f), -90.f, AdjutantColour, { AtStage(Boots, TEXT("CommandKey")), IsFlagged(TEXT("Command_DoorForced"), true) }, {});
-	Map.Group(TEXT("Encounter.Command.Adjutant"), TEXT("Adjutant"), { FVector2D(1000.f, 1040.f) }, -90.f, AdjutantColour, { AtStage(Boots, TEXT("CommandKey")), IsFlagged(TEXT("Command_DoorForced")) });
+	Map.FightWhile(TEXT("Encounter.Command.Adjutant"), { AtStage(Boots, TEXT("CommandKey")), IsFlagged(TEXT("Command_DoorForced")) }, { Map.At(TEXT("Adjutant"), 1000.f, 1040.f, -90.f) });
 	return Map.Save();
 }
 

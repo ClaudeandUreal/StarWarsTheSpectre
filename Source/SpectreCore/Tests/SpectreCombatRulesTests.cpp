@@ -107,7 +107,14 @@ bool FSpectreCombatDataTest::RunTest(const FString&)
 	FSpectreMove* Slash = Damaged.Movesets[TEXT("Vibroblade")].Moves.FindByPredicate([](const FSpectreMove& Move) { return Move.MoveId == TEXT("Slash"); });
 	Slash->Windup = 0.1f;
 	// By everyone who fights with these moves.
-	TestEqual(TEXT("An unreadable attack is reported"), SpectreCombatValidation::Validate(Damaged).Num(), 2);
+	int32 Users = 0;
+	for (const TPair<FName, FSpectreCombatantData>& Combatant : Damaged.Combatants)
+	{
+		Users += Combatant.Value.MovesetId == TEXT("Vibroblade") && Combatant.Value.Behaviour.Attacks.ContainsByPredicate([](const FSpectreAttackOption& Choice) { return Choice.MoveId == TEXT("Slash"); }) ? 1 : 0;
+	}
+	const TArray<FString> Unreadable = SpectreCombatValidation::Validate(Damaged);
+	TestTrue(TEXT("An unreadable attack is reported"), Users > 1 && Unreadable.Num() >= Users - 1);
+	for (const FString& Problem : Unreadable) { TestTrue(TEXT("And nothing else is: ") + Problem, Problem.Contains(TEXT("Slash"))); }
 	return true;
 }
 

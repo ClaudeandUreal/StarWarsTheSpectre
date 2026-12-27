@@ -53,6 +53,12 @@ struct SPECTRECORE_API FSpectreFighter
 	/** Difficulty applies to the player only, never to companions fighting each other or to enemies. */
 	bool bPlayer = false;
 
+	/** Filled in by Wear: a fighter with an outfit has data of their own. */
+	TSharedPtr<FSpectreCombatantData> OwnData;
+	TSharedPtr<FSpectreMoveset> OwnMoveset;
+	/** Call after everything else is set. Movesets is where the outfit's moveset is looked up. */
+	void Wear(const FSpectreOutfit& Outfit, const TMap<FName, FSpectreMoveset>& Movesets);
+
 	bool IsValid() const { return Data && Moveset && Tuning && Difficulty; }
 	const FSpectreAttributes& Attributes() const { return Data->Attributes; }
 	const FSpectreAbilityData* FindAbility(FName AbilityId) const;
@@ -66,6 +72,12 @@ struct SPECTRECORE_API FSpectreCombatState
 	float Guard = 0.f;
 	float Focus = 0.f;
 	float Posture = 0.f;
+	/** Of a blaster. */
+	float Heat = 0.f;
+	float HeatDelay = 0.f;
+	bool bOverheated = false;
+	/** Seconds a stim shot still lasts. */
+	float Boost = 0.f;
 
 	/** Weapon in hand. Without it nothing but dodging is possible. */
 	bool bArmed = true;
@@ -241,6 +253,8 @@ struct SPECTRECORE_API FSpectreCombatRules
 	/** Thrown into something solid. Returns the damage. */
 	static float ResolveImpact(FSpectreCombatState& State, const FSpectreFighter& Fighter, float Speed);
 	static void Land(FSpectreCombatState& State, const FSpectreFighter& Fighter);
+	/** Something in the level that hurts: no guard, no dodge, no flinching. Returns the damage done. */
+	static float ResolveHazard(FSpectreCombatState& State, const FSpectreFighter& Fighter, float Damage);
 
 	static bool CanFinish(const FSpectreCombatState& Attacker, const FSpectreFighter& AttackerFighter, const FSpectreCombatState& Target, const FSpectreFighter& TargetFighter, float Distance);
 	static bool StartFinisher(FSpectreCombatState& Attacker, const FSpectreFighter& AttackerFighter, FSpectreCombatState& Target, const FSpectreFighter& TargetFighter);

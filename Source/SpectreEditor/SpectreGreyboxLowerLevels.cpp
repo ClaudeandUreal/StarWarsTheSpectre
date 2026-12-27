@@ -30,6 +30,8 @@ bool SpectreGreybox::BuildLowerLevels(const FPalette& Base)
 	FRoomMap Map(TEXT("/Game/Levels/Coruscant/L_LowerLevels"), P);
 	Map.Indoors(-0.8f, 1.2f, 0.7f);
 	Map.Start(FVector2D(-880.f, 0.f), 0.f);
+	Map.Navigation(FVector(-1000.f, -1750.f, -50.f), FVector(4250.f, 1900.f, 300.f));
+	Map.Party({ AtStage(Match, TEXT("Match"), true) });
 
 	// --- Lift and street ---
 	Map.Room(TEXT("Lift"), FVector2D(-1000.f, -200.f), FVector2D(-650.f, 200.f), 320.f, {}, { ESide::East });
@@ -49,14 +51,16 @@ bool SpectreGreybox::BuildLowerLevels(const FPalette& Base)
 		Map.Decor(TEXT("Street_Neon"), FVector(X - 90.f, Side * 346.f - 4.f, 400.f), FVector(X + 90.f, Side * 346.f + 4.f, 414.f), Index % 3 ? P.GlowOrange : P.Glow);
 		Map.Box(TEXT("Street_Pipe"), FVector(X + 180.f, -350.f, 560.f), FVector(X + 220.f, 350.f, 600.f), P.Rust);
 	}
-	Map.Crowd(TEXT("Narrator"), { FVector(165.f, -300.f, 20.f), FVector(255.f, -300.f, 160.f), FVector(1180.f, 250.f, -70.f), FVector(420.f, 260.f, -100.f), FVector(2200.f, -250.f, 100.f) }, FLinearColor(0.24f, 0.22f, 0.24f));
+	Map.Crowd(TEXT("Narrator"), { FVector(165.f, -300.f, 20.f), FVector(255.f, -300.f, 160.f), FVector(1180.f, 250.f, -70.f), FVector(420.f, 260.f, -100.f), FVector(2520.f, -250.f, 100.f) }, FLinearColor(0.24f, 0.22f, 0.24f));
 	Map.Talker(TEXT("Sella"), FVector2D(-120.f, 130.f), 180.f, FLinearColor(0.16f, 0.3f, 0.34f), TEXT("SellaIntroduction"), { AtStage(Elbows, TEXT("Introduction")) });
 	Map.Talker(TEXT("Pell"), FVector2D(-210.f, -270.f), 70.f, FLinearColor(0.2f, 0.24f, 0.36f), TEXT("InspectorDaro"));
 
-	Map.DoorForAny(TEXT("Barricade"), FVector(1950.f, -350.f, 0.f), FVector(2000.f, 350.f, 240.f), FVector(0.f, 0.f, -238.f),
+	Map.DoorForAny(TEXT("Barricade"), FVector(2190.f, -350.f, 0.f), FVector(2240.f, 350.f, 240.f), FVector(0.f, 0.f, -238.f),
 		{ Condition(ESpectreConditionType::ObjectiveCompleted, Elbows, TEXT("FightIn")) },
 		{ StageDone(Elbows, TEXT("WayIn")), StageDone(Elbows, TEXT("Introduction")), IsFlagged(TEXT("Fang_Admitted")) });
-	Map.Group(TEXT("Encounter.LowerLevels.Underlings"), TEXT("Underling"), { FVector2D(1500.f, -160.f), FVector2D(1500.f, 160.f), FVector2D(1780.f, -60.f), FVector2D(1820.f, 180.f) }, 180.f, Thug, { AtStage(Elbows, TEXT("WayIn")) });
+	// The rest of the street is anybody's. The last stretch before the barricade is theirs.
+	Map.Fight(TEXT("Encounter.LowerLevels.Underlings"), AtStage(Elbows, TEXT("WayIn")), { Map.At(TEXT("Underling"), 2000.f, -170.f, 180.f), Map.At(TEXT("Underling"), 2000.f, 160.f, 180.f), Map.At(TEXT("UnderlingGunner"), 2130.f, -40.f, 180.f), Map.At(TEXT("Underling"), 2130.f, 230.f, 180.f) })
+		->Ground = FBox(FVector(1945.f, -350.f, 0.f), FVector(2190.f, 350.f, 240.f));
 
 	// --- The service way round the barricade: one guard, an alcove and a stack of crates ---
 	const TArray<FSpectreCondition> OnTheWayIn = { AtStage(Elbows, TEXT("WayIn")) };
@@ -78,7 +82,7 @@ bool SpectreGreybox::BuildLowerLevels(const FPalette& Base)
 	Map.Lamp(FVector(-300.f, 900.f, 230.f), Pink, 7.f, 400.f);
 	Map.Talker(TEXT("NoodleSeller"), FVector2D(-110.f, 910.f), -90.f, FLinearColor(0.46f, 0.38f, 0.28f), TEXT("NoodleStall"));
 	Map.Npc(TEXT("StallGuard"), FVector2D(-430.f, 780.f), -60.f, FLinearColor(0.16f, 0.12f, 0.1f), { AtStage(Debt, TEXT("Guard"), true), StageDone(Debt, TEXT("Guard"), true) }, {});
-	Map.Group(TEXT("Encounter.LowerLevels.StallGuard"), TEXT("StallGuard"), { FVector2D(-330.f, 680.f) }, -60.f, FLinearColor(0.16f, 0.12f, 0.1f), { AtStage(Debt, TEXT("Guard")) });
+	Map.Fight(TEXT("Encounter.LowerLevels.StallGuard"), AtStage(Debt, TEXT("Guard")), { Map.At(TEXT("StallGuard"), -330.f, 680.f, -60.f) });
 	Map.Box(TEXT("Stall_Counter"), FVector(250.f, 900.f, 0.f), FVector(500.f, 960.f, 100.f), P.Black);
 	Map.Lamp(FVector(420.f, 960.f, 230.f), Violet, 7.f, 400.f);
 	Map.Talker(TEXT("UndercityVendor"), FVector2D(190.f, 930.f), -100.f, FLinearColor(0.26f, 0.2f, 0.34f), TEXT("UndercityStall"));
@@ -151,8 +155,9 @@ bool SpectreGreybox::BuildLowerLevels(const FPalette& Base)
 	Map.Decor(TEXT("RedDoor_Mark"), FVector(1870.f, -1248.f, 256.f), FVector(2030.f, -1244.f, 268.f), P.GlowRed);
 	// His floor: it glows until somebody finds the fuse box.
 	Map.LampWhen(FVector(1950.f, -1420.f, 40.f), FLinearColor(1.f, 0.1f, 0.05f), 14.f, 320.f, { IsFlagged(TEXT("Ghakko_TrapsCut"), true) });
-	Map.Group(TEXT("Encounter.Bounty.Ghakko"), TEXT("Ghakko"), { FVector2D(1950.f, -1560.f) }, 90.f, FLinearColor(0.35f, 0.3f, 0.1f), { AtStage(House, TEXT("Fight")) });
-	Map.Group(TEXT("Encounter.Bounty.Ghakko"), TEXT("HiredMuscle"), { FVector2D(1750.f, -1120.f), FVector2D(2150.f, -1120.f) }, 90.f, Thug, { AtStage(House, TEXT("Fight")) });
+	Map.Fight(TEXT("Encounter.Bounty.Ghakko"), AtStage(House, TEXT("Fight")), { Map.At(TEXT("Ghakko"), 1950.f, -1560.f, 90.f), Map.At(TEXT("HiredMuscle"), 1750.f, -1120.f, 90.f), Map.At(TEXT("HiredMuscle"), 2150.f, -1120.f, 90.f) });
+	Map.Hazard(FVector2D(1830.f, -1500.f), FVector2D(2070.f, -1310.f), { Active(House), IsFlagged(TEXT("Ghakko_TrapsCut"), true) });
+	Map.Hazard(FVector2D(1840.f, -1240.f), FVector2D(2060.f, -1130.f), { Active(House), IsFlagged(TEXT("Ghakko_TrapsCut"), true) }, 1.7f);
 	Map.Talker(TEXT("Ghakko"), FVector2D(1950.f, -1480.f), 90.f, FLinearColor(0.35f, 0.3f, 0.1f), TEXT("GhakkoFate"), { AtStage(House, TEXT("Fate")) });
 
 	// --- Behind the barricade: Vorga's court ---
@@ -208,7 +213,7 @@ bool SpectreGreybox::BuildLowerLevels(const FPalette& Base)
 	Map.Box(TEXT("Pit_Bench"), FVector(2505.f, -1450.f, 0.f), FVector(2560.f, -1150.f, 46.f), P.Bronze);
 	Map.Npc(TEXT("Brakk"), FVector2D(2610.f, -1300.f), 20.f, FLinearColor(0.2f, 0.32f, 0.16f), {}, {});
 	Map.Crowd(TEXT("Narrator"), { FVector(3100.f, -910.f, -90.f), FVector(3260.f, -900.f, -80.f), FVector(3450.f, -920.f, -110.f), FVector(3690.f, -1250.f, 180.f), FVector(3700.f, -1420.f, 170.f) }, FLinearColor(0.28f, 0.22f, 0.2f));
-	Map.Group(TEXT("Encounter.Pit.Match"), TEXT("PitFighter"), { FVector2D(3350.f, -1320.f) }, 180.f, FLinearColor(0.42f, 0.12f, 0.08f), { AtStage(Match, TEXT("Match")) });
+	Map.Fight(TEXT("Encounter.Pit.Match"), AtStage(Match, TEXT("Match")), { Map.At(TEXT("PitFighter"), 3350.f, -1320.f, 180.f) });
 	return Map.Save();
 }
 
@@ -223,6 +228,8 @@ bool SpectreGreybox::BuildTransportYard(const FPalette& Base)
 	FRoomMap Map(TEXT("/Game/Levels/Coruscant/L_TransportYard"), P);
 	Map.Daylight(FRotator(-9.f, 35.f, 0.f));
 	Map.Start(FVector2D(-1600.f, 0.f), 0.f);
+	Map.Navigation(FVector(-1800.f, -1500.f, -50.f), FVector(1900.f, 1500.f, 300.f));
+	Map.Party();
 
 	Map.Room(TEXT("Yard"), FVector2D(-1800.f, -1500.f), FVector2D(1900.f, 1500.f), 380.f, {}, {}, false);
 	Map.Terminal(FVector2D(-1720.f, -250.f), 0.f, TEXT("TravelReturn"));
@@ -257,7 +264,7 @@ bool SpectreGreybox::BuildTransportYard(const FPalette& Base)
 	Map.Clue(TEXT("Clue_WaterLine"), FVector(1480.f, -330.f, 0.f), FVector(1560.f, -250.f, 60.f), P.Glass, LOCTEXT("Water", "Look at the barrel: there is a water line, and it has not rained"), TEXT("Bounty.VornSign"), Searching);
 	Map.Box(TEXT("Hulk_Pipe"), FVector(1500.f, -590.f, 20.f), FVector(1530.f, -330.f, 44.f), P.Metal);
 	Map.LampWhen(FVector(1050.f, -480.f, 260.f), FLinearColor(0.4f, 0.8f, 1.f), 8.f, 380.f, {});
-	Map.Group(TEXT("Encounter.Bounty.VornKade"), TEXT("VornKade"), { FVector2D(1050.f, -250.f) }, 170.f, VornColour, { AtStage(Dry, TEXT("Fight")) });
+	Map.Fight(TEXT("Encounter.Bounty.VornKade"), AtStage(Dry, TEXT("Fight")), { Map.At(TEXT("VornKade"), 1050.f, -250.f, 170.f) });
 	Map.Talker(TEXT("VornKade"), FVector2D(1050.f, -250.f), 170.f, VornColour, TEXT("VornFate"), { AtStage(Dry, TEXT("Fate")) });
 	return Map.Save();
 }

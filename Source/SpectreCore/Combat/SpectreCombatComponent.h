@@ -46,7 +46,11 @@ public:
 	bool bFaceTarget = false;
 
 	/** Loads the fighter's data and starts it at full health. Returns false if the data does not exist. */
-	bool Setup(FName InCombatantId, bool bArmed);
+	bool Setup(FName InCombatantId, bool bArmed, const FSpectreOutfit* InOutfit = nullptr);
+	/** Changes weapon or armour in the middle of things: health, guard and focus stay as they are. Only between moves. */
+	bool Swap(FName InCombatantId, const FSpectreOutfit& InOutfit);
+	/** Whether Swap would do anything now. */
+	bool CanSwap() const { return IsReady() && State.Action == ESpectreCombatAction::Ready; }
 	/** Full health, on its feet. */
 	void Restore();
 
@@ -79,6 +83,9 @@ public:
 	void HandleLanded();
 	/** Freezes the fighter for a moment to give a hit weight. */
 	void AddHitStop(float Seconds);
+	/** Fire, current, a trapped floor. Returns the damage done. */
+	float Burn(float Damage);
+	void Heal(float Amount);
 	/** The rules changed this fighter from outside its own tick. */
 	void HandleStruck();
 
@@ -105,6 +112,8 @@ public:
 	const FSpectrePose& GetPose() const { return Pose; }
 	/** The hand and the tip of the weapon in the world. */
 	void GetBlade(FVector& OutBase, FVector& OutTip) const { OutBase = BladeBase; OutTip = BladeTip; }
+	/** The blade in the other hand, or out of the other end of the hilt. Returns false if there is none. */
+	bool GetSecondBlade(FVector& OutBase, FVector& OutTip) const;
 	/** The middle of the upper body: what others aim at. */
 	FVector GetChestLocation() const;
 	float GetBodyRadius() const;
@@ -117,6 +126,8 @@ public:
 		float Age = 0.f;
 	};
 	const TArray<FTrailPoint>& GetTrail() const { return Trail; }
+	/** The same for the second blade, if there is one. */
+	const TArray<FTrailPoint>& GetSecondTrail() const { return SecondTrail; }
 
 	/** Applies a pose's tilt and moves a point from pose space to the world. */
 	static FVector ToWorld(const FTransform& Space, const FSpectrePose& Pose, const FVector& Point);
@@ -173,7 +184,12 @@ private:
 	FSpectrePose Pose;
 	FVector BladeBase = FVector::ZeroVector;
 	FVector BladeTip = FVector::ZeroVector;
+	/** The second blade, while there is one. */
+	FVector SecondBase = FVector::ZeroVector;
+	FVector SecondTip = FVector::ZeroVector;
 	TArray<FTrailPoint> Trail;
+	TArray<FTrailPoint> SecondTrail;
+	TOptional<FSpectreOutfit> Outfit;
 
 	float HitStop = 0.f;
 	/** Of the movement kind, blended in and out. */

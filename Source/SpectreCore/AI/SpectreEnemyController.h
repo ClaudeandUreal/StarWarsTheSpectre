@@ -40,6 +40,8 @@ public:
 
 	/** Tests hold an enemy still to look at one thing at a time. */
 	bool bPassive = false;
+	/** Companions wait for somebody else to begin, or nobody could sneak past anybody with them. */
+	bool bWaits = false;
 
 protected:
 	virtual void OnPossess(APawn* InPawn) override;

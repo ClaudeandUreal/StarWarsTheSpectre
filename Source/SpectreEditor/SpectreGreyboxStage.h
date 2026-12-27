@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "AI/SpectreParty.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "Channels/MovieSceneBoolChannel.h"
@@ -138,12 +139,40 @@ namespace SpectreGreybox
 		/** A fight, with allies or without, that lasts as long as its stage of a mission. The quests hear once that it is won. */
 		ASpectreEncounter* Fight(FName CompletedEvent, const FSpectreCondition& Stage, TArray<FSpectreSpawn> Fighters, TArray<FSpectreSpawn> Reinforcements = {})
 		{
+			return FightWhile(CompletedEvent, { Stage }, MoveTemp(Fighters), MoveTemp(Reinforcements));
+		}
+
+		/** The same for a fight that takes more than one thing to begin. */
+		ASpectreEncounter* FightWhile(FName CompletedEvent, TArray<FSpectreCondition> When, TArray<FSpectreSpawn> Fighters, TArray<FSpectreSpawn> Reinforcements = {})
+		{
 			ASpectreEncounter* Actor = Spawn<ASpectreEncounter>(TEXT("Encounter_") + CompletedEvent.ToString(), FVector::ZeroVector);
 			Actor->CompletedEvent = CompletedEvent;
-			Actor->ActiveWhen->Conditions = { Stage };
+			Actor->ActiveWhen->Conditions = MoveTemp(When);
 			Actor->Waves = { FSpectreWave{ MoveTemp(Fighters) } };
 			if (!Reinforcements.IsEmpty()) { Actor->Waves.Add(FSpectreWave{ MoveTemp(Reinforcements) }); }
 			Actor->bRestorePlayer = true;
+			Actor->SetFolderPath(TEXT("Encounters"));
+			return Actor;
+		}
+
+		/** Companions come along to this level. */
+		void Party(TArray<FSpectreCondition> AlongWhen = {})
+		{
+			ASpectreParty* Actor = Spawn<ASpectreParty>(TEXT("Party"), FVector::ZeroVector);
+			Actor->AlongWhen->Conditions = MoveTemp(AlongWhen);
+			Actor->SetFolderPath(TEXT("Encounters"));
+		}
+
+		/** A patch of floor that bites. */
+		ASpectreHazard* Hazard(const FVector2D& Min, const FVector2D& Max, TArray<FSpectreCondition> ActiveWhen, float Offset = 0.f, float Damage = 12.f, float Floor = 0.f)
+		{
+			constexpr float Height = 60.f;
+			ASpectreHazard* Actor = Spawn<ASpectreHazard>(TEXT("Hazard"), FVector((Min + Max) * 0.5, Floor + Height));
+			Actor->SetExtent(FVector((Max - Min) * 0.5, Height));
+			Actor->Glow->SetMaterial(0, Palette.GlowRed);
+			Actor->ActiveWhen->Conditions = MoveTemp(ActiveWhen);
+			Actor->Offset = Offset;
+			Actor->Damage = Damage;
 			Actor->SetFolderPath(TEXT("Encounters"));
 			return Actor;
 		}

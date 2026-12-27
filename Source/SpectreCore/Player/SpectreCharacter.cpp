@@ -6,6 +6,7 @@
 #include "Combat/SpectreCombatAssets.h"
 #include "Combat/SpectreCombatComponent.h"
 #include "Combat/SpectreCombatSubsystem.h"
+#include "Combat/SpectreGadget.h"
 #include "Combat/SpectreWeaponComponent.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -21,6 +22,10 @@
 #include "Story/SpectreCast.h"
 #include "Story/SpectreGameplayTags.h"
 #include "Story/SpectreStorySubsystem.h"
+#include "UI/SpectreHUD.h"
+#include "Components/CapsuleComponent.h"
+
+#define LOCTEXT_NAMESPACE "SpectreCharacter"
 
 using EAction = ESpectreCombatAction;
 
@@ -28,6 +33,8 @@ namespace
 {
 	constexpr float ArmedSpeed = 420.f;
 	constexpr float CameraDistance = 380.f;
+	/** The highest edge the player can pull themselves up to. */
+	constexpr float MantleHeight = 170.f;
 	/** Further back in a fight, to see what comes from the side. */
 	constexpr float FightDistance = 470.f;
 	const FVector CameraOffset(0.f, 45.f, 55.f);
@@ -90,6 +97,7 @@ void ASpectreCharacter::BeginPlay()
 	Super::BeginPlay();
 	UpdateSpeed();
 	const ASpectreGameMode* GameMode = GetWorld()->GetAuthGameMode<ASpectreGameMode>();
+	if (const USpectreStorySubsystem* Told = GetGameInstance() ? GetGameInstance()->GetSubsystem<USpectreStorySubsystem>() : nullptr; Told && !Told->GetState().PlayerName.IsEmpty()) { ApplyAppearance(Told->GetState().Appearance); }
 	Equip(GameMode && GameMode->bStartsArmed);
 	// The body is drawn from the pose, so it waits for this frame's.
 	GetMesh()->AddTickPrerequisiteComponent(Combat);
@@ -128,42 +136,231 @@ void ASpectreCharacter::EndPlay(const EEndPlayReason::Type Reason)
 	Super::EndPlay(Reason);
 }
 
-FName ASpectreCharacter::ChooseCombatant() const
+// --- What the player carries ---
+
+TArray<ASpectreCharacter::EStance> ASpectreCharacter::GetStances() const
 {
 	const USpectreStorySubsystem* Story = GetGameInstance() ? GetGameInstance()->GetSubsystem<USpectreStorySubsystem>() : nullptr;
+	const USpectreArmourySubsystem* Armoury = GetGameInstance() ? GetGameInstance()->GetSubsystem<USpectreArmourySubsystem>() : nullptr;
+	// Bare hands stand in for the lightsaber while it is gone.
+	TArray<EStance> Stances = { EStance::Saber };
+	const bool bTaken = Story && Story->GetState().HasFlag(SpectreTags::Lightsaber_Confiscated);
+	if (Armoury && !bTaken && Armoury->HasOtherShape()) { Stances.Add(EStance::OtherShape); }
+	if (Armoury && Armoury->GetBlaster()) { Stances.Add(EStance::Blaster); }
+	return Stances;
+}
+
+FName ASpectreCharacter::ChooseCombatant() const
+{
+	if (Stance == EStance::Blaster)
+	{
+		return SpectreCombatants::PlayerRanged;
+	}
+	const USpectreStorySubsystem* Story = GetGameInstance() ? GetGameInstance()->GetSubsystem<USpectreStorySubsystem>() : nullptr;
 	return Story && Story->GetState().HasFlag(SpectreTags::Lightsaber_Confiscated) ? SpectreCombatants::PlayerUnarmed : SpectreCombatants::Player;
+}
+
+FSpectreOutfit ASpectreCharacter::ChooseOutfit() const
+{
+	const USpectreArmourySubsystem* Armoury = GetGameInstance() ? GetGameInstance()->GetSubsystem<USpectreArmourySubsystem>() : nullptr;
+	if (!Armoury)
+	{
+		return FSpectreOutfit();
+	}
+	return Stance == EStance::Blaster ? Armoury->MakeBlasterOutfit()
+		: ChooseCombatant() == SpectreCombatants::PlayerUnarmed ? Armoury->MakeOutfit() : Armoury->MakeSaberOutfit(Stance == EStance::OtherShape);
 }
 
 void ASpectreCharacter::Equip(bool bDrawn)
 {
 	bWantsWeapon = bDrawn;
-	if (Combat->Setup(ChooseCombatant(), bDrawn))
+	bLoadoutChanged = false;
+	Worn = ChooseOutfit();
+	if (Combat->Setup(ChooseCombatant(), bDrawn, &Worn))
 	{
 		Weapon->Build(*Combat);
-		UpdateBladeColour();
 		Combat->OnArmedChanged.Broadcast();
-	}
-}
-
-void ASpectreCharacter::UpdateBladeColour()
-{
-	const USpectreArmourySubsystem* Armoury = GetGameInstance() ? GetGameInstance()->GetSubsystem<USpectreArmourySubsystem>() : nullptr;
-	if (Armoury && Armoury->GetLightsaber().IsBuilt() && Combat->IsReady() && Combat->GetFighter().Data->Weapon == ESpectreWeapon::Lightsaber && Weapon->GetColour() != Armoury->GetBladeColour())
-	{
-		Weapon->SetColour(Armoury->GetBladeColour());
 	}
 }
 
 void ASpectreCharacter::HandleStoryChanged()
 {
-	// The lightsaber was taken away, or came back.
-	if (Combat->CombatantId != ChooseCombatant()) { Equip(false); }
-	else { UpdateBladeColour(); }
+	if (!GetStances().Contains(Stance)) { Stance = EStance::Saber; }
+	const FName Wanted = ChooseCombatant();
+	if (Combat->CombatantId != Wanted && (Combat->CombatantId == SpectreCombatants::PlayerUnarmed || Wanted == SpectreCombatants::PlayerUnarmed))
+	{
+		// The lightsaber was taken away, or came back.
+		Equip(false);
+		return;
+	}
+	bLoadoutChanged = true;
+	UpdateLoadout();
+}
+
+void ASpectreCharacter::UpdateLoadout()
+{
+	if (!bLoadoutChanged || !Combat->CanSwap())
+	{
+		return;
+	}
+	bLoadoutChanged = false;
+	const FSpectreOutfit Wanted = ChooseOutfit();
+	if ((Combat->CombatantId != ChooseCombatant() || !(Worn == Wanted)) && Combat->Swap(ChooseCombatant(), Wanted))
+	{
+		Worn = Wanted;
+		Weapon->Build(*Combat);
+	}
+}
+
+void ASpectreCharacter::SwapWeapon()
+{
+	const TArray<EStance> Stances = GetStances();
+	if (Stances.Num() < 2)
+	{
+		Tell(LOCTEXT("NoOtherWeapon", "You carry no other weapon"));
+		return;
+	}
+	Stance = Stances[(Stances.IndexOfByKey(Stance) + 1) % Stances.Num()];
+	bLoadoutChanged = true;
+	UpdateLoadout();
+}
+
+bool ASpectreCharacter::IsShooting() const
+{
+	return Combat->IsReady() && Combat->CombatantId == SpectreCombatants::PlayerRanged;
+}
+
+void ASpectreCharacter::UseItem()
+{
+	USpectreArmourySubsystem* Armoury = GetGameInstance() ? GetGameInstance()->GetSubsystem<USpectreArmourySubsystem>() : nullptr;
+	const FSpectreItemData* Item = Armoury ? Armoury->GetQuickItem() : nullptr;
+	if (!Item || !Combat->IsAlive() || FSpectreCombatRules::IsHelpless(Combat->GetState()))
+	{
+		if (Combat->IsAlive() && !Item) { Tell(LOCTEXT("NothingToUse", "You carry nothing to use")); }
+		return;
+	}
+	const FSpectreItemData Used = *Item;
+	if (Used.Heals > 0.f && Combat->GetHealthFraction() >= 1.f)
+	{
+		Tell(LOCTEXT("NotHurt", "You are not hurt"));
+		return;
+	}
+	if (Used.bCools && Combat->GetState().Heat <= 0.f)
+	{
+		Tell(LOCTEXT("NotHot", "Your blaster is cool already"));
+		return;
+	}
+	if (Used.Gadget != ESpectreGadgetKind::None)
+	{
+		USpectreCombatComponent* Locked = Targeting->GetLocked();
+		if (!ASpectreGadget::Deploy(*Combat, Used.Gadget, Locked ? Locked->GetOwner()->GetActorLocation() - GetActorLocation() : GetCameraDirection(), Locked ? Locked : Targeting->FindForAttack(GetCameraDirection(), true))) { return; }
+	}
+	Combat->Heal(Used.Heals);
+	if (Used.BoostSeconds > 0.f) { Combat->EditState().Boost = Used.BoostSeconds; }
+	if (Used.bCools)
+	{
+		Combat->EditState().Heat = 0.f;
+		Combat->EditState().bOverheated = false;
+	}
+	Armoury->UseItem(Used.ItemId);
+}
+
+void ASpectreCharacter::NextItem()
+{
+	USpectreArmourySubsystem* Armoury = GetGameInstance() ? GetGameInstance()->GetSubsystem<USpectreArmourySubsystem>() : nullptr;
+	if (Armoury && !Armoury->NextQuickItem()) { Tell(LOCTEXT("NothingToUse", "You carry nothing to use")); }
+}
+
+void ASpectreCharacter::Tell(const FText& Notice) const
+{
+	const APlayerController* Viewer = Cast<APlayerController>(Controller);
+	if (ASpectreHUD* Hud = Viewer ? Cast<ASpectreHUD>(Viewer->GetHUD()) : nullptr) { Hud->ShowNotice(Notice); }
+}
+
+void ASpectreCharacter::ApplyAppearance(const FSpectreAppearance& Appearance)
+{
+	Look.Skin = Appearance.SkinTone;
+	Look.HairColour = Appearance.HairColour;
+	Look.Hair = Appearance.CosmeticSlots.FindRef(TEXT("Hair"));
+	const bool bBroad = Appearance.BodyId == TEXT("Broad");
+	Look.Breadth = bBroad ? 1.12f : 0.95f;
+	PlaceholderColour = Appearance.RobeColour;
+	SkeletalBody = TSoftObjectPtr<USkeletalMesh>(FSoftObjectPath(bBroad ? TEXT("/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple") : TEXT("/Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple")));
+	ApplyBody();
+}
+
+// --- Climbing (GDD 5.1) ---
+
+bool ASpectreCharacter::TryMantle()
+{
+	const UCapsuleComponent* Capsule = GetCapsuleComponent();
+	const float Radius = Capsule->GetScaledCapsuleRadius();
+	const float HalfHeight = Capsule->GetScaledCapsuleHalfHeight();
+	const FVector Here = GetActorLocation();
+	const float Feet = Here.Z - HalfHeight;
+	const FVector Ahead = GetSteering().IsNearlyZero() ? GetActorForwardVector() : GetSteering();
+	if (IsMantling() || bIsCrouched || Combat->GetState().Action != EAction::Ready)
+	{
+		return false;
+	}
+	FCollisionObjectQueryParams Solid(ECC_WorldStatic);
+	Solid.AddObjectTypesToQuery(ECC_WorldDynamic);
+	FCollisionQueryParams Without(SCENE_QUERY_STAT(SpectreMantle), false, this);
+	// Something in the way, and its top.
+	FHitResult Wall;
+	const FVector Low(Here.X, Here.Y, Feet + 50.f);
+	if (!GetWorld()->SweepSingleByObjectType(Wall, Low, Low + Ahead * 85.0, FQuat::Identity, Solid, FCollisionShape::MakeSphere(12.f), Without) || Wall.ImpactNormal.Z > 0.5f)
+	{
+		return false;
+	}
+	const FVector Over = Wall.ImpactPoint + Ahead * 32.0;
+	FHitResult Top;
+	if (!GetWorld()->LineTraceSingleByObjectType(Top, FVector(Over.X, Over.Y, Feet + MantleHeight + 5.f), FVector(Over.X, Over.Y, Feet + 45.f), Solid, Without) || Top.bStartPenetrating || Top.ImpactNormal.Z < 0.75f)
+	{
+		return false;
+	}
+	// Room to rise, and room to stand.
+	const FVector Goal = Top.ImpactPoint + FVector(0.f, 0.f, HalfHeight + 3.f);
+	const FCollisionShape Body = FCollisionShape::MakeCapsule(Radius * 0.9f, HalfHeight * 0.95f);
+	FHitResult Blocked;
+	if (GetWorld()->OverlapAnyTestByObjectType(Goal, FQuat::Identity, Solid, Body, Without)
+		|| GetWorld()->SweepSingleByObjectType(Blocked, Here, FVector(Here.X, Here.Y, FMath::Max(Goal.Z, Here.Z)), FQuat::Identity, Solid, FCollisionShape::MakeCapsule(Radius * 0.8f, HalfHeight * 0.9f), Without))
+	{
+		return false;
+	}
+	MantleFrom = Here;
+	MantleTo = Goal;
+	MantleSeconds = 0.28f + 0.0018f * (Goal.Z - Here.Z);
+	MantleLeft = MantleSeconds;
+	GetCharacterMovement()->StopMovementImmediately();
+	GetCharacterMovement()->SetMovementMode(MOVE_Flying);
+	SetActorRotation(FRotator(0.f, Ahead.Rotation().Yaw, 0.f));
+	return true;
+}
+
+void ASpectreCharacter::UpdateMantle(float DeltaSeconds)
+{
+	if (MantleLeft <= 0.f)
+	{
+		return;
+	}
+	MantleLeft = FMath::Max(MantleLeft - DeltaSeconds, 0.f);
+	// Up first, then over the edge.
+	const float Done = 1.f - MantleLeft / MantleSeconds;
+	const float Up = FMath::SmoothStep(0.f, 0.7f, Done);
+	const float Over = FMath::SmoothStep(0.45f, 1.f, Done);
+	SetActorLocation(FVector(FMath::Lerp(MantleFrom.X, MantleTo.X, Over), FMath::Lerp(MantleFrom.Y, MantleTo.Y, Over), FMath::Lerp(MantleFrom.Z, MantleTo.Z, Up)));
+	GetCharacterMovement()->Velocity = FVector::ZeroVector;
+	if (MantleLeft <= 0.f) { GetCharacterMovement()->SetMovementMode(MOVE_Walking); }
 }
 
 void ASpectreCharacter::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	UpdateMantle(DeltaSeconds);
+	UpdateLoadout();
+	// A blaster keeps firing while the trigger is held.
+	if (bFiring && IsShooting() && !Combat->GetState().bOverheated && Combat->GetState().Buffered == ESpectreCombatRequest::None) { Attack(false); }
 	UpdateCombatStance();
 	UpdateCamera(DeltaSeconds);
 
@@ -193,6 +390,11 @@ void ASpectreCharacter::BindCombatInput(UEnhancedInputComponent& Input, const US
 {
 	Input.BindAction(Config.DrawWeapon, ETriggerEvent::Started, this, &ThisClass::HandleDraw);
 	Input.BindAction(Config.Attack, ETriggerEvent::Started, this, &ThisClass::HandleAttack);
+	Input.BindAction(Config.Attack, ETriggerEvent::Completed, this, &ThisClass::HandleAttackEnded);
+	Input.BindAction(Config.Attack, ETriggerEvent::Canceled, this, &ThisClass::HandleAttackEnded);
+	Input.BindAction(Config.SwapWeapon, ETriggerEvent::Started, this, &ThisClass::SwapWeapon);
+	Input.BindAction(Config.UseItem, ETriggerEvent::Started, this, &ThisClass::UseItem);
+	Input.BindAction(Config.NextItem, ETriggerEvent::Started, this, &ThisClass::NextItem);
 	Input.BindAction(Config.HeavyAttack, ETriggerEvent::Started, this, &ThisClass::HandleHeavyAttack);
 	Input.BindAction(Config.Guard, ETriggerEvent::Started, this, &ThisClass::HandleGuardStarted);
 	Input.BindAction(Config.Guard, ETriggerEvent::Completed, this, &ThisClass::HandleGuardEnded);
@@ -207,7 +409,7 @@ void ASpectreCharacter::BindCombatInput(UEnhancedInputComponent& Input, const US
 void ASpectreCharacter::ApplyMove(FVector2D Direction)
 {
 	MoveInput = Direction;
-	if (Combat->GetMoveScale() <= 0.f)
+	if (Combat->GetMoveScale() <= 0.f || IsMantling())
 	{
 		// The move being played decides where the body goes.
 		return;
@@ -260,14 +462,14 @@ void ASpectreCharacter::HandleMoveEnded()
 
 void ASpectreCharacter::HandleLook(const FInputActionValue& Value)
 {
-	const FVector2D Look = Value.Get<FVector2D>();
+	const FVector2D Turn = Value.Get<FVector2D>();
 	if (Targeting->GetLocked())
 	{
-		Targeting->HandleLook(Look);
+		Targeting->HandleLook(Turn);
 		return;
 	}
-	AddControllerYawInput(Look.X);
-	AddControllerPitchInput(Look.Y);
+	AddControllerYawInput(Turn.X);
+	AddControllerPitchInput(Turn.Y);
 }
 
 void ASpectreCharacter::HandleJump()
@@ -281,7 +483,7 @@ void ASpectreCharacter::HandleJump()
 	{
 		UnCrouch();
 	}
-	else
+	else if (!TryMantle())
 	{
 		Jump();
 	}
@@ -337,8 +539,8 @@ void ASpectreCharacter::Attack(bool bHeavy)
 	}
 	// Steering says whom the player means; standing still, the camera does.
 	const FVector Steering = GetSteering();
-	const FVector Wanted = Steering.IsNearlyZero() ? GetCameraDirection() : Steering;
-	Combat->SetTarget(Targeting->FindForAttack(Wanted));
+	const FVector Wanted = Steering.IsNearlyZero() || IsShooting() ? GetCameraDirection() : Steering;
+	Combat->SetTarget(Targeting->FindForAttack(Wanted, IsShooting()));
 	Combat->SetAim(Wanted);
 	Combat->RequestAttack(bHeavy, bSprinting && GetVelocity().Size2D() > JogSpeed);
 }
@@ -378,6 +580,7 @@ void ASpectreCharacter::ReleaseControls()
 {
 	SetSprinting(false);
 	StopJumping();
+	bFiring = false;
 	MoveInput = FVector2D::ZeroVector;
 	Combat->SetGuard(false);
 	Targeting->Lock(nullptr);
@@ -476,3 +679,5 @@ void ASpectreCharacter::UpdateCamera(float DeltaSeconds)
 	FightView = FMath::FInterpTo(FightView, bFighting ? 1.f : 0.f, DeltaSeconds, 4.f);
 	CameraBoom->SocketOffset = FMath::Lerp(CameraOffset, FightOffset, FightView) + FVector(0.f, FMath::PerlinNoise1D(Time) * 26.f, FMath::PerlinNoise1D(Time + 57.f) * 26.f) * Strength;
 }
+
+#undef LOCTEXT_NAMESPACE

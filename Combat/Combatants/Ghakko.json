@@ -1,0 +1,42 @@
+{
+	"MovesetId": "Brawl",
+	"CombatantId": "Ghakko",
+	"CharacterId": "Ghakko",
+	"DisplayName": "Ghakko",
+	"bElite": true,
+	"bYields": true,
+	"Attributes": {
+		"FinisherDamage": 0.4,
+		"ForceResistance": 0.6,
+		"MaxGuard": 120,
+		"MaxHealth": 220,
+		"MaxPosture": 120,
+		"MeleeDamage": 12,
+		"StaggerResistance": 45
+	},
+	"Behaviour": {
+		"BlockChance": 0.35,
+		"CallRange": 900,
+		"CounterAfterBlocks": 3,
+		"CounterMove": "Backhand",
+		"FlankChance": 0.3,
+		"HearingRange": 700,
+		"MaxDistance": 440,
+		"MaxPause": 2.4,
+		"MinDistance": 260,
+		"MinPause": 1.3,
+		"RunSpeed": 450,
+		"SightRange": 2400,
+		"WalkSpeed": 190,
+		"Attacks": [
+			{ "MoveId": "Jab", "MaxRange": 250, "Weight": 3 },
+			{ "MoveId": "Haymaker", "MaxRange": 310, "Weight": 1.6, "Cooldown": 5 },
+			{ "MoveId": "Rush", "MinRange": 280, "MaxRange": 650, "Weight": 2, "Cooldown": 9 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "BareHands",
+	"Height": 212,
+	"WeaponColour": { "R": 1, "G": 0.5, "B": 0.15, "A": 1 },
+	"BodyColour": { "R": 0.35, "G": 0.3, "B": 0.1, "A": 1 }
+}

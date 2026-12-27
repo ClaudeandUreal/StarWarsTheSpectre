@@ -26,6 +26,8 @@ public:
 
 	USpectreWeaponComponent* GetWeapon() const { return Weapon; }
 	bool IsOutOfPicture() const { return bOutOfPicture; }
+	/** After a fight in which they went down: back on their feet, with their weapon. */
+	void GetUp();
 
 	virtual void Tick(float DeltaSeconds) override;
 

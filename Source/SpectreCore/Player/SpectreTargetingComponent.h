@@ -29,7 +29,7 @@ public:
 	USpectreCombatComponent* GetLocked() const;
 
 	/** Whom an attack in this direction is meant for, or null. */
-	USpectreCombatComponent* FindForAttack(const FVector& Direction) const;
+	USpectreCombatComponent* FindForAttack(const FVector& Direction, bool bRanged = false) const;
 	/** The nearest opponent the guard should face, or null. */
 	USpectreCombatComponent* FindThreat() const;
 

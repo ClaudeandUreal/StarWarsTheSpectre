@@ -9,6 +9,7 @@
 #include "World/SpectreWorldActors.h"
 #include "SpectreStageActors.generated.h"
 
+class UBoxComponent;
 class UPointLightComponent;
 class USpectreConditionComponent;
 class USpotLightComponent;
@@ -42,41 +43,6 @@ protected:
 
 private:
 	FVector LastLocation = FVector::ZeroVector;
-};
-
-/**
- * An opponent until real enemies exist (GDD 19, phase 2): the player walks up and strikes it down. It sends its encounter event
- * once, which is all the quests wait for, so the combat system can replace it without touching the missions.
- */
-UCLASS()
-class SPECTRECORE_API ASpectreStandInFoe : public ASpectreNPC
-{
-	GENERATED_BODY()
-
-public:
-	ASpectreStandInFoe(const FObjectInitializer& ObjectInitializer);
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
-	FName EncounterEvent;
-
-	/** The event is sent once, by the last of a group to fall, as a real encounter does it. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
-	bool bGroup = false;
-
-	bool IsDown() const { return bDown; }
-
-	virtual bool CanInteract() const override;
-	virtual FText GetInteractionPrompt() const override;
-	virtual void Interact(APawn& User) override;
-	virtual void Tick(float DeltaSeconds) override;
-
-protected:
-	/** The fallen stay where they fell, although the quest has moved on. */
-	virtual void SetPresent(bool bPresent) override;
-
-private:
-	bool bDown = false;
-	float Fallen = 0.f;
 };
 
 /** A lamp that burns while its conditions pass, for example emergency lighting. */
@@ -244,4 +210,62 @@ private:
 	float Alarm = 0.f;
 	int32 TimesNoticed = 0;
 	bool bDown = false;
+};
+
+/** A floor that hurts whoever stands on it while its conditions pass. It comes and goes, and glows before it bites. */
+UCLASS()
+class SPECTRECORE_API ASpectreHazard : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	ASpectreHazard();
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Spectre")
+	TObjectPtr<UBoxComponent> Box;
+
+	/** The glow on the floor. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Spectre")
+	TObjectPtr<UStaticMeshComponent> Glow;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Spectre")
+	TObjectPtr<UPointLightComponent> Light;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Spectre")
+	TObjectPtr<USpectreConditionComponent> ActiveWhen;
+
+	/** Each time it goes off. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
+	float Damage = 12.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
+	float QuietSeconds = 1.8f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
+	float WarningSeconds = 0.8f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
+	float LiveSeconds = 0.9f;
+
+	/** Shifts the rhythm, so that two next to each other take turns. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
+	float Offset = 0.f;
+
+	/** Whoever laid it knows where not to step. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
+	bool bSparesEnemies = true;
+
+	/** Also when the script that builds the level sets the size. */
+	void SetExtent(const FVector& Extent);
+	bool IsLive() const;
+
+	virtual void Tick(float DeltaSeconds) override;
+
+protected:
+	virtual void BeginPlay() override;
+
+private:
+	float Clock = 0.f;
+	/** Everybody is hurt once each time. */
+	TSet<uint32> Burnt;
 };

@@ -84,6 +84,10 @@ struct SPECTRECORE_API FSpectreMove
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Strike")
 	int32 Shots = 0;
 
+	/** What a shot adds to the weapon's heat. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Strike")
+	float Heat = 0.f;
+
 	/** Half angle of the scatter in degrees. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Strike")
 	float Spread = 0.f;
@@ -128,6 +132,26 @@ struct SPECTRECORE_API FSpectreMoveset
 	/** True if a bolt can be sent back where it came from (GDD 5.4). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon")
 	bool bDeflectsBolts = false;
+
+	/** A second blade out of the other end of the hilt. 0 for none. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon")
+	float RearBladeLength = 0.f;
+
+	/** A blade in the other hand. 0 for none. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon")
+	float OffBladeLength = 0.f;
+
+	/** Multiplies what blocking costs. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon")
+	float GuardCost = 1.f;
+
+	/** Half the angle the guard covers, or 0 for the usual one. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon")
+	float GuardAngle = 0.f;
+
+	/** Multiplies the parry window. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon")
+	float ParryWindow = 1.f;
 
 	// How attacks begin.
 
@@ -183,6 +207,8 @@ namespace SpectreMoves
 	inline const FName Down(TEXT("Down"));
 	inline const FName Finished(TEXT("Finished"));
 	inline const FName Death(TEXT("Death"));
+	/** Whoever gives up goes down on one knee and stays there. */
+	inline const FName Yield(TEXT("Yield"));
 }
 
 /** Attributes, with the names of GDD 16.2. */
@@ -339,7 +365,19 @@ enum class ESpectreFigure : uint8
 {
 	Person,
 	PirateDroid,
-	BodyguardDroid
+	BodyguardDroid,
+	/** Low, on six legs. */
+	SpiderDroid
+};
+
+UENUM(BlueprintType)
+enum class ESpectreSupport : uint8
+{
+	None,
+	/** Closes the player's wounds. */
+	Healing,
+	/** Sets up a turret when a fight begins. */
+	Turret
 };
 
 UENUM(BlueprintType)
@@ -351,7 +389,10 @@ enum class ESpectreWeapon : uint8
 	Polearm,
 	ShockBaton,
 	/** Hands, and the Force to turn blades and bolts aside. */
-	BareHands
+	BareHands,
+	Pistol,
+	/** Built into the body: nothing to hold. */
+	Claws
 };
 
 /** A kind of fighter: the player, or one of the common enemies of GDD 4.3. */
@@ -372,6 +413,18 @@ struct SPECTRECORE_API FSpectreCombatantData
 	/** Fights beside the player. Hits wear them down but never end them: who lives is up to the story. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combatant")
 	bool bAlly = false;
+
+	/** Who this is in the story, or none. The person with this name steps aside for the fight and takes over afterwards. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combatant")
+	FName CharacterId;
+
+	/** What a companion does for the player besides fighting. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combatant")
+	ESpectreSupport Support = ESpectreSupport::None;
+
+	/** Gives up when beaten: goes down on one knee, and cannot be finished off. What happens next is up to the story. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combatant")
+	bool bYields = false;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combatant")
 	FName MovesetId;
@@ -401,11 +454,38 @@ struct SPECTRECORE_API FSpectreCombatantData
 	FLinearColor WeaponColour = FLinearColor(1.f, 0.35f, 0.1f);
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")
+	FLinearColor HiltColour = FLinearColor(0.32f, 0.33f, 0.35f);
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")
 	FLinearColor BodyColour = FLinearColor(0.1f, 0.1f, 0.11f);
 
 	/** Pose offsets are authored for a body of this height. */
 	static constexpr float ReferenceHeight = 184.f;
 	float GetScale() const { return Height / ReferenceHeight; }
+};
+
+/** What somebody wears and carries on top of who they are. The player's comes from the armoury (GDD 5.3, 5.8). */
+struct FSpectreOutfit
+{
+	/** Replace the combatant's own when set. */
+	FName MovesetId;
+	TOptional<ESpectreWeapon> Weapon;
+	TOptional<FLinearColor> WeaponColour;
+	TOptional<FLinearColor> HiltColour;
+	/** Multiplies the length of every blade. */
+	float BladeScale = 1.f;
+	float RangedDamage = 0.f;
+
+	// Added to the attributes.
+	float Defence = 0.f;
+	float Health = 0.f;
+	float Guard = 0.f;
+	float Focus = 0.f;
+	/** Parts of the usual value. */
+	float Damage = 0.f;
+	float Parry = 0.f;
+
+	bool operator==(const FSpectreOutfit& Other) const = default;
 };
 
 /** A Force power (GDD 5.7). Adding one is adding a file. */
@@ -608,6 +688,24 @@ struct SPECTRECORE_API FSpectreCombatTuning
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Recovery")
 	float FocusPerHit = 5.f;
+
+	/** A weapon this hot shuts down until it is cold. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Heat")
+	float HeatLimit = 100.f;
+
+	/** Per second. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Heat")
+	float Cooling = 34.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Heat")
+	float CoolingDelay = 0.5f;
+
+	/** A stim shot, while it lasts. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Heat")
+	float BoostDamage = 1.25f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Heat")
+	float BoostFocus = 3.f;
 
 	/** Seconds an early button press is remembered. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")

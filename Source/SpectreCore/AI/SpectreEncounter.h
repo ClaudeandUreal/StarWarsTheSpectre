@@ -80,6 +80,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
 	bool bAlert = true;
 
+	/** If set, nobody minds the player until they set foot in here, or draw blood. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
+	FBox Ground = FBox(ForceInit);
+
 	/** The player begins with full health and focus. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
 	bool bRestorePlayer = false;
@@ -114,9 +118,12 @@ private:
 	void HandleStoryMoved(bool bPassing);
 	void StartWhenReady();
 	void HandleRetry();
+	void WatchGround();
 	void HandleEnemyDied();
 	void SpawnWave();
 	void Win();
+	/** People of the story who fight here themselves are not standing about at the same time. */
+	void SetDoublesAway(FName CharacterId, bool bAway) const;
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ASpectreEnemyCharacter>> Enemies;
@@ -125,6 +132,7 @@ private:
 	TArray<TObjectPtr<ASpectreEnemyCharacter>> Allies;
 
 	FTimerHandle WaveTimer;
+	FTimerHandle GroundTimer;
 	FTimerHandle StartTimer;
 	int32 Wave = 0;
 	bool bRunning = false;

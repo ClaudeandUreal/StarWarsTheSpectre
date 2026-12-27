@@ -15,7 +15,6 @@ using namespace SpectreCombatArt;
 
 namespace
 {
-	const FLinearColor Metal(0.32f, 0.33f, 0.35f);
 	const FLinearColor DarkMetal(0.05f, 0.05f, 0.06f);
 	constexpr float HiltLength = 14.f;
 	constexpr float IgniteSeconds = 0.16f;
@@ -52,14 +51,14 @@ void USpectreWeaponComponent::SetRod(UStaticMeshComponent& Rod, float From, floa
 
 UStaticMeshComponent* USpectreWeaponComponent::AddRod(float From, float To, float Radius, bool bGlows, const FLinearColor& PartColour)
 {
-	UStaticMeshComponent* Rod = AddPart(*this, EShape::Cylinder, bGlows ? ELook::Core : ELook::Body, PartColour);
+	UStaticMeshComponent* Rod = AddPart(bForOtherHand ? *OtherHand : static_cast<USceneComponent&>(*this), EShape::Cylinder, bGlows ? ELook::Core : ELook::Body, PartColour);
 	SetRod(*Rod, From, To, Radius);
 	return Parts.Add_GetRef(Rod);
 }
 
 UStaticMeshComponent* USpectreWeaponComponent::AddBox(const FVector& Min, const FVector& Max, bool bGlows, const FLinearColor& PartColour)
 {
-	UStaticMeshComponent* Box = AddPart(*this, EShape::Cube, bGlows ? ELook::Core : ELook::Body, PartColour);
+	UStaticMeshComponent* Box = AddPart(bForOtherHand ? *OtherHand : static_cast<USceneComponent&>(*this), EShape::Cube, bGlows ? ELook::Core : ELook::Body, PartColour);
 	Box->SetRelativeLocation((Min + Max) * 0.5);
 	Box->SetRelativeScale3D((Max - Min) / 100.0);
 	return Parts.Add_GetRef(Box);
@@ -69,7 +68,7 @@ void USpectreWeaponComponent::AddGlowingBlade(float From, float To, float Radius
 {
 	FBlade& Blade = Blades.AddDefaulted_GetRef();
 	Blade.Core = AddRod(From, To, Radius, true, CoreColour(Colour));
-	Blade.Halo = AddPart(*this, EShape::Cylinder, ELook::Halo, HaloColour(Colour));
+	Blade.Halo = AddPart(bForOtherHand ? *OtherHand : static_cast<USceneComponent&>(*this), EShape::Cylinder, ELook::Halo, HaloColour(Colour));
 	Parts.Add(Blade.Halo);
 	Blade.From = From;
 	Blade.To = To;
@@ -90,13 +89,48 @@ void USpectreWeaponComponent::Build(USpectreCombatComponent& InCombat)
 	Parts.Reset();
 	Blades.Reset();
 	Sight = nullptr;
-	switch (Fighter.Data->Weapon)
+	bForOtherHand = false;
+	const FLinearColor Metal = Fighter.Data->HiltColour;
+	if (!OtherHand)
 	{
-	case ESpectreWeapon::Lightsaber:
+		OtherHand = NewObject<USceneComponent>(GetOwner(), NAME_None, RF_Transient);
+		OtherHand->SetupAttachment(this);
+		OtherHand->SetUsingAbsoluteLocation(true);
+		OtherHand->SetUsingAbsoluteRotation(true);
+		OtherHand->SetUsingAbsoluteScale(true);
+		OtherHand->RegisterComponent();
+	}
+	OtherHand->SetWorldScale3D(FVector(Fighter.Data->GetScale()));
+	auto Hilt = [&](float Length)
+	{
 		AddRod(-HiltLength, HiltLength * 0.75f, 2.1f, false, Metal);
 		AddRod(-6.f, 5.f, 2.5f, false, DarkMetal);
 		AddRod(HiltLength * 0.7f, HiltLength, 2.7f, false, Metal);
-		AddGlowingBlade(HiltLength, Reach, 1.5f);
+		AddGlowingBlade(HiltLength, Length, 1.5f);
+	};
+	switch (Fighter.Data->Weapon)
+	{
+	case ESpectreWeapon::Lightsaber:
+		if (Fighter.Moveset->BladeRadius < 13.f)
+		{
+			// A pike: mostly handle.
+			AddRod(-88.f, Reach * 0.52f, 1.9f, false, Metal);
+			AddRod(-20.f, 20.f, 2.4f, false, DarkMetal);
+			AddRod(Reach * 0.5f, Reach * 0.54f, 2.8f, false, Metal);
+			AddGlowingBlade(Reach * 0.54f, Reach, 1.7f);
+		}
+		else { Hilt(Reach); }
+		if (Fighter.Moveset->RearBladeLength > 0.f)
+		{
+			AddRod(-HiltLength * 1.6f, -HiltLength, 2.6f, false, Metal);
+			AddGlowingBlade(-Fighter.Moveset->RearBladeLength, -HiltLength * 1.6f, 1.5f);
+		}
+		if (Fighter.Moveset->OffBladeLength > 0.f)
+		{
+			bForOtherHand = true;
+			Hilt(Fighter.Moveset->OffBladeLength);
+			bForOtherHand = false;
+		}
 		LightIntensity = 7.f;
 		break;
 	case ESpectreWeapon::Vibroblade:
@@ -130,7 +164,14 @@ void USpectreWeaponComponent::Build(USpectreCombatComponent& InCombat)
 		AddGlowingBlade(Reach - 24.f, Reach, 1.6f);
 		LightIntensity = 2.f;
 		break;
+	case ESpectreWeapon::Pistol:
+		AddBox(FVector(-3.f, -1.6f, -11.f), FVector(3.f, 1.6f, 0.f), false, DarkMetal);
+		AddBox(FVector(-5.f, -2.f, -1.f), FVector(16.f, 2.f, 5.f), false, Metal);
+		AddRod(16.f, Reach, 1.5f, false, DarkMetal);
+		LightIntensity = 0.f;
+		break;
 	case ESpectreWeapon::BareHands:
+	case ESpectreWeapon::Claws:
 		LightIntensity = 0.f;
 		break;
 	}
@@ -200,6 +241,7 @@ void USpectreWeaponComponent::SetColour(const FLinearColor& InColour)
 	if (TrailMesh)
 	{
 		TrailMesh->SetMaterial(0, GetMaterial(ELook::Trail));
+		TrailMesh->SetMaterial(1, GetMaterial(ELook::Trail));
 	}
 }
 
@@ -235,13 +277,28 @@ void USpectreWeaponComponent::TickComponent(float DeltaTime, ELevelTick TickType
 	}
 	// Edges and sights face the way the weapon moves or stay upright.
 	SetWorldLocationAndRotation(Base, FRotationMatrix::MakeFromXZ(Direction, FVector::UpVector).ToQuat());
+	FVector OtherBase;
+	FVector OtherTip;
+	if (OtherHand && Combat->GetFighter().Moveset->OffBladeLength > 0.f && Combat->GetSecondBlade(OtherBase, OtherTip))
+	{
+		FVector OtherDirection = (OtherTip - OtherBase).GetSafeNormal(UE_SMALL_NUMBER, FVector::ForwardVector);
+		if (!State.bArmed && Extension <= 0.f)
+		{
+			const FTransform Space = Combat->GetPoseSpace();
+			OtherBase = USpectreCombatComponent::ToWorld(Space, Combat->GetPose(), SpectrePose::GetPelvis(Combat->GetPose()) + FVector(3.f, 19.f, 4.f));
+			OtherDirection = Space.TransformVectorNoScale(FVector(0.15f, 0.f, -1.f)).GetSafeNormal();
+		}
+		OtherHand->SetWorldLocationAndRotation(OtherBase, FRotationMatrix::MakeFromXZ(OtherDirection, FVector::UpVector).ToQuat());
+	}
 
 	const float Flicker = 1.f + 0.05f * FMath::Sin(GetWorld()->GetTimeSeconds() * 61.f) * FMath::Sin(GetWorld()->GetTimeSeconds() * 23.f);
 	for (const FBlade& Blade : Blades)
 	{
-		const float To = FMath::Lerp(Blade.From, Blade.To, Extension);
-		SetRod(*Blade.Core, Blade.From, To, Blade.Radius);
-		SetRod(*Blade.Halo, Blade.From - 1.f, To + 3.f * Extension, Blade.Radius * 4.2f * Flicker);
+		// A blade at the back grows out of the hilt as well, not towards it.
+		const float From = Blade.From < 0.f ? FMath::Lerp(Blade.To, Blade.From, Extension) : Blade.From;
+		const float To = Blade.From < 0.f ? Blade.To : FMath::Lerp(Blade.From, Blade.To, Extension);
+		SetRod(*Blade.Core, From, To, Blade.Radius);
+		SetRod(*Blade.Halo, From - (Blade.From < 0.f ? 3.f * Extension : 1.f), To + (Blade.From < 0.f ? 1.f : 3.f * Extension), Blade.Radius * 4.2f * Flicker);
 		Blade.Core->SetVisibility(Extension > 0.01f);
 		Blade.Halo->SetVisibility(Extension > 0.01f);
 	}
@@ -266,7 +323,9 @@ void USpectreWeaponComponent::TickComponent(float DeltaTime, ELevelTick TickType
 
 	const FSpectreMove* Move = State.Action == ESpectreCombatAction::Attacking ? FSpectreCombatRules::GetMove(State, Combat->GetFighter()) : nullptr;
 	UpdateSight(Move, FSpectreCombatRules::GetPhase(State, Combat->GetFighter()));
-	UpdateTrail();
+	const float Strength = Combat->GetFighter().Data->Weapon == ESpectreWeapon::BareHands ? 0.f : Blades.IsEmpty() ? 0.35f : 1.f;
+	UpdateTrail(0, Combat->GetTrail(), Strength);
+	UpdateTrail(1, Combat->GetSecondTrail(), Strength);
 }
 
 void USpectreWeaponComponent::UpdateSight(const FSpectreMove* Move, float Phase)
@@ -284,23 +343,21 @@ void USpectreWeaponComponent::UpdateSight(const FSpectreMove* Move, float Phase)
 	Sight->SetVisibility(bAiming);
 }
 
-void USpectreWeaponComponent::UpdateTrail()
+void USpectreWeaponComponent::UpdateTrail(int32 Section, const TArray<USpectreCombatComponent::FTrailPoint>& Points, float Strength)
 {
 	if (!TrailMesh)
 	{
 		return;
 	}
-	const TArray<USpectreCombatComponent::FTrailPoint>& Points = Combat->GetTrail();
-	if (Points.Num() < 2 || Combat->GetFighter().Data->Weapon == ESpectreWeapon::BareHands)
+	if (Points.Num() < 2 || Strength <= 0.f)
 	{
-		if (bTrailShown)
+		if (bTrailShown[Section])
 		{
-			TrailMesh->ClearMeshSection(0);
-			bTrailShown = false;
+			TrailMesh->ClearMeshSection(Section);
+			bTrailShown[Section] = false;
 		}
 		return;
 	}
-	const float Strength = Blades.IsEmpty() ? 0.35f : 1.f;
 	TArray<FVector> Vertices;
 	TArray<int32> Triangles;
 	TArray<FLinearColor> Colours;
@@ -320,7 +377,7 @@ void USpectreWeaponComponent::UpdateTrail()
 			Triangles.Append({ At - 2, At - 1, At, At, At - 1, At + 1 });
 		}
 	}
-	TrailMesh->CreateMeshSection_LinearColor(0, Vertices, Triangles, TArray<FVector>(), TArray<FVector2D>(), Colours, TArray<FProcMeshTangent>(), false);
-	TrailMesh->SetMaterial(0, GetMaterial(ELook::Trail));
-	bTrailShown = true;
+	TrailMesh->CreateMeshSection_LinearColor(Section, Vertices, Triangles, TArray<FVector>(), TArray<FVector2D>(), Colours, TArray<FProcMeshTangent>(), false);
+	TrailMesh->SetMaterial(Section, GetMaterial(ELook::Trail));
+	bTrailShown[Section] = true;
 }

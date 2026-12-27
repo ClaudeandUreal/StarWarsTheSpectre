@@ -1,0 +1,36 @@
+{
+	"MovesetId": "Polearm",
+	"CombatantId": "BrakkAlly",
+	"CharacterId": "Brakk",
+	"DisplayName": "Brakk Grusk",
+	"bAlly": true,
+	"bYields": true,
+	"Attributes": {
+		"MaxGuard": 110,
+		"MaxHealth": 240,
+		"MaxPosture": 130,
+		"MeleeDamage": 14,
+		"ParrySkill": 0.8,
+		"StaggerResistance": 22
+	},
+	"Behaviour": {
+		"BlockChance": 0.4,
+		"MaxDistance": 440,
+		"MaxPause": 2.2,
+		"MinDistance": 260,
+		"MinPause": 1.1,
+		"RunSpeed": 560,
+		"SightAngle": 140,
+		"SightRange": 2400,
+		"WalkSpeed": 240,
+		"Attacks": [
+			{ "MoveId": "Sweep", "MaxRange": 360, "Weight": 3 },
+			{ "MoveId": "Slam", "MaxRange": 380, "Weight": 1.6, "Cooldown": 5 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "Polearm",
+	"Height": 200,
+	"WeaponColour": { "R": 1, "G": 0.4, "B": 0.05, "A": 1 },
+	"BodyColour": { "R": 0.24, "G": 0.32, "B": 0.14, "A": 1 }
+}

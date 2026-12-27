@@ -27,6 +27,8 @@ public:
 private:
 	struct FCanvas;
 	void PaintPlayer(FCanvas& Canvas, const ASpectreCharacter& Hero) const;
+	/** Blaster, its heat and the quick item. */
+	void PaintGear(FCanvas& Canvas, const ASpectreCharacter& Hero, const FVector2f& At) const;
 	void PaintOpponent(FCanvas& Canvas, const ASpectreCharacter& Hero, const USpectreCombatComponent& Opponent) const;
 	void PaintWarning(FCanvas& Canvas, const FVector2f& Centre, const USpectreCombatComponent& Opponent) const;
 	void PaintControls(FCanvas& Canvas, bool bSaber) const;

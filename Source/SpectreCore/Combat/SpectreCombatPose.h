@@ -29,6 +29,10 @@ struct SPECTRECORE_API FSpectrePose
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pose")
 	FVector OffHand = FVector(8.f, -27.f, -10.f);
 
+	/** Where a blade in the other hand points. Only movesets with two weapons look at it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pose")
+	FVector OffBlade = FVector(0.f, 0.f, -1.f);
+
 	/** 1 puts the other hand on the hilt. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pose")
 	float TwoHanded = 0.f;
@@ -52,6 +56,7 @@ struct SPECTRECORE_API FSpectrePose
 	static FSpectrePose Lerp(const FSpectrePose& A, const FSpectrePose& B, float Alpha);
 
 	FVector GetBladeDirection() const { return Blade.GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector); }
+	FVector GetOffBladeDirection() const { return OffBlade.GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector); }
 };
 
 /** A pose at a moment of a move. */

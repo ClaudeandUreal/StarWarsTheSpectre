@@ -17,7 +17,7 @@ class SSpectrePanel : public SCompoundWidget
 {
 public:
 	SLATE_BEGIN_ARGS(SSpectrePanel) {}
-		/** Shop, Workshop or Companions. */
+		/** Shop, Workshop, Companions or Loadout. */
 		SLATE_ARGUMENT(FName, PanelId)
 		/** For a shop, which one. */
 		SLATE_ARGUMENT(FName, SubId)
@@ -39,6 +39,10 @@ private:
 	void ShowShop();
 	void ShowWorkshop();
 	void ShowCompanions();
+	void ShowLoadout();
+	/** A line with a name, what it does and a button. */
+	void AddEntry(const FText& Name, const FText& Description, const FText& Label, TFunction<void()> OnClick, bool bEnabled);
+	void AddSection(const FText& Name);
 
 	void SetHeading(const FText& Heading, const FText& Under);
 	void AddParagraph(const FText& Paragraph, bool bMuted = false);

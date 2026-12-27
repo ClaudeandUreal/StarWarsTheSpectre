@@ -1,0 +1,33 @@
+{
+	"MovesetId": "Vibroblade",
+	"CombatantId": "TrainingDroid",
+	"DisplayName": "Training Droid",
+	"Attributes": {
+		"MaxGuard": 30,
+		"MaxHealth": 75,
+		"MaxPosture": 50,
+		"MeleeDamage": 10,
+		"StaggerResistance": 14
+	},
+	"Behaviour": {
+		"BlockChance": 0.2,
+		"CallRange": 900,
+		"FlankChance": 0.3,
+		"HearingRange": 700,
+		"MaxDistance": 400,
+		"MaxPause": 2,
+		"MinDistance": 240,
+		"MinPause": 1,
+		"RunSpeed": 450,
+		"SightRange": 2400,
+		"WalkSpeed": 190,
+		"Attacks": [
+			{ "MoveId": "Slash", "MaxRange": 270, "Weight": 3 },
+			{ "MoveId": "Thrust", "MinRange": 160, "MaxRange": 380, "Weight": 1, "Cooldown": 6 }
+		]
+	},
+	"Figure": "PirateDroid",
+	"Weapon": "ShockBaton",
+	"WeaponColour": { "R": 0.4, "G": 0.6, "B": 1, "A": 1 },
+	"BodyColour": { "R": 0.3, "G": 0.32, "B": 0.35, "A": 1 }
+}

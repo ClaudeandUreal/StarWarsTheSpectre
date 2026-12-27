@@ -1,0 +1,16 @@
+{
+	"AbilityId": "MineBlast",
+	"DisplayName": "Proximity mine",
+	"MoveId": "PushGesture",
+	"Cooldown": 0,
+	"Damage": 65,
+	"FocusCost": 0,
+	"GuardDamage": 100,
+	"HalfAngle": 180,
+	"Impulse": 1000,
+	"Lift": 380,
+	"PostureDamage": 80,
+	"Range": 420,
+	"Stagger": 100,
+	"bKnocksDown": true
+}

@@ -48,6 +48,46 @@ const FSpectreAbilityData* FSpectreFighter::FindAbility(FName AbilityId) const
 	return Found ? *Found : nullptr;
 }
 
+void FSpectreFighter::Wear(const FSpectreOutfit& Outfit, const TMap<FName, FSpectreMoveset>& Movesets)
+{
+	if (!IsValid())
+	{
+		return;
+	}
+	OwnData = MakeShared<FSpectreCombatantData>(*Data);
+	Data = OwnData.Get();
+	if (Outfit.Weapon) { OwnData->Weapon = *Outfit.Weapon; }
+	if (Outfit.WeaponColour) { OwnData->WeaponColour = *Outfit.WeaponColour; }
+	if (Outfit.HiltColour) { OwnData->HiltColour = *Outfit.HiltColour; }
+	FSpectreAttributes& Own = OwnData->Attributes;
+	Own.MaxHealth += Outfit.Health;
+	Own.Defence = FMath::Min(Own.Defence + Outfit.Defence, 0.6f);
+	if (Own.MaxGuard > 0.f) { Own.MaxGuard += Outfit.Guard; }
+	Own.MaxFocus += Outfit.Focus;
+	Own.MeleeDamage *= 1.f + Outfit.Damage;
+	Own.ParrySkill *= 1.f + Outfit.Parry;
+	if (Outfit.RangedDamage > 0.f) { Own.RangedDamage = Outfit.RangedDamage; }
+	if (const FSpectreMoveset* Chosen = Movesets.Find(Outfit.MovesetId))
+	{
+		Moveset = Chosen;
+		OwnData->MovesetId = Outfit.MovesetId;
+	}
+	if (Outfit.BladeScale != 1.f)
+	{
+		OwnMoveset = MakeShared<FSpectreMoveset>(*Moveset);
+		OwnMoveset->BladeLength *= Outfit.BladeScale;
+		OwnMoveset->RearBladeLength *= Outfit.BladeScale;
+		OwnMoveset->OffBladeLength *= Outfit.BladeScale;
+		Moveset = OwnMoveset.Get();
+	}
+}
+
+namespace
+{
+	/** Whoever gives up kneels, everybody else falls. */
+	FName GetLastMove(const FSpectreFighter& Fighter) { return Fighter.Data->bYields ? SpectreMoves::Yield : SpectreMoves::Death; }
+}
+
 FSpectreCombatState FSpectreCombatRules::MakeState(const FSpectreFighter& Fighter)
 {
 	FSpectreCombatState State;
@@ -145,7 +185,7 @@ float FSpectreCombatRules::GetTimeToStrike(const FSpectreCombatState& State, con
 
 float FSpectreCombatRules::GetParryWindow(const FSpectreFighter& Fighter)
 {
-	return Fighter.Tuning->ParryWindow * Fighter.Attributes().ParrySkill * (Fighter.bPlayer ? Fighter.Difficulty->ParryWindow : 1.f);
+	return Fighter.Tuning->ParryWindow * Fighter.Moveset->ParryWindow * Fighter.Attributes().ParrySkill * (Fighter.bPlayer ? Fighter.Difficulty->ParryWindow : 1.f);
 }
 
 bool FSpectreCombatRules::IsParryOpen(const FSpectreCombatState& State, const FSpectreFighter& Fighter)
@@ -378,13 +418,19 @@ bool FSpectreCombatRules::KeepsGuardUp(const FSpectreCombatState& State, const F
 bool FSpectreCombatRules::StartAttack(FSpectreCombatState& State, const FSpectreFighter& Fighter, FName MoveId)
 {
 	const FSpectreMove* Move = Fighter.Moveset->Find(MoveId);
-	if (!Move || !Move->IsAttack() || !State.bArmed || !CanInterrupt(State, Fighter, ERequest::Light))
+	if (!Move || !Move->IsAttack() || !State.bArmed || !CanInterrupt(State, Fighter, ERequest::Light) || (Move->Heat > 0.f && State.bOverheated))
 	{
 		return false;
 	}
 	Begin(State, Fighter, EAction::Attacking, MoveId);
 	State.RiposteTime = 0.f;
 	State.BlocksInARow = 0;
+	if (Move->Heat > 0.f)
+	{
+		State.Heat = FMath::Min(State.Heat + Move->Heat, Fighter.Tuning->HeatLimit);
+		State.bOverheated = State.Heat >= Fighter.Tuning->HeatLimit;
+		State.HeatDelay = Fighter.Tuning->CoolingDelay;
+	}
 	const FSpectreAttributes& Attributes = Fighter.Attributes();
 	State.Speed = State.Health < Attributes.MaxHealth * 0.5f ? Fighter.Data->Behaviour.WoundedSpeed : 1.f;
 	return true;
@@ -420,6 +466,8 @@ void FSpectreCombatRules::Step(FSpectreCombatState& State, const FSpectreFighter
 	CountDown(State.RiposteTime);
 	CountDown(State.GuardDelay);
 	CountDown(State.PostureDelay);
+	CountDown(State.HeatDelay);
+	CountDown(State.Boost);
 	for (auto& Cooldown : State.Cooldowns)
 	{
 		CountDown(Cooldown.Value);
@@ -428,7 +476,12 @@ void FSpectreCombatRules::Step(FSpectreCombatState& State, const FSpectreFighter
 	State.ContactAgo += Seconds;
 	State.BufferedAgo += Seconds;
 
-	State.Focus = FMath::Min(State.Focus + Tuning.FocusRegeneration * Seconds, Attributes.MaxFocus);
+	if (State.HeatDelay <= 0.f)
+	{
+		State.Heat = FMath::Max(State.Heat - Tuning.Cooling * Seconds, 0.f);
+		State.bOverheated &= State.Heat > 0.f;
+	}
+	State.Focus = FMath::Min(State.Focus + Tuning.FocusRegeneration * (State.Boost > 0.f ? Tuning.BoostFocus : 1.f) * Seconds, Attributes.MaxFocus);
 	if (State.GuardDelay <= 0.f && State.Action != EAction::Blocking && State.Action != EAction::GuardBroken)
 	{
 		State.Guard = FMath::Min(State.Guard + Tuning.GuardRegeneration * Seconds, Attributes.MaxGuard);
@@ -575,7 +628,7 @@ FSpectreHitResult FSpectreCombatRules::ResolveStrike(FSpectreCombatState* Attack
 		return Result;
 	}
 
-	const bool bCovered = FMath::Abs(Context.Angle) <= Tuning.GuardAngle && Strike.Kind != ESpectreStrikeKind::Unblockable;
+	const bool bCovered = FMath::Abs(Context.Angle) <= (DefenderFighter.Moveset->GuardAngle > 0.f ? DefenderFighter.Moveset->GuardAngle : Tuning.GuardAngle) && Strike.Kind != ESpectreStrikeKind::Unblockable;
 	const bool bParrying = IsParryOpen(Defender, DefenderFighter) || (Defender.ParryGrace > 0.f && (Defender.Action == EAction::Parrying || Defender.Action == EAction::Blocking));
 	if (bCovered && bParrying)
 	{
@@ -607,7 +660,7 @@ FSpectreHitResult FSpectreCombatRules::ResolveStrike(FSpectreCombatState* Attack
 
 	if (bCovered && (Defender.Action == EAction::Blocking || Defender.Action == EAction::Parrying) && Defender.Guard > 0.f)
 	{
-		const float Cost = Strike.Kind == ESpectreStrikeKind::GuardBreaker ? Defender.Guard : Strike.bRanged ? Strike.Damage * Tuning.BoltGuardCost : Strike.GuardDamage;
+		const float Cost = Strike.Kind == ESpectreStrikeKind::GuardBreaker ? Defender.Guard : DefenderFighter.Moveset->GuardCost * (Strike.bRanged ? Strike.Damage * Tuning.BoltGuardCost : Strike.GuardDamage);
 		const bool bGuardBroken = SpendGuard(Defender, DefenderFighter, Cost);
 		Result.Outcome = bGuardBroken ? ESpectreHitOutcome::GuardBroken : ESpectreHitOutcome::Blocked;
 		if (Attacker && AttackerFighter && !bGuardBroken && Attacker->Action == EAction::Attacking)
@@ -629,6 +682,7 @@ FSpectreHitResult FSpectreCombatRules::ResolveStrike(FSpectreCombatState* Attack
 	if (DefenderFighter.bPlayer) { Damage *= DefenderFighter.Difficulty->DamageTaken; }
 	if (Defender.Action == EAction::GuardBroken) { Damage *= Tuning.GuardBrokenDamage; }
 	if (Defender.Action == EAction::Broken) { Damage *= Tuning.BrokenDamage; }
+	if (Attacker && Attacker->Boost > 0.f) { Damage *= Tuning.BoostDamage; }
 	if (FMath::Abs(Context.Angle) > 120.f && !Strike.bRanged) { Damage *= Tuning.BackstabDamage; }
 
 	Result.Outcome = ESpectreHitOutcome::Hit;
@@ -644,7 +698,7 @@ FSpectreHitResult FSpectreCombatRules::ResolveStrike(FSpectreCombatState* Attack
 	if (Defender.Health <= 0.f)
 	{
 		Result.Outcome = ESpectreHitOutcome::Killed;
-		Begin(Defender, DefenderFighter, EAction::Dead, SpectreMoves::Death);
+		Begin(Defender, DefenderFighter, EAction::Dead, GetLastMove(DefenderFighter));
 		return Result;
 	}
 	const float Resistance = GetStaggerResistance(Defender, DefenderFighter);
@@ -676,7 +730,7 @@ FSpectreForceResult FSpectreCombatRules::ResolveAbility(const FSpectreFighter& U
 	if (Target.Health <= 0.f)
 	{
 		Result.bKilled = true;
-		Begin(Target, TargetFighter, EAction::Dead, SpectreMoves::Death);
+		Begin(Target, TargetFighter, EAction::Dead, GetLastMove(TargetFighter));
 		return Result;
 	}
 
@@ -715,13 +769,25 @@ float FSpectreCombatRules::ResolveImpact(FSpectreCombatState& State, const FSpec
 	State.Health -= Damage;
 	if (State.Health <= 0.f)
 	{
-		Begin(State, Fighter, EAction::Dead, SpectreMoves::Death);
+		Begin(State, Fighter, EAction::Dead, GetLastMove(Fighter));
 	}
 	else
 	{
 		AddPosture(State, Fighter, Tuning.ImpactPosture);
 	}
 	return Damage;
+}
+
+float FSpectreCombatRules::ResolveHazard(FSpectreCombatState& State, const FSpectreFighter& Fighter, float Damage)
+{
+	if (!State.IsAlive() || State.Action == EAction::Finishing || State.Action == EAction::Finished)
+	{
+		return 0.f;
+	}
+	const float Taken = FMath::Min(Damage * (Fighter.bPlayer ? Fighter.Difficulty->DamageTaken : 1.f), State.Health);
+	State.Health -= Taken;
+	if (State.Health <= 0.f) { Begin(State, Fighter, EAction::Dead, GetLastMove(Fighter)); }
+	return Taken;
 }
 
 void FSpectreCombatRules::Land(FSpectreCombatState& State, const FSpectreFighter& Fighter)
@@ -737,7 +803,7 @@ void FSpectreCombatRules::Land(FSpectreCombatState& State, const FSpectreFighter
 bool FSpectreCombatRules::CanFinish(const FSpectreCombatState& Attacker, const FSpectreFighter& AttackerFighter, const FSpectreCombatState& Target, const FSpectreFighter& TargetFighter, float Distance)
 {
 	return Attacker.bArmed && !AttackerFighter.Moveset->Finisher.IsNone()
-		&& Target.Action == EAction::Broken
+		&& Target.Action == EAction::Broken && !TargetFighter.Data->bYields
 		&& Distance <= AttackerFighter.Tuning->FinisherRange
 		&& CanInterrupt(Attacker, AttackerFighter, ERequest::Light);
 }

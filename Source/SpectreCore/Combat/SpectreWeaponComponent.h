@@ -2,7 +2,7 @@
 
 #pragma once
 
-#include "Combat/SpectreCombatTypes.h"
+#include "Combat/SpectreCombatComponent.h"
 #include "Components/SceneComponent.h"
 #include "CoreMinimal.h"
 #include "SpectreWeaponComponent.generated.h"
@@ -39,7 +39,12 @@ private:
 	UStaticMeshComponent* AddBox(const FVector& Min, const FVector& Max, bool bGlows, const FLinearColor& Colour);
 	void SetRod(UStaticMeshComponent& Rod, float From, float To, float Radius) const;
 	void AddGlowingBlade(float From, float To, float Radius);
-	void UpdateTrail();
+	/** Everything added while Holder is set belongs to the other hand. */
+	UPROPERTY(Transient)
+	TObjectPtr<USceneComponent> OtherHand;
+
+	bool bForOtherHand = false;
+	void UpdateTrail(int32 Section, const TArray<USpectreCombatComponent::FTrailPoint>& Points, float Strength);
 	void UpdateSight(const FSpectreMove* Move, float Phase);
 
 	UPROPERTY(Transient)
@@ -77,6 +82,6 @@ private:
 	float TipSpeed = 0.f;
 	float LightIntensity = 0.f;
 	float Reach = 100.f;
-	bool bTrailShown = false;
+	bool bTrailShown[2] = { false, false };
 	bool bWasLit = false;
 };

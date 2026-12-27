@@ -61,6 +61,9 @@ void USpectreBodyMeshComponent::FindBones()
 		UpperArm[Side] = MakeBranch(FName(FString(TEXT("upperarm")) + Suffix));
 		LowerArm[Side] = MakeBranch(FName(FString(TEXT("lowerarm")) + Suffix));
 		Hand[Side] = MakeBranch(FName(FString(TEXT("hand")) + Suffix));
+		Thigh[Side] = MakeBranch(FName(FString(TEXT("thigh")) + Suffix));
+		Calf[Side] = MakeBranch(FName(FString(TEXT("calf")) + Suffix));
+		Foot[Side] = MakeBranch(FName(FString(TEXT("foot")) + Suffix));
 		Fingers[Side].Reset();
 		for (const TCHAR* Finger : { TEXT("index"), TEXT("middle"), TEXT("ring"), TEXT("pinky") })
 		{
@@ -89,7 +92,7 @@ void USpectreBodyMeshComponent::FinalizeBoneTransform()
 		ArmWeight = FMath::FInterpConstantTo(ArmWeight, bPosed ? 1.f : 0.f, DeltaTime, 6.f);
 		if (ArmWeight > 0.f)
 		{
-			ApplyPose(Bones, Combat->GetPoseSpace(), Combat->GetPose(), FMath::SmoothStep(0.f, 1.f, ArmWeight), State.bArmed);
+			ApplyPose(Bones, Combat->GetPoseSpace(), Combat->GetPose(), FMath::SmoothStep(0.f, 1.f, ArmWeight), State.bArmed, Combat->GetFighter().Moveset->OffBladeLength > 0.f);
 		}
 	}
 	Super::FinalizeBoneTransform();
@@ -117,7 +120,25 @@ void USpectreBodyMeshComponent::SolveArm(TArray<FTransform>& Bones, const FBranc
 	Rotate(Bones, Lower, FQuat::FindBetweenVectors(Bones[HandBranch.Bone].GetTranslation() - MovedElbow, Goal - MovedElbow), MovedElbow);
 }
 
-void USpectreBodyMeshComponent::ApplyPose(TArray<FTransform>& Bones, const FTransform& Space, const FSpectrePose& Pose, float Weight, bool bArmed) const
+void USpectreBodyMeshComponent::Kneel(TArray<FTransform>& Bones, float Amount, const FVector& Up, const FVector& Ahead) const
+{
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		if (Thigh[Side].Bone == INDEX_NONE || Calf[Side].Bone == INDEX_NONE || Foot[Side].Bone == INDEX_NONE) { return; }
+	}
+	FVector Feet[2] = { Bones[Foot[0].Bone].GetTranslation(), Bones[Foot[1].Bone].GetTranslation() };
+	for (const int32 Index : Root.All) { Bones[Index].AddToTranslation(-Up * (SpectreBody::CrouchDrop * Amount)); }
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		// The left foot goes in front, the right knee to the floor.
+		const FVector Hip = Bones[Thigh[Side].Bone].GetTranslation();
+		const double Forward = FVector::DotProduct(Hip - Feet[Side], Ahead);
+		Feet[Side] += Ahead * (Forward + (Side == 0 ? 34.0 : -40.0)) * Amount + Up * (Side == 0 ? 0.0 : 4.0 * Amount);
+		SolveArm(Bones, Thigh[Side], Calf[Side], Foot[Side], Feet[Side], Side == 0 ? Ahead + Up * 0.4 : Ahead - Up * 0.9, 1.f);
+	}
+}
+
+void USpectreBodyMeshComponent::ApplyPose(TArray<FTransform>& Bones, const FTransform& Space, const FSpectrePose& Pose, float Weight, bool bArmed, bool bBothHands) const
 {
 	if (Root.Bone == INDEX_NONE || LowerSpine.Bone == INDEX_NONE || UpperSpine.Bone == INDEX_NONE)
 	{
@@ -128,6 +149,10 @@ void USpectreBodyMeshComponent::ApplyPose(TArray<FTransform>& Bones, const FTran
 	auto Direction = [&](const FVector& InPose) { return Component.InverseTransformVectorNoScale(Space.TransformVectorNoScale(InPose)).GetSafeNormal(); };
 	const FVector Right = Direction(FVector::RightVector);
 	const FVector Up = Direction(FVector::UpVector);
+
+	// Standing low is in the animations. Going down on a knee is not.
+	const ASpectreCharacterBase* Body = Cast<ASpectreCharacterBase>(GetOwner());
+	if (Pose.Crouch > 0.5f && Body && !Body->bIsCrouched) { Kneel(Bones, FMath::SmoothStep(0.5f, 1.f, Pose.Crouch) * Weight, Up, Direction(FVector::ForwardVector)); }
 
 	// Shoulders against hips, in two steps so the back curves.
 	const FQuat HalfLean = FQuat(Up, FMath::DegreesToRadians(Pose.Twist * 0.5f * Weight)) * FQuat(Right, FMath::DegreesToRadians(Pose.Bend * 0.5f * Weight));
@@ -178,7 +203,7 @@ void USpectreBodyMeshComponent::ApplyPose(TArray<FTransform>& Bones, const FTran
 	};
 	Hold(1, Grip, Blade, bArmed);
 	const FVector OnHilt = Point(Pose.Grip - Pose.GetBladeDirection() * 11.0);
-	Hold(0, FMath::Lerp(Point(Pose.OffHand), OnHilt, FMath::Clamp(static_cast<double>(Pose.TwoHanded), 0.0, 1.0)), Blade, bArmed && Pose.TwoHanded > 0.6f);
+	Hold(0, FMath::Lerp(Point(Pose.OffHand), OnHilt, FMath::Clamp(static_cast<double>(Pose.TwoHanded), 0.0, 1.0)), bBothHands ? Direction(Pose.GetOffBladeDirection()) : Blade, bArmed && (bBothHands || Pose.TwoHanded > 0.6f));
 
 	// Falling over moves everything, around the feet.
 	if (FMath::Abs(Pose.Tilt) > 0.1f)

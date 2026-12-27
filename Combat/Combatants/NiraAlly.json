@@ -1,0 +1,35 @@
+{
+	"MovesetId": "DualSaber",
+	"CombatantId": "NiraAlly",
+	"CharacterId": "Nira",
+	"DisplayName": "Nira Voss",
+	"bAlly": true,
+	"bYields": true,
+	"Attributes": {
+		"MaxGuard": 90,
+		"MaxHealth": 150,
+		"MaxPosture": 130,
+		"MeleeDamage": 15,
+		"ParrySkill": 0.8,
+		"StaggerResistance": 22
+	},
+	"Behaviour": {
+		"BlockChance": 0.3,
+		"MaxDistance": 380,
+		"MaxPause": 1.4,
+		"MinDistance": 220,
+		"MinPause": 0.7,
+		"RunSpeed": 560,
+		"SightAngle": 140,
+		"SightRange": 2400,
+		"WalkSpeed": 240,
+		"Attacks": [
+			{ "MoveId": "Light1", "MaxRange": 270, "Weight": 3 },
+			{ "MoveId": "Heavy1", "MaxRange": 310, "Weight": 1, "Cooldown": 6 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "Lightsaber",
+	"WeaponColour": { "R": 1, "G": 0.03, "B": 0.02, "A": 1 },
+	"BodyColour": { "R": 0.2, "G": 0.05, "B": 0.07, "A": 1 }
+}

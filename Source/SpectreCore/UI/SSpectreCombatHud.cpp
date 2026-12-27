@@ -2,6 +2,7 @@
 
 #include "UI/SSpectreCombatHud.h"
 #include "AI/SpectreEnemyController.h"
+#include "Armoury/SpectreArmourySubsystem.h"
 #include "Combat/SpectreCombatComponent.h"
 #include "Combat/SpectreCombatSubsystem.h"
 #include "Engine/World.h"
@@ -13,6 +14,7 @@
 #include "Player/SpectrePlayerController.h"
 #include "Player/SpectreTargetingComponent.h"
 #include "Rendering/DrawElements.h"
+#include "Story/SpectreStorySubsystem.h"
 #include "UI/SpectreStyle.h"
 
 #define LOCTEXT_NAMESPACE "SpectreCombatHud"
@@ -151,7 +153,8 @@ void SSpectreCombatHud::PaintPlayer(FCanvas& Canvas, const ASpectreCharacter& He
 	};
 	Row(0.f, LOCTEXT("Health", "HEALTH"), State.Health, Attributes.MaxHealth, 15.f, HealthColour, State.Health < Attributes.MaxHealth * 0.3f);
 	Row(25.f, LOCTEXT("Guard", "GUARD"), State.Guard, Attributes.MaxGuard, 9.f, GuardColour, State.Guard < Attributes.MaxGuard * 0.3f);
-	Row(43.f, LOCTEXT("Focus", "FOCUS"), State.Focus, Attributes.MaxFocus, 9.f, FocusColour, false);
+	Row(43.f, State.Boost > 0.f ? LOCTEXT("FocusBoosted", "FOCUS+") : LOCTEXT("Focus", "FOCUS"), State.Focus, Attributes.MaxFocus, 9.f, FocusColour, false);
+	PaintGear(Canvas, Hero, At);
 
 	float X = At.X + 64.f;
 	const FText Keys[] = { LOCTEXT("PushKey", "Q"), LOCTEXT("PullKey", "R") };
@@ -171,6 +174,38 @@ void SSpectreCombatHud::PaintPlayer(FCanvas& Canvas, const ASpectreCharacter& He
 	}
 }
 
+void SSpectreCombatHud::PaintGear(FCanvas& Canvas, const ASpectreCharacter& Hero, const FVector2f& At) const
+{
+	const USpectreArmourySubsystem* Armoury = Hero.GetGameInstance() ? Hero.GetGameInstance()->GetSubsystem<USpectreArmourySubsystem>() : nullptr;
+	const USpectreStorySubsystem* Story = Hero.GetGameInstance() ? Hero.GetGameInstance()->GetSubsystem<USpectreStorySubsystem>() : nullptr;
+	if (!Armoury || !Story)
+	{
+		return;
+	}
+	const FSpectreCombatState& State = Hero.GetCombat()->GetState();
+	const FSlateFontInfo Small = SpectreStyle::Bold(10);
+	float Y = At.Y - 34.f;
+	if (const FSpectreItemData* Item = Armoury->GetQuickItem())
+	{
+		Canvas.Text(FVector2f(At.X, Y), FText::Format(LOCTEXT("QuickItem", "G  {0} x{1}"), Item->DisplayName, Story->GetState().Items.FindRef(Item->ItemId)), SpectreStyle::Body(11), SpectreStyle::Text);
+		Y -= 24.f;
+	}
+	if (!Hero.IsShooting())
+	{
+		return;
+	}
+	// How hot it is, and whether it still works: a word as well as a colour.
+	const FSpectreItemData* Blaster = Armoury->GetBlaster();
+	const float Limit = Hero.GetCombat()->GetFighter().Tuning->HeatLimit;
+	const FLinearColor Hot = State.bOverheated ? FLinearColor(1.f, 0.1f, 0.05f) : FMath::Lerp(FLinearColor(0.9f, 0.75f, 0.3f), FLinearColor(1.f, 0.3f, 0.05f), State.Heat / Limit);
+	Canvas.Bar(FVector2f(At.X + 64.f, Y), FVector2f(270.f, 9.f), State.Heat / Limit, Hot);
+	Canvas.Text(FVector2f(At.X, Y - 4.f), LOCTEXT("Heat", "HEAT"), Small, SpectreStyle::Text);
+	Canvas.Text(FVector2f(At.X + 64.f, Y - 24.f), State.bOverheated ? LOCTEXT("Overheated", "OVERHEATED: WAIT") : Blaster ? Blaster->DisplayName : FText::GetEmpty(), Small, State.bOverheated ? Hot : SpectreStyle::Text);
+	// Where it points.
+	const FVector2f Centre = Canvas.Size * 0.5f;
+	Canvas.Polygon(Centre, 7.f, 20, 0.f, SpectreStyle::Text.CopyWithNewOpacity(0.8f), 1.5f);
+}
+
 void SSpectreCombatHud::PaintOpponent(FCanvas& Canvas, const ASpectreCharacter& Hero, const USpectreCombatComponent& Opponent) const
 {
 	const ACharacter* Body = Opponent.GetCharacter();
@@ -184,8 +219,8 @@ void SSpectreCombatHud::PaintOpponent(FCanvas& Canvas, const ASpectreCharacter& 
 	const FSpectreCombatState& State = Opponent.GetState();
 	const FSpectreFighter& Fighter = Opponent.GetFighter();
 	const float Scale = Fighter.Data->GetScale();
-	FVector2f Chest;
-	FVector2f Head;
+	FVector2f Chest = FVector2f::ZeroVector;
+	FVector2f Head = FVector2f::ZeroVector;
 	const bool bAhead = Canvas.Project(Opponent.GetChestLocation(), Chest) && Canvas.Project(Body->GetActorLocation() + FVector(0.f, 0.f, 118.f * Scale), Head);
 	// Blows meant for an ally are the ally's to answer.
 	const bool bMeansPlayer = Opponent.GetTarget() == Hero.GetCombat();
@@ -277,8 +312,9 @@ void SSpectreCombatHud::PaintControls(FCanvas& Canvas, bool bSaber) const
 		LOCTEXT("ControlsAttack", "Left click  attack        F  heavy, beats down a guard"),
 		LOCTEXT("ControlsGuard", "Right click  hold to block, press just before a strike to parry"),
 		LOCTEXT("ControlsDodge", "C  dodge        Q / R  Force Push / Pull"),
+		LOCTEXT("ControlsGear", "X  change weapon        G  use item, B  next item        I  equipment"),
 		bSaber ? LOCTEXT("ControlsLock", "Tab  lock on, mouse wheel switches        T  lightsaber") : LOCTEXT("ControlsLockUnarmed", "Tab  lock on, mouse wheel switches        T  raise your hands") };
-	FVector2f At(Canvas.Size.X - 40.f, Canvas.Size.Y - 118.f);
+	FVector2f At(Canvas.Size.X - 40.f, Canvas.Size.Y - 139.f);
 	for (const FText& Line : Lines)
 	{
 		Canvas.Text(At, Line, SpectreStyle::Body(11), SpectreStyle::Text.CopyWithNewOpacity(0.75f), 1.f);

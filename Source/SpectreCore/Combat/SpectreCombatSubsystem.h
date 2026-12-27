@@ -44,6 +44,7 @@ DECLARE_MULTICAST_DELEGATE_OneParam(FSpectreImpactDelegate, const FSpectreImpact
 DECLARE_MULTICAST_DELEGATE_TwoParams(FSpectreCombatEventDelegate, USpectreCombatComponent&, const FSpectreCombatEvent&);
 DECLARE_MULTICAST_DELEGATE_ThreeParams(FSpectreForceDelegate, USpectreCombatComponent& /*User*/, const FSpectreAbilityData&, const FVector& /*Direction*/);
 DECLARE_MULTICAST_DELEGATE_OneParam(FSpectreDeathDelegate, USpectreCombatComponent&);
+DECLARE_MULTICAST_DELEGATE_TwoParams(FSpectreBlastDelegate, const FVector& /*Origin*/, float /*Range*/);
 
 UCLASS()
 class SPECTRECORE_API USpectreCombatSubsystem : public UTickableWorldSubsystem
@@ -72,9 +73,11 @@ public:
 	/** Lets the rules decide a strike and tells everyone. */
 	FSpectreHitResult Strike(USpectreCombatComponent& Attacker, USpectreCombatComponent& Defender, const FSpectreMove& Move, const FVector& Location);
 	void UseForce(USpectreCombatComponent& User, const FSpectreAbilityData& Ability, const FVector& Direction);
+	/** An explosion: throws the User's enemies away from Origin, less the further off they are. */
+	void Blast(USpectreCombatComponent& User, const FSpectreAbilityData& Ability, const FVector& Origin);
 	/** The best target in an ability's cone, or null. */
 	USpectreCombatComponent* FindForceTarget(const USpectreCombatComponent& User, const FSpectreAbilityData& Ability, const FVector& Direction) const;
-	void ReportImpact(const FSpectreImpact& Impact) { OnImpact.Broadcast(Impact); }
+	void ReportImpact(const FSpectreImpact& Impact);
 	void ReportEvent(USpectreCombatComponent& Fighter, const FSpectreCombatEvent& Event) { OnEvent.Broadcast(Fighter, Event); }
 	void ReportDeath(USpectreCombatComponent& Fighter);
 
@@ -91,6 +94,7 @@ public:
 	FSpectreCombatEventDelegate OnEvent;
 	FSpectreForceDelegate OnForce;
 	FSpectreDeathDelegate OnDeath;
+	FSpectreBlastDelegate OnBlast;
 
 	virtual void OnWorldBeginPlay(UWorld& World) override;
 	virtual void Deinitialize() override;
@@ -104,6 +108,8 @@ private:
 	/** Returns false once the bolt is gone. */
 	bool MoveBolt(FSpectreBolt& Bolt, float DeltaTime);
 	void TurnBolt(FSpectreBolt& Bolt, USpectreCombatComponent& By);
+	/** What the Force or an explosion at Origin does to one fighter. */
+	void Affect(USpectreCombatComponent& User, USpectreCombatComponent& Other, const FSpectreAbilityData& Ability, const FVector& Origin);
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<USpectreCombatComponent>> Fighters;
