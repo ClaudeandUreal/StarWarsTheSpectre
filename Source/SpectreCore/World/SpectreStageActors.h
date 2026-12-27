@@ -44,37 +44,6 @@ private:
 	FVector LastLocation = FVector::ZeroVector;
 };
 
-/**
- * An opponent until real enemies exist (GDD 19, phase 2): the player walks up and strikes it down. It sends its encounter event
- * once, which is all the quests wait for, so the combat system can replace it without touching the missions.
- */
-UCLASS()
-class SPECTRECORE_API ASpectreStandInFoe : public ASpectreNPC
-{
-	GENERATED_BODY()
-
-public:
-	ASpectreStandInFoe(const FObjectInitializer& ObjectInitializer);
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
-	FName EncounterEvent;
-
-	bool IsDown() const { return bDown; }
-
-	virtual bool CanInteract() const override;
-	virtual FText GetInteractionPrompt() const override;
-	virtual void Interact(APawn& User) override;
-	virtual void Tick(float DeltaSeconds) override;
-
-protected:
-	/** The fallen stay where they fell, although the quest has moved on. */
-	virtual void SetPresent(bool bPresent) override;
-
-private:
-	bool bDown = false;
-	float Fallen = 0.f;
-};
-
 /** A lamp that burns while its conditions pass, for example emergency lighting. */
 UCLASS()
 class SPECTRECORE_API ASpectreLamp : public AActor

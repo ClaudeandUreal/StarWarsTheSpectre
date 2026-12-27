@@ -11,9 +11,9 @@ The game is built in the order of the design document's production plan. In plac
 - **Phase 3, the prologue and the prison:** the opening, the Meridian, Talia's death, the interrogation, all five ways out of
   Keizar-Volvec, and the return to the Council.
 
-The story can be played from a new game to the end of the Council's questions, in greybox levels. Its opponents are still
-stand-ins that fall to one press of E: the enemies from phase 2 are only in the arena so far. The cinematics are blocked out
-with the same placeholder figures, and only combat has sound.
+The story can be played from a new game to the end of the Council's questions, in greybox levels, with real fights on the
+Meridian and in the prison. Talia, Tovan and the freed soldiers fight beside the player. The cinematics are blocked out with
+the same placeholder figures, and only combat has sound.
 
 ## Running it
 
@@ -54,6 +54,9 @@ An attack announces itself above the opponent. White can be blocked, parried or 
 a block but can be parried; a red "unblockable" can only be dodged. A parry just in time also sends blaster bolts back. Broken
 posture leaves an opponent open to a finisher.
 
+Between the capture and a new lightsaber the player fights with bare hands and the Force, with the same keys: T raises them.
+They turn blades and bolts aside, but do not send bolts back.
+
 ## How it fits together
 
 | Where | What |
@@ -83,7 +86,14 @@ a strike the blade that is drawn is also the blade that is tested for contact.
   import refuses moves the arms cannot reach, attacks without a way to answer them, and names that do not exist.
 - What an enemy does is decided in the StateTree `Content/Combat/AI/ST_Enemy`, from facts that `FSpectreTactics` works out.
   Values such as distances, pauses and favourite attacks are in the fighter's file.
-- To add a fight to a level, place an `ASpectreEncounter`, list its waves and give it the world event that starts it.
+- To add a fight to a level, place an `ASpectreEncounter` and list its waves. A fight of the story gets `ActiveWhen`, usually
+  the stage of a mission, and runs for as long as that holds: it is there again after loading a save, starts over after a
+  defeat, and reports `CompletedEvent` to the quests once, when it is won. An exercise gets a `StartEvent` instead.
+- A fighter with `bAlly` in its file fights beside the player and follows them. It leaves the last blow to the player: whoever
+  it would have beaten stands open to a finisher. It cannot be beaten itself: who lives
+  is up to the story.
+- The flag `Story.Lightsaber_Confiscated` decides whether the player has the lightsaber (`Player`) or not (`PlayerUnarmed`).
+  Clear it to give one back.
 - Attributes and states carry the names the design document plans for the Gameplay Ability System (`State.Combat.*` and so
   on), but the prototype does not use that system: the rules are plain functions that tests can run without a level.
 - Sounds are computed by `FSpectreAudioSynth` and figures are built from simple shapes. `DA_CombatSounds` is where recorded

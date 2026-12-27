@@ -1,0 +1,19 @@
+{
+	"CombatantId": "PlayerUnarmed",
+	"DisplayName": "Padawan",
+	"MovesetId": "Unarmed",
+	"Attributes": {
+		"MaxHealth": 100,
+		"MaxGuard": 80,
+		"MaxFocus": 100,
+		"StaggerResistance": 10,
+		"ParrySkill": 1,
+		"ForcePower": 1,
+		"MeleeDamage": 12
+	},
+	"Abilities": [ "ForcePush", "ForcePull" ],
+	"Figure": "Person",
+	"Weapon": "BareHands",
+	"WeaponColour": { "R": 0.3, "G": 0.55, "B": 1, "A": 1 },
+	"BodyColour": { "R": 0.45, "G": 0.32, "B": 0.2, "A": 1 }
+}

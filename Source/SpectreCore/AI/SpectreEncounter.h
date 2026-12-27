@@ -8,6 +8,7 @@
 
 class ASpectreEnemyCharacter;
 class ASpectreEncounter;
+class USpectreConditionComponent;
 
 USTRUCT(BlueprintType)
 struct SPECTRECORE_API FSpectreSpawn
@@ -45,7 +46,14 @@ class SPECTRECORE_API ASpectreEncounter : public AActor
 public:
 	ASpectreEncounter();
 
-	/** Begins when a quest or conversation sends this world event. */
+	/**
+	 * For fights that belong to the story: runs for as long as these conditions hold, so it is there again after loading a
+	 * save, and gone once the story has moved on. The player gets up where the fight began.
+	 */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Spectre")
+	TObjectPtr<USpectreConditionComponent> ActiveWhen;
+
+	/** For exercises: begins when a quest or conversation sends this world event. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
 	FName StartEvent;
 
@@ -68,7 +76,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
 	FName Group;
 
-	/** Enemies know about the player from the start instead of patrolling. */
+	/** Enemies know about the player from the start instead of patrolling. Later waves always do. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
 	bool bAlert = true;
 
@@ -76,25 +84,35 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
 	bool bRestorePlayer = false;
 
+	/** Lists the combat controls on screen while it runs. For the first fights. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
+	bool bExplainsControls = false;
+
 	UFUNCTION(BlueprintCallable, Category = "Spectre")
 	void Start();
-	/** Removes everyone. */
+	/** Removes everyone who is still standing. */
 	UFUNCTION(BlueprintCallable, Category = "Spectre")
 	void Stop();
 
 	bool IsRunning() const { return bRunning; }
 	int32 GetWave() const { return Wave; }
+	bool FollowsStory() const;
 	const TArray<TObjectPtr<ASpectreEnemyCharacter>>& GetEnemies() const { return Enemies; }
+	const TArray<TObjectPtr<ASpectreEnemyCharacter>>& GetAllies() const { return Allies; }
+	/** Of the enemies. */
 	int32 CountAlive() const;
 
 	FSpectreEncounterEvent OnWon;
 
 protected:
+	virtual void PostInitializeComponents() override;
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 
 private:
 	void HandleWorldEvent(FName EventId);
+	void HandleStoryMoved(bool bPassing);
+	void StartWhenReady();
 	void HandleRetry();
 	void HandleEnemyDied();
 	void SpawnWave();
@@ -103,7 +121,11 @@ private:
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ASpectreEnemyCharacter>> Enemies;
 
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<ASpectreEnemyCharacter>> Allies;
+
 	FTimerHandle WaveTimer;
+	FTimerHandle StartTimer;
 	int32 Wave = 0;
 	bool bRunning = false;
 };

@@ -174,7 +174,8 @@ USpectreCombatComponent* USpectreTargetingComponent::FindThreat() const
 	float Soonest = 0.7f;
 	for (USpectreCombatComponent* Other : Subsystem->GetFighters())
 	{
-		const float Seconds = !CanTarget(*Other, ThreatRange) ? MAX_flt
+		const bool bMeansSomeoneElse = Other->GetTarget() && Other->GetTarget() != Player->GetCombat();
+		const float Seconds = bMeansSomeoneElse || !CanTarget(*Other, ThreatRange) ? MAX_flt
 			: FSpectreCombatRules::IsStriking(Other->GetState(), Other->GetFighter()) ? 0.f
 			: FSpectreCombatRules::GetTimeToStrike(Other->GetState(), Other->GetFighter());
 		if (Seconds < Soonest)

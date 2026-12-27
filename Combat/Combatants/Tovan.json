@@ -1,0 +1,33 @@
+{
+	"CombatantId": "Tovan",
+	"DisplayName": "Tovan Aris",
+	"bAlly": true,
+	"MovesetId": "Unarmed",
+	"Attributes": {
+		"MaxHealth": 160,
+		"MaxGuard": 140,
+		"MaxPosture": 140,
+		"StaggerResistance": 20,
+		"ParrySkill": 1,
+		"MeleeDamage": 8
+	},
+	"Behaviour": {
+		"SightRange": 2200,
+		"SightAngle": 100,
+		"MinDistance": 200,
+		"MaxDistance": 340,
+		"WalkSpeed": 240,
+		"RunSpeed": 480,
+		"MinPause": 1.2,
+		"MaxPause": 2.4,
+		"BlockChance": 0.8,
+		"Attacks": [
+			{ "MoveId": "Straight", "MaxRange": 210, "Weight": 3 },
+			{ "MoveId": "Palm", "MaxRange": 280, "Weight": 1, "Cooldown": 6 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "BareHands",
+	"WeaponColour": { "R": 0.3, "G": 0.55, "B": 1, "A": 1 },
+	"BodyColour": { "R": 0.45, "G": 0.36, "B": 0.24, "A": 1 }
+}

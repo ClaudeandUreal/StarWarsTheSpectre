@@ -84,20 +84,14 @@
 			"JournalText": "Tovan pulled his door off its track. The guards are coming, and we have each other and very little else.",
 			"bCheckpoint": true,
 			"Objectives": [
-				{ "ObjectiveId": "OverpowerGuards", "Description": "Overpower the cell block guards with Tovan", "EventId": "Encounter.Keizar.CellBlock", "RequiredCount": 3 }
-			],
-			"OnEnter": [
-				{ "Type": "WorldEvent", "Id": "Encounter.Keizar.CellBlock" }
+				{ "ObjectiveId": "OverpowerGuards", "Description": "Overpower the cell block guards with Tovan", "EventId": "Encounter.Keizar.CellBlock" }
 			]
 		},
 		{
 			"StageId": "Jedi_Deck",
 			"JournalText": "The service shuttle is at the west end of this deck. So is everyone who heard the alarm.",
 			"Objectives": [
-				{ "ObjectiveId": "FightToShuttle", "Description": "Fight west to the service shuttle", "EventId": "Encounter.Keizar.ServiceDeck", "RequiredCount": 3 }
-			],
-			"OnEnter": [
-				{ "Type": "WorldEvent", "Id": "Encounter.Keizar.ServiceDeck" }
+				{ "ObjectiveId": "FightToShuttle", "Description": "Fight west to the service shuttle", "EventId": "Encounter.Keizar.ServiceDeck" }
 			]
 		},
 		{
@@ -154,9 +148,6 @@
 			"bCheckpoint": true,
 			"Objectives": [
 				{ "ObjectiveId": "TakeKeys", "Description": "Overpower the guard who has the keys", "EventId": "Encounter.Keizar.Keys" }
-			],
-			"OnEnter": [
-				{ "Type": "WorldEvent", "Id": "Encounter.Keizar.Keys" }
 			]
 		},
 		{
@@ -171,10 +162,7 @@
 			"JournalText": "Eight of them, and me. The cargo route is guarded, but there are more of us than they expect.",
 			"bCheckpoint": true,
 			"Objectives": [
-				{ "ObjectiveId": "FightCargoRoute", "Description": "Lead the soldiers through the cargo route", "EventId": "Encounter.Keizar.CargoRoute", "RequiredCount": 6 }
-			],
-			"OnEnter": [
-				{ "Type": "WorldEvent", "Id": "Encounter.Keizar.CargoRoute" }
+				{ "ObjectiveId": "FightCargoRoute", "Description": "Lead the soldiers through the cargo route", "EventId": "Encounter.Keizar.CargoRoute" }
 			]
 		},
 		{

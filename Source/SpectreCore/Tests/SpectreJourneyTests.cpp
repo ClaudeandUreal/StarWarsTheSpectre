@@ -1,9 +1,10 @@
 // Star Wars: The Spectre - plays the opening, the Meridian, all five prison escapes and the Council in their levels, by pressing keys.
 
-#include "Tests/SpectreAutopilot.h"
+#include "Tests/SpectreFighterBot.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "Combat/SpectreCombatAssets.h"
 #include "Engine/DirectionalLight.h"
 #include "Engine/StaticMeshActor.h"
 #include "Kismet/GameplayStatics.h"
@@ -33,7 +34,12 @@ namespace
 	{
 		P.Begin(Questioned);
 		P.AwaitMap(TEXT("L_KeizarVolvec"));
-		P.Do(TEXT("know the plans"), [&P] { P.Subsystem<USpectreStorySubsystem>().SetFlag(SpectreTags::Knows_Resolute_Plans); });
+		P.Do(TEXT("know the plans, and have lost the lightsaber"), [&P]
+		{
+			P.Subsystem<USpectreStorySubsystem>().SetFlag(SpectreTags::Knows_Resolute_Plans);
+			P.Subsystem<USpectreStorySubsystem>().SetFlag(SpectreTags::Lightsaber_Confiscated);
+		});
+		P.Check(TEXT("Nothing on the belt"), [&P] { return P.Player().GetCombat()->GetFighter().Data->Weapon == ESpectreWeapon::BareHands; });
 		P.WalkTo(400.f, 360.f);
 		P.UseProp(TEXT("CellGuard"));
 		P.CheckStage(Questioned, TEXT("Questions"));
@@ -136,20 +142,19 @@ bool FSpectrePlayMeridianTest::RunTest(const FString&)
 		P.WalkTo(1050.f, 60.f);
 		P.Shot(TEXT("Meridian_Dark"));
 		P.TalkTo(TEXT("Talia"), TEXT("TaliaBlackout"));
-		P.WalkTo(1350.f, 0.f);
-		P.Wait(0.8f);
-		P.WalkTo(1560.f, 40.f);
-		P.Shot(TEXT("Meridian_Boarders"));
-		P.Fight(TEXT("Encounter.Meridian.Boarding"), 3);
+		P.Check(TEXT("The lightsaber is still there"), [&P] { return P.Player().GetCombat()->GetFighter().Data->Weapon == ESpectreWeapon::Lightsaber; });
+		WinFight(P, TEXT("Encounter.Meridian.Boarding"));
 		P.CheckStage(NoSignal, TEXT("Junction"));
 		P.Wait(0.8f);
-		P.WalkPath({ { 2620.f, 0.f }, { 3000.f, 0.f }, { 3600.f, 0.f } });
+		Travel(P, 2620.f, 0.f);
+		P.WalkPath({ { 3000.f, 0.f }, { 3600.f, 0.f } });
 		P.CheckStage(NoSignal, TEXT("PodDeck"));
 		P.Wait(1.f);
 		P.Do(TEXT("look back"), [&P] { P.Controller().SetControlRotation(FRotator(-5.f, 180.f, 0.f)); });
 		P.Shot(TEXT("Meridian_Collapse"));
-		P.Fight(TEXT("Encounter.Meridian.PodDeck"), 2);
-		P.WalkPath({ { 4450.f, 0.f }, { 5000.f, 0.f }, { 5260.f, 60.f } });
+		WinFight(P, TEXT("Encounter.Meridian.PodDeck"));
+		Travel(P, 4450.f, 0.f);
+		P.WalkPath({ { 5000.f, 0.f }, { 5260.f, 60.f } });
 		P.TalkTo(TEXT("Talia"), TEXT("TaliaFarewell"));
 		P.WalkPath({ { 5450.f, -100.f }, { 5700.f, 60.f }, { 5730.f, 180.f } });
 		P.Shot(TEXT("Meridian_Pod"));
@@ -165,6 +170,7 @@ bool FSpectrePlayMeridianTest::RunTest(const FString&)
 		P.WalkPath({ { 900.f, 150.f }, { 1090.f, -80.f } });
 		P.TalkTo(TEXT("SalvageMedic"), TEXT("ScavengerMedic"), { TEXT("Sigil") });
 		P.AwaitMap(TEXT("L_KeizarVolvec"));
+		P.Check(TEXT("The salvagers took the lightsaber"), [&P] { return P.Player().GetCombat()->GetFighter().Data->Weapon == ESpectreWeapon::BareHands; });
 		P.CheckStage(Questioned, TEXT("Cell"));
 	});
 }
@@ -182,17 +188,16 @@ bool FSpectrePlayMeridianAloneTest::RunTest(const FString&)
 		P.Add(TEXT("the attack"), [&P](float) { return P.AtStage(NoSignal, TEXT("Blackout")); }, 90.f);
 		P.WalkTo(1050.f, 60.f);
 		P.TalkTo(TEXT("Talia"), TEXT("TaliaBlackout"));
-		P.WalkTo(1350.f, 0.f);
-		P.Wait(0.8f);
-		P.Fight(TEXT("Encounter.Meridian.Boarding"), 3);
+		WinFight(P, TEXT("Encounter.Meridian.Boarding"));
 		P.CheckStage(NoSignal, TEXT("Bulkhead"));
-		P.WalkTo(2590.f, 40.f);
+		Travel(P, 2590.f, 40.f);
 		P.UseSwitch(TEXT("Meridian.BulkheadReleased"));
 		P.CheckStage(NoSignal, TEXT("Junction"));
 		P.Wait(0.8f);
 		P.WalkPath({ { 2620.f, 0.f }, { 3000.f, 0.f }, { 3600.f, 0.f } });
-		P.Fight(TEXT("Encounter.Meridian.PodDeck"), 2);
-		P.WalkPath({ { 4450.f, 0.f }, { 5000.f, 0.f }, { 5260.f, 60.f } });
+		WinFight(P, TEXT("Encounter.Meridian.PodDeck"));
+		Travel(P, 4450.f, 0.f);
+		P.WalkPath({ { 5000.f, 0.f }, { 5260.f, 60.f } });
 		P.TalkTo(TEXT("Talia"), TEXT("TaliaFarewell"));
 		P.WalkPath({ { 5450.f, -100.f }, { 5700.f, 60.f }, { 5730.f, 180.f } });
 		P.UseSwitch(TEXT("Meridian.EnteredPod"));
@@ -205,6 +210,63 @@ bool FSpectrePlayMeridianAloneTest::RunTest(const FString&)
 		P.Tap(EKeys::E);
 		P.Tap(EKeys::E);
 		P.AwaitMap(TEXT("L_SalvageShip"));
+	});
+}
+
+/** Losing a fight, and loading a save in the middle of one, both lead back into it. Neither may leave the mission stuck. */
+SPECTRE_TEST(FSpectrePlayDefeatTest, "Play.StoryFightSurvivesDefeatAndLoading")
+bool FSpectrePlayDefeatTest::RunTest(const FString&)
+{
+	return Launch(*this, [](FSpectreAutopilot& P)
+	{
+		const FName Boarding(TEXT("Encounter.Meridian.Boarding"));
+		auto Running = [&P, Boarding](int32 Allies)
+		{
+			const ASpectreEncounter* Encounter = FindStoryFight(P, Boarding);
+			return Encounter && Encounter->IsRunning() && Encounter->CountAlive() == 2 && Encounter->GetAllies().Num() == Allies;
+		};
+		P.Begin(SupplyRun);
+		P.AwaitMap(TEXT("L_Meridian"));
+		P.Check(TEXT("Nobody is there before the attack"), [&P] { return USpectreCombatSubsystem::Get(&P.World())->GetFighters().Num() == 1; });
+		P.WalkTo(1080.f, -230.f);
+		P.TalkTo(TEXT("Talia"), TEXT("TaliaFuture"), { TEXT("Stay") });
+		P.WalkTo(1050.f, 60.f);
+		P.TalkTo(TEXT("Talia"), TEXT("TaliaBlackout"));
+		P.Add(TEXT("the fight begins, with Talia"), [Running](float) { return Running(1); });
+
+		P.Wait(20.f);
+		P.Check(TEXT("Talia does not win it alone"), [&P] { return P.AtStage(NoSignal, TEXT("Boarders")); });
+		P.Add(TEXT("lose"), [&P, Boarding](float)
+		{
+			if (P.Controller().IsDefeated()) { return true; }
+			const ASpectreEncounter* Encounter = FindStoryFight(P, Boarding);
+			if (Encounter->CountAlive() == 0)
+			{
+				// It has been lost already and is about to start over.
+				return false;
+			}
+			// As if every blow found its way.
+			USpectreCombatComponent& Droid = *Encounter->GetEnemies()[0]->GetCombat();
+			USpectreCombatComponent& Player = *P.Player().GetCombat();
+			USpectreCombatSubsystem::Get(&Player)->Strike(Droid, Player, *Droid.GetFighter().Moveset->Find(TEXT("Slash")), Player.GetChestLocation());
+			return false;
+		});
+		P.Check(TEXT("The mission waits"), [&P] { return P.AtStage(NoSignal, TEXT("Boarders")); });
+		P.Add(TEXT("get up"), [&P](float) { return !P.Controller().IsDefeated(); });
+		P.Check(TEXT("The player gets up where the fight began"), [&P] { return FVector::Dist2D(P.Player().GetActorLocation(), FVector(1050.0, 60.0, 0.0)) < 150.0; });
+		P.Add(TEXT("everyone is back"), [Running](float) { return Running(1); });
+
+		P.Wait(0.5f);
+		P.Do(TEXT("save and load"), [&P]
+		{
+			P.GetTest().TestTrue(TEXT("Saved in the middle of a fight"), P.Saves().SaveToSlot(TEXT("Fight")));
+			P.GetTest().TestTrue(TEXT("Loaded again"), P.Saves().LoadFromSlot(TEXT("Fight")));
+		});
+		P.Wait(0.5f);
+		P.AwaitMap(TEXT("L_Meridian"));
+		P.Add(TEXT("the fight is on after loading"), [Running](float) { return Running(1); });
+		WinFight(P, Boarding);
+		P.CheckStage(NoSignal, TEXT("Bulkhead"));
 	});
 }
 
@@ -323,15 +385,15 @@ bool FSpectrePlayTovanTest::RunTest(const FString&)
 		P.WalkTo(160.f, 250.f);
 		P.UseProp(TEXT("TovanGrille"), { TEXT("Commit") });
 		P.CheckStage(PrisonBreak, TEXT("Jedi_Guards"));
-		P.WalkTo(250.f, 420.f);
-		P.Wait(0.8f);
-		P.WalkTo(250.f, 640.f);
-		P.Shot(TEXT("Keizar_CellBlock"));
-		P.Fight(TEXT("Encounter.Keizar.CellBlock"), 3);
+		P.Wait(1.5f);
+		CheckWay(P, TEXT("out of the player's cell"), { 250.f, 200.f }, { 0.f, 725.f });
+		CheckWay(P, TEXT("out of Tovan's cell"), { -500.f, 200.f }, { 0.f, 725.f });
+		WinFight(P, TEXT("Encounter.Keizar.CellBlock"));
 		P.CheckStage(PrisonBreak, TEXT("Jedi_Deck"));
-		P.Fight(TEXT("Encounter.Keizar.ServiceDeck"), 3);
+		WinFight(P, TEXT("Encounter.Keizar.ServiceDeck"));
 		P.CheckStage(PrisonBreak, TEXT("Jedi_Shuttle"));
-		P.WalkPath({ { -2550.f, 725.f }, { -2850.f, 725.f }, { -3000.f, 430.f }, { -3250.f, 440.f } });
+		Travel(P, -2550.f, 725.f);
+		P.WalkPath({ { -2850.f, 725.f }, { -3000.f, 430.f }, { -3250.f, 440.f } });
 		P.Shot(TEXT("Keizar_ServiceShuttle"));
 		P.UseSwitch(TEXT("Keizar.Jedi.Boarded"));
 		CheckEscaped(P, ESpectreEscapeMethod::JediPrisoner);
@@ -381,17 +443,15 @@ bool FSpectrePlaySoldiersTest::RunTest(const FString&)
 		P.WalkTo(400.f, 360.f);
 		P.UseProp(TEXT("SoldiersSlot"), { TEXT("Commit") });
 		P.CheckStage(PrisonBreak, TEXT("Republic_Keys"));
-		P.WalkTo(250.f, 420.f);
-		P.Wait(0.8f);
-		P.Fight(TEXT("Encounter.Keizar.Keys"), 1);
-		P.WalkPath({ { 260.f, 640.f }, { 400.f, 760.f } });
+		WinFight(P, TEXT("Encounter.Keizar.Keys"));
+		Travel(P, 400.f, 760.f);
 		P.UseSwitch(TEXT("Keizar.SoldiersFreed"));
 		P.CheckStage(PrisonBreak, TEXT("Republic_Cargo"));
 		P.WalkPath({ { 850.f, 740.f }, { 1000.f, 800.f }, { 1010.f, 1080.f } });
-		P.Shot(TEXT("Keizar_CargoRoute"));
-		P.Fight(TEXT("Encounter.Keizar.CargoRoute"), 6);
+		WinFight(P, TEXT("Encounter.Keizar.CargoRoute"));
 		P.CheckStage(PrisonBreak, TEXT("Republic_Lifter"));
-		P.WalkPath({ { 1025.f, 3250.f }, { 1050.f, 3620.f }, { 1230.f, 3800.f }, { 1340.f, 3850.f } });
+		Travel(P, 1025.f, 3250.f);
+		P.WalkPath({ { 1050.f, 3620.f }, { 1230.f, 3800.f }, { 1340.f, 3850.f } });
 		P.Shot(TEXT("Keizar_Lifter"));
 		P.UseSwitch(TEXT("Keizar.Republic.Boarded"));
 		CheckEscaped(P, ESpectreEscapeMethod::RepublicSoldiers);

@@ -35,6 +35,8 @@ namespace SpectreTags
 	SPECTRECORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Admitted_Resolute_Leak_To_Council);
 	SPECTRECORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(JediTrials_Completed);
 	SPECTRECORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Jorad_In_Temple);
+	/** Somebody else has the player's lightsaber. Clear it when the player gets one back. */
+	SPECTRECORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Lightsaber_Confiscated);
 
 	// Senate
 	SPECTRECORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(SenateAlliance_Eligible);

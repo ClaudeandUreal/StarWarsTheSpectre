@@ -18,6 +18,8 @@
 #include "Player/SpectreTargetingComponent.h"
 #include "SaveGame/SpectreSaveSubsystem.h"
 #include "Story/SpectreCast.h"
+#include "Story/SpectreGameplayTags.h"
+#include "Story/SpectreStorySubsystem.h"
 
 using EAction = ESpectreCombatAction;
 
@@ -87,12 +89,12 @@ void ASpectreCharacter::BeginPlay()
 	Super::BeginPlay();
 	UpdateSpeed();
 	const ASpectreGameMode* GameMode = GetWorld()->GetAuthGameMode<ASpectreGameMode>();
-	bWantsWeapon = GameMode && GameMode->bStartsArmed;
-	if (Combat->Setup(SpectreCombatants::Player, bWantsWeapon))
+	Equip(GameMode && GameMode->bStartsArmed);
+	// The body is drawn from the pose, so it waits for this frame's.
+	GetMesh()->AddTickPrerequisiteComponent(Combat);
+	if (USpectreStorySubsystem* Story = GetGameInstance() ? GetGameInstance()->GetSubsystem<USpectreStorySubsystem>() : nullptr)
 	{
-		Weapon->Build(*Combat);
-		// The body is drawn from the pose, so it waits for this frame's.
-		GetMesh()->AddTickPrerequisiteComponent(Combat);
+		Story->OnStoryChanged.AddUObject(this, &ThisClass::HandleStoryChanged);
 	}
 	if (USpectreCombatSubsystem* Fights = USpectreCombatSubsystem::Get(this))
 	{
@@ -118,7 +120,33 @@ void ASpectreCharacter::EndPlay(const EEndPlayReason::Type Reason)
 	{
 		Fights->OnImpact.RemoveAll(this);
 	}
+	if (USpectreStorySubsystem* Story = GetGameInstance() ? GetGameInstance()->GetSubsystem<USpectreStorySubsystem>() : nullptr)
+	{
+		Story->OnStoryChanged.RemoveAll(this);
+	}
 	Super::EndPlay(Reason);
+}
+
+FName ASpectreCharacter::ChooseCombatant() const
+{
+	const USpectreStorySubsystem* Story = GetGameInstance() ? GetGameInstance()->GetSubsystem<USpectreStorySubsystem>() : nullptr;
+	return Story && Story->GetState().HasFlag(SpectreTags::Lightsaber_Confiscated) ? SpectreCombatants::PlayerUnarmed : SpectreCombatants::Player;
+}
+
+void ASpectreCharacter::Equip(bool bDrawn)
+{
+	bWantsWeapon = bDrawn;
+	if (Combat->Setup(ChooseCombatant(), bDrawn))
+	{
+		Weapon->Build(*Combat);
+		Combat->OnArmedChanged.Broadcast();
+	}
+}
+
+void ASpectreCharacter::HandleStoryChanged()
+{
+	// The lightsaber was taken away, or came back.
+	if (Combat->CombatantId != ChooseCombatant()) { Equip(false); }
 }
 
 void ASpectreCharacter::Tick(float DeltaSeconds)

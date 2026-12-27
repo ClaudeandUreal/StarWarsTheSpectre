@@ -1,15 +1,11 @@
 // Star Wars: The Spectre - fights in the arena, by pressing keys. The enemies fight back with the AI the game uses.
 
-#include "Tests/SpectreAutopilot.h"
+#include "Tests/SpectreFighterBot.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
-#include "AI/SpectreEncounter.h"
-#include "AI/SpectreEnemyCharacter.h"
 #include "AI/SpectreEnemyController.h"
 #include "Combat/SpectreCombatAssets.h"
-#include "Combat/SpectreCombatComponent.h"
-#include "Combat/SpectreCombatSubsystem.h"
 #include "Player/SpectreFigureComponent.h"
 #include "Player/SpectreTargetingComponent.h"
 
@@ -19,259 +15,13 @@ using EOutcome = ESpectreHitOutcome;
 
 namespace
 {
+	using FFighterBot = FSpectreFighterBot;
+	using FTally = FSpectreFightTally;
+
 	const TCHAR* const ArenaMap = TEXT("/Game/Levels/Testing/L_CombatArena");
 
-	/** What happened in a fight, collected from the same events the effects and sounds use. */
-	struct FTally
-	{
-		int32 Parries = 0;
-		int32 Deflections = 0;
-		int32 Blocks = 0;
-		int32 Dodges = 0;
-		int32 GuardBreaks = 0;
-		int32 Finishers = 0;
-		int32 HitsDealt = 0;
-		int32 HitsTaken = 0;
-		int32 ForceUses = 0;
-		int32 ThrowImpacts = 0;
-		int32 Kills = 0;
-		int32 Attacks = 0;
-		/** Most enemies in the middle of a melee attack at the same time. */
-		int32 AttackersAtOnce = 0;
-		float DamageTaken = 0.f;
-	};
-
-	/** Watches and acts for the player. Everything it does goes through keys and the camera. */
-	class FFighterBot
-	{
-	public:
-		explicit FFighterBot(FSpectreAutopilot& InPilot) : Pilot(InPilot) {}
-
-		void Begin()
-		{
-			Tally = FTally();
-			USpectreCombatSubsystem* Fights = USpectreCombatSubsystem::Get(&Pilot.World());
-			ImpactHandle = Fights->OnImpact.AddLambda([this](const FSpectreImpact& Impact) { Count(Impact); });
-			ForceHandle = Fights->OnForce.AddLambda([this](USpectreCombatComponent&, const FSpectreAbilityData& Ability, const FVector&)
-			{
-				++Tally.ForceUses;
-				ForceName = Ability.AbilityId.ToString();
-				ForceAgo = 0.f;
-			});
-			DeathHandle = Fights->OnDeath.AddLambda([this](USpectreCombatComponent& Who)
-			{
-				Tally.Kills += Who.Team == ESpectreTeam::Enemies ? 1 : 0;
-				DeathAgo = 0.f;
-			});
-			EventHandle = Fights->OnEvent.AddLambda([this](USpectreCombatComponent& Who, const FSpectreCombatEvent& Event)
-			{
-				if (Event.Type == ESpectreCombatEventType::StrikeBegan && Who.Team == ESpectreTeam::Enemies) { ++Tally.Attacks; }
-				if (Event.Type == ESpectreCombatEventType::StrikeEnded && Who.Team == ESpectreTeam::Heroes) { Snap(TEXT("Swing")); }
-			});
-		}
-
-		/** Pictures of what takes a moment to unfold. */
-		void Watch(float DeltaTime)
-		{
-			auto Passed = [DeltaTime](float& Ago, float Moment)
-			{
-				const float Before = Ago;
-				Ago += DeltaTime;
-				return Before < Moment && Ago >= Moment;
-			};
-			int32 Attackers = 0;
-			for (const USpectreCombatComponent* Other : USpectreCombatSubsystem::Get(&Pilot.World())->GetFighters())
-			{
-				const FSpectreMove* Move = Other->Team == ESpectreTeam::Enemies && Other->IsActing(EAction::Attacking) ? FRules::GetMove(Other->GetState(), Other->GetFighter()) : nullptr;
-				Attackers += Move && Move->Shots == 0 && FRules::GetPhase(Other->GetState(), Other->GetFighter()) < 2.f ? 1 : 0;
-			}
-			Tally.AttackersAtOnce = FMath::Max(Tally.AttackersAtOnce, Attackers);
-			if (Passed(ForceAgo, 0.12f)) { Snap(ForceName); }
-			if (Passed(DeathAgo, 0.35f)) { Snap(TEXT("Death")); }
-			float Seconds = 0.f;
-			if (const USpectreCombatComponent* Striker = NextStriker(Seconds); Striker && Seconds < 0.3f) { Snap(TEXT("Warning_") + Striker->GetState().MoveId.ToString()); }
-			if (NextBolt() < 0.25f) { Snap(TEXT("Bolts")); }
-		}
-
-		void End()
-		{
-			Pilot.ReleaseAll();
-			if (USpectreCombatSubsystem* Fights = USpectreCombatSubsystem::Get(&Pilot.World()))
-			{
-				Fights->OnImpact.Remove(ImpactHandle);
-				Fights->OnForce.Remove(ForceHandle);
-				Fights->OnDeath.Remove(DeathHandle);
-				Fights->OnEvent.Remove(EventHandle);
-			}
-		}
-
-		USpectreCombatComponent& Me() const { return *Pilot.Player().GetCombat(); }
-		bool Doing(EAction Action) const { return Me().GetState().Action == Action; }
-		bool Free() const { return Doing(EAction::Ready) || Doing(EAction::Blocking) || Doing(EAction::Parrying); }
-
-		USpectreCombatComponent* Nearest() const
-		{
-			USpectreCombatComponent* Best = nullptr;
-			for (USpectreCombatComponent* Other : USpectreCombatSubsystem::Get(&Pilot.World())->GetFighters())
-			{
-				if (Other->IsAlive() && Me().IsHostileTo(*Other) && (!Best || Distance(*Other) < Distance(*Best))) { Best = Other; }
-			}
-			return Best;
-		}
-
-		float Distance(const USpectreCombatComponent& Other) const { return FVector::Dist2D(Other.GetOwner()->GetActorLocation(), Pilot.Player().GetActorLocation()); }
-
-		/** Whose blow arrives next, and when. */
-		USpectreCombatComponent* NextStriker(float& OutSeconds) const
-		{
-			USpectreCombatComponent* Next = nullptr;
-			OutSeconds = MAX_flt;
-			for (USpectreCombatComponent* Other : USpectreCombatSubsystem::Get(&Pilot.World())->GetFighters())
-			{
-				const FSpectreMove* Move = Other->IsReady() ? FRules::GetMove(Other->GetState(), Other->GetFighter()) : nullptr;
-				const float Seconds = Other->IsReady() ? FRules::GetTimeToStrike(Other->GetState(), Other->GetFighter()) : MAX_flt;
-				if (Move && Move->Shots == 0 && Other->Team == ESpectreTeam::Enemies && Seconds < OutSeconds && Distance(*Other) < Other->GetFighter().GetReach() + Move->Lunge + 150.f)
-				{
-					Next = Other;
-					OutSeconds = Seconds;
-				}
-			}
-			return Next;
-		}
-
-		/** Seconds until a hostile bolt reaches the player. */
-		float NextBolt() const
-		{
-			float Soonest = MAX_flt;
-			const FVector Here = Me().GetChestLocation();
-			for (const FSpectreBolt& Bolt : USpectreCombatSubsystem::Get(&Pilot.World())->GetBolts())
-			{
-				const FVector Offset = Here - Bolt.Position;
-				const bool bComing = !Bolt.bSpent && Bolt.Shooter.IsValid() && Bolt.Shooter->Team == ESpectreTeam::Enemies && FVector::DotProduct(Offset.GetSafeNormal(), Bolt.Velocity.GetSafeNormal()) > 0.97;
-				if (bComing) { Soonest = FMath::Min(Soonest, static_cast<float>(Offset.Size() / Bolt.Velocity.Size())); }
-			}
-			return Soonest;
-		}
-
-		void LookAt(const USpectreCombatComponent& Other) const
-		{
-			const FVector Offset = Other.GetOwner()->GetActorLocation() - Pilot.Player().GetActorLocation();
-			Pilot.Controller().SetControlRotation(FRotator(-8.0, Offset.Rotation().Yaw, 0.0));
-		}
-
-		/** Around obstacles the way a person would: sideways along them. */
-		void Approach(const USpectreCombatComponent& Other, float Until, float DeltaTime)
-		{
-			const bool bFar = Distance(Other) > Until;
-			const bool bMoving = Pilot.Player().GetVelocity().Size2D() > 60.0;
-			Blocked = bFar && Free() && !bMoving ? Blocked + DeltaTime : FMath::Max(Blocked - DeltaTime * 0.5f, 0.f);
-			if (Blocked > 0.4f)
-			{
-				Detour = 0.9f;
-				Blocked = 0.f;
-				bDetourLeft = !bDetourLeft;
-			}
-			Detour = FMath::Max(Detour - DeltaTime, 0.f);
-			Pilot.SetHeld(EKeys::W, bFar);
-			Pilot.SetHeld(EKeys::A, bFar && Detour > 0.f && bDetourLeft);
-			Pilot.SetHeld(EKeys::D, bFar && Detour > 0.f && !bDetourLeft);
-			// Up onto the gallery.
-			if (bFar && Detour > 0.f && Other.GetOwner()->GetActorLocation().Z > Pilot.Player().GetActorLocation().Z + 60.0) { Pilot.Click(EKeys::SpaceBar, 0.2f); }
-		}
-
-		void Stand()
-		{
-			for (const FKey& Key : { EKeys::W, EKeys::A, EKeys::S, EKeys::D }) { Pilot.SetHeld(Key, false); }
-		}
-
-		FSpectreAutopilot& Pilot;
-		FTally Tally;
-		float Pause = 0.f;
-
-	private:
-		/** A picture of the first few times something happens. */
-		void Snap(const FString& What)
-		{
-			int32& Taken = Snaps.FindOrAdd(What);
-			if (Taken < 3) { FSpectreAutopilot::Snap(FString::Printf(TEXT("%s_%d"), *What, ++Taken)); }
-		}
-
-		void Count(const FSpectreImpact& Impact)
-		{
-			const EOutcome Outcome = Impact.Result.Outcome;
-			if (Impact.Defender)
-			{
-				Snap(FString(Impact.Defender == &Me() ? TEXT("Player_") : TEXT("Enemy_")) + (Impact.bFinisher ? TEXT("Finisher") : Impact.bRanged ? TEXT("Bolt") : TEXT("Blade"))
-					+ (Outcome == EOutcome::Parried ? TEXT("_Parried") : Outcome == EOutcome::Blocked ? TEXT("_Blocked") : Outcome == EOutcome::GuardBroken ? TEXT("_GuardBroken") : TEXT("_Hit")));
-			}
-			if (Impact.Defender == &Me())
-			{
-				Tally.Parries += Outcome == EOutcome::Parried && !Impact.bRanged ? 1 : 0;
-				Tally.Deflections += Outcome == EOutcome::Parried && Impact.bRanged ? 1 : 0;
-				Tally.Blocks += Outcome == EOutcome::Blocked ? 1 : 0;
-				Tally.Dodges += Outcome == EOutcome::Avoided ? 1 : 0;
-				Tally.HitsTaken += Outcome == EOutcome::Hit || Outcome == EOutcome::GuardBroken || Outcome == EOutcome::Killed ? 1 : 0;
-				Tally.DamageTaken += Impact.Result.Damage;
-			}
-			else if (Impact.Defender)
-			{
-				Tally.HitsDealt += Outcome == EOutcome::Hit || Outcome == EOutcome::Killed ? 1 : 0;
-				Tally.GuardBreaks += Outcome == EOutcome::GuardBroken ? 1 : 0;
-				Tally.Finishers += Impact.bFinisher ? 1 : 0;
-				Tally.ThrowImpacts += !Impact.Attacker ? 1 : 0;
-			}
-		}
-
-		TMap<FString, int32> Snaps;
-		FString ForceName;
-		float ForceAgo = 1.f;
-		float DeathAgo = 1.f;
-		FDelegateHandle ImpactHandle;
-		FDelegateHandle ForceHandle;
-		FDelegateHandle DeathHandle;
-		FDelegateHandle EventHandle;
-		float Blocked = 0.f;
-		float Detour = 0.f;
-		bool bDetourLeft = false;
-	};
 
 	using FStyle = TFunction<void(FFighterBot&, float /*DeltaTime*/)>;
-
-	/** Waits for the opponent's mistake: parries everything that can be parried, ripostes, finishes. */
-	void Duelist(FFighterBot& Bot, float DeltaTime)
-	{
-		USpectreCombatComponent* Foe = Bot.Nearest();
-		if (!Foe)
-		{
-			Bot.Stand();
-			return;
-		}
-		Bot.LookAt(*Foe);
-		float Seconds = 0.f;
-		const USpectreCombatComponent* Striker = Bot.NextStriker(Seconds);
-		const FSpectreMove* Move = Striker ? FRules::GetMove(Striker->GetState(), Striker->GetFighter()) : nullptr;
-		if (Move && Move->Kind == ESpectreStrikeKind::Unblockable)
-		{
-			Bot.Stand();
-			if (Seconds < 0.12f)
-			{
-				Bot.Pilot.SetHeld(EKeys::D, true);
-				Bot.Pilot.Click(EKeys::C);
-			}
-			return;
-		}
-		if (Seconds < 0.05f || Bot.NextBolt() < 0.09f) { Bot.Pilot.Click(EKeys::RightMouseButton, 0.12f); }
-		if (Bot.Me().FindFinisherTarget() || Bot.Me().GetState().RiposteTime > 0.f || Foe->IsActing(EAction::Broken) || Foe->IsActing(EAction::Recoiling))
-		{
-			Bot.Approach(*Foe, 170.f, DeltaTime);
-			if (Bot.Distance(*Foe) < 260.f) { Bot.Pilot.Click(EKeys::LeftMouseButton); }
-			return;
-		}
-		// Guns do not come closer on their own.
-		const bool bGunner = Foe->GetFighter().Data->Attributes.RangedDamage > 0.f;
-		Bot.Approach(*Foe, bGunner ? 170.f : 240.f, DeltaTime);
-		if (bGunner && Bot.Distance(*Foe) < 230.f) { Bot.Pilot.Click(EKeys::LeftMouseButton); }
-	}
 
 	/** Never stops: light combos, heavy blows against a raised guard, a dodge when a blow is due. */
 	void Aggressor(FFighterBot& Bot, float DeltaTime)
@@ -377,14 +127,7 @@ namespace
 		{
 			return Pilot.Controller().GetControlMode() == ESpectreControlMode::Exploration && Pilot.Player().GetCombat()->GetState().bArmed;
 		});
-		Pilot.Do(TEXT("fix the dice"), []
-		{
-			// -SpectreSeed= plays the same fights with other decisions by the enemies.
-			int32 Seed = 4711;
-			FParse::Value(FCommandLine::Get(), TEXT("SpectreSeed="), Seed);
-			FMath::RandInit(Seed);
-			FMath::SRandInit(Seed);
-		});
+		Pilot.Do(TEXT("fix the dice"), [] { FixTheDice(); });
 	}
 
 	/** Starts an encounter and lets a style fight until it is won. Verify sees the tally afterwards. */
@@ -614,6 +357,151 @@ bool FSpectreArenaFigureTest::RunTest(const FString&)
 		}
 		(*Someone)->Destroy();
 	});
+	FAutomationTestFramework::Get().EnqueueLatentCommand(Pilot);
+	return true;
+}
+
+/** Warnings only show for blows meant for the player. So a blow meant for the ally next to them must not hurt the player. */
+SPECTRE_TEST(FSpectreArenaIntentTest, "Play.Arena.BlowsHitWhomTheyAreMeantFor")
+bool FSpectreArenaIntentTest::RunTest(const FString&)
+{
+	if (!TestTrue("The arena opens", AutomationOpenMap(ArenaMap)))
+	{
+		return false;
+	}
+	const TSharedRef<FSpectreAutopilot> Pilot = MakeShared<FSpectreAutopilot>(*this);
+	FSpectreAutopilot* P = &Pilot.Get();
+	const TSharedRef<TArray<ASpectreEnemyCharacter*>> Others = MakeShared<TArray<ASpectreEnemyCharacter*>>();
+	OpenArena(*P);
+	P->Do(TEXT("side by side"), [P, Others]
+	{
+		P->Player().Revive(FTransform(FRotator::ZeroRotator, FVector(-900.f, 0.f, 95.f)));
+		auto Place = [P, Others](FName Who, const FTransform& Where)
+		{
+			ASpectreEnemyCharacter* New = P->World().SpawnActorDeferred<ASpectreEnemyCharacter>(ASpectreEnemyCharacter::StaticClass(), Where, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+			New->CombatantId = Who;
+			New->FinishSpawning(Where);
+			CastChecked<ASpectreEnemyController>(New->GetController())->bPassive = true;
+			Others->Add(New);
+		};
+		Place(TEXT("Talia"), FTransform(FRotator::ZeroRotator, FVector(-900.f, 85.f, 95.f)));
+		Place(TEXT("PirateBlade"), FTransform(FRotator(0.f, 180.f, 0.f), FVector(-720.f, 45.f, 95.f)));
+	});
+	for (const bool bMeansPlayer : { false, true })
+	{
+		P->Wait(0.4f);
+		P->Do(TEXT("swing"), [P, Others, bMeansPlayer]
+		{
+			USpectreCombatComponent& Droid = *(*Others)[1]->GetCombat();
+			Droid.SetTarget(bMeansPlayer ? P->Player().GetCombat() : (*Others)[0]->GetCombat());
+			P->GetTest().TestTrue(TEXT("The droid swings"), Droid.StartAttack(TEXT("Slash")));
+		});
+		P->Wait(1.f);
+		P->Do(TEXT("judge"), [P, Others, bMeansPlayer]
+		{
+			const bool bPlayerHurt = P->Player().GetCombat()->GetHealthFraction() < 1.f;
+			P->GetTest().TestEqual(bMeansPlayer ? TEXT("Meant for the player, it hurts the player") : TEXT("Meant for the ally, it leaves the player alone"), bPlayerHurt, bMeansPlayer);
+			if (!bMeansPlayer) { P->GetTest().TestTrue(TEXT("and hits the ally"), (*Others)[0]->GetCombat()->GetHealthFraction() < 1.f); }
+		});
+	}
+	P->Do(TEXT("tidy up"), [Others] { for (ASpectreEnemyCharacter* Other : *Others) { Other->Destroy(); } });
+	FAutomationTestFramework::Get().EnqueueLatentCommand(Pilot);
+	return true;
+}
+
+/** A character that appears somewhere must not leave a hole in the navigation mesh: in a doorway it would cut the way for good. */
+SPECTRE_TEST(FSpectreArenaNavigationTest, "Play.Arena.CharactersLeaveNoHoles")
+bool FSpectreArenaNavigationTest::RunTest(const FString&)
+{
+	if (!TestTrue("The arena opens", AutomationOpenMap(ArenaMap)))
+	{
+		return false;
+	}
+	const TSharedRef<FSpectreAutopilot> Pilot = MakeShared<FSpectreAutopilot>(*this);
+	FSpectreAutopilot* P = &Pilot.Get();
+	const TSharedRef<TArray<AActor*>> Visitors = MakeShared<TArray<AActor*>>();
+	const TArray<double> Places = { -600.0, -200.0, 200.0 };
+	auto CheckFloor = [P, Places](const TCHAR* When)
+	{
+		P->Do(FString(TEXT("floor ")) + When, [P, Places, When]
+		{
+			const UNavigationSystemV1* Navigation = FNavigationSystem::GetCurrent<UNavigationSystemV1>(&P->World());
+			for (const double X : Places)
+			{
+				FNavLocation Found;
+				P->GetTest().TestTrue(FString::Printf(TEXT("%s: the floor at %.0f can be walked on"), When, X), Navigation && Navigation->ProjectPointToNavigation(FVector(X, -900.0, 0.0), Found, FVector(10.0, 10.0, 60.0)));
+			}
+		});
+	};
+	OpenArena(*P);
+	P->Wait(1.f);
+	CheckFloor(TEXT("Before anybody came"));
+	P->Do(TEXT("visitors"), [P, Places, Visitors]
+	{
+		FActorSpawnParameters Always;
+		Always.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		const TArray<UClass*> Kinds = { ASpectreNPC::StaticClass(), ASpectreCharacter::StaticClass(), ASpectreEnemyCharacter::StaticClass() };
+		for (int32 Index = 0; Index < Kinds.Num(); ++Index)
+		{
+			Visitors->Add(P->World().SpawnActor<AActor>(Kinds[Index], FVector(Places[Index], -900.0, 95.0), FRotator::ZeroRotator, Always));
+			if (const APawn* Body = Cast<ASpectreEnemyCharacter>(Visitors->Last())) { CastChecked<ASpectreEnemyController>(Body->GetController())->bPassive = true; }
+		}
+	});
+	P->Wait(1.5f);
+	CheckFloor(TEXT("While they stand there"));
+	P->Do(TEXT("goodbye"), [Visitors] { for (AActor* Visitor : *Visitors) { Visitor->Destroy(); } });
+	P->Wait(1.5f);
+	CheckFloor(TEXT("After they left"));
+	FAutomationTestFramework::Get().EnqueueLatentCommand(Pilot);
+	return true;
+}
+
+/** An ally behind the player neither pushes the camera into the player's back nor fills the screen. */
+SPECTRE_TEST(FSpectreArenaCameraTest, "Play.Arena.AlliesLeaveTheCameraRoom")
+bool FSpectreArenaCameraTest::RunTest(const FString&)
+{
+	if (!TestTrue("The arena opens", AutomationOpenMap(ArenaMap)))
+	{
+		return false;
+	}
+	const TSharedRef<FSpectreAutopilot> Pilot = MakeShared<FSpectreAutopilot>(*this);
+	FSpectreAutopilot* P = &Pilot.Get();
+	const TSharedRef<TWeakObjectPtr<ASpectreEnemyCharacter>> Ally = MakeShared<TWeakObjectPtr<ASpectreEnemyCharacter>>();
+	OpenArena(*P);
+	P->Do(TEXT("an ally close behind the player"), [P, Ally]
+	{
+		P->Player().Revive(FTransform(FRotator::ZeroRotator, FVector(-600.f, 0.f, 95.f)));
+		const FTransform Where(FRotator::ZeroRotator, FVector(-760.f, 0.f, 95.f));
+		ASpectreEnemyCharacter* New = P->World().SpawnActorDeferred<ASpectreEnemyCharacter>(ASpectreEnemyCharacter::StaticClass(), Where, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+		New->CombatantId = TEXT("Talia");
+		New->FinishSpawning(Where);
+		CastChecked<ASpectreEnemyController>(New->GetController())->bPassive = true;
+		*Ally = New;
+		// Straight down the back, which is the worst case.
+		P->Controller().SetControlRotation(FRotator(-8.0, 0.0, 0.0));
+	});
+	P->Wait(1.f);
+	P->Check(TEXT("The camera keeps its distance"), [P] { return FVector::Dist(P->Controller().PlayerCameraManager->GetCameraLocation(), P->Player().GetActorLocation()) > 350.0; });
+	P->Do(TEXT("into the line of sight"), [P, Ally]
+	{
+		const FVector Eye = P->Controller().PlayerCameraManager->GetCameraLocation();
+		const FVector Middle = FMath::Lerp(Eye, P->Player().GetActorLocation(), 0.5);
+		(*Ally)->SetActorLocation(FVector(Middle.X, Middle.Y, 95.f));
+	});
+	P->Wait(0.2f);
+	P->Check(TEXT("An ally in the way is not drawn"), [Ally] { return (*Ally)->IsOutOfPicture(); });
+	P->Do(TEXT("aside"), [Ally] { (*Ally)->SetActorLocation(FVector(-600.f, 300.f, 95.f)); });
+	P->Wait(0.2f);
+	P->Check(TEXT("Beside the player it is"), [Ally] { return !(*Ally)->IsOutOfPicture(); });
+
+	// Left alone, it walks beside the player.
+	P->Do(TEXT("let go"), [P, Ally]
+	{
+		CastChecked<ASpectreEnemyController>((*Ally)->GetController())->bPassive = false;
+		P->Player().Revive(FTransform(FRotator::ZeroRotator, FVector(600.f, 0.f, 95.f)));
+	});
+	P->Add(TEXT("the ally follows"), [P, Ally](float) { return FVector::Dist2D((*Ally)->GetActorLocation(), P->Player().GetActorLocation()) < 260.0; }, 15.f);
+	P->Do(TEXT("tidy up"), [Ally] { (*Ally)->Destroy(); });
 	FAutomationTestFramework::Get().EnqueueLatentCommand(Pilot);
 	return true;
 }

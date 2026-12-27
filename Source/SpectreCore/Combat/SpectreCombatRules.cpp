@@ -526,6 +526,7 @@ FSpectreStrike FSpectreCombatRules::MakeStrike(const FSpectreFighter& Attacker, 
 	FSpectreStrike Strike;
 	Strike.Kind = Move.Kind;
 	Strike.bRanged = Move.Shots > 0;
+	Strike.bLeavesLastBlow = Attacker.Data->bAlly;
 	Strike.Damage = Move.Damage * (Strike.bRanged ? Attacker.Attributes().RangedDamage : Attacker.Attributes().MeleeDamage);
 	Strike.GuardDamage = Move.GuardDamage;
 	Strike.PostureDamage = Move.PostureDamage;
@@ -631,7 +632,7 @@ FSpectreHitResult FSpectreCombatRules::ResolveStrike(FSpectreCombatState* Attack
 	if (FMath::Abs(Context.Angle) > 120.f && !Strike.bRanged) { Damage *= Tuning.BackstabDamage; }
 
 	Result.Outcome = ESpectreHitOutcome::Hit;
-	Result.Damage = FMath::Min(Damage, Defender.Health);
+	Result.Damage = FMath::Min(Damage, DefenderFighter.Data->bAlly || Strike.bLeavesLastBlow ? FMath::Max(Defender.Health - 1.f, 0.f) : Defender.Health);
 	Defender.Health -= Result.Damage;
 	Defender.BlocksInARow = 0;
 	Defender.GuardDelay = FMath::Max(Defender.GuardDelay, Tuning.GuardDelay);
@@ -647,7 +648,8 @@ FSpectreHitResult FSpectreCombatRules::ResolveStrike(FSpectreCombatState* Attack
 		return Result;
 	}
 	const float Resistance = GetStaggerResistance(Defender, DefenderFighter);
-	Result.bPostureBroken = AddPosture(Defender, DefenderFighter, Strike.PostureDamage);
+	// Whoever an ally would have ended stands open to the player's finisher instead.
+	Result.bPostureBroken = AddPosture(Defender, DefenderFighter, Strike.bLeavesLastBlow && Defender.Health <= 1.f ? Attributes.MaxPosture : Strike.PostureDamage);
 	Result.bInterrupted = Result.bPostureBroken;
 	const bool bAlreadyWorse = Defender.Action == EAction::Broken || Defender.Action == EAction::GuardBroken || Defender.Action == EAction::Airborne || Defender.Action == EAction::Down;
 	if (!bAlreadyWorse && Strike.Stagger > Resistance)

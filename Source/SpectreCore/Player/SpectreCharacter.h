@@ -103,6 +103,10 @@ private:
 	void HandleLockOn();
 	void HandleSwitchTarget(const FInputActionValue& Value);
 	void HandleImpact(const FSpectreImpact& Impact);
+	/** With or without the lightsaber, as the story has it. */
+	FName ChooseCombatant() const;
+	void Equip(bool bDrawn);
+	void HandleStoryChanged();
 	/** Where the player steers, in world space, or zero. */
 	FVector GetSteering() const;
 	FVector GetCameraDirection() const;

@@ -106,7 +106,8 @@ bool USpectreCombatSubsystem::AcquireToken(USpectreCombatComponent& Fighter, boo
 	}
 	const FSpectreDifficultyData& Difficulty = *Fighter.GetFighter().Difficulty;
 	const int32 Allowed = bRanged ? Difficulty.RangedAttackers : Difficulty.MeleeAttackers;
-	const int32 Taken = Tokens.FilterByPredicate([bRanged](const FToken& Token) { return Token.bRanged == bRanged; }).Num();
+	// Each side takes turns among itself.
+	const int32 Taken = Tokens.FilterByPredicate([bRanged, &Fighter](const FToken& Token) { return Token.bRanged == bRanged && Token.Holder->Team == Fighter.Team; }).Num();
 	if (Taken >= Allowed)
 	{
 		return false;

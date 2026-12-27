@@ -60,10 +60,12 @@ UStaticMeshComponent* SpectreCombatArt::AddPart(USceneComponent& Parent, EShape 
 {
 	UStaticMeshComponent* Part = NewObject<UStaticMeshComponent>(Parent.GetOwner(), NAME_None, RF_Transient | RF_DuplicateTransient);
 	Part->SetupAttachment(&Parent);
-	Part->SetStaticMesh(GetShape(Shape));
-	Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	Part->SetGenerateOverlapEvents(false);
+	// Before it gets its mesh: that is when a part is reported to the navigation system, which never forgets it. Every
+	// character would leave a hole in the navigation mesh where it appeared.
 	Part->SetCanEverAffectNavigation(false);
+	Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Part->SetStaticMesh(GetShape(Shape));
+	Part->SetGenerateOverlapEvents(false);
 	Part->bAffectDynamicIndirectLighting = false;
 	Part->bAffectDistanceFieldLighting = false;
 	Part->bVisibleInRayTracing = false;

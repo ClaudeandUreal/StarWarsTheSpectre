@@ -124,6 +124,15 @@ void USpectreWeaponComponent::Build(USpectreCombatComponent& InCombat)
 		AddGlowingBlade(-92.f, -70.f, 2.f);
 		LightIntensity = 4.f;
 		break;
+	case ESpectreWeapon::ShockBaton:
+		AddRod(-12.f, 12.f, 2.2f, false, DarkMetal);
+		AddRod(12.f, Reach - 24.f, 1.7f, false, Metal);
+		AddGlowingBlade(Reach - 24.f, Reach, 1.6f);
+		LightIntensity = 2.f;
+		break;
+	case ESpectreWeapon::BareHands:
+		LightIntensity = 0.f;
+		break;
 	}
 
 	if (LightIntensity > 0.f && !Light)
@@ -202,11 +211,12 @@ void USpectreWeaponComponent::TickComponent(float DeltaTime, ELevelTick TickType
 		return;
 	}
 	const FSpectreCombatState& State = Combat->GetState();
+	const bool bSaber = Combat->GetFighter().Data->Weapon == ESpectreWeapon::Lightsaber;
 	const bool bLit = State.bArmed && State.IsAlive();
 	if (bLit != bWasLit)
 	{
 		bWasLit = bLit;
-		USpectreSoundBank* Bank = Hum ? USpectreSoundBank::Load() : nullptr;
+		USpectreSoundBank* Bank = Hum && bSaber ? USpectreSoundBank::Load() : nullptr;
 		if (Bank) { Bank->Play(this, bLit ? SpectreSounds::Ignite : SpectreSounds::Retract, GetComponentLocation()); }
 	}
 	Extension = FMath::FInterpConstantTo(Extension, bLit ? 1.f : 0.f, DeltaTime, 1.f / IgniteSeconds);
@@ -215,7 +225,6 @@ void USpectreWeaponComponent::TickComponent(float DeltaTime, ELevelTick TickType
 	FVector Tip;
 	Combat->GetBlade(Base, Tip);
 	FVector Direction = (Tip - Base).GetSafeNormal(UE_SMALL_NUMBER, FVector::ForwardVector);
-	const bool bSaber = Combat->GetFighter().Data->Weapon == ESpectreWeapon::Lightsaber;
 	if (bSaber && !State.bArmed && Extension <= 0.f)
 	{
 		// On the belt.
@@ -247,8 +256,9 @@ void USpectreWeaponComponent::TickComponent(float DeltaTime, ELevelTick TickType
 	TipSpeed = FMath::FInterpTo(TipSpeed, FMath::Min(Speed, 3000.f), DeltaTime, 14.f);
 	if (Hum)
 	{
-		if (Extension > 0.f && !Hum->IsPlaying()) { Hum->Play(FMath::FRand()); }
-		if (Extension <= 0.f && Hum->IsPlaying()) { Hum->Stop(); }
+		const bool bHums = bSaber && Extension > 0.f;
+		if (bHums && !Hum->IsPlaying()) { Hum->Play(FMath::FRand()); }
+		if (!bHums && Hum->IsPlaying()) { Hum->Stop(); }
 		// Moving air: the blade gets louder and higher the faster it goes.
 		Hum->SetPitchMultiplier(0.96f + 0.34f * TipSpeed / 3000.f);
 		Hum->SetVolumeMultiplier(Extension * (0.2f + 0.55f * TipSpeed / 3000.f));
@@ -281,7 +291,7 @@ void USpectreWeaponComponent::UpdateTrail()
 		return;
 	}
 	const TArray<USpectreCombatComponent::FTrailPoint>& Points = Combat->GetTrail();
-	if (Points.Num() < 2)
+	if (Points.Num() < 2 || Combat->GetFighter().Data->Weapon == ESpectreWeapon::BareHands)
 	{
 		if (bTrailShown)
 		{

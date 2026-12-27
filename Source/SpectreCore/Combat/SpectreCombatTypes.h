@@ -348,7 +348,10 @@ enum class ESpectreWeapon : uint8
 	Lightsaber,
 	Vibroblade,
 	Blaster,
-	Polearm
+	Polearm,
+	ShockBaton,
+	/** Hands, and the Force to turn blades and bolts aside. */
+	BareHands
 };
 
 /** A kind of fighter: the player, or one of the common enemies of GDD 4.3. */
@@ -365,6 +368,10 @@ struct SPECTRECORE_API FSpectreCombatantData
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combatant")
 	bool bElite = false;
+
+	/** Fights beside the player. Hits wear them down but never end them: who lives is up to the story. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combatant")
+	bool bAlly = false;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combatant")
 	FName MovesetId;

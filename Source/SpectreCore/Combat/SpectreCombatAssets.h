@@ -90,6 +90,10 @@ struct SPECTRECORE_API FSpectreCombatDatabase
 namespace SpectreCombatants
 {
 	inline const FName Player(TEXT("Player"));
+	/** The player while somebody else has the lightsaber. */
+	inline const FName PlayerUnarmed(TEXT("PlayerUnarmed"));
+
+	inline bool IsPlayer(FName CombatantId) { return CombatantId == Player || CombatantId == PlayerUnarmed; }
 }
 
 /** Holds the combat data and the chosen difficulty for as long as the game runs. */

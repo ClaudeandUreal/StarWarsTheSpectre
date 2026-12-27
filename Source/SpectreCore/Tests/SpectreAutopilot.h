@@ -13,6 +13,7 @@
 #include "Interaction/SpectreInteractionComponent.h"
 #include "Misc/App.h"
 #include "Misc/Paths.h"
+#include "NavigationSystem.h"
 #include "Player/SpectreCharacter.h"
 #include "Player/SpectreGameMode.h"
 #include "Player/SpectrePlayerController.h"
@@ -175,32 +176,6 @@ public:
 		Check(TEXT("The guard is down"), [Guard] { return Guard->IsValid() && (*Guard)->IsDown(); });
 	}
 
-	/** Strikes down everyone who belongs to an encounter, nearest first. */
-	void Fight(FName EncounterEvent, int32 Count)
-	{
-		for (int32 Index = 0; Index < Count; ++Index)
-		{
-			const TSharedRef<TWeakObjectPtr<ASpectreStandInFoe>> Foe = MakeShared<TWeakObjectPtr<ASpectreStandInFoe>>();
-			Add(FString::Printf(TEXT("reach opponent %d of %s"), Index + 1, *EncounterEvent.ToString()), [this, Foe, EncounterEvent](float)
-			{
-				if (!Foe->IsValid())
-				{
-					for (TActorIterator<ASpectreStandInFoe> It(&World()); It; ++It)
-					{
-						if (It->EncounterEvent == EncounterEvent && It->CanInteract() && (!Foe->IsValid() || DistanceTo(**It) < DistanceTo(**Foe))) { *Foe = *It; }
-					}
-					return false;
-				}
-				Face((*Foe)->GetActorLocation());
-				const bool bThere = Player().GetInteraction()->GetFocus() == Foe->Get();
-				Send(EKeys::W, bThere ? IE_Released : IE_Pressed);
-				return bThere;
-			});
-			Tap(EKeys::E);
-			Check(EncounterEvent.ToString() + TEXT(": an opponent falls"), [Foe] { return Foe->IsValid() && (*Foe)->IsDown(); });
-		}
-	}
-
 	/** Uses the thing in the level that sends this quest event. */
 	void UseSwitch(FName EventId)
 	{
@@ -349,10 +324,13 @@ public:
 
 	// --- Fights: keys that go down and up while other things happen ---
 
-	/** Presses a key now and lets go shortly after, without holding up anything else. */
+	/**
+	 * Presses a key now and lets go shortly after, without holding up anything else. The key stays up for a moment before it can
+	 * go down again: let go and pressed within one frame, it would count as held.
+	 */
 	void Click(FKey Key, float Seconds = 0.06f)
 	{
-		if (!IsDown(Key))
+		if (!IsDown(Key) && !RestingKeys.Contains(Key))
 		{
 			Send(Key, IE_Pressed);
 			PressedKeys.Add(Key, Seconds);
@@ -514,12 +492,19 @@ public:
 		{
 			return true;
 		}
+		WaitForNavigation();
+		for (auto It = RestingKeys.CreateIterator(); It; ++It)
+		{
+			It.Value() -= FApp::GetDeltaTime();
+			if (It.Value() <= 0.f) { It.RemoveCurrent(); }
+		}
 		for (auto It = PressedKeys.CreateIterator(); It; ++It)
 		{
 			It.Value() -= FApp::GetDeltaTime();
 			if (It.Value() <= 0.f)
 			{
 				Send(It.Key(), IE_Released);
+				RestingKeys.Add(It.Key(), RestSeconds);
 				It.RemoveCurrent();
 			}
 		}
@@ -550,6 +535,16 @@ private:
 		FStep Run;
 		float Timeout;
 	};
+
+	/**
+	 * The navigation mesh is built by other threads, in real time. On the fast clock of a run without a renderer it would be
+	 * late by minutes, so while it is being built the clock runs at its normal speed.
+	 */
+	void WaitForNavigation() const
+	{
+		const UNavigationSystemV1* Navigation = FApp::UseFixedTimeStep() ? FNavigationSystem::GetCurrent<UNavigationSystemV1>(&World()) : nullptr;
+		if (Navigation && UNavigationSystemV1::IsNavigationBeingBuilt(&World())) { FPlatformProcess::Sleep(FApp::GetFixedDeltaTime()); }
+	}
 
 	void Face(const FVector& Target) const
 	{
@@ -592,7 +587,9 @@ private:
 
 	FAutomationTestBase& Test;
 	TArray<FEntry> Steps;
+	static constexpr float RestSeconds = 0.05f;
 	TMap<FKey, float> PressedKeys;
+	TMap<FKey, float> RestingKeys;
 	TSet<FKey> HeldKeys;
 	int32 Current = 0;
 	float StepTime = 0.f;

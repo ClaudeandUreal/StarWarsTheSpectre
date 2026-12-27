@@ -87,56 +87,6 @@ void USpectreStageMovement::ShowMotion(const FVector& InVelocity, bool bFalling)
 	MovementMode = bFalling ? MOVE_Falling : MOVE_Walking;
 }
 
-// --- ASpectreStandInFoe ---
-
-ASpectreStandInFoe::ASpectreStandInFoe(const FObjectInitializer& ObjectInitializer)
-	: Super(ObjectInitializer)
-{
-	PrimaryActorTick.bCanEverTick = true;
-}
-
-bool ASpectreStandInFoe::CanInteract() const
-{
-	return !bDown && PresentWhen->ArePassing();
-}
-
-FText ASpectreStandInFoe::GetInteractionPrompt() const
-{
-	return LOCTEXT("StrikeDown", "Strike down");
-}
-
-void ASpectreStandInFoe::Interact(APawn& User)
-{
-	if (bDown)
-	{
-		return;
-	}
-	bDown = true;
-	SetActorEnableCollision(false);
-	GetGameInstance()->GetSubsystem<USpectreQuestSubsystem>()->DispatchEvent(EncounterEvent);
-}
-
-void ASpectreStandInFoe::SetPresent(bool bPresent)
-{
-	if (!bDown)
-	{
-		Super::SetPresent(bPresent);
-	}
-}
-
-void ASpectreStandInFoe::Tick(float DeltaSeconds)
-{
-	Super::Tick(DeltaSeconds);
-	if (bDown && Fallen < 1.f)
-	{
-		const float Before = Fallen;
-		Fallen = FMath::Min(Fallen + DeltaSeconds * 2.5f, 1.f);
-		const float Step = FMath::Square(Fallen) - FMath::Square(Before);
-		AddActorLocalRotation(FRotator(88.f * Step, 0.f, 0.f));
-		AddActorWorldOffset(FVector(0.f, 0.f, -70.f * Step));
-	}
-}
-
 // --- ASpectreLamp ---
 
 ASpectreLamp::ASpectreLamp()

@@ -27,6 +27,9 @@ namespace
 	constexpr float ReactionBeforeStrike = 0.26f;
 	constexpr float FollowUpChance = 0.7f;
 	constexpr float PatrolRadius = 320.f;
+	/** Allies walk beside the player, where they neither stand in the way nor in the picture. */
+	constexpr float FollowAside = 150.f;
+	constexpr float FollowSlack = 170.f;
 
 	float Yaw(const FVector& Direction) { return static_cast<float>(Direction.Rotation().Yaw); }
 	float YawBetween(const FVector& A, const FVector& B) { return FMath::Abs(FMath::FindDeltaAngleDegrees(Yaw(A), Yaw(B))); }
@@ -145,13 +148,19 @@ void ASpectreEnemyController::Engage(USpectreCombatComponent& NewOpponent, float
 	if (Delay > 0.f)
 	{
 		EngageDelay = EngageDelay < 0.f ? Delay : FMath::Min(EngageDelay, Delay);
+		bCalled = true;
 		return;
 	}
 	bEngaged = true;
 	EngageDelay = -1.f;
 	UnseenFor = 0.f;
 	Combat->SetTarget(&NewOpponent);
-	// Calls the others.
+	// Whoever was called does not call others, or one shout would wake the whole ship.
+	if (bCalled)
+	{
+		bCalled = false;
+		return;
+	}
 	for (USpectreCombatComponent* Ally : Subsystem->GetFighters())
 	{
 		const APawn* AllyBody = Cast<APawn>(Ally->GetOwner());
@@ -223,7 +232,28 @@ void ASpectreEnemyController::Sense(float DeltaTime)
 void ASpectreEnemyController::HandleImpact(const FSpectreImpact& Impact)
 {
 	// Being hit is hard to miss.
-	if (Impact.Defender == Combat && Impact.Attacker && Combat->IsHostileTo(*Impact.Attacker)) { Engage(*Impact.Attacker); }
+	if (Impact.Defender != Combat || !Impact.Attacker || !Combat->IsHostileTo(*Impact.Attacker))
+	{
+		return;
+	}
+	if (bEngaged && Opponent != Impact.Attacker && !Chosen && !bCountering)
+	{
+		// Whoever strikes is a better opponent than whoever does not.
+		Opponent = Impact.Attacker;
+		bSees = true;
+		bThreatJudged = false;
+		Combat->SetTarget(Impact.Attacker);
+	}
+	Engage(*Impact.Attacker);
+}
+
+const USpectreCombatComponent* ASpectreEnemyController::FindLeader() const
+{
+	for (const USpectreCombatComponent* Other : Subsystem->GetFighters())
+	{
+		if (Other != Combat && Other->Team == Combat->Team && Other->IsReady() && Other->GetFighter().bPlayer) { return Other; }
+	}
+	return nullptr;
 }
 
 // --- Every frame ---
@@ -528,6 +558,18 @@ bool ASpectreEnemyController::RunInvestigate(float DeltaTime)
 
 void ASpectreEnemyController::RunPatrol(float DeltaTime)
 {
+	if (const USpectreCombatComponent* Leader = FindLeader())
+	{
+		const FVector Centre = Leader->GetOwner()->GetActorLocation();
+		const FRotator View(0.f, Leader->GetCharacter()->GetControlRotation().Yaw, 0.f);
+		const FVector Right = View.RotateVector(FVector::RightVector);
+		const FVector Goal = Centre + Right * (FVector::DotProduct(GetLocation() - Centre, Right) < 0.0 ? -FollowAside : FollowAside);
+		const float Distance = FVector::Dist2D(Goal, GetLocation());
+		bFollowing = Distance > (bFollowing ? 60.f : FollowSlack);
+		// Beside the player there may be a wall. Close enough, then.
+		if (bFollowing && !(IsStuck() && Distance < 400.f)) { WalkTo(Goal, Distance > 350.f ? GetBehaviour().RunSpeed : GetBehaviour().WalkSpeed, 50.f, DeltaTime); }
+		return;
+	}
 	if (WaitTimer > 0.f)
 	{
 		WaitTimer -= DeltaTime;
@@ -566,8 +608,11 @@ bool ASpectreEnemyController::WalkTo(const FVector& Goal, float Speed, float Tol
 		// Above the height of a step.
 		const FCollisionShape Shape = FCollisionShape::MakeCapsule(Capsule->GetScaledCapsuleRadius() * 0.9f, Capsule->GetScaledCapsuleHalfHeight() * 0.7f);
 		const FVector Lift(0.f, 0.f, Capsule->GetScaledCapsuleHalfHeight() * 0.25f);
+		// Doors move, but a closed one is as solid as a wall.
+		FCollisionObjectQueryParams Solid(ECC_WorldStatic);
+		Solid.AddObjectTypesToQuery(ECC_WorldDynamic);
 		bDirect = FMath::Abs(From.Z - Goal.Z) < 60.0
-			&& !GetWorld()->SweepTestByObjectType(From + Lift, FVector(Goal.X, Goal.Y, From.Z) + Lift, FQuat::Identity, FCollisionObjectQueryParams(ECC_WorldStatic), Shape);
+			&& !GetWorld()->SweepTestByObjectType(From + Lift, FVector(Goal.X, Goal.Y, From.Z) + Lift, FQuat::Identity, Solid, Shape);
 		if (!bDirect)
 		{
 			UNavigationSystemV1* Navigation = FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());

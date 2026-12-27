@@ -1,17 +1,23 @@
-// Star Wars: The Spectre - an enemy. Which one is a matter of data: see Combat/Combatants.
+// Star Wars: The Spectre - an enemy, or an ally of the player. Which one is a matter of data: see Combat/Combatants.
 
 #include "AI/SpectreEnemyCharacter.h"
 #include "AI/SpectreEnemyController.h"
 #include "Combat/SpectreCombatComponent.h"
 #include "Combat/SpectreWeaponComponent.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/PlayerController.h"
 #include "Player/SpectreFigureComponent.h"
 
 namespace
 {
 	/** Scrap lies around for a moment and is then cleared away. */
 	constexpr float WreckSeconds = 7.f;
+	/** Bodies closer to the camera than this fill the screen. */
+	constexpr float CameraRoom = 85.f;
 }
 
 ASpectreEnemyCharacter::ASpectreEnemyCharacter(const FObjectInitializer& ObjectInitializer)
@@ -25,6 +31,9 @@ ASpectreEnemyCharacter::ASpectreEnemyCharacter(const FObjectInitializer& ObjectI
 	// Droids are built from shapes even when the project has skeletal people.
 	SkeletalBody = nullptr;
 	FigureKind = ESpectreFigure::PirateDroid;
+
+	// Whoever stands behind the player must not push the camera into the player's back. See StepOutOfPicture.
+	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
 
 	bUseControllerRotationYaw = false;
 	AIControllerClass = ASpectreEnemyController::StaticClass();
@@ -45,8 +54,15 @@ void ASpectreEnemyCharacter::BeginPlay()
 	{
 		const FSpectreCombatantData& Data = *Combat->GetFighter().Data;
 		const float Before = GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+		Combat->Team = Data.bAlly ? ESpectreTeam::Heroes : ESpectreTeam::Enemies;
 		FigureKind = Data.Figure;
 		PlaceholderColour = Data.BodyColour;
+		if (FigureKind == ESpectreFigure::Person)
+		{
+			SkeletalBody = GetDefault<ASpectreCharacterBase>()->SkeletalBody;
+			// The body is drawn from the pose, so it waits for this frame's.
+			GetMesh()->AddTickPrerequisiteComponent(Combat);
+		}
 		GetCapsuleComponent()->SetCapsuleSize(38.f * Data.GetScale(), 92.f * Data.GetScale());
 		AddActorWorldOffset(FVector(0.f, 0.f, GetCapsuleComponent()->GetScaledCapsuleHalfHeight() - Before));
 		LastHealth = Combat->GetState().Health;
@@ -58,6 +74,40 @@ void ASpectreEnemyCharacter::BeginPlay()
 	Super::BeginPlay();
 }
 
+void ASpectreEnemyCharacter::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	StepOutOfPicture();
+}
+
+void ASpectreEnemyCharacter::StepOutOfPicture()
+{
+	const APlayerController* Viewer = GetWorld()->GetFirstPlayerController();
+	const APawn* Hero = Viewer ? Viewer->GetPawn() : nullptr;
+	if (!Hero || !Viewer->PlayerCameraManager)
+	{
+		return;
+	}
+	const FVector Eye = Viewer->PlayerCameraManager->GetCameraLocation();
+	const FVector Here = GetActorLocation();
+	const FVector Low = Here - FVector(0.f, 0.f, 70.f);
+	const FVector High = Here + FVector(0.f, 0.f, 80.f);
+	bool bInTheWay = FMath::PointDistToSegment(Eye, Low, High) < CameraRoom;
+	if (!bInTheWay && Combat->Team == ESpectreTeam::Heroes)
+	{
+		// An opponent between the camera and the player is a threat to be seen; an ally only hides one.
+		FVector OnSight;
+		FVector OnBody;
+		FMath::SegmentDistToSegmentSafe(Eye, Hero->GetActorLocation() + FVector(0.f, 0.f, 40.f), Low, High, OnSight, OnBody);
+		bInTheWay = FVector::Dist(OnSight, OnBody) < 45.0 && FVector::DistSquared(Eye, Here) < FVector::DistSquared(Eye, Hero->GetActorLocation());
+	}
+	if (bInTheWay != bOutOfPicture)
+	{
+		bOutOfPicture = bInTheWay;
+		for (USceneComponent* Part : TArray<USceneComponent*>{ GetFigure(), GetMesh(), Weapon }) { Part->SetHiddenInGame(bOutOfPicture, true); }
+	}
+}
+
 void ASpectreEnemyCharacter::HandleStruck()
 {
 	const float Health = Combat->GetState().Health;
@@ -67,12 +117,18 @@ void ASpectreEnemyCharacter::HandleStruck()
 
 void ASpectreEnemyCharacter::HandleDied()
 {
+	Weapon->SetVisibility(false, true);
+	Weapon->SetComponentTickEnabled(false);
+	SetLifeSpan(WreckSeconds);
+	if (FigureKind == ESpectreFigure::Person)
+	{
+		// People fall over, wherever they come down, and nobody trips over them.
+		GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+		return;
+	}
 	const FVector Velocity = GetVelocity();
 	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	GetCharacterMovement()->StopMovementImmediately();
 	GetCharacterMovement()->DisableMovement();
-	Weapon->SetVisibility(false, true);
-	Weapon->SetComponentTickEnabled(false);
 	GetFigure()->Shatter(Velocity);
-	SetLifeSpan(WreckSeconds);
 }

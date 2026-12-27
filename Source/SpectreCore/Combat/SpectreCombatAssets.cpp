@@ -36,7 +36,7 @@ FSpectreFighter FSpectreCombatDatabase::MakeFighter(FName CombatantId, ESpectreD
 	Fighter.Moveset = Fighter.Data ? Movesets.Find(Fighter.Data->MovesetId) : nullptr;
 	Fighter.Tuning = &Tuning;
 	Fighter.Difficulty = &Tuning.GetDifficulty(Difficulty);
-	Fighter.bPlayer = CombatantId == SpectreCombatants::Player;
+	Fighter.bPlayer = SpectreCombatants::IsPlayer(CombatantId);
 	if (Fighter.Data)
 	{
 		for (const FName AbilityId : Fighter.Data->Abilities)

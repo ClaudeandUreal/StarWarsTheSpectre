@@ -19,10 +19,7 @@
 			"JournalText": "They are droids. They came through the hull without a word, and they do not stop to look at what they have done.",
 			"bCheckpoint": true,
 			"Objectives": [
-				{ "ObjectiveId": "FightBoarders", "Description": "Fight through the boarding droids", "EventId": "Encounter.Meridian.Boarding", "RequiredCount": 3 }
-			],
-			"OnEnter": [
-				{ "Type": "WorldEvent", "Id": "Encounter.Meridian.Boarding" }
+				{ "ObjectiveId": "FightBoarders", "Description": "Fight through the boarding droids", "EventId": "Encounter.Meridian.Boarding" }
 			]
 		},
 		{
@@ -53,10 +50,7 @@
 			"JournalText": "The deck came down behind us. Whoever was following is on the other side of it, and there are more droids between us and the pods.",
 			"bCheckpoint": true,
 			"Objectives": [
-				{ "ObjectiveId": "ReachPods", "Description": "Fight through to the pod bay", "EventId": "Encounter.Meridian.PodDeck", "RequiredCount": 2 }
-			],
-			"OnEnter": [
-				{ "Type": "WorldEvent", "Id": "Encounter.Meridian.PodDeck" }
+				{ "ObjectiveId": "ReachPods", "Description": "Fight through to the pod bay", "EventId": "Encounter.Meridian.PodDeck" }
 			]
 		},
 		{

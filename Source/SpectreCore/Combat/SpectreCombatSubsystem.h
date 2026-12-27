@@ -84,6 +84,9 @@ public:
 	const TArray<FSpectreBolt>& GetBolts() const { return Bolts; }
 	void ClearBolts() { Bolts.Reset(); }
 
+	/** The fight going on is one of the first: the screen lists the controls. */
+	bool bExplainControls = false;
+
 	FSpectreImpactDelegate OnImpact;
 	FSpectreCombatEventDelegate OnEvent;
 	FSpectreForceDelegate OnForce;

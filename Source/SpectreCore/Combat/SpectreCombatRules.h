@@ -118,6 +118,8 @@ struct SPECTRECORE_API FSpectreCombatState
 
 struct FSpectreStrike
 {
+	/** From an ally of the player: it brings an opponent to the edge and leaves the last blow to the player. */
+	bool bLeavesLastBlow = false;
 	ESpectreStrikeKind Kind = ESpectreStrikeKind::Normal;
 	/** Health, before armour and difficulty. */
 	float Damage = 0.f;

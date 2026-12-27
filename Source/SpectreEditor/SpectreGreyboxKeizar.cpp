@@ -142,21 +142,22 @@ bool SpectreGreybox::BuildKeizarVolvec(const FPalette& Base)
 	Map.Switch(TEXT("Prop_BoardShuttle"), FVector(-700.f, 3090.f, 50.f), FVector(-600.f, 3118.f, 200.f), P.GlowWhite, LOCTEXT("BoardShuttle", "Board the shuttle"), TEXT("Keizar.Coop.Boarded"), { AtStage(PrisonBreak, TEXT("Coop_Shuttle")) });
 
 	// --- Route C: with Tovan, west along the service deck ---
-	const FName BlockFight(TEXT("Encounter.Keizar.CellBlock"));
-	for (const FVector2D& Post : { FVector2D(120.f, 760.f), FVector2D(470.f, 720.f), FVector2D(-430.f, 760.f) })
-	{
-		Map.Foe(TEXT("CellGuard"), Post, 180.f, GuardColour, BlockFight, { AtStage(PrisonBreak, TEXT("Jedi_Guards")) });
-	}
+	const FName Guard(TEXT("CellGuard"));
+	const FName Gunner(TEXT("CellGunner"));
+	const FName Soldier(TEXT("RepublicSoldier"));
+	Map.Navigation(FVector(-3850.f, 0.f, -50.f), FVector(1150.f, 1450.f, 300.f));
+	Map.Fight(TEXT("Encounter.Keizar.CellBlock"), AtStage(PrisonBreak, TEXT("Jedi_Guards")), {
+		Map.At(Guard, 120.f, 760.f, 180.f), Map.At(Guard, 620.f, 720.f, 180.f), Map.At(Guard, -430.f, 800.f, 0.f),
+		Map.At(TEXT("Tovan"), -300.f, 640.f, 0.f) })->bExplainsControls = true;
 	Map.Deck(TEXT("Service"), FVector2D(-2650.f, 550.f), FVector2D(-650.f, 900.f), 320.f);
 	Map.WallY(TEXT("Service_South"), 500.f, -2650.f, -650.f, 320.f);
 	Map.WallY(TEXT("Service_North"), 900.f, -2650.f, -650.f, 320.f);
 	for (const float X : { -1000.f, -1650.f, -2300.f }) { Map.Lamp(FVector(X, 725.f, 295.f), Sodium, 18.f, 700.f); }
 	Map.Box(TEXT("Service_Crate"), FVector(-1400.f, 560.f, 0.f), FVector(-1280.f, 680.f, 120.f), P.Hazard);
 	Map.Box(TEXT("Service_Crate"), FVector(-2000.f, 780.f, 0.f), FVector(-1880.f, 890.f, 120.f), P.Hazard);
-	for (const FVector2D& Post : { FVector2D(-1250.f, 780.f), FVector2D(-1750.f, 660.f), FVector2D(-2250.f, 760.f) })
-	{
-		Map.Foe(TEXT("CellGuard"), Post, 0.f, GuardColour, TEXT("Encounter.Keizar.ServiceDeck"), { AtStage(PrisonBreak, TEXT("Jedi_Deck")) });
-	}
+	Map.Fight(TEXT("Encounter.Keizar.ServiceDeck"), AtStage(PrisonBreak, TEXT("Jedi_Deck")), {
+		Map.At(Guard, -1250.f, 780.f, 0.f), Map.At(Gunner, -1750.f, 660.f, 0.f), Map.At(Guard, -2250.f, 760.f, 0.f),
+		Map.At(TEXT("Tovan"), -500.f, 640.f, 180.f) })->bAlert = false;
 	Map.Deck(TEXT("ServiceBay"), FVector2D(-3800.f, 100.f), FVector2D(-2650.f, 1400.f), 550.f);
 	Map.WallX(TEXT("ServiceBay_East"), -2700.f, 50.f, 1450.f, 550.f, 725.f, 260.f, 270.f);
 	Map.WallX(TEXT("ServiceBay_West"), -3850.f, 50.f, 1450.f, 550.f);
@@ -164,8 +165,7 @@ bool SpectreGreybox::BuildKeizarVolvec(const FPalette& Base)
 	Map.WallY(TEXT("ServiceBay_North"), 1400.f, -3800.f, -2700.f, 550.f);
 	AddBoat(Map, TEXT("Shuttle_Service"), FVector2D(-3350.f, 725.f), 500.f, P.Hull);
 	Map.Lamp(FVector(-3200.f, 725.f, 500.f), Cold, 55.f, 1300.f);
-	Map.Npc(TEXT("Tovan"), FVector2D(-300.f, 640.f), 0.f, TovanColour, { AtStage(PrisonBreak, TEXT("Jedi_Guards")) }, {});
-	Map.Npc(TEXT("Tovan"), FVector2D(-850.f, 620.f), 180.f, TovanColour, { AtStage(PrisonBreak, TEXT("Jedi_Deck")) }, {});
+
 	Map.Npc(TEXT("Tovan"), FVector2D(-2900.f, 480.f), 45.f, TovanColour, { AtStage(PrisonBreak, TEXT("Jedi_Shuttle")) }, {});
 	Map.Switch(TEXT("Prop_BoardService"), FVector(-3300.f, 565.f, 50.f), FVector(-3200.f, 593.f, 200.f), P.GlowWhite, LOCTEXT("BoardService", "Board the service shuttle with Tovan"), TEXT("Keizar.Jedi.Boarded"), { AtStage(PrisonBreak, TEXT("Jedi_Shuttle")) });
 
@@ -199,7 +199,8 @@ bool SpectreGreybox::BuildKeizarVolvec(const FPalette& Base)
 	Map.Switch(TEXT("Prop_BoardBoat"), FVector(3930.f, 565.f, 50.f), FVector(4030.f, 593.f, 200.f), P.GlowWhite, LOCTEXT("BoardBoat", "Board the boat with Sella"), TEXT("Keizar.Criminal.Boarded"), { AtStage(PrisonBreak, TEXT("Criminal_Boat")) });
 
 	// --- Route E: with the soldiers, north along the guarded cargo route ---
-	Map.Foe(TEXT("CellGuard"), FVector2D(250.f, 720.f), -90.f, GuardColour, TEXT("Encounter.Keizar.Keys"), { AtStage(PrisonBreak, TEXT("Republic_Keys")) });
+	Map.Navigation(FVector(600.f, 900.f, -50.f), FVector(1850.f, 4550.f, 300.f));
+	Map.Fight(TEXT("Encounter.Keizar.Keys"), AtStage(PrisonBreak, TEXT("Republic_Keys")), { Map.At(Guard, 250.f, 800.f, -90.f) })->bExplainsControls = true;
 	Map.Switch(TEXT("Prop_SoldiersLock"), FVector(380.f, 888.f, 100.f), FVector(440.f, 900.f, 170.f), P.GlowGreen, LOCTEXT("Unlock", "Unlock the soldiers' cell"), TEXT("Keizar.SoldiersFreed"), { AtStage(PrisonBreak, TEXT("Republic_Free")) });
 	Map.Deck(TEXT("Cargo"), FVector2D(700.f, 950.f), FVector2D(1350.f, 3400.f), 420.f);
 	// Where a higher room joins a lower one, the step above the door is closed, or the sun shines in.
@@ -213,10 +214,11 @@ bool SpectreGreybox::BuildKeizarVolvec(const FPalette& Base)
 		Map.Box(TEXT("Cargo_Crate"), FVector(Crate, 0.f), FVector(Crate + FVector2D(190.f, 190.f), 170.f), P.Hazard);
 	}
 	for (const float Y : { 1300.f, 2000.f, 2700.f }) { Map.Lamp(FVector(1025.f, Y, 390.f), Sodium, 26.f, 900.f); }
-	for (const FVector2D& Post : { FVector2D(1000.f, 1450.f), FVector2D(1100.f, 1750.f), FVector2D(880.f, 1900.f), FVector2D(1040.f, 2300.f), FVector2D(950.f, 2650.f), FVector2D(1060.f, 2950.f) })
-	{
-		Map.Foe(TEXT("CellGuard"), Post, -90.f, GuardColour, TEXT("Encounter.Keizar.CargoRoute"), { AtStage(PrisonBreak, TEXT("Republic_Cargo")) });
-	}
+	// Half of the guards stand along the route. The others are in the lifter bay and come when they hear the fight end.
+	Map.Fight(TEXT("Encounter.Keizar.CargoRoute"), AtStage(PrisonBreak, TEXT("Republic_Cargo")), {
+			Map.At(Guard, 1000.f, 1600.f, -90.f), Map.At(Gunner, 1040.f, 2200.f, -90.f), Map.At(Guard, 920.f, 2700.f, -90.f),
+			Map.At(Soldier, 790.f, 1080.f, 90.f), Map.At(Soldier, 1230.f, 1090.f, 90.f), Map.At(Soldier, 1280.f, 1220.f, 90.f) },
+		{ Map.At(Guard, 900.f, 3650.f, -90.f), Map.At(Guard, 1150.f, 3650.f, -90.f), Map.At(Gunner, 1025.f, 3750.f, -90.f) })->bAlert = false;
 	Map.Deck(TEXT("LifterBay"), FVector2D(600.f, 3450.f), FVector2D(1800.f, 4500.f), 600.f);
 	Map.WallY(TEXT("LifterBay_South"), 3400.f, 550.f, 1850.f, 600.f, { 1025.f }, 400.f, 300.f);
 	Map.WallX(TEXT("LifterBay_West"), 550.f, 3450.f, 4550.f, 600.f);
@@ -225,9 +227,7 @@ bool SpectreGreybox::BuildKeizarVolvec(const FPalette& Base)
 	AddBoat(Map, TEXT("Lifter"), FVector2D(1200.f, 4150.f), 800.f, P.Hazard);
 	Map.Lamp(FVector(1200.f, 3850.f, 550.f), Cold, 60.f, 1400.f);
 	Map.Switch(TEXT("Prop_BoardLifter"), FVector(1300.f, 3990.f, 50.f), FVector(1400.f, 4018.f, 200.f), P.GlowWhite, LOCTEXT("BoardLifter", "Board the cargo lifter with the soldiers"), TEXT("Keizar.Republic.Boarded"), { AtStage(PrisonBreak, TEXT("Republic_Lifter")) });
-	Map.Npc(TEXT("RepublicSergeant"), FVector2D(790.f, 1080.f), 90.f, SoldierColour, { AtStage(PrisonBreak, TEXT("Republic_Cargo")) }, {});
-	Map.Npc(TEXT("RepublicSoldier"), FVector2D(1230.f, 1090.f), 90.f, SoldierColour, { AtStage(PrisonBreak, TEXT("Republic_Cargo")) }, {});
-	Map.Npc(TEXT("RepublicSoldier"), FVector2D(1280.f, 1260.f), 90.f, SoldierColour, { AtStage(PrisonBreak, TEXT("Republic_Cargo")) }, {});
+
 	Map.Npc(TEXT("RepublicSergeant"), FVector2D(1380.f, 3700.f), 180.f, SoldierColour, { AtStage(PrisonBreak, TEXT("Republic_Lifter")) }, {});
 	Map.Npc(TEXT("RepublicSoldier"), FVector2D(1480.f, 3820.f), 180.f, SoldierColour, { AtStage(PrisonBreak, TEXT("Republic_Lifter")) }, {});
 	Map.Npc(TEXT("RepublicSoldier"), FVector2D(740.f, 3760.f), 45.f, SoldierColour, { AtStage(PrisonBreak, TEXT("Republic_Lifter")) }, {});

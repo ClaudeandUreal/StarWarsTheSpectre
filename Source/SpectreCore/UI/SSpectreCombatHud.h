@@ -29,7 +29,7 @@ private:
 	void PaintPlayer(FCanvas& Canvas, const ASpectreCharacter& Hero) const;
 	void PaintOpponent(FCanvas& Canvas, const ASpectreCharacter& Hero, const USpectreCombatComponent& Opponent) const;
 	void PaintWarning(FCanvas& Canvas, const FVector2f& Centre, const USpectreCombatComponent& Opponent) const;
-	void PaintControls(FCanvas& Canvas) const;
+	void PaintControls(FCanvas& Canvas, bool bSaber) const;
 
 	TWeakObjectPtr<ASpectrePlayerController> Controller;
 };

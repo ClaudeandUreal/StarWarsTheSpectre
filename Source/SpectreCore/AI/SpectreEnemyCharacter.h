@@ -25,11 +25,16 @@ public:
 	TArray<FVector> PatrolPoints;
 
 	USpectreWeaponComponent* GetWeapon() const { return Weapon; }
+	bool IsOutOfPicture() const { return bOutOfPicture; }
+
+	virtual void Tick(float DeltaSeconds) override;
 
 protected:
 	virtual void BeginPlay() override;
 
 private:
+	/** Not drawn while the camera is inside the body, or while an ally hides the player from it. */
+	void StepOutOfPicture();
 	void HandleStruck();
 	void HandleDied();
 
@@ -37,4 +42,5 @@ private:
 	TObjectPtr<USpectreWeaponComponent> Weapon;
 
 	float LastHealth = 0.f;
+	bool bOutOfPicture = false;
 };

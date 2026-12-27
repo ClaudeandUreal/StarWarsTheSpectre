@@ -573,6 +573,11 @@ void USpectreCombatComponent::SweepStrike()
 		{
 			continue;
 		}
+		// An enemy only hurts whoever it means to. The others were not warned.
+		if (Team == ESpectreTeam::Enemies && Target.IsValid() && Other != Target)
+		{
+			continue;
+		}
 		const UCapsuleComponent* Capsule = Other->Character->GetCapsuleComponent();
 		const FVector Centre = Capsule->GetComponentLocation();
 		const FVector HalfAxis(0.f, 0.f, Capsule->GetScaledCapsuleHalfHeight_WithoutHemisphere());

@@ -14,6 +14,7 @@
 #include "Story/SpectreStorySubsystem.h"
 #include "TimerManager.h"
 #include "UI/SpectreHUD.h"
+#include "World/SpectreConditionComponent.h"
 
 namespace
 {
@@ -30,6 +31,18 @@ namespace
 ASpectreEncounter::ASpectreEncounter()
 {
 	SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Root")));
+	ActiveWhen = CreateDefaultSubobject<USpectreConditionComponent>(TEXT("ActiveWhen"));
+}
+
+bool ASpectreEncounter::FollowsStory() const
+{
+	return !ActiveWhen->Conditions.IsEmpty();
+}
+
+void ASpectreEncounter::PostInitializeComponents()
+{
+	Super::PostInitializeComponents();
+	if (FollowsStory()) { ActiveWhen->OnChanged.AddUObject(this, &ThisClass::HandleStoryMoved); }
 }
 
 void ASpectreEncounter::BeginPlay()
@@ -56,6 +69,25 @@ void ASpectreEncounter::HandleWorldEvent(FName EventId)
 	else if (!StopEvent.IsNone() && EventId == StopEvent) { Stop(); }
 }
 
+void ASpectreEncounter::HandleStoryMoved(bool bPassing)
+{
+	GetWorldTimerManager().ClearTimer(StartTimer);
+	if (bPassing) { GetWorldTimerManager().SetTimer(StartTimer, this, &ThisClass::StartWhenReady, 0.1f, true); }
+	else { Stop(); }
+}
+
+void ASpectreEncounter::StartWhenReady()
+{
+	// Conversations and cinematics are finished first, and after loading a level the player has to arrive.
+	const ASpectreCharacter* Player = GetPlayer(*GetWorld());
+	const ASpectrePlayerController* Controller = Player ? Cast<ASpectrePlayerController>(Player->GetController()) : nullptr;
+	if (Controller && Controller->GetControlMode() == ESpectreControlMode::Exploration && Player->GetCombat()->IsAlive())
+	{
+		GetWorldTimerManager().ClearTimer(StartTimer);
+		Start();
+	}
+}
+
 void ASpectreEncounter::Start()
 {
 	for (TActorIterator<ASpectreEncounter> Other(GetWorld()); Other; ++Other)
@@ -71,8 +103,10 @@ void ASpectreEncounter::Start()
 		{
 			Controller->OnRetry.RemoveAll(this);
 			Controller->OnRetry.AddUObject(this, &ThisClass::HandleRetry);
+			if (FollowsStory()) { Controller->SetRetryPoint(Player->GetActorTransform()); }
 		}
 	}
+	if (USpectreCombatSubsystem* Fights = USpectreCombatSubsystem::Get(this)) { Fights->bExplainControls = bExplainsControls; }
 	SpawnWave();
 }
 
@@ -80,12 +114,22 @@ void ASpectreEncounter::Stop()
 {
 	bRunning = false;
 	GetWorldTimerManager().ClearTimer(WaveTimer);
-	for (ASpectreEnemyCharacter* Enemy : Enemies)
+	// The fallen clear themselves away.
+	for (ASpectreEnemyCharacter* Fighter : Enemies)
 	{
-		if (IsValid(Enemy)) { Enemy->Destroy(); }
+		if (IsValid(Fighter) && Fighter->GetCombat()->IsAlive()) { Fighter->Destroy(); }
+	}
+	for (ASpectreEnemyCharacter* Fighter : Allies)
+	{
+		if (IsValid(Fighter)) { Fighter->Destroy(); }
 	}
 	Enemies.Reset();
-	if (USpectreCombatSubsystem* Fights = USpectreCombatSubsystem::Get(this)) { Fights->ClearBolts(); }
+	Allies.Reset();
+	if (USpectreCombatSubsystem* Fights = USpectreCombatSubsystem::Get(this))
+	{
+		Fights->ClearBolts();
+		Fights->bExplainControls = false;
+	}
 }
 
 void ASpectreEncounter::HandleRetry()
@@ -117,10 +161,16 @@ void ASpectreEncounter::SpawnWave()
 		ASpectreEnemyCharacter* Enemy = GetWorld()->SpawnActorDeferred<ASpectreEnemyCharacter>(ASpectreEnemyCharacter::StaticClass(), Where, this, nullptr, ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn);
 		Enemy->CombatantId = Spawn.CombatantId;
 		Enemy->FinishSpawning(Where);
+		if (Enemy->GetCombat()->Team == ESpectreTeam::Heroes)
+		{
+			Allies.Add(Enemy);
+			continue;
+		}
 		Enemies.Add(Enemy);
 		Enemy->GetCombat()->OnDied.AddUObject(this, &ThisClass::HandleEnemyDied);
 		ASpectreEnemyController* Controller = Cast<ASpectreEnemyController>(Enemy->GetController());
-		if (bAlert && Player && Controller && Player->GetCombat()->IsAlive()) { Controller->Engage(*Player->GetCombat(), FMath::FRandRange(0.3f, 0.7f)); }
+		// Reinforcements come because they know.
+		if ((bAlert || Wave > 0) && Player && Controller && Player->GetCombat()->IsAlive()) { Controller->Engage(*Player->GetCombat(), FMath::FRandRange(0.3f, 0.7f)); }
 	}
 }
 

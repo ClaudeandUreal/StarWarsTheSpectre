@@ -48,6 +48,8 @@ protected:
 private:
 	void Sense(float DeltaTime);
 	USpectreCombatComponent* FindOpponent() const;
+	/** The player, for allies. */
+	const USpectreCombatComponent* FindLeader() const;
 	bool CanSee(const USpectreCombatComponent& Other, bool bWholeCircle) const;
 	void UpdateGuard(float DeltaTime);
 	void UpdateTurn(float DeltaTime);
@@ -95,6 +97,8 @@ private:
 	float SeenFor = 0.f;
 	float UnseenFor = 0.f;
 	float EngageDelay = -1.f;
+	/** Answers somebody else's call. */
+	bool bCalled = false;
 	FVector LastKnown = FVector::ZeroVector;
 	FVector Home = FVector::ZeroVector;
 
@@ -114,6 +118,7 @@ private:
 	bool bThreatJudged = false;
 
 	// Movement.
+	bool bFollowing = false;
 	bool bFlanking = false;
 	float FlankTimer = 0.f;
 	float TacticTime = 0.f;

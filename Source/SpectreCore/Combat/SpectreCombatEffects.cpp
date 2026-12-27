@@ -143,6 +143,7 @@ void ASpectreCombatEffects::HandleImpact(const FSpectreImpact& Impact)
 		return;
 	}
 	const bool bForce = !Impact.bRanged && Impact.Attacker && Impact.Attacker->GetFighter().FindAbility(Impact.MoveId);
+	const bool bFist = !Impact.bRanged && Impact.Attacker && Impact.Attacker->GetFighter().Data->Weapon == ESpectreWeapon::BareHands;
 	switch (Impact.Result.Outcome)
 	{
 	case ESpectreHitOutcome::Avoided:
@@ -165,7 +166,7 @@ void ASpectreCombatEffects::HandleImpact(const FSpectreImpact& Impact)
 		break;
 	case ESpectreHitOutcome::Hit:
 	case ESpectreHitOutcome::Killed:
-		if (!bForce)
+		if (!bForce && !bFist)
 		{
 			Sparks(At, Impact.Normal + FVector(0.f, 0.f, 0.3f), Hot, 22, 560.f, 0.75f);
 			Flash(At, Blade, 12.f, 0.12f);

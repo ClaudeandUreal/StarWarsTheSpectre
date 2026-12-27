@@ -415,10 +415,11 @@ bool SpectreGreybox::BuildMeridian(const FPalette& Base)
 	Lamp(1800.f, 0.f, 280.f, 32.f, 800.f);
 	Lamp(2400.f, 0.f, 280.f, 32.f, 800.f);
 	Map.Box(TEXT("Breach_A"), FVector(2050.f, 194.f, 10.f), FVector(2260.f, 200.f, 240.f), P.Black);
-	for (const FVector2D& Post : { FVector2D(1950.f, 60.f), FVector2D(2200.f, -70.f), FVector2D(2420.f, 40.f) })
-	{
-		Map.Foe(TEXT("PirateDroid"), Post, 180.f, DroidColour, TEXT("Encounter.Meridian.Boarding"), { AtStage(NoSignal, TEXT("Boarders")) });
-	}
+	Map.Navigation(FVector(-50.f, -550.f, -50.f), FVector(5950.f, 650.f, 300.f));
+	// The first fight of the story: blades to parry, and only then a gun, which comes in through the breach.
+	Map.Fight(TEXT("Encounter.Meridian.Boarding"), AtStage(NoSignal, TEXT("Boarders")),
+		{ Map.At(TEXT("PirateBlade"), 1950.f, 60.f, 180.f), Map.At(TEXT("PirateBlade"), 2300.f, -70.f, 180.f), Map.At(TEXT("Talia"), 1230.f, 90.f, 0.f) },
+		{ Map.At(TEXT("PirateBlaster"), 2150.f, 130.f, 180.f) })->bExplainsControls = true;
 
 	// --- Junction, where the deck comes down ---
 	Map.Deck(TEXT("Junction"), FVector2D(2750.f, -600.f), FVector2D(3750.f, 600.f), 400.f);
@@ -439,8 +440,9 @@ bool SpectreGreybox::BuildMeridian(const FPalette& Base)
 	Map.WallY(TEXT("CorridorB_South"), -250.f, 3750.f, 4500.f, 300.f);
 	Map.WallY(TEXT("CorridorB_North"), 200.f, 3750.f, 4500.f, 300.f);
 	Lamp(4150.f, 0.f, 280.f, 32.f, 800.f);
-	Map.Foe(TEXT("PirateDroid"), FVector2D(4020.f, -60.f), 180.f, DroidColour, TEXT("Encounter.Meridian.PodDeck"), { AtStage(NoSignal, TEXT("PodDeck")) });
-	Map.Foe(TEXT("PirateDroid"), FVector2D(4280.f, 60.f), 180.f, DroidColour, TEXT("Encounter.Meridian.PodDeck"), { AtStage(NoSignal, TEXT("PodDeck")) });
+	Map.Fight(TEXT("Encounter.Meridian.PodDeck"), AtStage(NoSignal, TEXT("PodDeck")), {
+		Map.At(TEXT("PirateBlade"), 4020.f, -60.f, 180.f), Map.At(TEXT("PirateBlaster"), 4380.f, 60.f, 180.f),
+		Map.At(TEXT("Talia"), 3600.f, -330.f, 0.f) })->bExplainsControls = true;
 	Map.Deck(TEXT("Pods"), FVector2D(4550.f, -600.f), FVector2D(5950.f, 600.f), 420.f);
 	Map.WallX(TEXT("Pods_Aft"), 4500.f, -650.f, 650.f, 420.f, 0.f, 260.f, 260.f);
 	Map.WallY(TEXT("Pods_South"), -650.f, 4550.f, 5950.f, 420.f);
@@ -467,9 +469,9 @@ bool SpectreGreybox::BuildMeridian(const FPalette& Base)
 	// --- Talia, wherever the mission needs her ---
 	Map.Npc(TEXT("Talia"), FVector2D(1180.f, -400.f), -90.f, TaliaColour, { AtStage(SupplyRun, TEXT("Aboard")) }, { { {}, TEXT("TaliaFuture") } });
 	Map.Npc(TEXT("Talia"), FVector2D(1230.f, 90.f), 180.f, TaliaColour, { AtStage(NoSignal, TEXT("Blackout")) }, { { {}, TEXT("TaliaBlackout") } });
-	Map.Npc(TEXT("Talia"), FVector2D(1620.f, -120.f), 0.f, TaliaColour, { AtStage(NoSignal, TEXT("Boarders")) }, {});
+
 	Map.Npc(TEXT("Talia"), FVector2D(2520.f, -130.f), 20.f, TaliaColour, { AtStage(NoSignal, TEXT("Bulkhead")) }, {});
-	Map.Npc(TEXT("Talia"), FVector2D(3600.f, -330.f), 0.f, TaliaColour, { StageDone(NoSignal, TEXT("Bulkhead")), StageDone(NoSignal, TEXT("PodDeck"), true) }, {});
+	Map.Npc(TEXT("Talia"), FVector2D(3600.f, -330.f), 0.f, TaliaColour, { AtStage(NoSignal, TEXT("Junction")) }, {});
 	Map.Npc(TEXT("Talia"), FVector2D(5450.f, 120.f), 180.f, TaliaColour, { StageDone(NoSignal, TEXT("PodDeck")), StageDone(NoSignal, TEXT("Pod"), true) }, { { { AtStage(NoSignal, TEXT("Farewell")) }, TEXT("TaliaFarewell") } });
 
 	// The attack does not wait for ever.

@@ -112,7 +112,8 @@ int32 SSpectreCombatHud::OnPaint(const FPaintArgs& Args, const FGeometry& Geomet
 	FCanvas Canvas{ Geometry, Out, Layer + 1, Size, FVector2f(Size.X / FMath::Max(Width, 1), Size.Y / FMath::Max(Height, 1)), *Controller };
 
 	const FSpectreCombatState& State = Combat->GetState();
-	if (const USpectreCombatSubsystem* Fights = USpectreCombatSubsystem::Get(Hero))
+	const USpectreCombatSubsystem* Fights = USpectreCombatSubsystem::Get(Hero);
+	if (Fights)
 	{
 		for (const USpectreCombatComponent* Other : Fights->GetFighters())
 		{
@@ -122,7 +123,7 @@ int32 SSpectreCombatHud::OnPaint(const FPaintArgs& Args, const FGeometry& Geomet
 	if (State.bArmed || Combat->GetHealthFraction() < 1.f) { PaintPlayer(Canvas, *Hero); }
 
 	const ASpectreGameMode* GameMode = Hero->GetWorld()->GetAuthGameMode<ASpectreGameMode>();
-	if (GameMode && GameMode->bShowsControls) { PaintControls(Canvas); }
+	if ((GameMode && GameMode->bShowsControls) || (Fights && Fights->bExplainControls)) { PaintControls(Canvas, Combat->GetFighter().Data->Weapon == ESpectreWeapon::Lightsaber); }
 
 	if (!Combat->IsAlive())
 	{
@@ -185,7 +186,20 @@ void SSpectreCombatHud::PaintOpponent(FCanvas& Canvas, const ASpectreCharacter& 
 	const float Scale = Fighter.Data->GetScale();
 	FVector2f Chest;
 	FVector2f Head;
-	if (!Canvas.Project(Opponent.GetChestLocation(), Chest) || !Canvas.Project(Body->GetActorLocation() + FVector(0.f, 0.f, 118.f * Scale), Head))
+	const bool bAhead = Canvas.Project(Opponent.GetChestLocation(), Chest) && Canvas.Project(Body->GetActorLocation() + FVector(0.f, 0.f, 118.f * Scale), Head);
+	// Blows meant for an ally are the ally's to answer.
+	const bool bMeansPlayer = Opponent.GetTarget() == Hero.GetCombat();
+	const bool bInView = bAhead && Head.X > 40.f && Head.X < Canvas.Size.X - 40.f && Head.Y > 70.f && Head.Y < Canvas.Size.Y;
+	if (bMeansPlayer && !bInView)
+	{
+		// A blow from outside the picture is announced at the edge it comes from.
+		FVector Eye;
+		FRotator View;
+		Controller->GetPlayerViewPoint(Eye, View);
+		const bool bRight = View.UnrotateVector(Body->GetActorLocation() - Eye).Y > 0.0;
+		PaintWarning(Canvas, FVector2f(bRight ? Canvas.Size.X - 210.f : 70.f, Canvas.Size.Y * 0.45f), Opponent);
+	}
+	if (!bAhead)
 	{
 		return;
 	}
@@ -222,7 +236,7 @@ void SSpectreCombatHud::PaintOpponent(FCanvas& Canvas, const ASpectreCharacter& 
 			Canvas.Lines({ At - FVector2f(Side.X * Size * 0.45f, 0.f), At, At - FVector2f(0.f, Side.Y * Size * 0.45f) }, SpectreStyle::Accent, 2.f);
 		}
 	}
-	PaintWarning(Canvas, BarAt + FVector2f(Width * 0.5f, -42.f), Opponent);
+	if (bMeansPlayer && bInView) { PaintWarning(Canvas, BarAt + FVector2f(Width * 0.5f, -42.f), Opponent); }
 }
 
 void SSpectreCombatHud::PaintWarning(FCanvas& Canvas, const FVector2f& Centre, const USpectreCombatComponent& Opponent) const
@@ -257,13 +271,13 @@ void SSpectreCombatHud::PaintWarning(FCanvas& Canvas, const FVector2f& Centre, c
 	}
 }
 
-void SSpectreCombatHud::PaintControls(FCanvas& Canvas) const
+void SSpectreCombatHud::PaintControls(FCanvas& Canvas, bool bSaber) const
 {
 	const FText Lines[] = {
 		LOCTEXT("ControlsAttack", "Left click  attack        F  heavy, beats down a guard"),
 		LOCTEXT("ControlsGuard", "Right click  hold to block, press just before a strike to parry"),
 		LOCTEXT("ControlsDodge", "C  dodge        Q / R  Force Push / Pull"),
-		LOCTEXT("ControlsLock", "Tab  lock on, mouse wheel switches        T  lightsaber") };
+		bSaber ? LOCTEXT("ControlsLock", "Tab  lock on, mouse wheel switches        T  lightsaber") : LOCTEXT("ControlsLockUnarmed", "Tab  lock on, mouse wheel switches        T  raise your hands") };
 	FVector2f At(Canvas.Size.X - 40.f, Canvas.Size.Y - 118.f);
 	for (const FText& Line : Lines)
 	{

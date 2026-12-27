@@ -78,7 +78,7 @@ namespace
 	void CheckCombatant(const FSpectreCombatDatabase& Database, const FSpectreCombatantData& Combatant, TArray<FString>& Problems)
 	{
 		const FReport Report{ Problems, TEXT("Combatant ") + Combatant.CombatantId.ToString() };
-		const bool bPlayer = Combatant.CombatantId == SpectreCombatants::Player;
+		const bool bPlayer = SpectreCombatants::IsPlayer(Combatant.CombatantId);
 		const FSpectreAttributes& Attributes = Combatant.Attributes;
 		const FSpectreMoveset* Moveset = Database.Movesets.Find(Combatant.MovesetId);
 		Report.Check(Moveset != nullptr, FString::Printf(TEXT("the moveset %s does not exist."), *Combatant.MovesetId.ToString()));
@@ -132,7 +132,8 @@ namespace
 			{
 				continue;
 			}
-			AttackReport.Check(Move->Windup / Behaviour.WoundedSpeed >= ShortestReadableWindup, TEXT("comes too fast to be read."));
+			// Nobody has to answer the blows of an ally.
+			AttackReport.Check(Combatant.bAlly || Move->Windup / Behaviour.WoundedSpeed >= ShortestReadableWindup, TEXT("comes too fast to be read."));
 			if (Move->Shots == 0)
 			{
 				// The lunge closes the distance; what is left is up to the blade.
@@ -181,6 +182,6 @@ TArray<FString> SpectreCombatValidation::Validate(const FSpectreCombatDatabase& 
 		Report.Check(Data.ParryWindow > 0.f && Data.Aggression > 0.f && Data.MeleeAttackers > 0 && Data.RangedAttackers > 0, TEXT("has a value that must be above zero."));
 	}
 	const FReport Report{ Problems, TEXT("Combatants") };
-	Report.Check(Database.Combatants.Contains(SpectreCombatants::Player), TEXT("the player is missing."));
+	Report.Check(Database.Combatants.Contains(SpectreCombatants::Player) && Database.Combatants.Contains(SpectreCombatants::PlayerUnarmed), TEXT("the player is missing."));
 	return Problems;
 }

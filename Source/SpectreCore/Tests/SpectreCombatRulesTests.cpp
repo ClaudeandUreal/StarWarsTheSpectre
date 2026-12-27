@@ -94,7 +94,7 @@ bool FSpectreCombatDataTest::RunTest(const FString&)
 	{
 		AddError(Problem);
 	}
-	for (const TCHAR* Id : { PlayerId, BladeId, GunnerId, EliteId })
+	for (const TCHAR* Id : { PlayerId, BladeId, GunnerId, EliteId, TEXT("PlayerUnarmed"), TEXT("CellGuard"), TEXT("CellGunner"), TEXT("Talia"), TEXT("Tovan"), TEXT("RepublicSoldier") })
 	{
 		UTEST_TRUE(FString::Printf(TEXT("%s is complete"), Id), GetData().MakeFighter(Id).IsValid());
 	}
@@ -106,7 +106,8 @@ bool FSpectreCombatDataTest::RunTest(const FString&)
 	Damaged = GetData();
 	FSpectreMove* Slash = Damaged.Movesets[TEXT("Vibroblade")].Moves.FindByPredicate([](const FSpectreMove& Move) { return Move.MoveId == TEXT("Slash"); });
 	Slash->Windup = 0.1f;
-	TestEqual(TEXT("An unreadable attack is reported"), SpectreCombatValidation::Validate(Damaged).Num(), 1);
+	// By everyone who fights with these moves.
+	TestEqual(TEXT("An unreadable attack is reported"), SpectreCombatValidation::Validate(Damaged).Num(), 2);
 	return true;
 }
 
@@ -675,6 +676,77 @@ bool FSpectreCombatTacticsTest::RunTest(const FString&)
 			TestTrue(FString::Printf(TEXT("%s falls to the Force (%d)"), Id, Pushes), !Foe.State.IsAlive() && Pushes <= 10);
 		}
 	}
+	return true;
+}
+
+SPECTRE_TEST(FSpectreCombatAllyTest, "Combat.Allies")
+bool FSpectreCombatAllyTest::RunTest(const FString&)
+{
+	FTestFighter Talia(TEXT("Talia"));
+	FTestFighter Droid(BladeId);
+	for (int32 Blow = 0; Blow < 60; ++Blow)
+	{
+		Talia.State.Action = EAction::Ready;
+		Droid.Strike(TEXT("Slash"), Talia);
+	}
+	TestTrue(TEXT("Hits wear an ally down"), Talia.State.Health < 20.f);
+	TestTrue(TEXT("but only the story ends them"), Talia.State.IsAlive());
+	for (int32 Blow = 0; Blow < 60 && Droid.State.Health > 1.f; ++Blow)
+	{
+		Droid.State.Action = EAction::Ready;
+		Droid.State.Posture = 0.f;
+		Talia.Strike(TEXT("Heavy1"), Droid);
+	}
+	TestTrue(TEXT("An ally leaves the last blow to the player"), Droid.State.IsAlive() && Droid.State.Action == EAction::Broken);
+	FTestFighter Padawan(PlayerId);
+	Padawan.State.bArmed = true;
+	TestTrue(TEXT("who can finish it"), FRules::CanFinish(Padawan.State, Padawan.Fighter, Droid.State, Droid.Fighter, 150.f));
+	Droid.State.Action = EAction::Ready;
+	TestTrue(TEXT("Everybody else falls"), [&]
+	{
+		FTestFighter Me(PlayerId);
+		for (int32 Blow = 0; Blow < 60 && Me.State.IsAlive(); ++Blow)
+		{
+			Me.State.Action = EAction::Ready;
+			Droid.Strike(TEXT("Slash"), Me);
+		}
+		return !Me.State.IsAlive();
+	}());
+	return true;
+}
+
+SPECTRE_TEST(FSpectreCombatUnarmedTest, "Combat.Unarmed")
+bool FSpectreCombatUnarmedTest::RunTest(const FString&)
+{
+	const TCHAR* const Unarmed = TEXT("PlayerUnarmed");
+	FTestFighter Me(Unarmed);
+	Me.State.bArmed = true;
+	FTestFighter Guard(TEXT("CellGuard"));
+	TestTrue(TEXT("Still the player, with the difficulty that goes with it"), Me.Fighter.bPlayer);
+	TestFalse(TEXT("Bare hands do not send bolts back"), Me.Fighter.Moveset->bDeflectsBolts);
+	TestEqual(TEXT("The Force is all there"), Me.Fighter.Abilities.Num(), 2);
+
+	Me.Raise();
+	TestEqual(TEXT("A baton can be turned aside"), Guard.Strike(TEXT("Slash"), Me).Outcome, EOutcome::Parried);
+	TestEqual(TEXT("Even one that breaks a guard"), [&] { FTestFighter Other(Unarmed); Other.State.bArmed = true; Other.Raise(); return Guard.Strike(TEXT("Thrust"), Other).Outcome; }(), EOutcome::Parried);
+
+	// No blade, no quick kill: a guard takes several blows, and fewer from a lightsaber.
+	auto CountBlows = [](const TCHAR* Who, FName Move)
+	{
+		FTestFighter Hero(Who);
+		FTestFighter Victim(TEXT("CellGuard"));
+		int32 Blows = 0;
+		for (; Blows < 40 && Victim.State.IsAlive(); ++Blows)
+		{
+			Victim.State.Action = EAction::Ready;
+			Victim.State.Posture = 0.f;
+			Hero.Strike(Move, Victim);
+		}
+		return Blows;
+	};
+	const int32 WithHands = CountBlows(Unarmed, TEXT("Straight"));
+	const int32 WithSaber = CountBlows(PlayerId, TEXT("Light1"));
+	TestTrue(FString::Printf(TEXT("%d punches against %d cuts"), WithHands, WithSaber), WithSaber < WithHands && WithHands <= 8);
 	return true;
 }
 
