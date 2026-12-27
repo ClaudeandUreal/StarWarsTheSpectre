@@ -16,6 +16,8 @@ namespace SpectreCharacters
 	inline const FName Nira(TEXT("Nira"));
 	inline const FName Sella(TEXT("Sella"));
 	inline const FName Kadr(TEXT("Kadr"));
+	inline const FName Vorun(TEXT("Vorun"));
+	inline const FName Jorad(TEXT("Jorad"));
 	inline const FName Senya(TEXT("Senya"));
 	inline const FName Rhyne(TEXT("Rhyne"));
 	inline const FName Malivar(TEXT("Malivar"));

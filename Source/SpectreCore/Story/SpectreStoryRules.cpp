@@ -10,6 +10,9 @@ namespace
 	const FName CauseTempleSiege(TEXT("TempleSiege"));
 	const FName CauseHarrower(TEXT("HarrowerConflict"));
 
+	/** What the founding agreement has to settle (GDD 4.5). */
+	const FName FoundingTopics[] = { TEXT("Land"), TEXT("Access"), TEXT("Tax"), TEXT("Security"), TEXT("Obligation") };
+
 	template <typename EnumType>
 	FString NameOf(EnumType Value)
 	{
@@ -206,6 +209,181 @@ FSpectreRuleResult FSpectreStoryRules::ResolveHarrowerConflict(FSpectreStoryStat
 		SetFlag(State, bSideWithTovan ? SpectreTags::Harrower_SidedWithTovan : SpectreTags::Harrower_SidedWithNira);
 	}
 	return Result;
+}
+
+// --- Initiations ---
+
+FSpectreRuleResult FSpectreStoryRules::CanInitiate(const FSpectreStoryState& State, ESpectreFaction Faction)
+{
+	if (State.CommittedPath != ESpectrePath::None)
+	{
+		return FSpectreRuleResult::Refuse(FString::Printf(TEXT("The player is permanently committed to %s."), *NameOf(State.CommittedPath)));
+	}
+	const FSpectreFactionStanding& Standing = State.GetFaction(Faction);
+	if (Standing.bInitiated)
+	{
+		return FSpectreRuleResult::Refuse(FString::Printf(TEXT("The %s initiation is already complete."), *NameOf(Faction)));
+	}
+	if (Standing.bExpelled || Standing.bHostile)
+	{
+		return FSpectreRuleResult::Refuse(FString::Printf(TEXT("%s will have nothing to do with the player."), *NameOf(Faction)));
+	}
+
+	switch (Faction)
+	{
+	case ESpectreFaction::Jedi:
+		return AreJediTrialsAvailable(State) || State.HasFlag(SpectreTags::JediTrials_Completed)
+			? FSpectreRuleResult::Allow()
+			: FSpectreRuleResult::Refuse(TEXT("The Council does not offer the player the trials."));
+
+	case ESpectreFaction::Sith:
+		return State.IsAlive(SpectreCharacters::Vorun)
+			? FSpectreRuleResult::Allow()
+			: FSpectreRuleResult::Refuse(TEXT("Vorun is dead, and nobody else would sponsor the player."));
+
+	case ESpectreFaction::NewOrder:
+		return State.IsAlive(SpectreCharacters::Jorad)
+			? FSpectreRuleResult::Allow()
+			: FSpectreRuleResult::Refuse(TEXT("Jorad Venn is dead, and the New Order with him."));
+
+	case ESpectreFaction::GildedFang:
+		return State.IsAlive(SpectreCharacters::Vorga)
+			? FSpectreRuleResult::Allow()
+			: FSpectreRuleResult::Refuse(TEXT("Vorga Nesh is dead."));
+
+	case ESpectreFaction::RepublicStrategicCommand:
+		return FSpectreRuleResult::Refuse(TEXT("Republic Strategic Command affiliates people; it does not initiate them."));
+
+	default:
+		return FSpectreRuleResult::Refuse(TEXT("No faction was given."));
+	}
+}
+
+FSpectreRuleResult FSpectreStoryRules::Initiate(FSpectreStoryState& State, ESpectreFaction Faction)
+{
+	const FSpectreRuleResult Result = CanInitiate(State, Faction);
+	if (!Result)
+	{
+		return Result;
+	}
+	if (Faction == ESpectreFaction::Jedi && !State.HasFlag(SpectreTags::JediTrials_Completed))
+	{
+		return FSpectreRuleResult::Refuse(TEXT("The Jedi trials are not complete."));
+	}
+	if (Faction == ESpectreFaction::NewOrder)
+	{
+		if (State.NewOrder.BaseWorld == ESpectreBaseWorld::None)
+		{
+			return FSpectreRuleResult::Refuse(TEXT("The New Order has no founding world yet."));
+		}
+		if (const TArray<FName> Open = GetOpenFoundingTopics(State); !Open.IsEmpty())
+		{
+			return FSpectreRuleResult::Refuse(FString::Printf(TEXT("The founding agreement does not settle %s yet."), *Open[0].ToString()));
+		}
+	}
+	State.Factions.FindOrAdd(Faction).bInitiated = true;
+	return FSpectreRuleResult::Allow();
+}
+
+FSpectreRuleResult FSpectreStoryRules::Affiliate(FSpectreStoryState& State, ESpectreFaction Faction)
+{
+	if (Faction == ESpectreFaction::None)
+	{
+		return FSpectreRuleResult::Refuse(TEXT("No faction was given."));
+	}
+	if (State.CommittedPath == ESpectrePath::BountyHunter)
+	{
+		return FSpectreRuleResult::Refuse(TEXT("A committed Bounty Hunter belongs to nobody."));
+	}
+	if (State.GetFaction(Faction).bHostile)
+	{
+		return FSpectreRuleResult::Refuse(FString::Printf(TEXT("%s is hostile to the player."), *NameOf(Faction)));
+	}
+	State.Factions.FindOrAdd(Faction).bAffiliated = true;
+	return FSpectreRuleResult::Allow();
+}
+
+FSpectreRuleResult FSpectreStoryRules::CompleteJediTrials(FSpectreStoryState& State)
+{
+	if (!AreJediTrialsAvailable(State))
+	{
+		return FSpectreRuleResult::Refuse(TEXT("The Jedi trials are not open to the player."));
+	}
+	if (const FSpectreRuleResult Result = CanInitiate(State, ESpectreFaction::Jedi); !Result)
+	{
+		return Result;
+	}
+	SetFlag(State, SpectreTags::JediTrials_Completed);
+	return Initiate(State, ESpectreFaction::Jedi);
+}
+
+FSpectreRuleResult FSpectreStoryRules::ChooseBaseWorld(FSpectreStoryState& State, ESpectreBaseWorld World)
+{
+	if (World == ESpectreBaseWorld::None)
+	{
+		return FSpectreRuleResult::Refuse(TEXT("No world was given."));
+	}
+	if (State.IsInitiated(ESpectreFaction::NewOrder))
+	{
+		return FSpectreRuleResult::Refuse(TEXT("The founding agreement is signed."));
+	}
+	if (State.NewOrder.BaseWorld != World)
+	{
+		// What one senator granted does not bind another.
+		State.NewOrder.BaseWorld = World;
+		State.NewOrder.NegotiatedTerms.RemoveAll([](FName Term)
+		{
+			FString Topic;
+			return Term.ToString().Split(TEXT("."), &Topic, nullptr) && MakeArrayView(FoundingTopics).Contains(FName(Topic));
+		});
+	}
+	return FSpectreRuleResult::Allow();
+}
+
+FSpectreRuleResult FSpectreStoryRules::SetNewOrderTerm(FSpectreStoryState& State, FName Topic, FName Answer)
+{
+	if (Topic.IsNone() || Answer.IsNone())
+	{
+		return FSpectreRuleResult::Refuse(TEXT("A term needs a topic and an answer."));
+	}
+	if (State.IsInitiated(ESpectreFaction::NewOrder))
+	{
+		return FSpectreRuleResult::Refuse(TEXT("The founding agreement is signed."));
+	}
+	const FString Prefix = Topic.ToString() + TEXT(".");
+	State.NewOrder.NegotiatedTerms.RemoveAll([&Prefix](FName Term) { return Term.ToString().StartsWith(Prefix); });
+	State.NewOrder.NegotiatedTerms.Add(FName(Prefix + Answer.ToString()));
+	return FSpectreRuleResult::Allow();
+}
+
+TArray<FName> FSpectreStoryRules::GetOpenFoundingTopics(const FSpectreStoryState& State)
+{
+	TArray<FName> Open;
+	for (const FName Topic : FoundingTopics)
+	{
+		const FString Prefix = Topic.ToString() + TEXT(".");
+		if (!State.NewOrder.NegotiatedTerms.ContainsByPredicate([&Prefix](FName Term) { return Term.ToString().StartsWith(Prefix); }))
+		{
+			Open.Add(Topic);
+		}
+	}
+	return Open;
+}
+
+bool FSpectreStoryRules::HasSenateIntroduction(const FSpectreStoryState& State)
+{
+	if (State.CommittedPath == ESpectrePath::BountyHunter)
+	{
+		return true;
+	}
+	for (const TPair<ESpectreFaction, FSpectreFactionStanding>& Pair : State.Factions)
+	{
+		if (Pair.Value.bInitiated || Pair.Value.bAffiliated)
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 // --- Investigation ---

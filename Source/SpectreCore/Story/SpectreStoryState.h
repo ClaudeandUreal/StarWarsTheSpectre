@@ -120,6 +120,29 @@ struct SPECTRECORE_API FSpectreDecisionRecord
 	FDateTime When = FDateTime(0);
 };
 
+/** The player's lightsaber (GDD 4.2, 5.3). Ids refer to Narrative/Lightsaber.json. */
+USTRUCT(BlueprintType)
+struct SPECTRECORE_API FSpectreLightsaber
+{
+	GENERATED_BODY()
+
+	/** Empty until the player has built one: then the catalogue's standard weapon applies. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Lightsaber")
+	FName ConfigurationId;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Lightsaber")
+	FName ColourId;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Lightsaber")
+	TMap<ESpectreSaberSlot, FName> Parts;
+
+	/** Centimetres. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Lightsaber")
+	int32 BladeLength = 100;
+
+	bool IsBuilt() const { return !ConfigurationId.IsNone(); }
+};
+
 /** Terms of the New Order founding agreement (GDD 4.5). */
 USTRUCT(BlueprintType)
 struct SPECTRECORE_API FSpectreNewOrderState
@@ -133,6 +156,7 @@ struct SPECTRECORE_API FSpectreNewOrderState
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "New Order")
 	int32 Fund = 0;
 
+	/** One "Topic.Answer" per topic; see FSpectreStoryRules::SetNewOrderTerm. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "New Order")
 	TArray<FName> NegotiatedTerms;
 
@@ -161,6 +185,10 @@ struct SPECTRECORE_API FSpectreStoryState
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Player")
 	TMap<FName, int32> Items;
+
+	/** Change it through USpectreArmourySubsystem, which knows what the player is entitled to. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Player")
+	FSpectreLightsaber Lightsaber;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Progress")
 	FName CurrentChapter;

@@ -11,6 +11,7 @@
 
 DECLARE_MULTICAST_DELEGATE(FSpectreStoryChanged);
 DECLARE_MULTICAST_DELEGATE_OneParam(FSpectreWorldEvent, FName /*EventId*/);
+DECLARE_MULTICAST_DELEGATE_TwoParams(FSpectrePanelRequest, FName /*PanelId*/, FName /*SubId*/);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FSpectreWorldEventDynamic, FName, EventId);
 
 /**
@@ -45,6 +46,10 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Spectre|Story", meta = (DisplayName = "On World Event"))
 	FSpectreWorldEventDynamic OnWorldEventBP;
 
+	/** Somebody wants to show the player their wares. The controller opens the panel when the conversation is over. */
+	FSpectrePanelRequest OnPanelRequested;
+	void RequestPanel(FName PanelId, FName SubId) { OnPanelRequested.Broadcast(PanelId, SubId); }
+
 	void ResetForNewGame(const FString& PlayerName);
 	void RestoreState(const FSpectreStoryState& Loaded);
 
@@ -60,12 +65,18 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Spectre|Story")
 	void ChangeReputation(ESpectreFaction Faction, int32 Delta);
 
-	void Initiate(ESpectreFaction Faction);
-	void Affiliate(ESpectreFaction Faction);
+	bool Initiate(ESpectreFaction Faction);
+	bool Affiliate(ESpectreFaction Faction);
+	bool CompleteJediTrials();
+	bool ChooseBaseWorld(ESpectreBaseWorld World);
+	bool SetNewOrderTerm(FName Topic, FName Answer);
 	void ChangeLoyalty(FName CharacterId, int32 Delta);
 	void AddItem(FName ItemId, int32 Delta);
 	void GrantCredits(int32 Amount);
 	void GrantNewOrderFund(int32 Amount);
+	bool SpendCredits(int32 Amount);
+	/** The Malastare grant pays for the New Order and nothing else (GDD 7.8). */
+	bool SpendNewOrderFund(int32 Amount);
 	void SetChapter(FName ChapterId, FName PlanetId);
 	void SetMission(FName MissionId);
 	void SetAppearance(const FSpectreAppearance& Appearance);
@@ -79,6 +90,9 @@ public:
 	bool ResolveHarrowerConflict(bool bSideWithTovan);
 	bool HandInEvidence(ESpectreEvidenceRecipient Recipient);
 	bool CommitPath(ESpectrePath Path);
+
+	/** For rules that live outside FSpectreStoryRules. A refused change must leave the state alone. */
+	bool Change(const TCHAR* What, TFunctionRef<FSpectreRuleResult(FSpectreStoryState&)> Rule);
 
 	void RecordStatement(FName DialogueId, FName TopicId, ESpectreStatementKind Kind);
 	void ExposeLie(FName TopicId);

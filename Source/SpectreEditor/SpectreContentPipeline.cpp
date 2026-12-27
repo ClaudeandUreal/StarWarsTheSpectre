@@ -1,6 +1,7 @@
 // Star Wars: The Spectre - builds content assets from their sources.
 
 #include "SpectreContentPipeline.h"
+#include "Armoury/SpectreArmouryRules.h"
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "Dialogue/SpectreDialogueDefinition.h"
 #include "Dom/JsonObject.h"
@@ -104,7 +105,7 @@ namespace
 	/** The element's own id if it has one, so that reordering lines does not invalidate their translations. */
 	FString GetElementKey(const UScriptStruct& Struct, const void* Data, int32 Index)
 	{
-		static const FName IdFields[] = { TEXT("StageId"), TEXT("ObjectiveId"), TEXT("NodeId"), TEXT("ChoiceId"), TEXT("CharacterId"), TEXT("CompanionId") };
+		static const FName IdFields[] = { TEXT("StageId"), TEXT("ObjectiveId"), TEXT("NodeId"), TEXT("ChoiceId"), TEXT("CharacterId"), TEXT("CompanionId"), TEXT("ItemId"), TEXT("ShopId"), TEXT("ConfigurationId"), TEXT("PartId"), TEXT("ColourId") };
 		for (const FName Field : IdFields)
 		{
 			if (const FNameProperty* Property = FindFProperty<FNameProperty>(&Struct, Field))
@@ -230,7 +231,11 @@ bool SpectreContentPipeline::ImportNarrative()
 			Problems.Append(SpectreNarrativeValidation::ValidateDialogue(Dialogue, &Cast));
 		}
 	}
-	Problems.Append(SpectreNarrativeValidation::ValidateReferences(Quests, Dialogues, Cast));
+	FSpectreEconomyData Economy;
+	if (ReadJson(Root / TEXT("Economy.json"), TEXT("Spectre.Economy"), Economy, Problems)) { Problems.Append(FSpectreArmouryRules::Validate(Economy)); }
+	FSpectreSaberCatalogue Catalogue;
+	if (ReadJson(Root / TEXT("Lightsaber.json"), TEXT("Spectre.Lightsaber"), Catalogue, Problems)) { Problems.Append(FSpectreArmouryRules::Validate(Catalogue)); }
+	Problems.Append(SpectreNarrativeValidation::ValidateReferences(Quests, Dialogues, Cast, Economy));
 
 	if (!Problems.IsEmpty())
 	{
@@ -243,6 +248,8 @@ bool SpectreContentPipeline::ImportNarrative()
 	}
 
 	bool bSaved = WriteAsset<USpectreCastAsset>(TEXT("/Game/Data/DA_Cast"), Cast);
+	bSaved &= WriteAsset<USpectreEconomyAsset>(TEXT("/Game/Data/DA_Economy"), Economy);
+	bSaved &= WriteAsset<USpectreSaberAsset>(TEXT("/Game/Data/DA_Lightsaber"), Catalogue);
 	for (const FSpectreQuestData& Quest : Quests)
 	{
 		bSaved &= WriteAsset<USpectreQuestAsset>(TEXT("/Game/Quests/Q_") + Quest.QuestId.ToString(), Quest);

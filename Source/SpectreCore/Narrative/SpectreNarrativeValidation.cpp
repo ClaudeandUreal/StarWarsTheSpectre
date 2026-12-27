@@ -1,6 +1,7 @@
 // Star Wars: The Spectre - checks that narrative data cannot leave the player stuck.
 
 #include "Narrative/SpectreNarrativeValidation.h"
+#include "Armoury/SpectreArmouryTypes.h"
 #include "Dialogue/SpectreDialogueDefinition.h"
 #include "Quests/SpectreQuestDefinition.h"
 #include "Story/SpectreCast.h"
@@ -21,6 +22,7 @@ namespace
 		case ESpectreConditionType::CharacterDead:
 		case ESpectreConditionType::CharacterSpared:
 		case ESpectreConditionType::LoyaltyAtLeast:
+		case ESpectreConditionType::CanRecruit:
 			return true;
 		default:
 			return false;
@@ -114,6 +116,10 @@ namespace
 		if (Action.Type == ESpectreActionType::Travel && !Action.Id.ToString().StartsWith(TEXT("/Game/")))
 		{
 			Problems.Add(Where + TEXT(": a Travel action needs the full path of a level as its Id."));
+		}
+		if (Action.Type == ESpectreActionType::SetNewOrderTerm && (Action.Id.IsNone() || Action.SubId.IsNone()))
+		{
+			Problems.Add(Where + TEXT(": a SetNewOrderTerm action needs a topic (Id) and an answer (SubId)."));
 		}
 		if (NeedsCharacter(Action.Type) && Action.Id.IsNone())
 		{
@@ -248,6 +254,17 @@ TArray<FString> SpectreNarrativeValidation::ValidateDialogue(const FSpectreDialo
 				if (Dialogue.bMainStory) { Problems.Add(ChoiceWhere + TEXT(": main-story lies must never be caught (GDD 14.3).")); }
 				if (Choice.ExposedNodeId.IsNone()) { Problems.Add(ChoiceWhere + TEXT(": a lie that can be caught needs an ExposedNodeId.")); }
 			}
+			// Otherwise the player could promise money they do not have, and the story would carry on as if they had paid.
+			for (const FSpectreAction& Action : Choice.Actions)
+			{
+				const bool bPersonal = Action.Type == ESpectreActionType::SpendCredits;
+				if (!bPersonal && Action.Type != ESpectreActionType::SpendNewOrderFund) { continue; }
+				const ESpectreConditionType Needed = bPersonal ? ESpectreConditionType::CreditsAtLeast : ESpectreConditionType::NewOrderFundAtLeast;
+				if (!Choice.Conditions.ContainsByPredicate([&](const FSpectreCondition& Condition) { return Condition.Type == Needed && !Condition.bNot && Condition.Value >= Action.Value; }))
+				{
+					Problems.Add(FString::Printf(TEXT("%s: spends %d without a condition that the player has it."), *ChoiceWhere, Action.Value));
+				}
+			}
 			CheckTarget(ChoiceWhere, Choice.NextNodeId);
 			CheckTarget(ChoiceWhere, Choice.ExposedNodeId);
 			bHasUnconditional |= Choice.Conditions.IsEmpty();
@@ -284,7 +301,7 @@ TArray<FString> SpectreNarrativeValidation::ValidateDialogue(const FSpectreDialo
 	return Problems;
 }
 
-TArray<FString> SpectreNarrativeValidation::ValidateReferences(const TArray<FSpectreQuestData>& Quests, const TArray<FSpectreDialogueData>& Dialogues, const FSpectreCastData& Cast)
+TArray<FString> SpectreNarrativeValidation::ValidateReferences(const TArray<FSpectreQuestData>& Quests, const TArray<FSpectreDialogueData>& Dialogues, const FSpectreCastData& Cast, const FSpectreEconomyData& Economy)
 {
 	TArray<FString> Problems;
 
@@ -294,9 +311,15 @@ TArray<FString> SpectreNarrativeValidation::ValidateReferences(const TArray<FSpe
 		if (!Cast.Find(Id)) { Problems.Add(FString::Printf(TEXT("%s: character %s is not in the cast."), *Where, *Id.ToString())); }
 	};
 
+	auto CheckItem = [&](const FString& Where, FName Id)
+	{
+		if (!Economy.FindItem(Id)) { Problems.Add(FString::Printf(TEXT("%s: item %s is not in Economy.json."), *Where, *Id.ToString())); }
+	};
+
 	const FNarrativeVisitor Visitor{
 		[&](const FString& Where, const FSpectreCondition& Condition)
 		{
+			if (Condition.Type == ESpectreConditionType::HasItem) { CheckItem(Where, Condition.Id); }
 			if (NeedsCharacter(Condition.Type)) { CheckCharacter(Where, Condition.Id); }
 			if (!NeedsQuest(Condition.Type)) { return; }
 			const FSpectreQuestData* Quest = FindQuest(Condition.Id);
@@ -322,7 +345,12 @@ TArray<FString> SpectreNarrativeValidation::ValidateReferences(const TArray<FSpe
 		[&](const FString& Where, const FSpectreAction& Action)
 		{
 			if (NeedsCharacter(Action.Type)) { CheckCharacter(Where, Action.Id); }
-			if ((Action.Type == ESpectreActionType::StartQuest || Action.Type == ESpectreActionType::FailQuest) && !FindQuest(Action.Id))
+			if (Action.Type == ESpectreActionType::GrantItem || Action.Type == ESpectreActionType::RemoveItem) { CheckItem(Where, Action.Id); }
+			if (Action.Type == ESpectreActionType::OpenPanel && Action.Id == TEXT("Shop") && !Economy.FindShop(Action.SubId))
+			{
+				Problems.Add(FString::Printf(TEXT("%s: shop %s is not in Economy.json."), *Where, *Action.SubId.ToString()));
+			}
+			if ((Action.Type == ESpectreActionType::StartQuest || Action.Type == ESpectreActionType::OfferQuest || Action.Type == ESpectreActionType::FailQuest) && !FindQuest(Action.Id))
 			{
 				Problems.Add(FString::Printf(TEXT("%s: quest %s does not exist."), *Where, *Action.Id.ToString()));
 			}

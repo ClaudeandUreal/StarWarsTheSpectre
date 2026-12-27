@@ -29,7 +29,12 @@ bool FSpectreShippedDataTest::RunTest(const FString&)
 	TestTrue("The Chapter 1 quests are there", Quests.Num() >= 3);
 	TestTrue("The Chapter 1 conversations are there", Dialogues.Num() >= 12);
 
-	TArray<FString> Problems = SpectreNarrativeValidation::ValidateReferences(Quests, Dialogues, Cast);
+	FSpectreEconomyData Economy;
+	for (const USpectreEconomyAsset* Asset : SpectreNarrativeAssets::LoadAll<USpectreEconomyAsset>()) { Economy = Asset->Data; }
+	TestTrue("There are shops", Economy.Shops.Num() > 0);
+
+	TArray<FString> Problems = SpectreNarrativeValidation::ValidateReferences(Quests, Dialogues, Cast, Economy);
+	Problems.Append(FSpectreArmouryRules::Validate(Economy));
 	for (const FSpectreQuestData& Quest : Quests) { Problems.Append(SpectreNarrativeValidation::ValidateQuest(Quest)); }
 	for (const FSpectreDialogueData& Dialogue : Dialogues) { Problems.Append(SpectreNarrativeValidation::ValidateDialogue(Dialogue, &Cast)); }
 	for (const FString& Problem : Problems)

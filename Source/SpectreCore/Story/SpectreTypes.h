@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Misc/EnumRange.h"
 #include "SpectreTypes.generated.h"
 
 /** The permanent midpoint commitment (GDD 8.3). The Senator ending is a branch of Jedi, not a path of its own. */
@@ -82,6 +83,18 @@ enum class ESpectreEnding : uint8
 	BountyHunter,
 	SenatorOfDathomir
 };
+
+/** The parts of a lightsaber the player can change (GDD 5.3). */
+UENUM(BlueprintType)
+enum class ESpectreSaberSlot : uint8
+{
+	Hilt,
+	Grip,
+	Emitter,
+	Pommel,
+	Material
+};
+ENUM_RANGE_BY_FIRST_AND_LAST(ESpectreSaberSlot, ESpectreSaberSlot::Hilt, ESpectreSaberSlot::Material);
 
 UENUM(BlueprintType)
 enum class ESpectreStatementKind : uint8

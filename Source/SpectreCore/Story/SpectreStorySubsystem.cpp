@@ -71,16 +71,44 @@ void USpectreStorySubsystem::ChangeReputation(ESpectreFaction Faction, int32 Del
 	OnStoryChanged.Broadcast();
 }
 
-void USpectreStorySubsystem::Initiate(ESpectreFaction Faction)
+bool USpectreStorySubsystem::Initiate(ESpectreFaction Faction)
 {
-	State.Factions.FindOrAdd(Faction).bInitiated = true;
-	OnStoryChanged.Broadcast();
+	return Report(TEXT("Initiate"), FSpectreStoryRules::Initiate(State, Faction));
 }
 
-void USpectreStorySubsystem::Affiliate(ESpectreFaction Faction)
+bool USpectreStorySubsystem::Affiliate(ESpectreFaction Faction)
 {
-	State.Factions.FindOrAdd(Faction).bAffiliated = true;
-	OnStoryChanged.Broadcast();
+	return Report(TEXT("Affiliate"), FSpectreStoryRules::Affiliate(State, Faction));
+}
+
+bool USpectreStorySubsystem::CompleteJediTrials()
+{
+	return Report(TEXT("Jedi trials"), FSpectreStoryRules::CompleteJediTrials(State));
+}
+
+bool USpectreStorySubsystem::ChooseBaseWorld(ESpectreBaseWorld World)
+{
+	return Report(TEXT("Choose base world"), FSpectreStoryRules::ChooseBaseWorld(State, World));
+}
+
+bool USpectreStorySubsystem::SetNewOrderTerm(FName Topic, FName Answer)
+{
+	return Report(TEXT("New Order term"), FSpectreStoryRules::SetNewOrderTerm(State, Topic, Answer));
+}
+
+bool USpectreStorySubsystem::SpendCredits(int32 Amount)
+{
+	return Report(TEXT("Spend credits"), FSpectreStoryRules::SpendCredits(State, Amount));
+}
+
+bool USpectreStorySubsystem::SpendNewOrderFund(int32 Amount)
+{
+	return Report(TEXT("Spend New Order fund"), FSpectreStoryRules::SpendNewOrderFund(State, Amount));
+}
+
+bool USpectreStorySubsystem::Change(const TCHAR* What, TFunctionRef<FSpectreRuleResult(FSpectreStoryState&)> Rule)
+{
+	return Report(What, Rule(State));
 }
 
 void USpectreStorySubsystem::ChangeLoyalty(FName CharacterId, int32 Delta)

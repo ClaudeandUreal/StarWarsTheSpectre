@@ -1,0 +1,90 @@
+{
+	"Items": [
+		{ "ItemId": "BlasterPistol", "Kind": "Pistol", "DisplayName": "Blaster pistol", "Description": "Small, common, and legal nearly everywhere." },
+		{ "ItemId": "HeavyPistol", "Kind": "Pistol", "DisplayName": "Heavy pistol", "Description": "Four shots before it needs to cool. Most arguments are over by then." },
+		{ "ItemId": "StunPistol", "Kind": "Pistol", "DisplayName": "Stun pistol", "Description": "For people who are worth more alive." },
+		{ "ItemId": "BlasterRifle", "Kind": "Rifle", "DisplayName": "Blaster rifle", "Description": "The rifle that everybody else's rifle is compared to." },
+		{ "ItemId": "Carbine", "Kind": "Rifle", "DisplayName": "Carbine", "Description": "Short enough for a ship's corridor." },
+		{ "ItemId": "ScatterBlaster", "Kind": "Rifle", "DisplayName": "Scatter blaster", "Description": "Point it at the room." },
+		{ "ItemId": "SniperRifle", "Kind": "Rifle", "DisplayName": "Long rifle", "Description": "One careful shot at a time, from somewhere else." },
+		{ "ItemId": "Repeater", "Kind": "Rifle", "DisplayName": "Repeater", "Description": "Fleet surplus. The serial number has been filed off politely." },
+		{ "ItemId": "FragGrenade", "Kind": "Gadget", "MaxCount": 5, "DisplayName": "Fragmentation grenade", "Description": "Throw it further than you think you need to." },
+		{ "ItemId": "ProximityMine", "Kind": "Gadget", "MaxCount": 3, "DisplayName": "Proximity mine", "Description": "It does not know who put it there. Remember where you did." },
+		{ "ItemId": "SlicingKit", "Kind": "Gadget", "MaxCount": 3, "DisplayName": "Slicing kit", "Description": "Six probes, one reader, and a card that says it is for maintenance." },
+		{ "ItemId": "PocketTurret", "Kind": "Gadget", "MaxCount": 2, "DisplayName": "Pocket turret", "Description": "Folds out in two seconds and lasts for twenty." },
+		{ "ItemId": "PaddedJacket", "Kind": "Armour", "DisplayName": "Padded jacket", "Description": "Turns a knife. Suggests nothing about its owner." },
+		{ "ItemId": "PlatedVest", "Kind": "Armour", "DisplayName": "Plated vest", "Description": "Stops one bolt very well and the second one fairly well." },
+		{ "ItemId": "SealedGreaves", "Kind": "Armour", "DisplayName": "Sealed greaves", "Description": "Dock worker's boots with opinions." },
+		{ "ItemId": "Medpac", "Kind": "Healing", "MaxCount": 5, "DisplayName": "Medpac", "Description": "Closes the wound. It does not ask how you got it." },
+		{ "ItemId": "StimShot", "Kind": "Healing", "MaxCount": 5, "DisplayName": "Stim shot", "Description": "Twenty good seconds, borrowed from tomorrow." },
+		{ "ItemId": "EnergyCell", "Kind": "Upgrade", "MaxCount": 5, "DisplayName": "Energy cell", "Description": "Fits any blaster made in the last forty years." },
+
+		{ "ItemId": "Part_LongHilt", "Kind": "SaberPart", "DisplayName": "Long hilt blank", "Description": "An unmarked hilt, half as long again as the Temple's." },
+		{ "ItemId": "Part_LeatherGrip", "Kind": "SaberPart", "DisplayName": "Leather grip", "Description": "Uncut. The seller will not say what it came from." },
+		{ "ItemId": "Part_ShroudedEmitter", "Kind": "SaberPart", "DisplayName": "Shrouded emitter", "Description": "A collar and four pins. Older than the box it comes in." },
+		{ "ItemId": "Part_WeightedPommel", "Kind": "SaberPart", "DisplayName": "Weighted pommel", "Description": "A small thing that is surprisingly hard to put down." },
+		{ "ItemId": "Part_BlackenedSteel", "Kind": "SaberPart", "DisplayName": "Blackened steel sleeve", "Description": "Burnt dark by somebody who knew what they were doing." },
+
+		{ "ItemId": "OrlinLetter", "Kind": "Story", "DisplayName": "Letter from Senator Orlin", "Description": "Real paper. It asks the reader, very courteously, to let you through." },
+		{ "ItemId": "DataCylinder", "Kind": "Story", "DisplayName": "Data cylinder", "Description": "Taken from the Black Tide. It is still warm from their safe." },
+		{ "ItemId": "FalseManifest", "Kind": "Story", "DisplayName": "False shipment record", "Description": "Forty crates of medical gauze that never existed." },
+		{ "ItemId": "ShapedCharges", "Kind": "Story", "MaxCount": 3, "DisplayName": "Shaped charge", "Description": "One for each crate. Raxen has written the word careful on all of them." },
+		{ "ItemId": "CommandKey", "Kind": "Story", "DisplayName": "Command key", "Description": "Opens every door that Strategic Command would rather keep shut." }
+	],
+	"Shops": [
+		{
+			"ShopId": "CrossroadsArms",
+			"DisplayName": "Venn's Arms and Armour",
+			"Faction": "RepublicStrategicCommand",
+			"Offers": [
+				{ "ItemId": "BlasterPistol", "Price": 150 },
+				{ "ItemId": "HeavyPistol", "Price": 320 },
+				{ "ItemId": "BlasterRifle", "Price": 450 },
+				{ "ItemId": "Carbine", "Price": 400 },
+				{ "ItemId": "ScatterBlaster", "Price": 420 },
+				{ "ItemId": "SniperRifle", "Price": 700 },
+				{ "ItemId": "Repeater", "Price": 850, "Conditions": [ { "Type": "FactionAffiliated", "Faction": "RepublicStrategicCommand" } ] },
+				{ "ItemId": "PaddedJacket", "Price": 180 },
+				{ "ItemId": "PlatedVest", "Price": 480 },
+				{ "ItemId": "SealedGreaves", "Price": 260 }
+			]
+		},
+		{
+			"ShopId": "CrossroadsSupplies",
+			"DisplayName": "Dockside Supplies",
+			"Offers": [
+				{ "ItemId": "Medpac", "Price": 40 },
+				{ "ItemId": "StimShot", "Price": 60 },
+				{ "ItemId": "EnergyCell", "Price": 30 },
+				{ "ItemId": "FragGrenade", "Price": 70 },
+				{ "ItemId": "ProximityMine", "Price": 110 },
+				{ "ItemId": "SlicingKit", "Price": 90 }
+			]
+		},
+		{
+			"ShopId": "SaberParts",
+			"DisplayName": "The Quiet Bench",
+			"Faction": "Jedi",
+			"Offers": [
+				{ "ItemId": "Part_LongHilt", "Price": 240 },
+				{ "ItemId": "Part_LeatherGrip", "Price": 120 },
+				{ "ItemId": "Part_ShroudedEmitter", "Price": 200 },
+				{ "ItemId": "Part_WeightedPommel", "Price": 140 },
+				{ "ItemId": "Part_BlackenedSteel", "Price": 260 }
+			]
+		},
+		{
+			"ShopId": "UndercityStall",
+			"DisplayName": "No Questions",
+			"Faction": "GildedFang",
+			"Offers": [
+				{ "ItemId": "StunPistol", "Price": 210 },
+				{ "ItemId": "HeavyPistol", "Price": 260 },
+				{ "ItemId": "StimShot", "Price": 45 },
+				{ "ItemId": "FragGrenade", "Price": 55 },
+				{ "ItemId": "SlicingKit", "Price": 60 },
+				{ "ItemId": "PocketTurret", "Price": 380, "Conditions": [ { "Type": "FactionInitiated", "Faction": "GildedFang" } ] }
+			]
+		}
+	]
+}

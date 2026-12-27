@@ -55,7 +55,21 @@ enum class ESpectreConditionType : uint8
 	ToldLie,
 	JediTrialsAvailable,
 	CanTakeBountyContracts,
-	CanConvinceKadr
+	CanConvinceKadr,
+	/** Faction */
+	CanInitiate,
+	/** Id = character */
+	CanRecruit,
+	/** Any organisation, or the three closed contracts */
+	HasSenateIntroduction,
+	/** World */
+	BaseWorld,
+	/** Id = topic, SubId = answer. None accepts any answer. */
+	NewOrderTerm,
+	/** Every topic of the founding agreement is settled */
+	FoundingTermsComplete,
+	/** Value = minimum in the earmarked New Order fund, which is not the player's money */
+	NewOrderFundAtLeast
 };
 
 /** One test against the story. Which fields matter depends on Type; see ESpectreConditionType. */
@@ -91,6 +105,9 @@ struct SPECTRECORE_API FSpectreCondition
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Condition")
 	ESpectreEscapeMethod Escape = ESpectreEscapeMethod::None;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Condition")
+	ESpectreBaseWorld World = ESpectreBaseWorld::None;
 
 	bool Evaluate(const FSpectreStoryState& Story, const FSpectreQuestLog& Quests) const;
 
@@ -140,7 +157,19 @@ enum class ESpectreActionType : uint8
 	/** Id = event. Broadcast to the level: combat, cinematics, doors. */
 	WorldEvent,
 	/** Id = full path of a level, for example /Game/Levels/Meridian/L_Meridian. Waits until quests and dialogue are at rest. */
-	Travel
+	Travel,
+	/** Value = amount. A choice that spends must also ask for CreditsAtLeast or NewOrderFundAtLeast. */
+	SpendCredits,
+	SpendNewOrderFund,
+	/** World */
+	ChooseBaseWorld,
+	/** Id = topic, SubId = answer */
+	SetNewOrderTerm,
+	CompleteJediTrials,
+	/** Id = panel (Shop, Workshop, Companions), SubId = shop. Opens when the conversation is over. */
+	OpenPanel,
+	/** Id = quest. Starts it if it can start, and says nothing if it cannot: for work that not every player is eligible for. */
+	OfferQuest
 };
 
 /** One change to the story. Which fields matter depends on Type; see ESpectreActionType. */
@@ -172,6 +201,9 @@ struct SPECTRECORE_API FSpectreAction
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Action")
 	ESpectreEscapeMethod Escape = ESpectreEscapeMethod::None;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Action")
+	ESpectreBaseWorld World = ESpectreBaseWorld::None;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Action")
 	FText Text;

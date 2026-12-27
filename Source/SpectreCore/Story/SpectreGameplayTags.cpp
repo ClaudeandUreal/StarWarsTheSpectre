@@ -11,6 +11,8 @@ namespace SpectreTags
 	UE_DEFINE_GAMEPLAY_TAG(Admitted_Resolute_Leak_To_Council, "Story.Admitted_Resolute_Leak_To_Council");
 	UE_DEFINE_GAMEPLAY_TAG(JediTrials_Completed, "Story.JediTrials_Completed");
 	UE_DEFINE_GAMEPLAY_TAG(Jorad_In_Temple, "Story.Jorad_In_Temple");
+
+	UE_DEFINE_GAMEPLAY_TAG(Lightsaber_Built, "Story.Lightsaber_Built");
 	UE_DEFINE_GAMEPLAY_TAG(SenateAlliance_Eligible, "Story.SenateAlliance_Eligible");
 	UE_DEFINE_GAMEPLAY_TAG(SenateAlliance_Active, "Story.SenateAlliance_Active");
 	UE_DEFINE_GAMEPLAY_TAG(SenateCorruption_Resolved, "Story.SenateCorruption_Resolved");

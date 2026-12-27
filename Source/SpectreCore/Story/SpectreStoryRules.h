@@ -57,6 +57,26 @@ struct SPECTRECORE_API FSpectreStoryRules
 	static bool IsHarrowerConflictForced(const FSpectreStoryState& State);
 	static FSpectreRuleResult ResolveHarrowerConflict(FSpectreStoryState& State, bool bSideWithTovan);
 
+	// --- Initiations (GDD 4.3 - 5.4) ---
+
+	/** Several initiations can be completed before the commitment, and none after it. */
+	static FSpectreRuleResult CanInitiate(const FSpectreStoryState& State, ESpectreFaction Faction);
+	static FSpectreRuleResult Initiate(FSpectreStoryState& State, ESpectreFaction Faction);
+	/** Republic Strategic Command only affiliates: it has no ending of its own (GDD 5.4). */
+	static FSpectreRuleResult Affiliate(FSpectreStoryState& State, ESpectreFaction Faction);
+	/** Makes the player a Jedi Knight. */
+	static FSpectreRuleResult CompleteJediTrials(FSpectreStoryState& State);
+
+	/** The candidate world can change until the founding agreement is signed. */
+	static FSpectreRuleResult ChooseBaseWorld(FSpectreStoryState& State, ESpectreBaseWorld World);
+	/** Records "Topic.Answer". A topic has one answer, so negotiating again replaces it. */
+	static FSpectreRuleResult SetNewOrderTerm(FSpectreStoryState& State, FName Topic, FName Answer);
+	/** The topics that still have to be settled with the world's senator. */
+	static TArray<FName> GetOpenFoundingTopics(const FSpectreStoryState& State);
+
+	/** Any organisation, or the three closed contracts, opens Senator Orlin's door (GDD 5.6). */
+	static bool HasSenateIntroduction(const FSpectreStoryState& State);
+
 	// --- Investigation (GDD 8.2, 9.2) ---
 
 	static FSpectreRuleResult HandInEvidence(FSpectreStoryState& State, ESpectreEvidenceRecipient Recipient);

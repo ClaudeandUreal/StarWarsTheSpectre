@@ -45,6 +45,21 @@ bool FSpectreCondition::Evaluate(const FSpectreStoryState& Story, const FSpectre
 	case ESpectreConditionType::JediTrialsAvailable:	bPassed = FSpectreStoryRules::AreJediTrialsAvailable(Story); break;
 	case ESpectreConditionType::CanTakeBountyContracts:	bPassed = FSpectreStoryRules::CanTakeBountyContracts(Story).bAllowed; break;
 	case ESpectreConditionType::CanConvinceKadr:		bPassed = FSpectreStoryRules::CanConvinceKadr(Story).bAllowed; break;
+	case ESpectreConditionType::CanInitiate:			bPassed = FSpectreStoryRules::CanInitiate(Story, Faction).bAllowed; break;
+	case ESpectreConditionType::CanRecruit:				bPassed = Story.CommittedPath != ESpectrePath::BountyHunter && Story.IsAlive(Id) && !Story.HasCompanion(Id); break;
+	case ESpectreConditionType::HasSenateIntroduction:	bPassed = FSpectreStoryRules::HasSenateIntroduction(Story); break;
+	case ESpectreConditionType::BaseWorld:				bPassed = Story.NewOrder.BaseWorld == World; break;
+	case ESpectreConditionType::NewOrderTerm:
+	{
+		const FString Term = Id.ToString() + TEXT(".") + (SubId.IsNone() ? FString() : SubId.ToString());
+		bPassed = Story.NewOrder.NegotiatedTerms.ContainsByPredicate([this, &Term](FName Agreed)
+		{
+			return SubId.IsNone() ? Agreed.ToString().StartsWith(Term) : Agreed == FName(Term);
+		});
+		break;
+	}
+	case ESpectreConditionType::FoundingTermsComplete:	bPassed = FSpectreStoryRules::GetOpenFoundingTopics(Story).IsEmpty(); break;
+	case ESpectreConditionType::NewOrderFundAtLeast:	bPassed = Story.NewOrder.Fund >= Value; break;
 	}
 	return bPassed != bNot;
 }
@@ -80,6 +95,7 @@ void FSpectreAction::Execute(UGameInstance& GameInstance) const
 	case ESpectreActionType::SetFlag:				Story->SetFlag(Flag); break;
 	case ESpectreActionType::ClearFlag:				Story->ClearFlag(Flag); break;
 	case ESpectreActionType::StartQuest:			Quests->StartQuest(Id); break;
+	case ESpectreActionType::OfferQuest:			if (Quests->CanStartQuest(Id)) { Quests->StartQuest(Id); } break;
 	case ESpectreActionType::FailQuest:				Quests->FailQuest(Id); break;
 	case ESpectreActionType::QuestEvent:			Quests->DispatchEvent(Id, Value); break;
 	case ESpectreActionType::ChangeReputation:		Story->ChangeReputation(Faction, Value); break;
@@ -93,6 +109,12 @@ void FSpectreAction::Execute(UGameInstance& GameInstance) const
 	case ESpectreActionType::RemoveItem:			Story->AddItem(Id, -Value); break;
 	case ESpectreActionType::GrantCredits:			Story->GrantCredits(Value); break;
 	case ESpectreActionType::GrantNewOrderFund:		Story->GrantNewOrderFund(Value); break;
+	case ESpectreActionType::SpendCredits:			Story->SpendCredits(Value); break;
+	case ESpectreActionType::SpendNewOrderFund:		Story->SpendNewOrderFund(Value); break;
+	case ESpectreActionType::ChooseBaseWorld:		Story->ChooseBaseWorld(World); break;
+	case ESpectreActionType::SetNewOrderTerm:		Story->SetNewOrderTerm(Id, SubId); break;
+	case ESpectreActionType::CompleteJediTrials:	Story->CompleteJediTrials(); break;
+	case ESpectreActionType::OpenPanel:				Story->RequestPanel(Id, SubId); break;
 	case ESpectreActionType::Escape:				Story->Escape(Escape); break;
 	case ESpectreActionType::ResolveInterrogation:	Story->ResolveInterrogation(Value != 0); break;
 	case ESpectreActionType::CommitPath:			Story->CommitPath(Path); break;

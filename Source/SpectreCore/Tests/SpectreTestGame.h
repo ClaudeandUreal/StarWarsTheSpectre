@@ -6,6 +6,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "Armoury/SpectreArmourySubsystem.h"
 #include "Dialogue/SpectreDialogueSubsystem.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
@@ -44,6 +45,7 @@ public:
 		Quests = Instance->GetSubsystem<USpectreQuestSubsystem>();
 		Dialogue = Instance->GetSubsystem<USpectreDialogueSubsystem>();
 		Saves = Instance->GetSubsystem<USpectreSaveSubsystem>();
+		Armoury = Instance->GetSubsystem<USpectreArmourySubsystem>();
 		Saves->SlotPrefix = GetSlotPrefix();
 		DeleteSaves();
 	}
@@ -75,6 +77,7 @@ public:
 	USpectreQuestSubsystem* Quests = nullptr;
 	USpectreDialogueSubsystem* Dialogue = nullptr;
 	USpectreSaveSubsystem* Saves = nullptr;
+	USpectreArmourySubsystem* Armoury = nullptr;
 
 private:
 	void DeleteSaves()
