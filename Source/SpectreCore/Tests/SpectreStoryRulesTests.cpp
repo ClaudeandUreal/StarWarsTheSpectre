@@ -8,8 +8,6 @@
 #include "Story/SpectreStoryRules.h"
 
 using Rules = FSpectreStoryRules;
-using namespace SpectreCharacters;
-
 namespace
 {
 	const FName Mira(TEXT("Mira"));
@@ -25,13 +23,13 @@ namespace
 			Member.bCompanion = bCompanion;
 			Member.bMorallyOpposesVeyr = bOpposesVeyr;
 		};
-		Add(Tovan, true, true);
-		Add(Nira, true, false);
-		Add(Sella, true, true);
-		Add(Kadr, true, true);
+		Add(SpectreCharacters::Tovan, true, true);
+		Add(SpectreCharacters::Nira, true, false);
+		Add(SpectreCharacters::Sella, true, true);
+		Add(SpectreCharacters::Kadr, true, true);
 		Add(Mira, true, true);
 		Add(Brakk, true, true);
-		Add(Talia, false, false);
+		Add(SpectreCharacters::Talia, false, false);
 		return Cast;
 	}
 	const FSpectreCastData TestCast = MakeCast();
@@ -133,11 +131,11 @@ bool FSpectreEscapeTest::RunTest(const FString&)
 	TestFalse("A solo escape recruits nobody", Solo.HasEverRecruited());
 
 	const FSpectreStoryState WithSella = Escaped(ESpectreEscapeMethod::CriminalPrisoner);
-	TestTrue("Sella joins automatically", WithSella.HasCompanion(Sella));
+	TestTrue("Sella joins automatically", WithSella.HasCompanion(SpectreCharacters::Sella));
 	TestFalse("Escaping with Sella closes the bounty route", Rules::CanTakeBountyContracts(WithSella).bAllowed);
 
 	const FSpectreStoryState WithTovan = Escaped(ESpectreEscapeMethod::JediPrisoner);
-	TestTrue("Tovan joins automatically", WithTovan.HasCompanion(Tovan));
+	TestTrue("Tovan joins automatically", WithTovan.HasCompanion(SpectreCharacters::Tovan));
 	TestFalse("Rusk does not know a player who saved no soldiers", Rules::DoesRuskRecognisePlayer(WithTovan));
 
 	const FSpectreStoryState WithSoldiers = Escaped(ESpectreEscapeMethod::RepublicSoldiers);
@@ -145,7 +143,7 @@ bool FSpectreEscapeTest::RunTest(const FString&)
 
 	FSpectreStoryState Twice = Solo;
 	TestFalse("Routes are mutually exclusive", Rules::Escape(Twice, ESpectreEscapeMethod::JediPrisoner, TestCast).bAllowed);
-	TestFalse("A refused route recruits nobody", Twice.HasCompanion(Tovan));
+	TestFalse("A refused route recruits nobody", Twice.HasCompanion(SpectreCharacters::Tovan));
 	return true;
 }
 
@@ -178,18 +176,18 @@ bool FSpectreHarrowerTest::RunTest(const FString&)
 	for (const bool bSideWithTovan : { true, false })
 	{
 		FSpectreStoryState State = Escaped(ESpectreEscapeMethod::JediPrisoner);
-		Rules::Recruit(State, Nira, TestCast);
+		Rules::Recruit(State, SpectreCharacters::Nira, TestCast);
 		State.Factions.FindOrAdd(ESpectreFaction::Jedi).bInitiated = true;
 		State.Factions.FindOrAdd(ESpectreFaction::Sith).bInitiated = true;
 
-		Rules::SetActiveParty(State, { Tovan });
+		Rules::SetActiveParty(State, { SpectreCharacters::Tovan });
 		TestFalse("Tovan alone causes no confrontation", Rules::IsHarrowerConflictForced(State));
-		Rules::SetActiveParty(State, { Tovan, Nira });
+		Rules::SetActiveParty(State, { SpectreCharacters::Tovan, SpectreCharacters::Nira });
 		TestTrue("Tovan and Nira together do", Rules::IsHarrowerConflictForced(State));
 
 		TestTrue("The conflict resolves", Rules::ResolveHarrowerConflict(State, bSideWithTovan).bAllowed);
-		TestTrue("The chosen side survives", State.IsAlive(bSideWithTovan ? Tovan : Nira));
-		TestFalse("The other dies", State.IsAlive(bSideWithTovan ? Nira : Tovan));
+		TestTrue("The chosen side survives", State.IsAlive(bSideWithTovan ? SpectreCharacters::Tovan : SpectreCharacters::Nira));
+		TestFalse("The other dies", State.IsAlive(bSideWithTovan ? SpectreCharacters::Nira : SpectreCharacters::Tovan));
 		TestEqual("Siding with Tovan keeps the Jedi path", Rules::CanCommit(State, ESpectrePath::Jedi).bAllowed, bSideWithTovan);
 		TestEqual("Siding with Nira keeps the Sith path", Rules::CanCommit(State, ESpectrePath::Sith).bAllowed, !bSideWithTovan);
 		TestFalse("It happens once", Rules::ResolveHarrowerConflict(State, bSideWithTovan).bAllowed);
@@ -227,13 +225,13 @@ bool FSpectrePartyTest::RunTest(const FString&)
 	FSpectreStoryState State = Escaped(ESpectreEscapeMethod::JediPrisoner);
 	Rules::Recruit(State, Mira, TestCast);
 	Rules::Recruit(State, Brakk, TestCast);
-	TestFalse("Talia is not recruitable", Rules::Recruit(State, Talia, TestCast).bAllowed);
-	TestFalse("Three is too many", Rules::SetActiveParty(State, { Tovan, Mira, Brakk }).bAllowed);
-	TestFalse("Strangers cannot join", Rules::SetActiveParty(State, { Nira }).bAllowed);
-	TestTrue("Two is fine", Rules::SetActiveParty(State, { Tovan, Mira }).bAllowed);
+	TestFalse("Talia is not recruitable", Rules::Recruit(State, SpectreCharacters::Talia, TestCast).bAllowed);
+	TestFalse("Three is too many", Rules::SetActiveParty(State, { SpectreCharacters::Tovan, Mira, Brakk }).bAllowed);
+	TestFalse("Strangers cannot join", Rules::SetActiveParty(State, { SpectreCharacters::Nira }).bAllowed);
+	TestTrue("Two is fine", Rules::SetActiveParty(State, { SpectreCharacters::Tovan, Mira }).bAllowed);
 
 	Rules::Kill(State, Mira, TEXT("First"));
-	TestTrue("The dead leave the party", State.ActiveParty == TArray<FName>{ Tovan });
+	TestTrue("The dead leave the party", State.ActiveParty == TArray<FName>{ SpectreCharacters::Tovan });
 	TestFalse("Nobody dies twice", Rules::Kill(State, Mira, TEXT("Second")).bAllowed);
 	TestEqual("The first cause stands", State.GetFateCause(Mira), FName(TEXT("First")));
 	TestFalse("The dead cannot be recruited", Rules::Recruit(State, Mira, TestCast).bAllowed);
@@ -245,15 +243,15 @@ bool FSpectreKadrTest::RunTest(const FString&)
 {
 	FSpectreStoryState State = Escaped(ESpectreEscapeMethod::Solo);
 	State.Flags.AddTag(SpectreTags::CorruptionEvidence_Acquired);
-	TestFalse("Kadr must be defeated and spared first", Rules::Recruit(State, Kadr, TestCast).bAllowed);
-	Rules::Spare(State, Kadr, TEXT("Test"));
-	TestTrue("A player holding the evidence can recruit him", Rules::CanRecruit(State, Kadr, TestCast).bAllowed);
+	TestFalse("Kadr must be defeated and spared first", Rules::Recruit(State, SpectreCharacters::Kadr, TestCast).bAllowed);
+	Rules::Spare(State, SpectreCharacters::Kadr, TEXT("Test"));
+	TestTrue("A player holding the evidence can recruit him", Rules::CanRecruit(State, SpectreCharacters::Kadr, TestCast).bAllowed);
 
 	for (const ESpectreEvidenceRecipient Recipient : { ESpectreEvidenceRecipient::JediCouncil, ESpectreEvidenceRecipient::SithLeadership, ESpectreEvidenceRecipient::NewOrderCouncil, ESpectreEvidenceRecipient::GildedFang })
 	{
 		FSpectreStoryState HandedIn = State;
 		TestTrue("The evidence is accepted", Rules::HandInEvidence(HandedIn, Recipient).bAllowed);
-		TestFalse("Handing it to an organisation closes Kadr's route", Rules::CanRecruit(HandedIn, Kadr, TestCast).bAllowed);
+		TestFalse("Handing it to an organisation closes Kadr's route", Rules::CanRecruit(HandedIn, SpectreCharacters::Kadr, TestCast).bAllowed);
 		TestFalse("It can only be handed in once", Rules::HandInEvidence(HandedIn, ESpectreEvidenceRecipient::RepublicSenate).bAllowed);
 	}
 	return true;
@@ -267,7 +265,7 @@ bool FSpectreJediEndingsTest::RunTest(const FString&)
 	FSpectreStoryState Jedi = Committed(ESpectrePath::Jedi);
 	TestFalse("Elira's distrust closes the alliance", Rules::ActivateSenateAlliance(Jedi).bAllowed);
 	Rules::ResolveKorribanCampaign(Jedi);
-	TestFalse("Rhyne dies on Korriban", Jedi.IsAlive(Rhyne));
+	TestFalse("Rhyne dies on Korriban", Jedi.IsAlive(SpectreCharacters::Rhyne));
 	TestFalse("There is no Temple siege", Rules::ResolveTempleSiege(Jedi).bAllowed);
 	SurviveFinale(Jedi, false);
 	TestTrue("The player becomes Grandmaster", Rules::DetermineEnding(Jedi) == ESpectreEnding::JediGrandmaster);
@@ -277,9 +275,9 @@ bool FSpectreJediEndingsTest::RunTest(const FString&)
 	TestTrue("The alliance activates", Rules::ActivateSenateAlliance(Senator).bAllowed);
 	TestFalse("The siege follows Korriban", Rules::ResolveTempleSiege(Senator).bAllowed);
 	Rules::ResolveKorribanCampaign(Senator);
-	TestTrue("Rhyne survives Korriban", Senator.IsAlive(Rhyne));
+	TestTrue("Rhyne survives Korriban", Senator.IsAlive(SpectreCharacters::Rhyne));
 	TestTrue("The siege happens", Rules::ResolveTempleSiege(Senator).bAllowed);
-	TestFalse("Rhyne dies in the Temple", Senator.IsAlive(Rhyne));
+	TestFalse("Rhyne dies in the Temple", Senator.IsAlive(SpectreCharacters::Rhyne));
 	SurviveFinale(Senator, false);
 	TestTrue("The player becomes Senator", Rules::DetermineEnding(Senator) == ESpectreEnding::SenatorOfDathomir);
 
@@ -300,7 +298,7 @@ bool FSpectreOtherEndingsTest::RunTest(const FString&)
 	FSpectreStoryState Sith = Committed(ESpectrePath::Sith);
 	SurviveFinale(Sith, false);
 	TestTrue("No Sith ending while Malivar lives", Rules::DetermineEnding(Sith) == ESpectreEnding::None);
-	Rules::Kill(Sith, Malivar, TEXT("Test"));
+	Rules::Kill(Sith, SpectreCharacters::Malivar, TEXT("Test"));
 	TestTrue("The player becomes Emperor", Rules::DetermineEnding(Sith) == ESpectreEnding::SithEmperor);
 
 	FSpectreStoryState NewOrder = Committed(ESpectrePath::NewOrder);
@@ -313,7 +311,7 @@ bool FSpectreOtherEndingsTest::RunTest(const FString&)
 	FSpectreStoryState Criminal = Committed(ESpectrePath::Criminal);
 	SurviveFinale(Criminal, false);
 	TestTrue("No criminal ending while Vorga lives", Rules::DetermineEnding(Criminal) == ESpectreEnding::None);
-	Rules::Kill(Criminal, Vorga, TEXT("Test"));
+	Rules::Kill(Criminal, SpectreCharacters::Vorga, TEXT("Test"));
 	TestTrue("The player leads the Gilded Fang", Rules::DetermineEnding(Criminal) == ESpectreEnding::CriminalBoss);
 
 	FSpectreStoryState Hunter = Committed(ESpectrePath::BountyHunter);
@@ -326,9 +324,9 @@ bool FSpectreOtherEndingsTest::RunTest(const FString&)
 	Hunter.Flags.AddTag(SpectreTags::BountyHunter_AlternativeRoute);
 	Hunter.Flags.AddTag(SpectreTags::Spectre_PlayerOwned);
 	Hunter.Flags.AddTag(SpectreTags::NoLooseEnds_Completed);
-	Rules::Kill(Hunter, Axiom, TEXT("Test"));
+	Rules::Kill(Hunter, SpectreCharacters::Axiom, TEXT("Test"));
 	TestFalse("JINX-7 must be destroyed too", Rules::IsLoneSpectreVariant(Hunter));
-	Rules::Kill(Hunter, Jinx, TEXT("Test"));
+	Rules::Kill(Hunter, SpectreCharacters::Jinx, TEXT("Test"));
 	TestTrue("The Lone Spectre", Rules::IsLoneSpectreVariant(Hunter));
 	TestTrue("It is still the Bounty Hunter ending", Rules::DetermineEnding(Hunter) == ESpectreEnding::BountyHunter);
 	return true;
@@ -340,25 +338,25 @@ bool FSpectreVeyrTest::RunTest(const FString&)
 	FName Executioner;
 
 	FSpectreStoryState WithCompanions = Escaped(ESpectreEscapeMethod::JediPrisoner);
-	Rules::Recruit(WithCompanions, Nira, TestCast);
+	Rules::Recruit(WithCompanions, SpectreCharacters::Nira, TestCast);
 	Rules::Recruit(WithCompanions, Mira, TestCast);
-	WithCompanions.Companions[Nira].Loyalty = 90;
-	WithCompanions.Companions[Tovan].Loyalty = 10;
+	WithCompanions.Companions[SpectreCharacters::Nira].Loyalty = 90;
+	WithCompanions.Companions[SpectreCharacters::Tovan].Loyalty = 10;
 	WithCompanions.Companions[Mira].Loyalty = 40;
 	TestTrue("Veyr can be spared", Rules::ResolveVeyr(WithCompanions, true, TestCast, Executioner).bAllowed);
 	TestEqual("The most loyal companion who opposes him acts", Executioner, Mira);
-	TestFalse("Veyr dies either way", WithCompanions.IsAlive(Veyr));
+	TestFalse("Veyr dies either way", WithCompanions.IsAlive(SpectreCharacters::Veyr));
 	TestTrue("The companion is credited", WithCompanions.HasFlag(SpectreTags::VarnakVeyr_KilledByCompanion));
 
 	FSpectreStoryState Alone = Escaped(ESpectreEscapeMethod::Solo);
 	Rules::ResolveVeyr(Alone, true, TestCast, Executioner);
-	TestEqual("Senya stands in for a player without companions", Executioner, Senya);
+	TestEqual("Senya stands in for a player without companions", Executioner, SpectreCharacters::Senya);
 
 	FSpectreStoryState Hunter = Committed(ESpectrePath::BountyHunter);
 	TestFalse("A Bounty Hunter is never offered mercy", Rules::ResolveVeyr(Hunter, true, TestCast, Executioner).bAllowed);
-	TestTrue("A refused rule leaves him alive", Hunter.IsAlive(Veyr));
+	TestTrue("A refused rule leaves him alive", Hunter.IsAlive(SpectreCharacters::Veyr));
 	Rules::ResolveVeyr(Hunter, false, TestCast, Executioner);
-	TestEqual("The hunter kills him personally", Executioner, Player);
+	TestEqual("The hunter kills him personally", Executioner, SpectreCharacters::Player);
 	return true;
 }
 
@@ -368,13 +366,13 @@ SPECTRE_TEST(FSpectreRepairTest, "Rules.RepairLoadedState")
 bool FSpectreRepairTest::RunTest(const FString&)
 {
 	FSpectreStoryState Sound = Escaped(ESpectreEscapeMethod::JediPrisoner);
-	Rules::SetActiveParty(Sound, { Tovan });
+	Rules::SetActiveParty(Sound, { SpectreCharacters::Tovan });
 	TestEqual("A sound state is left alone", Rules::ValidateAndRepair(Sound).Num(), 0);
 	TestEqual("The party is kept", Sound.ActiveParty.Num(), 1);
 
 	FSpectreStoryState Broken = Sound;
-	Broken.ActiveParty = { Tovan, Nira };
-	Broken.Characters.Add(Tovan, { ESpectreFate::Dead, TEXT("Test") });
+	Broken.ActiveParty = { SpectreCharacters::Tovan, SpectreCharacters::Nira };
+	Broken.Characters.Add(SpectreCharacters::Tovan, { ESpectreFate::Dead, TEXT("Test") });
 	TestEqual("The dead and the unknown are reported", Rules::ValidateAndRepair(Broken).Num(), 2);
 	TestEqual("They are removed", Broken.ActiveParty.Num(), 0);
 

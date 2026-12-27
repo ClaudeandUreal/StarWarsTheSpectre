@@ -19,7 +19,6 @@ namespace
 	const FLinearColor DroidColour(0.16f, 0.17f, 0.19f);
 	const FLinearColor AxiomColour(0.03f, 0.03f, 0.035f);
 	const FLinearColor TaliaColour(0.36f, 0.27f, 0.17f);
-	const FLinearColor SoldierColour(0.42f, 0.42f, 0.36f);
 
 	/** Models of ships are built around this point, far above the rooms the player walks through. */
 	const FVector Outside(0.f, 0.f, 60000.f);
