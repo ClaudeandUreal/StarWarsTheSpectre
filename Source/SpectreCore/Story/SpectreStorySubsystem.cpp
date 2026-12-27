@@ -16,12 +16,19 @@ void USpectreStorySubsystem::Initialize(FSubsystemCollectionBase& Collection)
 
 FText USpectreStorySubsystem::GetDisplayName(FName CharacterId) const
 {
-	if (CharacterId == SpectreCharacters::Player)
+	if (CharacterId == SpectreCharacters::Protagonist)
 	{
 		return FText::FromString(State.PlayerName);
 	}
 	const FSpectreCastMember* Member = Cast.Find(CharacterId);
 	return Member ? Member->DisplayName : FText::FromName(CharacterId);
+}
+
+FText USpectreStorySubsystem::FillIn(const FText& Line) const
+{
+	FFormatNamedArguments Arguments;
+	Arguments.Add(TEXT("PlayerName"), FText::FromString(State.PlayerName));
+	return FText::Format(Line, Arguments);
 }
 
 void USpectreStorySubsystem::ResetForNewGame(const FString& PlayerName)

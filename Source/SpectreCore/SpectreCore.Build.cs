@@ -17,6 +17,6 @@ public class SpectreCore : ModuleRules
 			"AIModule", "GameplayStateTreeModule", "StateTreeModule"
 		});
 
-		PrivateDependencyModuleNames.AddRange(new string[] { "NavigationSystem", "ProceduralMeshComponent", "Slate", "SlateCore" });
+		PrivateDependencyModuleNames.AddRange(new string[] { "EngineSettings", "LevelSequence", "MovieScene", "NavigationSystem", "ProceduralMeshComponent", "Slate", "SlateCore" });
 	}
 }

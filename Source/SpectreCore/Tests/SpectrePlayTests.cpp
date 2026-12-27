@@ -20,16 +20,13 @@ bool FSpectrePlayChapterOneTest::RunTest(const FString&)
 
 	TSharedRef<FSpectreAutopilot> Pilot = MakeShared<FSpectreAutopilot>(*this);
 	FSpectreAutopilot* P = &Pilot.Get();
-	const TSharedRef<FString> PlayersPrefix = MakeShared<FString>();
 
 	P->Wait(0.5f);
 	P->Shot(TEXT("Title"));
-	P->Do(TEXT("start a new game"), [P, Promise, PlayersPrefix]
-	{
-		*PlayersPrefix = P->Saves().SlotPrefix;
-		P->Saves().SlotPrefix = FSpectreTestGame::GetSlotPrefix();
-		P->Controller().StartNewGame(TEXT("Autopilot"));
-	});
+	P->Begin(TEXT("M0_1_GhostShip"));
+	P->AwaitMap(TEXT("L_Harrower"));
+	P->Skip(TEXT("The opening"));
+	P->AwaitMap(TEXT("L_JediTemple"));
 	P->Check(TEXT("The first mission begins"), [P, Promise] { return P->AtStage(Promise, TEXT("MeetTalia")); });
 	P->Wait(0.5f);
 	P->Shot(TEXT("TrainingHall"));
@@ -112,18 +109,14 @@ bool FSpectrePlayChapterOneTest::RunTest(const FString&)
 	P->TalkTo(TEXT("Talia"), TEXT("BriefingEnd"), { TEXT("Shipment") });
 	P->Check(TEXT("Chapter 1 is finished"), [P, Briefing] { return P->Quests().GetStatus(Briefing) == ESpectreQuestStatus::Completed; });
 
+	P->AwaitMap(TEXT("L_Meridian"));
+	P->CheckStage(TEXT("M2_1_SupplyRun"), TEXT("Aboard"));
+
 	P->Tap(EKeys::J);
 	P->Check(TEXT("J opens the journal"), [P] { return P->Controller().GetControlMode() == ESpectreControlMode::Menu; });
 	P->Shot(TEXT("Journal"));
-	P->Do(TEXT("tidy up"), [P, PlayersPrefix]
-	{
-		P->Controller().CloseMenu();
-		for (const FSpectreSaveMetadata& Save : P->Saves().ListSaves())
-		{
-			P->Saves().DeleteSlot(Save.SlotName);
-		}
-		P->Saves().SlotPrefix = *PlayersPrefix;
-	});
+	P->Do(TEXT("close the journal"), [P] { P->Controller().CloseMenu(); });
+	P->End();
 
 	FAutomationTestFramework::Get().EnqueueLatentCommand(Pilot);
 	return true;

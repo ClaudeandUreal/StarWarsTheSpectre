@@ -16,7 +16,7 @@ public:
 
 	/** Started for every new playthrough. */
 	UPROPERTY(EditDefaultsOnly, Category = "Spectre")
-	FName OpeningQuest = TEXT("M1_1_NameAndPromise");
+	FName OpeningQuest = TEXT("M0_1_GhostShip");
 
 	/** Opens the title screen when no playthrough is running. Test levels start at once. */
 	UPROPERTY(EditDefaultsOnly, Category = "Spectre")

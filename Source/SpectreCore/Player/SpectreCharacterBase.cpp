@@ -58,6 +58,17 @@ void ASpectreCharacterBase::ApplyBody()
 		{
 			GetMesh()->SetAnimInstanceClass(BodyAnimation.LoadSynchronous());
 		}
+		if (HasActorBegunPlay() || IsActorBeginningPlay())
+		{
+			// Tells the cast apart until they have bodies of their own.
+			for (int32 Slot = 0; Slot < GetMesh()->GetNumMaterials(); ++Slot)
+			{
+				if (UMaterialInstanceDynamic* Paint = GetMesh()->CreateDynamicMaterialInstance(Slot))
+				{
+					Paint->SetVectorParameterValue(TEXT("Paint Tint"), PlaceholderColour);
+				}
+			}
+		}
 		Figure->Clear();
 		return;
 	}
@@ -84,8 +95,9 @@ void ASpectreCharacterBase::DescribeBody(FTransform& OutSpace, FSpectrePose& Out
 		return;
 	}
 	const UCapsuleComponent* Capsule = GetCapsuleComponent();
-	const FVector Feet = Capsule->GetComponentLocation() - FVector(0.f, 0.f, Capsule->GetScaledCapsuleHalfHeight());
-	OutSpace = FTransform(FRotator(0.f, GetActorRotation().Yaw, 0.f), Feet - FVector(0.f, 0.f, SpectreBody::FeetZ));
+	// With every rotation, not only the turn: levels and cinematics tip over whoever falls.
+	const FQuat Rotation = Capsule->GetComponentQuat();
+	OutSpace = FTransform(Rotation, Capsule->GetComponentLocation() - Rotation.GetUpVector() * (Capsule->GetScaledCapsuleHalfHeight() + SpectreBody::FeetZ));
 	OutPose = FSpectrePose();
 }
 

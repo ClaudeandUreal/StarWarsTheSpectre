@@ -5,6 +5,7 @@
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
+#include "GameMapsSettings.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "PlatformFeatures.h"
@@ -31,7 +32,7 @@ void USpectreSaveSubsystem::StartNewGame(const FString& PlayerName, FName Openin
 {
 	USpectreQuestSubsystem* Quests = GetGameInstance()->GetSubsystem<USpectreQuestSubsystem>();
 	GetGameInstance()->GetSubsystem<USpectreDialogueSubsystem>()->Abort();
-	bAutosaveRequested = false;
+	ForgetRequests();
 
 	// Quests first: they react to story changes, and the old log must not run against the new story.
 	Quests->ResetForNewGame();
@@ -46,17 +47,23 @@ void USpectreSaveSubsystem::StartNewGame(const FString& PlayerName, FName Openin
 void USpectreSaveSubsystem::AbandonPlaythrough()
 {
 	GetGameInstance()->GetSubsystem<USpectreDialogueSubsystem>()->Abort();
-	bAutosaveRequested = false;
+	ForgetRequests();
 	GetGameInstance()->GetSubsystem<USpectreQuestSubsystem>()->ResetForNewGame();
 	GetGameInstance()->GetSubsystem<USpectreStorySubsystem>()->ResetForNewGame(FString());
 	PendingTransform.Reset();
-	UGameplayStatics::OpenLevel(GetWorld(), FName(UWorld::RemovePIEPrefix(GetWorld()->GetOutermost()->GetName())));
+	OpenLevel(FName(UGameMapsSettings::GetGameDefaultMap()));
 }
 
 bool USpectreSaveSubsystem::SaveToSlot(const FString& SlotName, bool bAutosave)
 {
 	const FSpectreStoryState& Story = GetGameInstance()->GetSubsystem<USpectreStorySubsystem>()->GetState();
 	const USpectreQuestSubsystem* Quests = GetGameInstance()->GetSubsystem<USpectreQuestSubsystem>();
+
+	if (bTravelling)
+	{
+		UE_LOG(LogSpectre, Warning, TEXT("Not saved to %s: the player is between levels."), *SlotName);
+		return false;
+	}
 
 	USpectreSaveGame* Save = NewObject<USpectreSaveGame>(this);
 	Save->Version = USpectreSaveGame::LatestVersion;
@@ -101,18 +108,64 @@ bool USpectreSaveSubsystem::SaveToSlot(const FString& SlotName, bool bAutosave)
 void USpectreSaveSubsystem::RequestAutosave()
 {
 	bAutosaveRequested = true;
-	FlushRequestedAutosave();
+	HandleStoryAtRest();
 }
 
-void USpectreSaveSubsystem::FlushRequestedAutosave()
+void USpectreSaveSubsystem::RequestTravel(FName LevelPackage)
 {
-	if (bAutosaveRequested && !bLoading
-		&& !GetGameInstance()->GetSubsystem<USpectreQuestSubsystem>()->IsProcessing()
-		&& !GetGameInstance()->GetSubsystem<USpectreDialogueSubsystem>()->IsActive())
+	Destination = LevelPackage;
+	bTravelRequested = true;
+	HandleStoryAtRest();
+}
+
+void USpectreSaveSubsystem::HandleStoryAtRest()
+{
+	if (bLoading || bTravelling
+		|| GetGameInstance()->GetSubsystem<USpectreQuestSubsystem>()->IsProcessing()
+		|| GetGameInstance()->GetSubsystem<USpectreDialogueSubsystem>()->IsActive())
+	{
+		return;
+	}
+	if (bTravelRequested)
+	{
+		bTravelRequested = false;
+		const UWorld* World = GetWorld();
+		if (!World || UWorld::RemovePIEPrefix(World->GetOutermost()->GetName()) != Destination.ToString())
+		{
+			PendingTransform.Reset();
+			OpenLevel(Destination);
+		}
+	}
+	if (bAutosaveRequested && !bTravelling)
 	{
 		bAutosaveRequested = false;
 		Autosave();
 	}
+}
+
+void USpectreSaveSubsystem::HandleArrival()
+{
+	bTravelling = false;
+	HandleStoryAtRest();
+}
+
+void USpectreSaveSubsystem::OpenLevel(FName LevelPackage)
+{
+	// Without a level being played, as in automated tests, there is nothing to leave and nobody to arrive.
+	UWorld* World = GetWorld();
+	if (World && World->HasBegunPlay())
+	{
+		bTravelling = true;
+		UGameplayStatics::OpenLevel(World, LevelPackage);
+	}
+}
+
+void USpectreSaveSubsystem::ForgetRequests()
+{
+	Destination = NAME_None;
+	bTravelRequested = false;
+	bTravelling = false;
+	bAutosaveRequested = false;
 }
 
 bool USpectreSaveSubsystem::Autosave()
@@ -149,7 +202,7 @@ bool USpectreSaveSubsystem::LoadFromSlot(const FString& SlotName, bool bTravel)
 
 	USpectreQuestSubsystem* Quests = GetGameInstance()->GetSubsystem<USpectreQuestSubsystem>();
 	GetGameInstance()->GetSubsystem<USpectreDialogueSubsystem>()->Abort();
-	bAutosaveRequested = false;
+	ForgetRequests();
 
 	// The player is still standing in the old map, so nothing may be saved until the restore is complete.
 	TGuardValue<bool> Loading(bLoading, true);
@@ -159,16 +212,23 @@ bool USpectreSaveSubsystem::LoadFromSlot(const FString& SlotName, bool bTravel)
 	GetGameInstance()->GetSubsystem<USpectreStorySubsystem>()->RestoreState(Save->Story);
 	Quests->RestoreLog(Save->Quests);
 	bAutosaveRequested = false;
+	// Chapters may have been added since the save was made.
+	Quests->ContinueMainStory();
 	ResetPlaytime(Save->Metadata.PlaytimeSeconds);
 
 	PendingTransform.Reset();
-	if (Save->bHasPlayerTransform)
+	if (Save->bHasPlayerTransform && !bTravelRequested)
 	{
 		PendingTransform.Emplace(Save->PlayerTransform, Save->ControlRotation);
 	}
-	if (bTravel && !Save->MapName.IsEmpty())
+	if (bTravel)
 	{
-		UGameplayStatics::OpenLevel(GetWorld(), FName(Save->MapName));
+		const FName Level = bTravelRequested ? Destination : FName(Save->MapName);
+		bTravelRequested = false;
+		if (!Level.IsNone())
+		{
+			OpenLevel(Level);
+		}
 	}
 	return true;
 }

@@ -138,7 +138,9 @@ enum class ESpectreActionType : uint8
 	SetChapter,
 	Autosave,
 	/** Id = event. Broadcast to the level: combat, cinematics, doors. */
-	WorldEvent
+	WorldEvent,
+	/** Id = full path of a level, for example /Game/Levels/Meridian/L_Meridian. Waits until quests and dialogue are at rest. */
+	Travel
 };
 
 /** One change to the story. Which fields matter depends on Type; see ESpectreActionType. */

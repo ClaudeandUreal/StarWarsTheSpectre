@@ -416,7 +416,7 @@ namespace
 				return true;
 			}
 			return false;
-		});
+		}, 150.f);
 		Pilot.Do(TEXT("judge ") + Name, [P, Bot, Event, Verify]
 		{
 			Bot->End();
@@ -434,7 +434,6 @@ namespace
 			return false;
 		}
 		const TSharedRef<FSpectreAutopilot> Pilot = MakeShared<FSpectreAutopilot>(Test);
-		Pilot->StepTimeout = 150.f;
 		const TSharedRef<FFighterBot> Bot = MakeShared<FFighterBot>(*Pilot);
 		OpenArena(*Pilot);
 		for (const TCHAR* Event : { TEXT("Arena.Blades"), TEXT("Arena.Gunners"), TEXT("Arena.Bodyguard") })
@@ -494,7 +493,6 @@ bool FSpectreArenaVisitTest::RunTest(const FString&)
 	}
 	const TSharedRef<FSpectreAutopilot> Pilot = MakeShared<FSpectreAutopilot>(*this);
 	FSpectreAutopilot* P = &Pilot.Get();
-	P->StepTimeout = 60.f;
 	OpenArena(*P);
 	P->Shot(TEXT("Arena"));
 
@@ -549,7 +547,7 @@ bool FSpectreArenaVisitTest::RunTest(const FString&)
 	});
 
 	// Standing still loses, and then there is another chance.
-	P->Add(TEXT("lose"), [P](float) { return P->Controller().IsDefeated(); });
+	P->Add(TEXT("lose"), [P](float) { return P->Controller().IsDefeated(); }, 60.f);
 	P->Shot(TEXT("Defeated"));
 	P->Add(TEXT("get up again"), [P](float) { return !P->Controller().IsDefeated(); });
 	P->Check(TEXT("The player is whole again"), [P] { return P->Player().GetCombat()->IsAlive() && P->Player().GetCombat()->GetHealthFraction() == 1.f; });
@@ -566,6 +564,59 @@ bool FSpectreArenaVisitTest::RunTest(const FString&)
 	return true;
 }
 
+// --- Bodies made of simple shapes ---
+
+/** Levels and cinematics move and tip over characters that nobody is looking at. Their bodies have to come along. */
+SPECTRE_TEST(FSpectreArenaFigureTest, "Play.Arena.FiguresFollowTheirOwners")
+bool FSpectreArenaFigureTest::RunTest(const FString&)
+{
+	if (!TestTrue("The arena opens", AutomationOpenMap(ArenaMap)))
+	{
+		return false;
+	}
+	const TSharedRef<FSpectreAutopilot> Pilot = MakeShared<FSpectreAutopilot>(*this);
+	FSpectreAutopilot* P = &Pilot.Get();
+	const TSharedRef<TWeakObjectPtr<ASpectreNPC>> Someone = MakeShared<TWeakObjectPtr<ASpectreNPC>>();
+	auto GetBody = [Someone]
+	{
+		FBox Body(ForceInit);
+		(*Someone)->ForEachComponent<UStaticMeshComponent>(false, [&Body](const UStaticMeshComponent* Part) { Body += Part->Bounds.GetBox(); });
+		return Body;
+	};
+	OpenArena(*P);
+	P->Do(TEXT("place someone behind the player"), [P, Someone]
+	{
+		*Someone = P->World().SpawnActor<ASpectreNPC>(FVector(-1700.f, -600.f, 95.f), FRotator::ZeroRotator);
+	});
+	P->Wait(0.2f);
+	P->Do(TEXT("standing"), [P, Someone, GetBody]
+	{
+		// With a skeletal mesh there is no figure to check.
+		if (!(*Someone)->GetFigure()->IsBuilt()) { return; }
+		P->GetTest().TestTrue(TEXT("Stands"), GetBody().GetSize().Z > 150.0);
+		(*Someone)->SetActorRotation(FRotator(-88.f, 0.f, 0.f));
+	});
+	P->Wait(0.2f);
+	P->Do(TEXT("fallen"), [P, Someone, GetBody]
+	{
+		if (!(*Someone)->GetFigure()->IsBuilt()) { return; }
+		P->GetTest().TestTrue(FString::Printf(TEXT("Lies down (%.0f cm high)"), GetBody().GetSize().Z), GetBody().GetSize().Z < 100.0);
+		(*Someone)->SetActorLocationAndRotation(FVector(-1700.f, 600.f, 95.f), FRotator::ZeroRotator);
+	});
+	P->Wait(0.2f);
+	P->Do(TEXT("moved"), [P, Someone, GetBody]
+	{
+		if ((*Someone)->GetFigure()->IsBuilt())
+		{
+			P->GetTest().TestTrue(TEXT("Comes along"), FVector::Dist2D(GetBody().GetCenter(), (*Someone)->GetActorLocation()) < 60.0);
+			P->GetTest().TestTrue(TEXT("Stands again"), GetBody().GetSize().Z > 150.0);
+		}
+		(*Someone)->Destroy();
+	});
+	FAutomationTestFramework::Get().EnqueueLatentCommand(Pilot);
+	return true;
+}
+
 // --- Parry, guard-break and what is on screen ---
 
 SPECTRE_TEST(FSpectreArenaSyncTest, "Play.Arena.ParryMeetsTheBlade")
@@ -577,7 +628,6 @@ bool FSpectreArenaSyncTest::RunTest(const FString&)
 	}
 	const TSharedRef<FSpectreAutopilot> Pilot = MakeShared<FSpectreAutopilot>(*this);
 	FSpectreAutopilot* P = &Pilot.Get();
-	P->StepTimeout = 20.f;
 	OpenArena(*P);
 
 	struct FContact
@@ -711,7 +761,6 @@ bool FSpectreArenaFrameTest::RunTest(const FString&)
 	}
 	const TSharedRef<FSpectreAutopilot> Pilot = MakeShared<FSpectreAutopilot>(*this);
 	FSpectreAutopilot* P = &Pilot.Get();
-	P->StepTimeout = 90.f;
 	const TSharedRef<FFighterBot> Bot = MakeShared<FFighterBot>(*Pilot);
 	const TSharedRef<TArray<float>> Frames = MakeShared<TArray<float>>();
 	OpenArena(*P);
@@ -729,7 +778,7 @@ bool FSpectreArenaFrameTest::RunTest(const FString&)
 		Duelist(*Bot, FApp::GetDeltaTime());
 		const ASpectreEncounter* Squad = FindEncounter(*P, TEXT("Arena.Squad"));
 		return Elapsed > 30.f || !Squad->IsRunning();
-	});
+	}, 90.f);
 	P->Do(TEXT("report"), [this, P, Bot, Frames]
 	{
 		Bot->End();

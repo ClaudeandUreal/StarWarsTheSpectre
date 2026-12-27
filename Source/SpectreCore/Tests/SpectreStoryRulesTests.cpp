@@ -358,7 +358,7 @@ bool FSpectreVeyrTest::RunTest(const FString&)
 	TestFalse("A Bounty Hunter is never offered mercy", Rules::ResolveVeyr(Hunter, true, TestCast, Executioner).bAllowed);
 	TestTrue("A refused rule leaves him alive", Hunter.IsAlive(Veyr));
 	Rules::ResolveVeyr(Hunter, false, TestCast, Executioner);
-	TestEqual("The hunter kills him personally", Executioner, Player);
+	TestEqual("The hunter kills him personally", Executioner, Protagonist);
 	return true;
 }
 

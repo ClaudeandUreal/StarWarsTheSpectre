@@ -1,0 +1,20 @@
+{
+	"DialogueId": "CellGuard",
+	"bMainStory": true,
+	"StartNodeId": "Up",
+	"Nodes": [
+		{
+			"NodeId": "Up",
+			"SpeakerId": "CellGuard",
+			"Line": "On your feet, Jedi. Darth Vorun Kess is asking for you. He asks once.",
+			"Choices": [
+				{ "ChoiceId": "Go", "Text": "Then let's not keep him waiting.", "NextNodeId": "Go" },
+				{ "ChoiceId": "Who", "Text": "Who is Darth Vorun Kess?", "NextNodeId": "Who" },
+				{ "ChoiceId": "NotYet", "Text": "I need a moment.", "NextNodeId": "NotYet" }
+			]
+		},
+		{ "NodeId": "Who", "SpeakerId": "CellGuard", "Line": "The reason nobody shouts on this ship. Move.", "NextNodeId": "Go" },
+		{ "NodeId": "NotYet", "SpeakerId": "CellGuard", "Line": "No, you don't.", "NextNodeId": "Go" },
+		{ "NodeId": "Go", "SpeakerId": "CellGuard", "Line": "Hands where I can see them. It's two decks up, and you won't like the lift." }
+	]
+}

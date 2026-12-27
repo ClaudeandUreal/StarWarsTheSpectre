@@ -99,6 +99,12 @@ void FSpectreAction::Execute(UGameInstance& GameInstance) const
 	case ESpectreActionType::RecordDecision:		Story->RecordDecision(Text); break;
 	case ESpectreActionType::SetChapter:			Story->SetChapter(Id, SubId); break;
 	case ESpectreActionType::WorldEvent:			Story->BroadcastWorldEvent(Id); break;
+	case ESpectreActionType::Travel:
+		if (USpectreSaveSubsystem* Saves = GameInstance.GetSubsystem<USpectreSaveSubsystem>())
+		{
+			Saves->RequestTravel(Id);
+		}
+		break;
 	case ESpectreActionType::Autosave:
 		if (USpectreSaveSubsystem* Saves = GameInstance.GetSubsystem<USpectreSaveSubsystem>())
 		{

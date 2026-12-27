@@ -68,6 +68,31 @@ void SSpectreOverlay::Construct(const FArguments& Args, ASpectrePlayerController
 				]
 			]
 		]
+		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(0.f, 0.f, 0.f, 90.f)
+		[
+			SAssignNew(SubtitlePanel, SBox).MaxDesiredWidth(1160.f).Visibility(EVisibility::Collapsed)
+			[
+				SNew(SBorder)
+				.BorderImage(SpectreStyle::Solid())
+				.BorderBackgroundColor(SpectreStyle::Panel)
+				.Padding(FMargin(24.f, 14.f))
+				[
+					SAssignNew(Subtitle, SVerticalBox)
+				]
+			]
+		]
+		+ SOverlay::Slot()
+		[
+			SAssignNew(TitleCard, SBorder)
+			.BorderImage(SpectreStyle::Solid())
+			.BorderBackgroundColor(FLinearColor::Black)
+			.HAlign(HAlign_Center).VAlign(VAlign_Center)
+			.Visibility(EVisibility::Collapsed)
+			[
+				SNew(STextBlock).Font(SpectreStyle::Bold(84)).ColorAndOpacity(SpectreStyle::Text)
+				.Text(NSLOCTEXT("SpectreOverlay", "GameTitle", "STAR WARS: THE SPECTRE"))
+			]
+		]
 	];
 
 	RefreshObjectives();
@@ -210,6 +235,36 @@ void SSpectreOverlay::ShowNotice(const FText& Notice)
 			}
 			return EActiveTimerReturnType::Stop;
 		}));
+}
+
+void SSpectreOverlay::SetCinematic(bool bPlaying)
+{
+	Objectives->SetVisibility(bPlaying ? EVisibility::Collapsed : EVisibility::HitTestInvisible);
+	ShowSubtitle(FText::GetEmpty(), FText::GetEmpty());
+	SetTitleCard(0.f);
+}
+
+void SSpectreOverlay::ShowSubtitle(const FText& Speaker, const FText& Line)
+{
+	Subtitle->ClearChildren();
+	SubtitlePanel->SetVisibility(Line.IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible);
+	if (!Line.IsEmpty())
+	{
+		Subtitle->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 0.f, 0.f, 4.f)
+		[
+			SNew(STextBlock).Font(SpectreStyle::Bold(18)).ColorAndOpacity(SpectreStyle::Accent).Text(Speaker)
+		];
+		Subtitle->AddSlot().AutoHeight().HAlign(HAlign_Center)
+		[
+			SNew(STextBlock).Font(SpectreStyle::Body(27)).ColorAndOpacity(SpectreStyle::Text).WrapTextAt(1080.f).Justification(ETextJustify::Center).Text(Line)
+		];
+	}
+}
+
+void SSpectreOverlay::SetTitleCard(float Opacity)
+{
+	TitleCard->SetVisibility(Opacity > 0.f ? EVisibility::HitTestInvisible : EVisibility::Collapsed);
+	TitleCard->SetRenderOpacity(Opacity);
 }
 
 FText SSpectreOverlay::GetPrompt() const

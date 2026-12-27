@@ -1,0 +1,8 @@
+{
+	"DialogueId": "ResoluteCargo",
+	"StartNodeId": "Crates",
+	"Nodes": [
+		{ "NodeId": "Crates", "SpeakerId": "Narrator", "Line": "Power couplings, each as tall as a person. The destination has been painted over, but the stencil underneath still reads RESOLUTE.", "NextNodeId": "Dates" },
+		{ "NodeId": "Dates", "SpeakerId": "Narrator", "Line": "This is the fourth shipment with the same contents and the same route. Somebody has changed the departure time on every one of them. It does not seem to have helped." }
+	]
+}

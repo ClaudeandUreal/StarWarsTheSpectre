@@ -17,6 +17,13 @@
 #define SPECTRE_TEST(ClassName, PrettyName) \
 	IMPLEMENT_SIMPLE_AUTOMATION_TEST(ClassName, "Spectre." PrettyName, EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter)
 
+// Missions that more than one file of tests plays.
+inline const FName SupplyRun(TEXT("M2_1_SupplyRun"));
+inline const FName NoSignal(TEXT("M2_2_NoSignal"));
+inline const FName Questioned(TEXT("M3_2_Interrogation"));
+inline const FName PrisonBreak(TEXT("M3_3_PrisonBreak"));
+inline const FName Council(TEXT("M4_1_CouncilsQuestions"));
+
 /** A running game without a level: its own game instance and subsystems, and save files that are deleted afterwards. */
 class FSpectreTestGame
 {
@@ -75,5 +82,33 @@ private:
 
 	TStrongObjectPtr<UGameInstance> Instance;
 };
+
+/** Plays a conversation to its end: the first of the preferred choices that is on offer, or else the first choice. */
+inline bool Talk(FSpectreTestGame& Game, FName DialogueId, const TArray<FName>& Preferred = {})
+{
+	if (!Game.Dialogue->StartDialogue(DialogueId))
+	{
+		return false;
+	}
+	for (int32 Steps = 0; Game.Dialogue->IsActive() && Steps < 100; ++Steps)
+	{
+		const TArray<const FSpectreDialogueChoice*> Choices = Game.Dialogue->GetAvailableChoices();
+		if (Choices.IsEmpty())
+		{
+			Game.Dialogue->Advance();
+			continue;
+		}
+		const FSpectreDialogueChoice* const* Pick = Choices.FindByPredicate([&Preferred](const FSpectreDialogueChoice* Choice) { return Preferred.Contains(Choice->ChoiceId); });
+		Game.Dialogue->Choose(Pick ? (*Pick)->ChoiceId : Choices[0]->ChoiceId, true);
+	}
+	return !Game.Dialogue->IsActive();
+}
+
+inline void SaveAndReload(FSpectreTestGame& Game)
+{
+	Game.Saves->SaveToSlot(TEXT("Midway"));
+	Game.Saves->StartNewGame(TEXT("Somebody else"), NAME_None);
+	Game.Saves->LoadFromSlot(TEXT("Midway"), false);
+}
 
 #endif

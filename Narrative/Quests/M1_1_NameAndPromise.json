@@ -9,11 +9,13 @@
 		{
 			"StageId": "MeetTalia",
 			"JournalText": "Master Renn is waiting for me in the training hall.",
+			"bCheckpoint": true,
 			"Objectives": [
 				{ "ObjectiveId": "TalkToTalia", "Description": "Speak with Master Renn in the training hall", "EventId": "Dialogue.TaliaWelcome" }
 			],
 			"OnEnter": [
-				{ "Type": "SetChapter", "Id": "Chapter1", "SubId": "Coruscant" }
+				{ "Type": "SetChapter", "Id": "Chapter1", "SubId": "Coruscant" },
+				{ "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_JediTemple" }
 			]
 		},
 		{

@@ -1,0 +1,45 @@
+{
+	"DialogueId": "EscortHangar",
+	"bMainStory": true,
+	"StartNodeId": "Shuttle",
+	"Nodes": [
+		{
+			"NodeId": "Shuttle",
+			"SpeakerId": "EscortOfficer",
+			"Line": "That's yours, the one with the engine running. The course is already set. I wouldn't touch it if I were you.",
+			"Choices": [
+				{
+					"ChoiceId": "Steal",
+					"Text": "[Stumble against him and lift his keycard.]",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Escort_KeycardStolen" },
+						{ "Type": "RecordDecision", "Text": "You stole your escort's keycard before you left the Keizar-Volvec." }
+					],
+					"NextNodeId": "Steal"
+				},
+				{
+					"ChoiceId": "Disable",
+					"Text": "[Put him to sleep and tear the beacon out of the shuttle.]",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Escort_Disabled" },
+						{ "Type": "ChangeReputation", "Faction": "Sith", "Value": -5 },
+						{ "Type": "RecordDecision", "Text": "You disabled your escort in the hangar of the Keizar-Volvec." }
+					],
+					"NextNodeId": "Disable"
+				},
+				{
+					"ChoiceId": "Leave",
+					"Text": "Thank you. I'll be going, then.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Player_TrackedBySith" },
+						{ "Type": "RecordDecision", "Text": "You left the Keizar-Volvec in the shuttle that Darth Vorun Kess had chosen for you." }
+					],
+					"NextNodeId": "Leave"
+				}
+			]
+		},
+		{ "NodeId": "Steal", "SpeakerId": "EscortOfficer", "Line": "Watch your feet, Jedi. Go on, before somebody important changes his mind." },
+		{ "NodeId": "Disable", "SpeakerId": "Narrator", "Line": "He folds up without a sound. The beacon is behind the pilot's seat, and it comes away with half the panel. There will be questions. You will not be here for them." },
+		{ "NodeId": "Leave", "SpeakerId": "EscortOfficer", "Line": "Safe journey. We'll be thinking of you." }
+	]
+}

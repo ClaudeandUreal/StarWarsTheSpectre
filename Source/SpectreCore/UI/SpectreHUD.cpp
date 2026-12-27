@@ -126,6 +126,22 @@ void ASpectreHUD::ShowNotice(const FText& Notice)
 	if (Overlay) { Overlay->ShowNotice(Notice); }
 }
 
+void ASpectreHUD::SetCinematic(bool bPlaying)
+{
+	EnsureOverlay();
+	if (Overlay) { Overlay->SetCinematic(bPlaying); }
+}
+
+void ASpectreHUD::ShowSubtitle(const FText& Speaker, const FText& Line)
+{
+	if (Overlay) { Overlay->ShowSubtitle(Speaker, Line); }
+}
+
+void ASpectreHUD::SetTitleCard(float Opacity)
+{
+	if (Overlay) { Overlay->SetTitleCard(Opacity); }
+}
+
 TSharedRef<SWidget> ASpectreHUD::Scaled(TSharedRef<SWidget> Content) const
 {
 	return SNew(SDPIScaler)

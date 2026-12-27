@@ -12,7 +12,8 @@ public class SpectreEditor : ModuleRules
 		{
 			"Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "GameplayTags",
 			"UnrealEd", "AssetRegistry", "Json", "JsonUtilities", "MaterialEditor", "AudioEditor", "NavigationSystem",
-			"AIModule", "GameplayStateTreeModule", "StateTreeModule", "StateTreeEditorModule", "PropertyBindingUtils", "SpectreCore"
+			"AIModule", "GameplayStateTreeModule", "StateTreeModule", "StateTreeEditorModule", "PropertyBindingUtils",
+			"LevelSequence", "MovieScene", "MovieSceneTracks", "SpectreCore"
 		});
 	}
 }

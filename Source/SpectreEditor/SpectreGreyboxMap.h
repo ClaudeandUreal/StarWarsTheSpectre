@@ -50,6 +50,16 @@ namespace SpectreGreybox
 		UMaterialInterface* Metal = nullptr;
 		UMaterialInterface* Cloth = nullptr;
 		UMaterialInterface* Glow = nullptr;
+
+		UMaterialInterface* Hull = nullptr;
+		UMaterialInterface* Black = nullptr;
+		UMaterialInterface* Rust = nullptr;
+		UMaterialInterface* Hazard = nullptr;
+		UMaterialInterface* GlowRed = nullptr;
+		UMaterialInterface* GlowGreen = nullptr;
+		UMaterialInterface* GlowOrange = nullptr;
+		UMaterialInterface* GlowWhite = nullptr;
+		UMaterialInterface* Glass = nullptr;
 	};
 
 	inline FSpectreCondition Condition(ESpectreConditionType Type, FName Id = NAME_None, FName SubId = NAME_None, bool bNot = false)
@@ -140,7 +150,8 @@ namespace SpectreGreybox
 			for (int32 Index = 0; Index <= Doors.Num(); ++Index)
 			{
 				const float To = Doors.IsValidIndex(Index) ? Doors[Index] - DoorWidth / 2.f : X1;
-				Box(FString::Printf(TEXT("%s_%d"), *Label, Index), FVector(From, Y, 0.f), FVector(To, Y + Thick, Height), Palette.Stone);
+				// A doorway at the very end leaves no wall beside it.
+				if (To - From > 1.f) { Box(FString::Printf(TEXT("%s_%d"), *Label, Index), FVector(From, Y, 0.f), FVector(To, Y + Thick, Height), Palette.Stone); }
 				if (Doors.IsValidIndex(Index))
 				{
 					Box(FString::Printf(TEXT("%s_Lintel%d"), *Label, Index), FVector(To, Y, DoorHeight), FVector(To + DoorWidth, Y + Thick, Height), Palette.Stone);
@@ -271,7 +282,7 @@ namespace SpectreGreybox
 
 		const FPalette& Palette;
 
-	private:
+	protected:
 		UWorld* World = nullptr;
 		UStaticMesh* Cube = nullptr;
 		UStaticMesh* Cylinder = nullptr;
@@ -279,4 +290,10 @@ namespace SpectreGreybox
 
 	bool BuildJediTemple(const FPalette& Palette);
 	bool BuildCombatArena(const FPalette& Palette);
+
+	bool BuildHarrower(const FPalette& Palette);
+	bool BuildMeridian(const FPalette& Palette);
+	bool BuildSalvageShip(const FPalette& Palette);
+	bool BuildKeizarVolvec(const FPalette& Palette);
+	bool BuildCouncilChamber(const FPalette& Palette);
 }

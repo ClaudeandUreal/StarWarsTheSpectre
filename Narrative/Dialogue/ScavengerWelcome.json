@@ -1,0 +1,22 @@
+{
+	"DialogueId": "ScavengerWelcome",
+	"bMainStory": true,
+	"StartNodeId": "Awake",
+	"Nodes": [
+		{ "NodeId": "Awake", "SpeakerId": "SalvageCaptain", "Line": "There, now. You're safe. We picked up your pod on the long scan, thought it was scrap. You've been out for the best part of two days.", "NextNodeId": "Ask" },
+		{
+			"NodeId": "Ask",
+			"SpeakerId": "SalvageCaptain",
+			"Line": "Salvage crew, honest as they come. There's a debris field back there the size of a town. What did that?",
+			"Choices": [
+				{ "ChoiceId": "Survivors", "Text": "Did anyone else get out?", "NextNodeId": "Survivors" },
+				{ "ChoiceId": "Where", "Text": "Where are you taking me?", "NextNodeId": "Where" },
+				{ "ChoiceId": "Thanks", "Text": "Thank you for finding me.", "NextNodeId": "Thanks" }
+			]
+		},
+		{ "NodeId": "Survivors", "SpeakerId": "SalvageCaptain", "Line": "One other pod, I heard. Soldiers. A bigger ship took them in. We'll be meeting it shortly, so you can ask them yourself.", "NextNodeId": "Medic" },
+		{ "NodeId": "Where", "SpeakerId": "SalvageCaptain", "Line": "Somewhere with a proper sickbay. We're only little. There's a big ship close by that takes in strays.", "NextNodeId": "Medic" },
+		{ "NodeId": "Thanks", "SpeakerId": "SalvageCaptain", "Line": "Don't thank me yet. We'd do it for anybody. You would not believe what people leave floating about out here.", "NextNodeId": "Medic" },
+		{ "NodeId": "Medic", "SpeakerId": "SalvageCaptain", "Line": "Go and see our medic, over by the bench. She's got your things there. Nothing's missing, she only had a look." }
+	]
+}

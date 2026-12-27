@@ -1,0 +1,28 @@
+{
+	"DialogueId": "EscortOffer",
+	"bMainStory": true,
+	"StartNodeId": "Offer",
+	"Nodes": [
+		{
+			"NodeId": "Offer",
+			"SpeakerId": "EscortOfficer",
+			"Line": "I have orders to walk you to the hangar and put you on a shuttle. I don't have to understand them. Are you ready?",
+			"Choices": [
+				{
+					"ChoiceId": "Commit",
+					"Text": "Lead the way.",
+					"bIrreversible": true,
+					"ConfirmText": "You will accept Darth Vorun's release. Every other way off the ship will be closed to you.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.KeizarRoute_Cooperation" },
+						{ "Type": "RecordDecision", "Text": "You accepted your release from Darth Vorun Kess." }
+					],
+					"NextNodeId": "Go"
+				},
+				{ "ChoiceId": "Wait", "Text": "Give me a minute here.", "NextNodeId": "Wait" }
+			]
+		},
+		{ "NodeId": "Wait", "SpeakerId": "EscortOfficer", "Line": "Say your goodbyes. I'm not carrying anyone's luggage." },
+		{ "NodeId": "Go", "SpeakerId": "EscortOfficer", "Line": "North door, then straight on. Stay in front of me.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Keizar.RouteChosen" } ] }
+	]
+}

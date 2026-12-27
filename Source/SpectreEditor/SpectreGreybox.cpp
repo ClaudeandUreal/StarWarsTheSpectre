@@ -3,6 +3,8 @@
 #include "SpectreGreyboxMap.h"
 #include "Story/SpectreGameplayTags.h"
 
+#include "Materials/MaterialExpressionConstant.h"
+
 #define LOCTEXT_NAMESPACE "SpectreGreybox"
 
 namespace
@@ -20,11 +22,11 @@ namespace
 		{
 			return FPackageName::DoesPackageExist(PackageName) ? LoadObject<UMaterialInterface>(nullptr, *(PackageName + TEXT(".") + FPackageName::GetShortName(PackageName))) : nullptr;
 		};
-		auto Tint = [&](const TCHAR* Name, FLinearColor Colour) -> UMaterialInterface*
+		auto Tint = [&](const TCHAR* Name, FLinearColor Colour, UMaterialInterface* Parent = nullptr) -> UMaterialInterface*
 		{
 			if (UMaterialInterface* Found = Existing(Folder + Name)) { return Found; }
 			UMaterialInstanceConstant* Instance = NewAsset<UMaterialInstanceConstant>(Folder + Name);
-			Instance->SetParentEditorOnly(LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial")));
+			Instance->SetParentEditorOnly(Parent ? Parent : LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial")));
 			UMaterialEditingLibrary::SetMaterialInstanceVectorParameterValue(Instance, TEXT("Color"), Colour);
 			SpectreContentPipeline::SaveAsset(*Instance);
 			return Instance;
@@ -36,6 +38,10 @@ namespace
 		Palette.Bronze = Tint(TEXT("MI_Bronze"), FLinearColor(0.32f, 0.17f, 0.06f));
 		Palette.Metal = Tint(TEXT("MI_Metal"), FLinearColor(0.2f, 0.23f, 0.27f));
 		Palette.Cloth = Tint(TEXT("MI_Cloth"), FLinearColor(0.07f, 0.13f, 0.28f));
+		Palette.Hull = Tint(TEXT("MI_Hull"), FLinearColor(0.42f, 0.45f, 0.48f));
+		Palette.Black = Tint(TEXT("MI_Black"), FLinearColor(0.045f, 0.045f, 0.055f));
+		Palette.Rust = Tint(TEXT("MI_Rust"), FLinearColor(0.30f, 0.20f, 0.13f));
+		Palette.Hazard = Tint(TEXT("MI_Hazard"), FLinearColor(0.62f, 0.40f, 0.05f));
 
 		Palette.Glow = Existing(Folder + TEXT("M_Glow"));
 		if (!Palette.Glow)
@@ -49,6 +55,36 @@ namespace
 			UMaterialEditingLibrary::RecompileMaterial(Glow);
 			SpectreContentPipeline::SaveAsset(*Glow);
 			Palette.Glow = Glow;
+		}
+		// Star fields draw many copies of one mesh.
+		if (UMaterial* GlowBase = Palette.Glow->GetMaterial(); !GlowBase->GetUsageByFlag(MATUSAGE_InstancedStaticMeshes))
+		{
+			bool bRecompile = false;
+			UMaterialEditingLibrary::SetMaterialUsage(GlowBase, MATUSAGE_InstancedStaticMeshes, bRecompile);
+			UMaterialEditingLibrary::RecompileMaterial(GlowBase);
+			SpectreContentPipeline::SaveAsset(*GlowBase);
+		}
+		Palette.GlowRed = Tint(TEXT("MI_GlowRed"), FLinearColor(6.f, 0.12f, 0.08f), Palette.Glow);
+		Palette.GlowGreen = Tint(TEXT("MI_GlowGreen"), FLinearColor(0.3f, 4.5f, 0.6f), Palette.Glow);
+		Palette.GlowOrange = Tint(TEXT("MI_GlowOrange"), FLinearColor(8.f, 2.6f, 0.4f), Palette.Glow);
+		Palette.GlowWhite = Tint(TEXT("MI_GlowWhite"), FLinearColor(2.6f, 2.7f, 3.f), Palette.Glow);
+
+		Palette.Glass = Existing(Folder + TEXT("M_Glass"));
+		if (!Palette.Glass)
+		{
+			UMaterial* Glass = NewAsset<UMaterial>(Folder + TEXT("M_Glass"));
+			Glass->BlendMode = BLEND_Translucent;
+			Glass->SetShadingModel(MSM_Unlit);
+			UMaterialExpressionConstant* Opacity = CastChecked<UMaterialExpressionConstant>(UMaterialEditingLibrary::CreateMaterialExpression(Glass, UMaterialExpressionConstant::StaticClass(), -300, 200));
+			Opacity->R = 0.1f;
+			UMaterialExpressionVectorParameter* Colour = CastChecked<UMaterialExpressionVectorParameter>(UMaterialEditingLibrary::CreateMaterialExpression(Glass, UMaterialExpressionVectorParameter::StaticClass(), -300, 0));
+			Colour->ParameterName = TEXT("Color");
+			Colour->DefaultValue = FLinearColor(0.02f, 0.03f, 0.04f);
+			UMaterialEditingLibrary::ConnectMaterialProperty(Colour, FString(), MP_EmissiveColor);
+			UMaterialEditingLibrary::ConnectMaterialProperty(Opacity, FString(), MP_Opacity);
+			UMaterialEditingLibrary::RecompileMaterial(Glass);
+			SpectreContentPipeline::SaveAsset(*Glass);
+			Palette.Glass = Glass;
 		}
 		return Palette;
 	}
@@ -205,8 +241,9 @@ bool SpectreContentPipeline::BuildGreybox(bool bRebuild, const TArray<FString>& 
 {
 	auto Wanted = [bRebuild, &Only](const TCHAR* PackageName)
 	{
-		if (!Only.IsEmpty() && !Only.Contains(FPackageName::GetShortName(PackageName))) { return false; }
-		const bool bBuild = bRebuild || !FPackageName::DoesPackageExist(PackageName);
+		// Naming levels limits what is rebuilt. A level that is missing is always built.
+		const bool bChosen = Only.IsEmpty() || Only.Contains(FPackageName::GetShortName(PackageName));
+		const bool bBuild = (bRebuild && bChosen) || !FPackageName::DoesPackageExist(PackageName);
 		UE_CLOG(!bBuild, LogSpectreContent, Display, TEXT("Greybox: kept the existing %s."), PackageName);
 		return bBuild;
 	};
@@ -215,6 +252,11 @@ bool SpectreContentPipeline::BuildGreybox(bool bRebuild, const TArray<FString>& 
 	bool bSaved = true;
 	if (Wanted(TEXT("/Game/Levels/Coruscant/L_JediTemple"))) { bSaved &= SpectreGreybox::BuildJediTemple(Palette); }
 	if (Wanted(TEXT("/Game/Levels/Testing/L_CombatArena"))) { bSaved &= SpectreGreybox::BuildCombatArena(Palette); }
+	if (Wanted(TEXT("/Game/Levels/Prologue/L_Harrower"))) { bSaved &= SpectreGreybox::BuildHarrower(Palette); }
+	if (Wanted(TEXT("/Game/Levels/Meridian/L_Meridian"))) { bSaved &= SpectreGreybox::BuildMeridian(Palette); }
+	if (Wanted(TEXT("/Game/Levels/Keizar/L_SalvageShip"))) { bSaved &= SpectreGreybox::BuildSalvageShip(Palette); }
+	if (Wanted(TEXT("/Game/Levels/Keizar/L_KeizarVolvec"))) { bSaved &= SpectreGreybox::BuildKeizarVolvec(Palette); }
+	if (Wanted(TEXT("/Game/Levels/Coruscant/L_CouncilChamber"))) { bSaved &= SpectreGreybox::BuildCouncilChamber(Palette); }
 	return bSaved;
 }
 

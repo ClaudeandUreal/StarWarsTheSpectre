@@ -1,0 +1,22 @@
+{
+	"DialogueId": "TaliaFarewell",
+	"bMainStory": true,
+	"StartNodeId": "Pod",
+	"Nodes": [
+		{ "NodeId": "Pod", "SpeakerId": "Talia", "Line": "One pod. It launches from the inside, and it needs a minute to wake up. Get in.", "NextNodeId": "Protest" },
+		{
+			"NodeId": "Protest",
+			"SpeakerId": "Talia",
+			"Line": "There is another one coming down that passage. It is not walking like the rest of them.",
+			"Choices": [
+				{ "ChoiceId": "Together", "Text": "Then we face it together.", "NextNodeId": "Together" },
+				{ "ChoiceId": "Wrong", "Text": "You told me to say so when you're wrong.", "NextNodeId": "Wrong" },
+				{ "ChoiceId": "Come", "Text": "There's room for two. Come with me.", "NextNodeId": "Come" }
+			]
+		},
+		{ "NodeId": "Together", "SpeakerId": "Talia", "Line": "And who tells the Council what it looked like? No. One of us has to walk out of this, and I have already decided.", "NextNodeId": "Order" },
+		{ "NodeId": "Wrong", "SpeakerId": "Talia", "Line": "I did. And you thought about it, and you said so, exactly as you promised. I am so proud of you. But I am not wrong.", "NextNodeId": "Order" },
+		{ "NodeId": "Come", "SpeakerId": "Talia", "Line": "There is room for two, and there is not a minute for two. Somebody has to hold that door.", "NextNodeId": "Order" },
+		{ "NodeId": "Order", "SpeakerId": "Talia", "Line": "My answer to the Council was yes, by the way. It was always yes. Now go, {PlayerName}. Reach the pod." }
+	]
+}

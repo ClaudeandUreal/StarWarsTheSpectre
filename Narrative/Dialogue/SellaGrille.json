@@ -1,0 +1,62 @@
+{
+	"DialogueId": "SellaGrille",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Sella",
+			"Line": "Oh good, a new neighbour. Sella Korr. I'm in here over a misunderstanding about whose ship it was.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestAtStage", "Id": "M3_3_PrisonBreak", "SubId": "Cells" } ], "NodeId": "Plan" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Whose", "Text": "Whose ship was it?", "NextNodeId": "Whose" },
+				{ "ChoiceId": "Out", "Text": "Do you know a way out?", "NextNodeId": "Out" }
+			]
+		},
+		{ "NodeId": "Whose", "SpeakerId": "Sella", "Line": "Theirs, it turns out. Beautiful little thing. They've clamped it to the hull, just to upset me." },
+		{ "NodeId": "Out", "SpeakerId": "Sella", "Line": "I know four. I just can't reach any of them from in here. Go and be interrogated, and then come back and we'll talk." },
+		{
+			"NodeId": "Plan",
+			"SpeakerId": "Sella",
+			"Line": "Still got all your fingers? Good, because you'll need them. The panel on your side runs both our doors. I talk, you slice, and then we go down through the lower decks, very quietly, and steal my ship back.",
+			"Choices": [
+				{
+					"ChoiceId": "Commit",
+					"Text": "Talk me through it.",
+					"bIrreversible": true,
+					"ConfirmText": "You will break out with Sella Korr. Every other way off the ship will be closed to you.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.KeizarRoute_CriminalPrisoner" },
+						{ "Type": "RecordDecision", "Text": "You trusted the thief Sella Korr to talk you through the cell controls of the Keizar-Volvec." }
+					],
+					"NextNodeId": "Commit"
+				},
+				{ "ChoiceId": "Trust", "Text": "Why should I trust you?", "NextNodeId": "Trust" },
+				{ "ChoiceId": "NotYet", "Text": "Let me think about it." }
+			]
+		},
+		{ "NodeId": "Trust", "SpeakerId": "Sella", "Line": "You shouldn't. But I can't open my door without you, and you can't find the hatch without me. That's better than trust. It doesn't wear off.", "NextNodeId": "Plan2" },
+		{
+			"NodeId": "Plan2",
+			"SpeakerId": "Sella",
+			"Line": "Well? The panel's right there.",
+			"Choices": [
+				{
+					"ChoiceId": "Commit",
+					"Text": "All right. Talk me through it.",
+					"bIrreversible": true,
+					"ConfirmText": "You will break out with Sella Korr. Every other way off the ship will be closed to you.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.KeizarRoute_CriminalPrisoner" },
+						{ "Type": "RecordDecision", "Text": "You trusted the thief Sella Korr to talk you through the cell controls of the Keizar-Volvec." }
+					],
+					"NextNodeId": "Commit"
+				},
+				{ "ChoiceId": "NotYet", "Text": "Not yet." }
+			]
+		},
+		{ "NodeId": "Commit", "SpeakerId": "Sella", "Line": "Lovely. Pop the cover off, and remember this: find the lock, starve it, then ask it nicely. Never ask first.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Keizar.RouteChosen" } ] }
+	]
+}

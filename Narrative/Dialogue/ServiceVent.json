@@ -1,0 +1,26 @@
+{
+	"DialogueId": "ServiceVent",
+	"bMainStory": true,
+	"StartNodeId": "Vent",
+	"Nodes": [
+		{
+			"NodeId": "Vent",
+			"SpeakerId": "Narrator",
+			"Line": "The cover is held by one screw. Beyond it is a crawlspace, and beyond that you can hear cameras turning. It is wide enough for one person. If you go this way, you go alone, and you will have to do it without being seen.",
+			"Choices": [
+				{
+					"ChoiceId": "Commit",
+					"Text": "Go alone.",
+					"bIrreversible": true,
+					"ConfirmText": "You will escape alone. This is the hardest way out, and every other way will be closed to you.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.KeizarRoute_Solo" },
+						{ "Type": "RecordDecision", "Text": "You left the Keizar-Volvec's cells alone, and told none of the other prisoners." },
+						{ "Type": "QuestEvent", "Id": "Keizar.RouteChosen" }
+					]
+				},
+				{ "ChoiceId": "Leave", "Text": "Leave the cover where it is." }
+			]
+		}
+	]
+}

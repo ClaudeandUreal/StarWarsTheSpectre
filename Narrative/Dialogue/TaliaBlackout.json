@@ -1,0 +1,20 @@
+{
+	"DialogueId": "TaliaBlackout",
+	"bMainStory": true,
+	"StartNodeId": "Quiet",
+	"Nodes": [
+		{ "NodeId": "Quiet", "SpeakerId": "Talia", "Line": "Listen. No engines, no fans, no comms. That was one shot, {PlayerName}. One, and it took everything.", "NextNodeId": "Ask" },
+		{
+			"NodeId": "Ask",
+			"SpeakerId": "Talia",
+			"Line": "Something is walking about on the hull. What do you feel?",
+			"Choices": [
+				{ "ChoiceId": "Nothing", "Text": "Nothing. There's nobody there.", "NextNodeId": "Nothing" },
+				{ "ChoiceId": "Afraid", "Text": "I'm afraid.", "NextNodeId": "Afraid" }
+			]
+		},
+		{ "NodeId": "Nothing", "SpeakerId": "Talia", "Line": "Nor do I. Something is cutting through that wall, and there is nobody there. Droids, then. Remember this silence. It is all the warning they will ever give you.", "NextNodeId": "Move" },
+		{ "NodeId": "Afraid", "SpeakerId": "Talia", "Line": "Good. So am I. It means that we are both paying attention.", "NextNodeId": "Move" },
+		{ "NodeId": "Move", "SpeakerId": "Talia", "Line": "Stay on my left. Torra and the soldiers will follow us forward. We reach the pods and we do not stop." }
+	]
+}

@@ -1,0 +1,195 @@
+{
+	"QuestId": "M3_3_PrisonBreak",
+	"DisplayName": "Prison Break",
+	"ShortDescription": "Get off the Keizar-Volvec.",
+	"LongDescription": "There is more than one way off this ship, and I will only have the chance to try one of them.",
+	"ChapterId": "Chapter3",
+	"bMainStory": true,
+	"Stages": [
+		{
+			"StageId": "Cells",
+			"JournalText": "I am back in the cell block. Whatever I do next, I will only get to do it once.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "ChooseRoute", "Description": "Find a way off the ship: the grilles, the door, or the loose vent", "EventId": "Keizar.RouteChosen" }
+			],
+			"Branches": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.KeizarRoute_Cooperation" } ], "NextStageId": "Coop_Hangar" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.KeizarRoute_JediPrisoner" } ], "NextStageId": "Jedi_Guards" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.KeizarRoute_CriminalPrisoner" } ], "NextStageId": "Criminal_Controls" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.KeizarRoute_RepublicSoldiers" } ], "NextStageId": "Republic_Keys" },
+				{ "NextStageId": "Solo_Cameras" }
+			]
+		},
+		{
+			"StageId": "Coop_Hangar",
+			"JournalText": "Darth Vorun has let me go, under escort. The hangar is north of the cells. Nothing about this feels like a gift.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "FollowEscort", "Description": "Walk to the hangar and speak with the escort officer", "EventId": "Dialogue.EscortHangar" }
+			],
+			"Branches": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Escort_KeycardStolen" } ], "NextStageId": "Coop_Beacon" },
+				{ "NextStageId": "Coop_Shuttle" }
+			]
+		},
+		{
+			"StageId": "Coop_Beacon",
+			"JournalText": "I have the officer's keycard. The hangar console controls the shuttle's tracking beacon.",
+			"Objectives": [
+				{ "ObjectiveId": "RemoveBeacon", "Description": "Use the keycard on the hangar console", "EventId": "Keizar.BeaconRemoved" }
+			]
+		},
+		{
+			"StageId": "Coop_Shuttle",
+			"JournalText": "The shuttle is fuelled and nobody is stopping me.",
+			"Objectives": [
+				{ "ObjectiveId": "BoardShuttle", "Description": "Board the shuttle", "EventId": "Keizar.Coop.Boarded" }
+			],
+			"OnComplete": [
+				{ "Type": "Escape", "Escape": "Cooperation" }
+			],
+			"Branches": [ { "OutcomeId": "Cooperation" } ]
+		},
+		{
+			"StageId": "Solo_Cameras",
+			"JournalText": "I am in the service corridors, alone. The cameras come first. If I keep low, they lose me sooner.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "DisableCameras", "Description": "Reach the junction box at the west end and disable the cameras", "EventId": "Keizar.CamerasDisabled" }
+			]
+		},
+		{
+			"StageId": "Solo_Credentials",
+			"JournalText": "The cameras are dark. The skiff bay needs an officer's credentials, and there is a guard room on the way.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "StealCredentials", "Description": "Steal access credentials from the guard room", "EventId": "Keizar.CredentialsStolen" }
+			]
+		},
+		{
+			"StageId": "Solo_Skiff",
+			"JournalText": "I have the credentials. There is one long gallery between me and the maintenance skiff, and they walk it in pairs.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "ReachSkiff", "Description": "Get past the patrols and board the maintenance skiff", "EventId": "Keizar.Solo.Boarded" }
+			],
+			"OnComplete": [
+				{ "Type": "Escape", "Escape": "Solo" }
+			],
+			"Branches": [ { "OutcomeId": "Solo" } ]
+		},
+		{
+			"StageId": "Jedi_Guards",
+			"JournalText": "Tovan pulled his door off its track. The guards are coming, and we have each other and very little else.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "OverpowerGuards", "Description": "Overpower the cell block guards with Tovan", "EventId": "Encounter.Keizar.CellBlock", "RequiredCount": 3 }
+			],
+			"OnEnter": [
+				{ "Type": "WorldEvent", "Id": "Encounter.Keizar.CellBlock" }
+			]
+		},
+		{
+			"StageId": "Jedi_Deck",
+			"JournalText": "The service shuttle is at the west end of this deck. So is everyone who heard the alarm.",
+			"Objectives": [
+				{ "ObjectiveId": "FightToShuttle", "Description": "Fight west to the service shuttle", "EventId": "Encounter.Keizar.ServiceDeck", "RequiredCount": 3 }
+			],
+			"OnEnter": [
+				{ "Type": "WorldEvent", "Id": "Encounter.Keizar.ServiceDeck" }
+			]
+		},
+		{
+			"StageId": "Jedi_Shuttle",
+			"JournalText": "The way to the shuttle is clear.",
+			"Objectives": [
+				{ "ObjectiveId": "BoardWithTovan", "Description": "Board the service shuttle with Tovan", "EventId": "Keizar.Jedi.Boarded" }
+			],
+			"OnComplete": [
+				{ "Type": "Escape", "Escape": "JediPrisoner" }
+			],
+			"Branches": [ { "OutcomeId": "JediPrisoner" } ]
+		},
+		{
+			"StageId": "Criminal_Controls",
+			"JournalText": "Sella can talk me through the cell controls. She says it is easy. She also says that she is locked up.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "SliceCells", "Description": "Slice the cell controls while Sella talks you through it", "EventId": "Keizar.CellsSliced" }
+			],
+			"OnComplete": [
+				{ "Type": "SetFlag", "Flag": "Story.Keizar_CellOpen" }
+			]
+		},
+		{
+			"StageId": "Criminal_Decks",
+			"JournalText": "We are out. Sella knows a hatch at the far end of the lower decks. We have to cross them without being seen.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "CrossDecks", "Description": "Cross the lower decks unseen", "EventId": "Keizar.LowerDeckCrossed" }
+			]
+		},
+		{
+			"StageId": "Criminal_Hatch",
+			"JournalText": "This is the hatch. It has a lock on it that Sella has never seen before, which seems to please her.",
+			"Objectives": [
+				{ "ObjectiveId": "SliceHatch", "Description": "Slice the smuggling hatch", "EventId": "Keizar.HatchSliced" }
+			]
+		},
+		{
+			"StageId": "Criminal_Boat",
+			"JournalText": "There is a smuggler's boat clamped to the hull. Somebody will miss it.",
+			"Objectives": [
+				{ "ObjectiveId": "BoardWithSella", "Description": "Board the smuggler's boat with Sella", "EventId": "Keizar.Criminal.Boarded" }
+			],
+			"OnComplete": [
+				{ "Type": "Escape", "Escape": "CriminalPrisoner" }
+			],
+			"Branches": [ { "OutcomeId": "CriminalPrisoner" } ]
+		},
+		{
+			"StageId": "Republic_Keys",
+			"JournalText": "The soldiers across the corridor are ready. One guard, one set of keys.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "TakeKeys", "Description": "Overpower the guard who has the keys", "EventId": "Encounter.Keizar.Keys" }
+			],
+			"OnEnter": [
+				{ "Type": "WorldEvent", "Id": "Encounter.Keizar.Keys" }
+			]
+		},
+		{
+			"StageId": "Republic_Free",
+			"JournalText": "I have the keys.",
+			"Objectives": [
+				{ "ObjectiveId": "FreeSoldiers", "Description": "Unlock the soldiers' cell", "EventId": "Keizar.SoldiersFreed" }
+			]
+		},
+		{
+			"StageId": "Republic_Cargo",
+			"JournalText": "Eight of them, and me. The cargo route is guarded, but there are more of us than they expect.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "FightCargoRoute", "Description": "Lead the soldiers through the cargo route", "EventId": "Encounter.Keizar.CargoRoute", "RequiredCount": 6 }
+			],
+			"OnEnter": [
+				{ "Type": "WorldEvent", "Id": "Encounter.Keizar.CargoRoute" }
+			]
+		},
+		{
+			"StageId": "Republic_Lifter",
+			"JournalText": "The cargo lifter is open. The sergeant is counting heads, and the number is right.",
+			"Objectives": [
+				{ "ObjectiveId": "BoardLifter", "Description": "Board the cargo lifter with the soldiers", "EventId": "Keizar.Republic.Boarded" }
+			],
+			"OnComplete": [
+				{ "Type": "Escape", "Escape": "RepublicSoldiers" }
+			],
+			"Branches": [ { "OutcomeId": "RepublicSoldiers" } ]
+		}
+	],
+	"Rewards": [
+		{ "Type": "StartQuest", "Id": "M4_1_CouncilsQuestions" }
+	]
+}

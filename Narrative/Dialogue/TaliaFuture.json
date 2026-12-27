@@ -1,0 +1,71 @@
+{
+	"DialogueId": "TaliaFuture",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Talia",
+			"Line": "I always come to the forward window. It is the only part of a supply ship that looks as though it is going somewhere.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "ObjectiveCompleted", "Id": "M2_1_SupplyRun", "SubId": "TalkFuture" } ], "NodeId": "Again" }
+			],
+			"NextNodeId": "Knight"
+		},
+		{
+			"NodeId": "Knight",
+			"SpeakerId": "Talia",
+			"Line": "The Council asked me last week whether you are ready for the trials. I told them I would think about it on the way.",
+			"Choices": [
+				{ "ChoiceId": "Ready", "Text": "What have you decided?", "NextNodeId": "Decided" },
+				{ "ChoiceId": "NotReady", "Text": "I don't feel like a Knight.", "NextNodeId": "NotReady" },
+				{ "ChoiceId": "Want", "Text": "What if I'm not sure I want it?", "NextNodeId": "Want" }
+			]
+		},
+		{
+			"NodeId": "Decided",
+			"SpeakerId": "Talia",
+			"Line": "That you are ready, and that I am not. I have had a Padawan at my shoulder for nine years. I keep finding reasons to make it ten.",
+			"NextNodeId": "Advice"
+		},
+		{
+			"NodeId": "NotReady",
+			"SpeakerId": "Talia",
+			"Line": "Nobody has ever felt like one. You feel like yourself, with more people looking at you. The trick is to notice who they are looking at when you make a mistake.",
+			"NextNodeId": "Advice"
+		},
+		{
+			"NodeId": "Want",
+			"SpeakerId": "Talia",
+			"Line": "Then you are asking the right question, and earlier than I did. Whatever you choose, choose it. Do not let it be the thing that was left when everything else was gone.",
+			"NextNodeId": "Advice"
+		},
+		{
+			"NodeId": "Advice",
+			"SpeakerId": "Talia",
+			"Line": "When we are back on Coruscant, I will give them my answer. Until then you are still my Padawan, and I still get to tell you to rest.",
+			"NextNodeId": "Offer"
+		},
+		{
+			"NodeId": "Again",
+			"SpeakerId": "Talia",
+			"Line": "Back already? Then either the ship is very small or you are very quick.",
+			"NextNodeId": "Offer"
+		},
+		{
+			"NodeId": "Offer",
+			"SpeakerId": "Talia",
+			"Line": "We will be at the yards in a few hours. Stay and watch the stars with me, or go and be curious.",
+			"Choices": [
+				{ "ChoiceId": "Explore", "Text": "I'd like to look around first.", "NextNodeId": "Explore" },
+				{
+					"ChoiceId": "Stay",
+					"Text": "I'll stay here with you.",
+					"NextNodeId": "Stay"
+				}
+			]
+		},
+		{ "NodeId": "Explore", "SpeakerId": "Talia", "Line": "Good. Do not let the sergeant teach you to play cards." },
+		{ "NodeId": "Stay", "SpeakerId": "Talia", "Line": "Then look there, past the bow. That dark patch, where there ought to be stars. How strange. I could have sworn that it moved.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Meridian.Attack" } ] }
+	]
+}

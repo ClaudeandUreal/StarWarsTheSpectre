@@ -50,8 +50,7 @@ void USpectreFigureComponent::TickComponent(float DeltaTime, ELevelTick TickType
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 	const ASpectreCharacterBase* Owner = Cast<ASpectreCharacterBase>(GetOwner());
-	// Someone nobody sees costs nothing.
-	if (!Owner || !IsBuilt() || bShattered || !Owner->WasRecentlyRendered(0.5f))
+	if (!Owner || !IsBuilt() || bShattered)
 	{
 		return;
 	}
@@ -59,6 +58,12 @@ void USpectreFigureComponent::TickComponent(float DeltaTime, ELevelTick TickType
 	FSpectrePose Pose;
 	FSpectreBodyMotion Motion;
 	Owner->DescribeBody(Space, Pose, Motion);
+	// Someone nobody sees costs nothing, but has to be where they are: a body left behind would never come into view again.
+	const bool bMoved = FVector::DistSquared(Space.GetLocation(), CurrentSpace.GetLocation()) > FMath::Square(30.0) || !Space.GetRotation().Equals(CurrentSpace.GetRotation(), 0.1);
+	if (!bMoved && !Owner->WasRecentlyRendered(0.5f))
+	{
+		return;
+	}
 	Animate(Space, Pose, Motion, DeltaTime);
 }
 

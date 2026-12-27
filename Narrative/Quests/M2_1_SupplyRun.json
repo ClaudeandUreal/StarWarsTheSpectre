@@ -1,0 +1,39 @@
+{
+	"QuestId": "M2_1_SupplyRun",
+	"DisplayName": "Supply Run",
+	"ShortDescription": "Travel to the shipyards aboard the RNS Meridian.",
+	"LongDescription": "Master Renn and I are aboard the RNS Meridian, a supply ship carrying parts to a shipyard nobody will name. A day there and a day back.",
+	"ChapterId": "Chapter2",
+	"bMainStory": true,
+	"Stages": [
+		{
+			"StageId": "Aboard",
+			"JournalText": "The Meridian is under way. There is a little time to look around before Master Renn wants me at the forward window.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Explore", "Description": "Look around, then wait with Master Renn at the forward window", "EventId": "Meridian.Attack" },
+				{ "ObjectiveId": "TalkFuture", "Description": "Ask Master Renn about your future as a Knight", "EventId": "Dialogue.TaliaFuture", "bOptional": true },
+				{ "ObjectiveId": "MeetSoldiers", "Description": "Speak with the soldiers in the cargo hold", "EventId": "Dialogue.MeridianSoldiers", "bOptional": true },
+				{ "ObjectiveId": "InspectCargo", "Description": "Examine the cargo for the RNS Resolute", "EventId": "Dialogue.ResoluteCargo", "bOptional": true },
+				{
+					"ObjectiveId": "RepairCoupler",
+					"Description": "Help the chief engineer repair a power coupler",
+					"EventId": "Meridian.CouplerRepaired",
+					"SatisfiedWhen": [ { "Type": "HasFlag", "Flag": "Story.Meridian_CouplerRepaired" } ],
+					"bOptional": true
+				}
+			],
+			"OnEnter": [
+				{ "Type": "SetChapter", "Id": "Chapter2", "SubId": "RNSMeridian" },
+				{ "Type": "Travel", "Id": "/Game/Levels/Meridian/L_Meridian" }
+			],
+			"OnComplete": [
+				{ "Type": "SetFlag", "Flag": "Story.Meridian_Attacked" },
+				{ "Type": "WorldEvent", "Id": "Meridian.Blackout" }
+			]
+		}
+	],
+	"Rewards": [
+		{ "Type": "StartQuest", "Id": "M2_2_NoSignal" }
+	]
+}

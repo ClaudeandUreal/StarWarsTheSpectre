@@ -17,6 +17,7 @@
 #include "SpectreCore.h"
 #include "Story/SpectreStorySubsystem.h"
 #include "UI/SpectreHUD.h"
+#include "World/SpectreCinematic.h"
 
 #define LOCTEXT_NAMESPACE "SpectreController"
 
@@ -46,6 +47,7 @@ void ASpectrePlayerController::BeginPlay()
 			HUD->ShowTitleScreen();
 		}
 	}
+	GetGameInstance()->GetSubsystem<USpectreSaveSubsystem>()->HandleArrival();
 }
 
 void ASpectrePlayerController::EndPlay(const EEndPlayReason::Type Reason)
@@ -121,7 +123,7 @@ void ASpectrePlayerController::RefreshContexts()
 	};
 	Use(InputConfig->ExplorationContext, bExploring, 0);
 	Use(InputConfig->CombatContext, bExploring && bArmed, 1);
-	Use(InputConfig->DialogueContext, Mode == ESpectreControlMode::Dialogue, 0);
+	Use(InputConfig->DialogueContext, Mode == ESpectreControlMode::Dialogue || Mode == ESpectreControlMode::Cinematic, 0);
 }
 
 void ASpectrePlayerController::SetControlMode(ESpectreControlMode NewMode)
@@ -131,20 +133,21 @@ void ASpectrePlayerController::SetControlMode(ESpectreControlMode NewMode)
 	if (ASpectreCharacter* PlayerCharacter = Cast<ASpectreCharacter>(GetPawn()); PlayerCharacter && Mode != ESpectreControlMode::Exploration)
 	{
 		PlayerCharacter->ReleaseControls();
-		// Nobody talks to a lit blade.
-		if (Mode == ESpectreControlMode::Dialogue) { PlayerCharacter->SetWeaponDrawn(false); }
+		// Nobody talks to a lit blade, and nobody should hear it hum through a cinematic.
+		if (Mode != ESpectreControlMode::Menu) { PlayerCharacter->SetWeaponDrawn(false); }
 	}
-	else if (PlayerCharacter && OldMode == ESpectreControlMode::Dialogue)
+	else if (PlayerCharacter && (OldMode == ESpectreControlMode::Dialogue || OldMode == ESpectreControlMode::Cinematic))
 	{
 		const ASpectreGameMode* GameMode = GetWorld()->GetAuthGameMode<ASpectreGameMode>();
 		if (GameMode && GameMode->bStartsArmed) { PlayerCharacter->SetWeaponDrawn(true); }
 	}
 	RefreshContexts();
 
-	SetShowMouseCursor(Mode != ESpectreControlMode::Exploration);
+	SetShowMouseCursor(Mode == ESpectreControlMode::Dialogue || Mode == ESpectreControlMode::Menu);
 	switch (Mode)
 	{
 	case ESpectreControlMode::Exploration:
+	case ESpectreControlMode::Cinematic:
 		SetInputMode(FInputModeGameOnly());
 		break;
 	case ESpectreControlMode::Dialogue:
@@ -260,6 +263,11 @@ void ASpectrePlayerController::HandleDialogueEnded(FName DialogueId)
 
 void ASpectrePlayerController::HandleDialogueAdvance()
 {
+	if (Mode == ESpectreControlMode::Cinematic)
+	{
+		HandleSkip();
+		return;
+	}
 	// With several options on screen, confirm only one the player has highlighted: mashing through lines must not choose.
 	if (HighlightedOption != INDEX_NONE)
 	{
@@ -273,6 +281,10 @@ void ASpectrePlayerController::HandleDialogueAdvance()
 
 void ASpectrePlayerController::HandleDialogueNavigate(const FInputActionValue& Value)
 {
+	if (Mode != ESpectreControlMode::Dialogue)
+	{
+		return;
+	}
 	const int32 Count = GetDialogueOptions().Num();
 	const int32 Step = Value.Get<float>() > 0.f ? 1 : -1;
 	HighlightedOption = HighlightedOption == INDEX_NONE ? (Step > 0 ? 0 : Count - 1) : (HighlightedOption + Step + Count) % Count;
@@ -327,6 +339,49 @@ void ASpectrePlayerController::CloseMenu()
 		HUD->HideMenus();
 	}
 	SetControlMode(ESpectreControlMode::Exploration);
+}
+
+// --- Cinematics ---
+
+void ASpectrePlayerController::BeginCinematic(ASpectreCinematic& Cinematic)
+{
+	Watching = &Cinematic;
+	SkipBefore = 0.0;
+	SetControlMode(ESpectreControlMode::Cinematic);
+	if (ASpectreHUD* HUD = GetSpectreHUD())
+	{
+		HUD->SetCinematic(true);
+	}
+}
+
+void ASpectrePlayerController::EndCinematic()
+{
+	Watching.Reset();
+	if (ASpectreHUD* HUD = GetSpectreHUD())
+	{
+		HUD->SetCinematic(false);
+	}
+	SetControlMode(ESpectreControlMode::Exploration);
+}
+
+void ASpectrePlayerController::HandleSkip()
+{
+	if (!Watching.IsValid() || !Watching->CanSkip())
+	{
+		return;
+	}
+	const double Now = GetWorld()->GetRealTimeSeconds();
+	if (Now < SkipBefore)
+	{
+		Watching->Skip();
+		return;
+	}
+	// Asks once, so a key still held from the last conversation does not throw a scene away.
+	SkipBefore = Now + 4.0;
+	if (ASpectreHUD* HUD = GetSpectreHUD())
+	{
+		HUD->ShowNotice(LOCTEXT("SkipHint", "Press again to skip"));
+	}
 }
 
 void ASpectrePlayerController::StartNewGame(const FString& PlayerName)

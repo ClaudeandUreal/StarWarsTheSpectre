@@ -33,6 +33,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Spectre|Story")
 	FText GetDisplayName(FName CharacterId) const;
 
+	/** Replaces {PlayerName} in a written line. */
+	FText FillIn(const FText& Line) const;
+
 	/** Fired after any change to the story state. */
 	FSpectreStoryChanged OnStoryChanged;
 

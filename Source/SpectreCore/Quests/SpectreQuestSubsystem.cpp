@@ -174,6 +174,31 @@ void USpectreQuestSubsystem::RestoreLog(const FSpectreQuestLog& Loaded)
 	Process();
 }
 
+void USpectreQuestSubsystem::ContinueMainStory()
+{
+	TArray<FName> Missing;
+	for (const TPair<FName, FSpectreQuestProgress>& Pair : Log.Quests)
+	{
+		const FSpectreQuestData* Quest = Definitions.Find(Pair.Key);
+		if (Pair.Value.Status != ESpectreQuestStatus::Completed || !Quest || !Quest->bMainStory)
+		{
+			continue;
+		}
+		for (const FSpectreAction& Reward : Quest->Rewards)
+		{
+			const FSpectreQuestData* Next = Reward.Type == ESpectreActionType::StartQuest ? Definitions.Find(Reward.Id) : nullptr;
+			if (Next && Next->bMainStory && CanStartQuest(Reward.Id))
+			{
+				Missing.Add(Reward.Id);
+			}
+		}
+	}
+	for (const FName QuestId : Missing)
+	{
+		StartQuest(QuestId);
+	}
+}
+
 void USpectreQuestSubsystem::HandleStoryChanged()
 {
 	bNeedsEvaluation = true;
@@ -189,7 +214,7 @@ void USpectreQuestSubsystem::Process()
 	Settle();
 	if (USpectreSaveSubsystem* Saves = GetGameInstance()->GetSubsystem<USpectreSaveSubsystem>())
 	{
-		Saves->FlushRequestedAutosave();
+		Saves->HandleStoryAtRest();
 	}
 }
 

@@ -9,7 +9,7 @@
 /** Ids of characters the story rules refer to directly. Everyone else exists only in the cast asset. */
 namespace SpectreCharacters
 {
-	inline const FName Player(TEXT("Player"));
+	inline const FName Protagonist(TEXT("Player"));
 	inline const FName Narrator(TEXT("Narrator"));
 	inline const FName Talia(TEXT("Talia"));
 	inline const FName Tovan(TEXT("Tovan"));

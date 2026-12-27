@@ -1,0 +1,27 @@
+{
+	"QuestId": "M4_1_CouncilsQuestions",
+	"DisplayName": "The Council's Questions",
+	"ShortDescription": "Report to the Jedi Council.",
+	"LongDescription": "I am back on Coruscant. The Council wants to know what happened to the Meridian, to me, and to Master Renn. I am the only one who can tell them.",
+	"ChapterId": "Chapter4",
+	"bMainStory": true,
+	"Stages": [
+		{
+			"StageId": "Report",
+			"JournalText": "The Council is waiting. They will write down whatever I say.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Answer", "Description": "Answer the Council's questions", "EventId": "Dialogue.CouncilDebrief" },
+				{ "ObjectiveId": "SeeMira", "Description": "Speak with Mira Tal before you go in", "EventId": "Dialogue.MiraAntechamber", "bOptional": true }
+			],
+			"OnEnter": [
+				{ "Type": "SetChapter", "Id": "Chapter4", "SubId": "Coruscant" },
+				{ "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_CouncilChamber" }
+			],
+			"OnComplete": [
+				{ "Type": "SetFlag", "Flag": "Story.CouncilDebrief_Completed" },
+				{ "Type": "Autosave" }
+			]
+		}
+	]
+}

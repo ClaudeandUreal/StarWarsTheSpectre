@@ -59,13 +59,7 @@ const FSpectreDialogueNode* USpectreDialogueSubsystem::GetCurrentNode() const
 FText USpectreDialogueSubsystem::GetCurrentLine() const
 {
 	const FSpectreDialogueNode* Node = GetCurrentNode();
-	if (!Node)
-	{
-		return FText::GetEmpty();
-	}
-	FFormatNamedArguments Arguments;
-	Arguments.Add(TEXT("PlayerName"), FText::FromString(Story->GetState().PlayerName));
-	return FText::Format(Node->Line, Arguments);
+	return Node ? Story->FillIn(Node->Line) : FText::GetEmpty();
 }
 
 TArray<const FSpectreDialogueChoice*> USpectreDialogueSubsystem::GetAvailableChoices() const

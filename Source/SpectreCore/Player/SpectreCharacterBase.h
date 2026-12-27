@@ -44,7 +44,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre|Body")
 	ESpectreFigure FigureKind = ESpectreFigure::Person;
 
-	/** Colour of the stand-in's clothes or armour. */
+	/** Colour of the stand-in's clothes or armour, or of the mannequin's paint. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre|Body")
 	FLinearColor PlaceholderColour = FLinearColor(0.45f, 0.32f, 0.2f);
 

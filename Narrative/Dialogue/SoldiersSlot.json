@@ -1,0 +1,51 @@
+{
+	"DialogueId": "SoldiersSlot",
+	"bMainStory": true,
+	"StartNodeId": "Plan",
+	"Nodes": [
+		{ "NodeId": "Plan", "SpeakerId": "RepublicSergeant", "Line": "Jedi! Over here, across the corridor. We were on the Meridian. The deck came down between us, and we made it to the aft pods. Eight of us. I counted.", "NextNodeId": "Offer" },
+		{
+			"NodeId": "Offer",
+			"SpeakerId": "RepublicSergeant",
+			"Line": "One guard carries the keys to this whole row. If you can get him to open your door and put him down, we'll do the rest. There's a cargo route north of here with a lifter at the end. It's guarded, but there are nine of us.",
+			"Choices": [
+				{
+					"ChoiceId": "Commit",
+					"Text": "Nobody gets left behind. Be ready.",
+					"bIrreversible": true,
+					"ConfirmText": "You will lead the captured soldiers out. Every other way off the ship will be closed to you.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.KeizarRoute_RepublicSoldiers" },
+						{ "Type": "SetFlag", "Flag": "Story.Keizar_CellOpen" },
+						{ "Type": "RecordDecision", "Text": "You refused to leave the captured soldiers of the Meridian behind on the Keizar-Volvec." }
+					],
+					"NextNodeId": "Commit"
+				},
+				{ "ChoiceId": "Torra", "Text": "Did the chief engineer make it?", "NextNodeId": "Torra" },
+				{ "ChoiceId": "NotYet", "Text": "Give me some time." }
+			]
+		},
+		{ "NodeId": "Torra", "SpeakerId": "RepublicSergeant", "Line": "She got us into the pod and went back for her crew. I didn't see her again. I haven't counted her as dead. I've counted her as missing.", "NextNodeId": "Offer2" },
+		{
+			"NodeId": "Offer2",
+			"SpeakerId": "RepublicSergeant",
+			"Line": "So what's it to be?",
+			"Choices": [
+				{
+					"ChoiceId": "Commit",
+					"Text": "I'm getting you out. Be ready.",
+					"bIrreversible": true,
+					"ConfirmText": "You will lead the captured soldiers out. Every other way off the ship will be closed to you.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.KeizarRoute_RepublicSoldiers" },
+						{ "Type": "SetFlag", "Flag": "Story.Keizar_CellOpen" },
+						{ "Type": "RecordDecision", "Text": "You refused to leave the captured soldiers of the Meridian behind on the Keizar-Volvec." }
+					],
+					"NextNodeId": "Commit"
+				},
+				{ "ChoiceId": "NotYet", "Text": "Give me some time." }
+			]
+		},
+		{ "NodeId": "Commit", "SpeakerId": "RepublicSergeant", "Line": "On your word. Call the guard, tell him you're ill. It worked on every one of my officers.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Keizar.RouteChosen" } ] }
+	]
+}

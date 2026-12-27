@@ -163,7 +163,7 @@ FSpectreRuleResult FSpectreStoryRules::SetActiveParty(FSpectreStoryState& State,
 
 FSpectreRuleResult FSpectreStoryRules::Kill(FSpectreStoryState& State, FName CharacterId, FName Cause)
 {
-	if (CharacterId.IsNone() || CharacterId == Player)
+	if (CharacterId.IsNone() || CharacterId == Protagonist)
 	{
 		return FSpectreRuleResult::Refuse(TEXT("Not a character whose death can be recorded."));
 	}
@@ -437,7 +437,7 @@ FSpectreRuleResult FSpectreStoryRules::ResolveVeyr(FSpectreStoryState& State, bo
 		return FSpectreRuleResult::Refuse(TEXT("A Bounty Hunter must kill Veyr personally."));
 	}
 
-	FName Executioner = Player;
+	FName Executioner = Protagonist;
 	if (bSpare)
 	{
 		// Highest loyalty among those who morally oppose him, then highest loyalty overall, then Senya.

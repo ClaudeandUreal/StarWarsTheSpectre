@@ -41,5 +41,8 @@
 				{ "Type": "Autosave" }
 			]
 		}
+	],
+	"Rewards": [
+		{ "Type": "StartQuest", "Id": "M2_1_SupplyRun" }
 	]
 }
