@@ -1,0 +1,78 @@
+{
+	"DialogueId": "AdjutantDoor",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Adjutant",
+			"Line": "Don't come in! I've got the key, and I've got a blaster, and I don't actually know how either of them works!",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasItem", "Id": "CommandKey" } ], "NodeId": "Gone" },
+				{ "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M5_4_StrategicCommand", "SubId": "CommandKey" } ], "NodeId": "Gone" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Calm", "Text": "Then put down the one that goes off.", "NextNodeId": "Calm" },
+				{ "ChoiceId": "Why", "Text": "Why did you file that report?", "NextNodeId": "Why" },
+				{
+					"ChoiceId": "Force",
+					"Text": "(Force the door.)",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Command_DoorForced" },
+						{ "Type": "WorldEvent", "Id": "Encounter.Command.Adjutant" }
+					],
+					"NextNodeId": "Force"
+				}
+			]
+		},
+		{ "NodeId": "Calm", "SpeakerId": "Adjutant", "Line": "I. All right. It's on the floor. It's pointing at the wall. I didn't know about the pilots. I swear that I didn't know.", "NextNodeId": "Why" },
+		{
+			"NodeId": "Why",
+			"SpeakerId": "Adjutant",
+			"Line": "A man paid off my brother's debts. He only wanted me to file one little thing. It said that a ship was all right! Who gets hurt because a ship's all right?",
+			"Choices": [
+				{ "ChoiceId": "Tell", "Text": "Two pilots. You'll tell General Rusk that yourself, and I'll stand next to you.", "NextNodeId": "Surrender" },
+				{ "ChoiceId": "Man", "Text": "What man?", "NextNodeId": "Man" },
+				{
+					"ChoiceId": "Force",
+					"Text": "You do. (Force the door.)",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Command_DoorForced" },
+						{ "Type": "WorldEvent", "Id": "Encounter.Command.Adjutant" }
+					],
+					"NextNodeId": "Force"
+				}
+			]
+		},
+		{
+			"NodeId": "Man",
+			"SpeakerId": "Adjutant",
+			"Line": "I never saw him. He had lovely manners and no name. He asked after my mother. Please. I just want to stop.",
+			"Choices": [
+				{ "ChoiceId": "Tell", "Text": "Then open the door, and tell General Rusk. I'll stand next to you.", "NextNodeId": "Surrender" },
+				{
+					"ChoiceId": "Force",
+					"Text": "(Force the door.)",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Command_DoorForced" },
+						{ "Type": "WorldEvent", "Id": "Encounter.Command.Adjutant" }
+					],
+					"NextNodeId": "Force"
+				}
+			]
+		},
+		{
+			"NodeId": "Surrender",
+			"SpeakerId": "Adjutant",
+			"Line": "Next to me? You mean it? It's open. It was open the whole time. I don't know how that works either.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Command_KeySurrendered" },
+				{ "Type": "GrantItem", "Id": "CommandKey" },
+				{ "Type": "QuestEvent", "Id": "Command.KeyRecovered" },
+				{ "Type": "ChangeReputation", "Faction": "RepublicStrategicCommand", "Value": 3 },
+				{ "Type": "RecordDecision", "Text": "You talked the adjutant out, and stood beside him while he confessed." }
+			]
+		},
+		{ "NodeId": "Force", "SpeakerId": "Narrator", "Line": "The lock gives at the first push. Behind it, somebody fires at the ceiling with his eyes shut." },
+		{ "NodeId": "Gone", "SpeakerId": "Narrator", "Line": "The records annexe. One chair has been knocked over, and somebody has carefully put it back." }
+	]
+}

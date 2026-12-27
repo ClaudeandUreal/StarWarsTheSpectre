@@ -1,0 +1,68 @@
+{
+	"DialogueId": "NiraThreshold",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Nira",
+			"Line": "You came. I had money on it. I won't tell you which way.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestCompleted", "Id": "M4_4_SithInitiation" } ], "NodeId": "After" },
+				{ "Conditions": [ { "Type": "QuestActive", "Id": "M4_4_SithInitiation" }, { "Type": "QuestAtStage", "bNot": true, "Id": "M4_4_SithInitiation", "SubId": "Threshold" } ], "NodeId": "Busy" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Rules", "Text": "What happens in there?", "NextNodeId": "Rules" },
+				{ "ChoiceId": "You", "Text": "You're not what I remember.", "NextNodeId": "You" },
+				{ "ChoiceId": "Trap", "Text": "Is this a trap?", "NextNodeId": "Trap" }
+			]
+		},
+		{ "NodeId": "You", "SpeakerId": "Nira", "Line": "You were chained to a chair. I expect that it colours one's view.", "NextNodeId": "Rules" },
+		{ "NodeId": "Trap", "SpeakerId": "Nira", "Line": "It's a house full of people who want what I have. You may call that whatever you like. I call it Tuesday.", "NextNodeId": "Rules" },
+		{
+			"NodeId": "Rules",
+			"SpeakerId": "Nira",
+			"Line": "Four initiates, who have been told that there's one place. A row of droids. Then the examiner, who will talk to you first. Don't relax when he does. And there's always something at the end that they don't warn you about.",
+			"Choices": [
+				{ "ChoiceId": "What", "Text": "You just warned me.", "NextNodeId": "Warned" },
+				{ "ChoiceId": "Ready", "Text": "Open the door." }
+			]
+		},
+		{ "NodeId": "Warned", "SpeakerId": "Nira", "Line": "Did I? How careless. Go in before I do it again." },
+		{ "NodeId": "Busy", "SpeakerId": "Nira", "Line": "I'm not supposed to help. I'm supposed to stand here and look as though I know how it ends." },
+		{
+			"NodeId": "After",
+			"SpeakerId": "Nira",
+			"Line": "You're still walking. So that's me poorer. Or richer. I did say that I wouldn't tell you.",
+			"Choices": [
+				{
+					"ChoiceId": "Join",
+					"Text": "Come with me. You're wasted holding a door.",
+					"Conditions": [ { "Type": "CanRecruit", "Id": "Nira" }, { "Type": "FactionInitiated", "Faction": "Sith" } ],
+					"Actions": [
+						{ "Type": "RecruitCompanion", "Id": "Nira" },
+						{ "Type": "RecordDecision", "Text": "You asked Nira Voss to leave her master's door and come with you." }
+					],
+					"NextNodeId": "Join"
+				},
+				{ "ChoiceId": "Vorun", "Text": "What does Vorun want with me?", "NextNodeId": "Vorun" },
+				{ "ChoiceId": "Rival", "Text": "What did you think? About the one on the floor.", "NextNodeId": "Floor" },
+				{ "ChoiceId": "Leave", "Text": "Goodbye, Nira." }
+			]
+		},
+		{ "NodeId": "Join", "SpeakerId": "Nira", "Line": "He'll say that it was his idea. He'll have a paper that proves it. Fine. Let him have the paper. I'm bringing my own lightsaber, and I don't carry bags." },
+		{ "NodeId": "Vorun", "SpeakerId": "Nira", "Line": "What he wants with everyone. He finds out what you'd be worth to somebody else, and then he stands next to you while they're looking." },
+		{
+			"NodeId": "Floor",
+			"SpeakerId": "Nira",
+			"Line": "You want to know whether I approve.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.SithRival_Executed" } ], "NodeId": "FloorDead" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.SithRival_Spared" } ], "NodeId": "FloorSpared" }
+			],
+			"NextNodeId": "FloorShamed"
+		},
+		{ "NodeId": "FloorDead", "SpeakerId": "Nira", "Line": "It was clean, and it was a waste. He'd have been useful by the spring. They'll all be frightened of you now, and frightened people tell you such dull things." },
+		{ "NodeId": "FloorSpared", "SpeakerId": "Nira", "Line": "He's scrubbing the gallery, and he looks up every time that someone says your name. You've bought a person, and you didn't even haggle. I'd call that soft, if it weren't so clever." },
+		{ "NodeId": "FloorShamed", "SpeakerId": "Nira", "Line": "I've been on that floor. It was a different floor, but it's always the same one. You might have just killed him. He'd have minded less." }
+	]
+}

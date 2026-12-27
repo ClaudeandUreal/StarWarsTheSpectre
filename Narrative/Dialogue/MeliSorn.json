@@ -1,0 +1,98 @@
+{
+	"DialogueId": "MeliSorn",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Meli",
+			"Line": "Sit, sit. Not there, that one's a listener. A little bird was telling somebody, near me, that Talia Renn's Padawan had come home.",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Meli_Met" } ], "NodeId": "Rumours" } ],
+			"Choices": [
+				{ "ChoiceId": "Knew", "Text": "You knew Talia?", "NextNodeId": "Knew" },
+				{ "ChoiceId": "Who", "Text": "Who are you?", "NextNodeId": "Who" }
+			]
+		},
+		{ "NodeId": "Who", "SpeakerId": "Meli", "Line": "Nobody at all, dear. I have a table and good hearing. People will say things. It would be rude not to notice.", "NextNodeId": "Knew" },
+		{
+			"NodeId": "Knew",
+			"SpeakerId": "Meli",
+			"Line": "I couldn't say that I knew her. I could say that a Jedi used to come on her free days, and pay for two bowls, and ask me what I hadn't heard lately. She left this. She'd told somebody that it was for her Padawan, \"in case I'm late\".",
+			"Choices": [
+				{ "ChoiceId": "Take", "Text": "(Take the envelope.)", "NextNodeId": "Envelope" }
+			]
+		},
+		{
+			"NodeId": "Envelope",
+			"SpeakerId": "Meli",
+			"Line": "Five hundred, or so I'm told. I never looked. It isn't the Temple's money, and it isn't a gift from anyone who'll want something for it. There's not a lot of that about.",
+			"OnEnter": [
+				{ "Type": "GrantCredits", "Value": 500 },
+				{ "Type": "SetFlag", "Flag": "Story.Meli_Met" }
+			],
+			"NextNodeId": "Rumours"
+		},
+		{
+			"NodeId": "Rumours",
+			"SpeakerId": "Meli",
+			"Line": "Now, then. What might I have overheard for you?",
+			"Choices": [
+				{
+					"ChoiceId": "Fang",
+					"Text": "Who runs things below here?",
+					"Conditions": [ { "Type": "CanInitiate", "Faction": "GildedFang" }, { "Type": "QuestActive", "bNot": true, "Id": "M5_2_Underworld" }, { "Type": "QuestCompleted", "bNot": true, "Id": "M5_2_Underworld" } ],
+					"NextNodeId": "Fang"
+				},
+				{
+					"ChoiceId": "FangAgain",
+					"Text": "About the Gilded Fang.",
+					"Conditions": [ { "Type": "QuestActive", "Id": "M5_2_Underworld" } ],
+					"NextNodeId": "FangAgain"
+				},
+				{
+					"ChoiceId": "Jorad",
+					"Text": "Any news of the Temple?",
+					"Conditions": [ { "Type": "CanInitiate", "Faction": "NewOrder" }, { "Type": "QuestActive", "bNot": true, "Id": "M4_5_NewOrderFirstSteps" } ],
+					"NextNodeId": "Jorad"
+				},
+				{
+					"ChoiceId": "Vorun",
+					"Text": "Is anybody looking for me?",
+					"Conditions": [ { "Type": "CanInitiate", "Faction": "Sith" }, { "Type": "QuestActive", "bNot": true, "Id": "M4_4_SithInitiation" } ],
+					"NextNodeId": "Vorun"
+				},
+				{
+					"ChoiceId": "Aren",
+					"Text": "Who's the officer?",
+					"Conditions": [ { "Type": "FactionAffiliated", "bNot": true, "Faction": "RepublicStrategicCommand" }, { "Type": "QuestActive", "bNot": true, "Id": "M5_4_StrategicCommand" } ],
+					"NextNodeId": "Aren"
+				},
+				{
+					"ChoiceId": "Board",
+					"Text": "How does a person earn money here?",
+					"Conditions": [ { "Type": "CanTakeBountyContracts" } ],
+					"NextNodeId": "Board"
+				},
+				{ "ChoiceId": "Ships", "Text": "What do people say about ships that vanish?", "NextNodeId": "Ships" },
+				{ "ChoiceId": "Leave", "Text": "That's all for today." }
+			]
+		},
+		{ "NodeId": "Fang", "SpeakerId": "Meli", "Line": "I wouldn't know a thing about the Gilded Fang. I certainly wouldn't know that they're run by Vorga Nesh, who sees people when she likes and never when they ask. The lift at the back goes down. People have told me not to take it.", "OnEnter": [ { "Type": "OfferQuest", "Id": "M5_2_Underworld" } ], "NextNodeId": "Rumours" },
+		{ "NodeId": "FangAgain", "SpeakerId": "Meli", "Line": "Somebody was complaining that the front way to Vorga's door is all elbows. And somebody else said, well, that's why the drains were invented.", "NextNodeId": "Rumours" },
+		{
+			"NodeId": "Jorad",
+			"SpeakerId": "Meli",
+			"Line": "There's an old Jedi who walks about and won't go home. He drinks the tea at the end stall, so he's either very holy or very sad. He asks everybody what they would build.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Jorad_Heard_JediTooPolitical" } ], "NodeId": "JoradSteps" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Jorad_Heard_AskedForAlternative" } ], "NodeId": "JoradSteps" }
+			],
+			"NextNodeId": "Rumours"
+		},
+		{ "NodeId": "JoradSteps", "SpeakerId": "Meli", "Line": "There's an old Jedi who won't go home, and he's doing it at the Temple's own door, outside the workshops. The novices bring him tea. He told one of them that he was waiting for somebody who had asked him a good question.", "NextNodeId": "Rumours" },
+		{ "NodeId": "Vorun", "SpeakerId": "Meli", "Line": "The end comm booth has been ringing for two days. It stops when anyone else picks up. I'd call that a very patient caller, wouldn't you? I wouldn't. I didn't say so.", "NextNodeId": "Rumours" },
+		{ "NodeId": "Aren", "SpeakerId": "Meli", "Line": "Clean boots, by the railing? Reads the same newssheet every day, and turns the page when somebody interesting goes by. It turned one for you.", "NextNodeId": "Rumours" },
+		{ "NodeId": "Board", "SpeakerId": "Meli", "Line": "There's a board. They pay by the head, and they don't ask how you came by it. The people who do well at it all come in alone, dear. I've noticed that. I notice that they leave alone, too.", "NextNodeId": "Rumours" },
+		{ "NodeId": "Ships", "SpeakerId": "Meli", "Line": "That they were unlucky. Then the next one goes, and they say that it was very unlucky. There's a senator from Chandrila who has stopped saying it. He's been asking who came back.", "NextNodeId": "Rumours" }
+	]
+}

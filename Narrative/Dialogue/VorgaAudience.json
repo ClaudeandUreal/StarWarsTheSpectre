@@ -1,0 +1,75 @@
+{
+	"DialogueId": "VorgaAudience",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Vorga",
+			"Line": "Come into the light. Oh, look at you. You've still got Temple all over you. It'll be years before that comes out in the wash.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestAtStage", "Id": "M5_3_ProveYourself", "SubId": "Jobs" } ], "NodeId": "Working" },
+				{ "Conditions": [ { "Type": "QuestAtStage", "Id": "M5_3_ProveYourself", "SubId": "Verdict" } ], "NodeId": "Verdict" },
+				{ "Conditions": [ { "Type": "FactionInitiated", "Faction": "GildedFang" } ], "NodeId": "After" },
+				{ "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M5_2_Underworld", "SubId": "Audience" } ], "NodeId": "Shut" }
+			],
+			"Choices": [
+				{
+					"ChoiceId": "Sella",
+					"Text": "Sella Korr sent me.",
+					"Conditions": [ { "Type": "CompanionRecruited", "Id": "Sella" }, { "Type": "CharacterAlive", "Id": "Sella" } ],
+					"NextNodeId": "ViaSella"
+				},
+				{
+					"ChoiceId": "Fought",
+					"Text": "Your people are having a lie-down.",
+					"Conditions": [ { "Type": "ObjectiveCompleted", "Id": "M5_2_Underworld", "SubId": "FightIn" } ],
+					"NextNodeId": "ViaFight"
+				},
+				{
+					"ChoiceId": "Drains",
+					"Text": "Your drains are watched, and not very well.",
+					"Conditions": [ { "Type": "ObjectiveCompleted", "bNot": true, "Id": "M5_2_Underworld", "SubId": "FightIn" }, { "Type": "CompanionRecruited", "bNot": true, "Id": "Sella" } ],
+					"NextNodeId": "ViaDrains"
+				},
+				{ "ChoiceId": "Work", "Text": "I'm looking for work.", "NextNodeId": "Offer" }
+			]
+		},
+		{ "NodeId": "ViaSella", "SpeakerId": "Vorga", "Line": "Sella Korr owes me a boat, and she walks in here smiling. That is what I mean by talent. If she vouches for you, you may be worth a chair.", "NextNodeId": "Offer" },
+		{ "NodeId": "ViaFight", "SpeakerId": "Vorga", "Line": "So I hear. I could hear it from here. I ought to be cross, but I've been telling them for months to keep their left up.", "NextNodeId": "Offer" },
+		{ "NodeId": "ViaDrains", "SpeakerId": "Vorga", "Line": "You came through the drains? And you walked past four of mine to do it? Darling. Somebody burn those boots, and somebody else bring me the names of those four.", "NextNodeId": "Offer" },
+		{
+			"NodeId": "Offer",
+			"SpeakerId": "Vorga",
+			"Line": "Here is how it is with me. I pay well, and I forgive nothing. I've got a few little things that want doing. Do two of them, any two, and I'll know your name. Do more, and I might even pronounce it properly.",
+			"Choices": [
+				{ "ChoiceId": "Accept", "Text": "Which little things?", "NextNodeId": "Accept" },
+				{ "ChoiceId": "Kill", "Text": "I won't kill for you.", "NextNodeId": "Kill" }
+			]
+		},
+		{ "NodeId": "Kill", "SpeakerId": "Vorga", "Line": "Did I ask? Killing is what you do when you've run out of ideas. I have people for that, and they're not the ones who get chairs.", "NextNodeId": "Accept" },
+		{ "NodeId": "Accept", "SpeakerId": "Vorga", "Line": "Raxen has the list. He's the one by the wall who looks as though he's about to apologise. Be nice to him. He's the only one here who can count." },
+		{ "NodeId": "Working", "SpeakerId": "Vorga", "Line": "Two of my little things, and then we'll talk. I do so hate to be told how something is going." },
+		{
+			"NodeId": "Verdict",
+			"SpeakerId": "Vorga",
+			"Line": "There you are. They've been telling me stories about you all evening, and I didn't have to pay for one of them.",
+			"Choices": [
+				{ "ChoiceId": "Chair", "Text": "Do I get the chair?", "NextNodeId": "Chair" },
+				{ "ChoiceId": "Money", "Text": "I'd rather hear about the money.", "NextNodeId": "Money" }
+			]
+		},
+		{ "NodeId": "Money", "SpeakerId": "Vorga", "Line": "Oh, I do like you. It's in your account. It's been in your account since before you'd finished. I had a feeling.", "NextNodeId": "Chair" },
+		{ "NodeId": "Chair", "SpeakerId": "Vorga", "Line": "Sit. You're Gilded Fang now, for as long as it's fun. You may do as you please upstairs: pray, wave flags, I don't mind. Only never let me hear about you from somebody else first. That's all. That's the whole oath." },
+		{
+			"NodeId": "After",
+			"SpeakerId": "Vorga",
+			"Line": "Your chair's still warm. Nobody has dared to sit in it, and one of them did ask.",
+			"Choices": [
+				{ "ChoiceId": "Upstairs", "Text": "What do you hear from upstairs?", "NextNodeId": "Upstairs" },
+				{ "ChoiceId": "Leave", "Text": "Another time." }
+			]
+		},
+		{ "NodeId": "Upstairs", "SpeakerId": "Vorga", "Line": "That somebody is hitting ships, and it isn't me. I'm quite offended. Something that size, on my own doorstep, and nobody has even offered me a percentage." },
+		{ "NodeId": "Shut", "SpeakerId": "Vorga", "Line": "We're closed for a private function. It's me. I'm the function." }
+	]
+}

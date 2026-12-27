@@ -1,0 +1,28 @@
+{
+	"QuestId": "M5_3b_FalseRecord",
+	"DisplayName": "Forty Crates of Gauze",
+	"ShortDescription": "Plant a false shipment record at the police post.",
+	"LongDescription": "If the police terminal says that forty crates of gauze went through on Tuesday, then they did.",
+	"ChapterId": "Chapter5",
+	"bMainStory": false,
+	"CompatiblePaths": [ "Criminal" ],
+	"Stages": [
+		{
+			"StageId": "Plant",
+			"JournalText": "The police post is beside the lift. The terminal is at the back, and the constables walk up and down in front of it.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "PlantRecord", "Description": "Get past the police and plant the false record at their terminal", "EventId": "Fang.RecordPlanted" }
+			],
+			"OnEnter": [ { "Type": "GrantItem", "Id": "FalseManifest" } ],
+			"OnComplete": [ { "Type": "RemoveItem", "Id": "FalseManifest" } ]
+		}
+	],
+	"FailWhenAny": [ { "Type": "QuestFailed", "Id": "M5_3_ProveYourself" } ],
+	"Rewards": [
+		{ "Type": "GrantCredits", "Value": 300 },
+		{ "Type": "ChangeReputation", "Faction": "GildedFang", "Value": 3 },
+		{ "Type": "ChangeReputation", "Faction": "RepublicStrategicCommand", "Value": -2 },
+		{ "Type": "QuestEvent", "Id": "Fang.TaskDone" }
+	]
+}

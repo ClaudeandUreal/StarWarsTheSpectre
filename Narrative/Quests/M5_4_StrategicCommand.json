@@ -1,0 +1,56 @@
+{
+	"QuestId": "M5_4_StrategicCommand",
+	"DisplayName": "Clean Boots",
+	"ShortDescription": "Sit an evaluation for Republic Strategic Command.",
+	"LongDescription": "Commander Aren Sol would like to know how I think. It is not a job, apparently. It is an evaluation. If I pass, it is something that is not a job.",
+	"ChapterId": "Chapter5",
+	"bMainStory": false,
+	"StartConditions": [ { "Type": "FactionAffiliated", "bNot": true, "Faction": "RepublicStrategicCommand" } ],
+	"RequiredFlags": [ "Story.CouncilDebrief_Completed" ],
+	"CompatiblePaths": [ "Jedi", "NewOrder", "Criminal" ],
+	"Stages": [
+		{
+			"StageId": "Report",
+			"JournalText": "Strategic Command has a visitors' entrance. The travel terminal at the Crossroads knows it.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "MeetRusk", "Description": "Report to General Rusk's holocomm at Strategic Command", "EventId": "Dialogue.RuskHolocomm" }
+			]
+		},
+		{
+			"StageId": "FalseReport",
+			"JournalText": "There are three reports on the table. One of them is a lie, and it was filed by somebody who has clearance.",
+			"Objectives": [
+				{ "ObjectiveId": "ReadConvoy", "Description": "Read the convoy report", "EventId": "Dialogue.ReportConvoy" },
+				{ "ObjectiveId": "ReadPatrol", "Description": "Read the patrol report", "EventId": "Dialogue.ReportPatrol" },
+				{ "ObjectiveId": "ReadSighting", "Description": "Read the sighting report", "EventId": "Dialogue.ReportSighting" },
+				{ "ObjectiveId": "NameFalse", "Description": "Tell Commander Sol which of the reports is false", "EventId": "Command.FalseReportFound", "SatisfiedWhen": [ { "Type": "HasFlag", "Flag": "Story.Command_FalseReportFound" } ] }
+			]
+		},
+		{
+			"StageId": "CommandKey",
+			"JournalText": "The false report was filed with a command key that is no longer in its drawer. An adjutant has locked himself in the records annexe.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "RecoverKey", "Description": "Get the stolen command key back from the adjutant", "EventId": "Command.KeyRecovered", "SatisfiedWhen": [ { "Type": "HasItem", "Id": "CommandKey" } ] }
+			]
+		},
+		{
+			"StageId": "Intelligence",
+			"JournalText": "The key opened a file. It lists eleven lost ships, and nobody outside this building has been told about more than four of them. Commander Sol has asked me who should be.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "ShareIntelligence", "Description": "Decide with Commander Sol who receives the file", "EventId": "Dialogue.ArenDecision" }
+			],
+			"OnComplete": [
+				{ "Type": "RemoveItem", "Id": "CommandKey" },
+				{ "Type": "Affiliate", "Faction": "RepublicStrategicCommand" },
+				{ "Type": "ChangeReputation", "Faction": "RepublicStrategicCommand", "Value": 10 },
+				{ "Type": "GrantCredits", "Value": 300 },
+				{ "Type": "Autosave" }
+			]
+		}
+	],
+	"Rewards": [ { "Type": "QuestEvent", "Id": "Senate.Introduced" } ],
+	"CompanionReactions": [ { "CompanionId": "Sella", "LoyaltyDelta": -2 } ]
+}

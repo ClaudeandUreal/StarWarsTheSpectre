@@ -1,0 +1,116 @@
+{
+	"DialogueId": "KelnGrant",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "DaroKeln",
+			"Line": "Sit down. I have read your proposal. It uses \"freedom\" eleven times and \"invoice\" not once. I am going to fix that for you.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Malastare_GrantAgreed" } ], "NodeId": "Done" },
+				{ "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M4_5_NewOrderFirstSteps", "SubId": "Grant" } ], "NodeId": "Idle" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Fix", "Text": "Please do.", "NextNodeId": "Governance" },
+				{ "ChoiceId": "Reading", "Text": "Which one was your favourite?", "NextNodeId": "Favourite" }
+			]
+		},
+		{ "NodeId": "Favourite", "SpeakerId": "DaroKeln", "Line": "The seventh. It was in a table.", "NextNodeId": "Governance" },
+		{
+			"NodeId": "Governance",
+			"SpeakerId": "DaroKeln",
+			"Line": "I will put in forty thousand, and I will put in more if you give me reasons to sleep at night. First, who decides things? I don't fund prophets.",
+			"Choices": [
+				{
+					"ChoiceId": "Council",
+					"Text": "An elected council, with its accounts published.",
+					"Actions": [ { "Type": "SetNewOrderTerm", "Id": "Governance", "SubId": "ElectedCouncil" } ],
+					"NextNodeId": "GovernanceCouncil"
+				},
+				{
+					"ChoiceId": "Seat",
+					"Text": "A council, and Malastare may send an observer. (Adds 10,000.)",
+					"Actions": [
+						{ "Type": "SetNewOrderTerm", "Id": "Governance", "SubId": "MalastareObserver" },
+						{ "Type": "GrantNewOrderFund", "Value": 10000 }
+					],
+					"NextNodeId": "GovernanceSeat"
+				},
+				{
+					"ChoiceId": "Founder",
+					"Text": "Jorad Venn decides, until we are standing on our feet. (Adds 5,000.)",
+					"Actions": [
+						{ "Type": "SetNewOrderTerm", "Id": "Governance", "SubId": "Founder" },
+						{ "Type": "GrantNewOrderFund", "Value": 5000 }
+					],
+					"NextNodeId": "GovernanceFounder"
+				}
+			]
+		},
+		{ "NodeId": "GovernanceCouncil", "SpeakerId": "DaroKeln", "Line": "Slow, and quarrelsome, and it will still be there in ten years. I can live with it.", "NextNodeId": "Trade" },
+		{ "NodeId": "GovernanceSeat", "SpeakerId": "DaroKeln", "Line": "An observer. How delicately put. She takes notes very quickly. You will learn to enjoy her.", "NextNodeId": "Trade" },
+		{ "NodeId": "GovernanceFounder", "SpeakerId": "DaroKeln", "Line": "One man, and then \"until\". I have known governments that lived for a century on the word \"until\". It is quicker, I grant you.", "NextNodeId": "Trade" },
+		{
+			"NodeId": "Trade",
+			"SpeakerId": "DaroKeln",
+			"Line": "Second. You will buy things. Food, timber, those lamps that you people like. From whom?",
+			"Choices": [
+				{
+					"ChoiceId": "Open",
+					"Text": "From whoever is honest and cheap.",
+					"Actions": [ { "Type": "SetNewOrderTerm", "Id": "Trade", "SubId": "Open" } ],
+					"NextNodeId": "TradeOpen"
+				},
+				{
+					"ChoiceId": "First",
+					"Text": "Malastare gets the first offer on every contract. (Adds 10,000.)",
+					"Actions": [
+						{ "Type": "SetNewOrderTerm", "Id": "Trade", "SubId": "MalastareFirst" },
+						{ "Type": "GrantNewOrderFund", "Value": 10000 }
+					],
+					"NextNodeId": "TradeFirst"
+				}
+			]
+		},
+		{ "NodeId": "TradeOpen", "SpeakerId": "DaroKeln", "Line": "That is what I would have said, on your side of the table.", "NextNodeId": "Security" },
+		{ "NodeId": "TradeFirst", "SpeakerId": "DaroKeln", "Line": "You will pay a little too much for lamps for the rest of your life. Good. I will think of you, in the evenings.", "NextNodeId": "Security" },
+		{
+			"NodeId": "Security",
+			"SpeakerId": "DaroKeln",
+			"Line": "Third. Somebody will come and try to take this from you. What do you do, and what do I do?",
+			"Choices": [
+				{
+					"ChoiceId": "Neutral",
+					"Text": "We defend ourselves, and nobody else has to.",
+					"Actions": [ { "Type": "SetNewOrderTerm", "Id": "Defence", "SubId": "SelfReliant" } ],
+					"NextNodeId": "SecurityNeutral"
+				},
+				{
+					"ChoiceId": "Escort",
+					"Text": "We defend ourselves, and your freighters too, where we can. (Adds 10,000.)",
+					"Actions": [
+						{ "Type": "SetNewOrderTerm", "Id": "Defence", "SubId": "EscortsMalastare" },
+						{ "Type": "GrantNewOrderFund", "Value": 10000 }
+					],
+					"NextNodeId": "SecurityEscort"
+				}
+			]
+		},
+		{ "NodeId": "SecurityNeutral", "SpeakerId": "DaroKeln", "Line": "Then I need not explain you to an admiral. It is worth something, not having to explain.", "NextNodeId": "Close" },
+		{ "NodeId": "SecurityEscort", "SpeakerId": "DaroKeln", "Line": "\"Where we can.\" I will have that framed, and I will send you a copy every time that you can't.", "NextNodeId": "Close" },
+		{
+			"NodeId": "Close",
+			"SpeakerId": "DaroKeln",
+			"Line": "Done. It goes into a fund with a name on it, and the name is not yours. If a single credit of it turns into a blaster on your belt, I will take back the roof. Now go and find something to put it on.",
+			"OnEnter": [
+				{ "Type": "GrantNewOrderFund", "Value": 40000 },
+				{ "Type": "SetFlag", "Flag": "Story.Malastare_GrantAgreed" },
+				{ "Type": "ChangeReputation", "Faction": "NewOrder", "Value": 5 },
+				{ "Type": "RecordDecision", "Text": "Senator Daro Keln of Malastare agreed to finance the founding of the New Order." },
+				{ "Type": "QuestEvent", "Id": "NewOrder.GrantAgreed" }
+			]
+		},
+		{ "NodeId": "Done", "SpeakerId": "DaroKeln", "Line": "The fund is open, and my observer reads the ledger with her breakfast. Is there an invoice? No? Then good day." },
+		{ "NodeId": "Idle", "SpeakerId": "DaroKeln", "Line": "You are standing in my light, and you have not told me what it's worth to me." }
+	]
+}

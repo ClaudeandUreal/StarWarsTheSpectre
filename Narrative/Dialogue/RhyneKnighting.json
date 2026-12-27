@@ -1,0 +1,22 @@
+{
+	"DialogueId": "RhyneKnighting",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "Rhyne", "Line": "Sit, if you like. I always want to, afterwards.", "Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Trial_ProtectedCivilian" } ], "NodeId": "Opened" } ], "NextNodeId": "Held" },
+		{ "NodeId": "Held", "SpeakerId": "Rhyne", "Line": "You held the door. There are masters on the Council who would have wept with relief, and others who would never have forgiven you. Both of them passed this trial, and so did you.", "NextNodeId": "Verdict" },
+		{ "NodeId": "Opened", "SpeakerId": "Rhyne", "Line": "You opened the door. I would not have. I have thought about that, on and off, for forty years, and I am still not certain that I was right. You passed.", "NextNodeId": "Verdict" },
+		{
+			"NodeId": "Verdict",
+			"SpeakerId": "Rhyne",
+			"Line": "There is no mark for the answer. There is only whether you made it yourself, and whether you can stand in the same room with it afterwards.",
+			"Choices": [
+				{ "ChoiceId": "Stand", "Text": "I can.", "NextNodeId": "Knight" },
+				{ "ChoiceId": "Unsure", "Text": "Ask me in forty years.", "NextNodeId": "Laugh" },
+				{ "ChoiceId": "Wrong", "Text": "Then it isn't a test. It's a trap.", "NextNodeId": "Trap" }
+			]
+		},
+		{ "NodeId": "Laugh", "SpeakerId": "Rhyne", "Line": "Ha! She said exactly that. In that chair.", "NextNodeId": "Knight" },
+		{ "NodeId": "Trap", "SpeakerId": "Rhyne", "Line": "Yes. So is every order you will ever be given in a war. I would rather that you met your first one here.", "NextNodeId": "Knight" },
+		{ "NodeId": "Knight", "SpeakerId": "Rhyne", "Line": "Kneel, and don't make a speech. There. You went down a Padawan, and you may get up a Jedi Knight. She owed us an answer about you. I consider it paid." }
+	]
+}

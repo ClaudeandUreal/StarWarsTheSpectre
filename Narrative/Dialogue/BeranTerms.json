@@ -1,0 +1,149 @@
+{
+	"DialogueId": "BeranTerms",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Beran",
+			"Line": "If this is about the soul of the galaxy, I'm at lunch. If it's about freight, sit down.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "FactionInitiated", "Faction": "NewOrder" }, { "Type": "BaseWorld", "World": "OrdMantell" } ], "NodeId": "Signed" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Malastare_GrantAgreed" }, { "Type": "FactionInitiated", "bNot": true, "Faction": "NewOrder" }, { "Type": "QuestActive", "Id": "M4_5_NewOrderFirstSteps" }, { "Type": "BaseWorld", "World": "OrdMantell" }, { "Type": "FoundingTermsComplete" } ], "NodeId": "Settled" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Malastare_GrantAgreed" }, { "Type": "FactionInitiated", "bNot": true, "Faction": "NewOrder" }, { "Type": "QuestActive", "Id": "M4_5_NewOrderFirstSteps" } ], "NodeId": "Offer" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Freight", "Text": "How is freight?", "NextNodeId": "Freight" },
+				{ "ChoiceId": "Leave", "Text": "Enjoy your lunch." }
+			]
+		},
+		{ "NodeId": "Freight", "SpeakerId": "Beran", "Line": "Late. Everything's late. Six ships gone since the spring, and I get letters of sympathy. I can't build a crane out of sympathy." },
+		{
+			"NodeId": "Offer",
+			"SpeakerId": "Beran",
+			"Line": "You're the temple people with the Malastare money. Good. I don't care what you believe. Do you pay on the first of the month?",
+			"Choices": [
+				{
+					"ChoiceId": "Terms",
+					"Text": "On the first of the month. Let's talk about terms.",
+					"Actions": [ { "Type": "ChooseBaseWorld", "World": "OrdMantell" } ],
+					"NextNodeId": "Land"
+				},
+				{ "ChoiceId": "Believe", "Text": "You don't want to know what we believe?", "NextNodeId": "Believe" },
+				{ "ChoiceId": "Leave", "Text": "I'm still deciding." }
+			]
+		},
+		{ "NodeId": "Believe", "SpeakerId": "Beran", "Line": "I had a man in here last week who believed in things. He talked for an hour, and he stole my pen.", "NextNodeId": "Offer" },
+		{
+			"NodeId": "Land",
+			"SpeakerId": "Beran",
+			"Line": "There's a hill over the east docks, eighteen thousand, clean title. Or there's a dead foundry, twelve. It's got a roof with holes, and walls that you couldn't knock down with a cruiser.",
+			"Choices": [
+				{
+					"ChoiceId": "Hill",
+					"Text": "The hill. (18,000 from the founding fund.)",
+					"Actions": [ { "Type": "SetNewOrderTerm", "Id": "Land", "SubId": "Bought" } ],
+					"NextNodeId": "Access"
+				},
+				{
+					"ChoiceId": "Foundry",
+					"Text": "The foundry. (12,000 from the founding fund.)",
+					"Actions": [ { "Type": "SetNewOrderTerm", "Id": "Land", "SubId": "Foundry" } ],
+					"NextNodeId": "Access"
+				}
+			]
+		},
+		{
+			"NodeId": "Access",
+			"SpeakerId": "Beran",
+			"Line": "You'll be on a port road. Trucks don't stop for meditation.",
+			"Choices": [
+				{
+					"ChoiceId": "Shared",
+					"Text": "We'll share the road, and keep off it at shift change.",
+					"Actions": [ { "Type": "SetNewOrderTerm", "Id": "Access", "SubId": "SharedRoad" } ],
+					"NextNodeId": "Tax"
+				},
+				{
+					"ChoiceId": "Private",
+					"Text": "We'll build a road of our own.",
+					"Actions": [ { "Type": "SetNewOrderTerm", "Id": "Access", "SubId": "PrivateRoad" } ],
+					"NextNodeId": "Tax"
+				}
+			]
+		},
+		{
+			"NodeId": "Tax",
+			"SpeakerId": "Beran",
+			"Line": "Twelve per cent on whatever you make and sell. Nothing on praying.",
+			"Choices": [
+				{
+					"ChoiceId": "Pay",
+					"Text": "Twelve per cent. Done.",
+					"Actions": [ { "Type": "SetNewOrderTerm", "Id": "Tax", "SubId": "Standard" } ],
+					"NextNodeId": "Security"
+				},
+				{
+					"ChoiceId": "Repair",
+					"Text": "Eight, and we'll repair whatever your docks break.",
+					"Actions": [ { "Type": "SetNewOrderTerm", "Id": "Tax", "SubId": "RepairsInKind" } ],
+					"NextNodeId": "Security"
+				}
+			]
+		},
+		{
+			"NodeId": "Security",
+			"SpeakerId": "Beran",
+			"Line": "We've a dock militia. They're rude and they're good. They'll want paying, or else they'll want you to turn out when they do.",
+			"Choices": [
+				{
+					"ChoiceId": "Hire",
+					"Text": "We'll pay them.",
+					"Actions": [ { "Type": "SetNewOrderTerm", "Id": "Security", "SubId": "Hired" } ],
+					"NextNodeId": "Obligation"
+				},
+				{
+					"ChoiceId": "Turnout",
+					"Text": "We'll turn out when they do.",
+					"Actions": [ { "Type": "SetNewOrderTerm", "Id": "Security", "SubId": "MutualAid" } ],
+					"NextNodeId": "Obligation"
+				}
+			]
+		},
+		{
+			"NodeId": "Obligation",
+			"SpeakerId": "Beran",
+			"Line": "Last thing. What do my people get, when I have to stand up and explain you?",
+			"Choices": [
+				{
+					"ChoiceId": "Training",
+					"Text": "Apprenticeships. Anyone who wants to learn a trade with us.",
+					"Actions": [
+						{ "Type": "SetNewOrderTerm", "Id": "Obligation", "SubId": "Apprentices" },
+						{ "Type": "QuestEvent", "Id": "NewOrder.TermsSettled" }
+					],
+					"NextNodeId": "Agreed"
+				},
+				{
+					"ChoiceId": "Rescue",
+					"Text": "When there's an accident on the docks, we come. Day or night.",
+					"Actions": [
+						{ "Type": "SetNewOrderTerm", "Id": "Obligation", "SubId": "Rescue" },
+						{ "Type": "QuestEvent", "Id": "NewOrder.TermsSettled" }
+					],
+					"NextNodeId": "Agreed"
+				}
+			]
+		},
+		{ "NodeId": "Agreed", "SpeakerId": "Beran", "Line": "That's a deal, and it took less than my lunch. Get your man to sign it. If you go with one of the others, tell me quickly, so that I can sell the hill." },
+		{
+			"NodeId": "Settled",
+			"SpeakerId": "Beran",
+			"Line": "It's written. It's on one page. What else do you want, a ribbon?",
+			"Choices": [
+				{ "ChoiceId": "Again", "Text": "I'd like to go through the terms again.", "NextNodeId": "Land" },
+				{ "ChoiceId": "Leave", "Text": "It only needs signing." }
+			]
+		},
+		{ "NodeId": "Signed", "SpeakerId": "Beran", "Line": "Your lot fixed a crane on Thursday. Nobody asked them to. I've had to be civil about you at two meetings." }
+	]
+}

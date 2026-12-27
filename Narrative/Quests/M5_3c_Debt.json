@@ -1,0 +1,40 @@
+{
+	"QuestId": "M5_3c_Debt",
+	"DisplayName": "The Man with the Hat",
+	"ShortDescription": "Settle a debt at a protected noodle stall.",
+	"LongDescription": "A stallholder in the lower market owes the Gilded Fang eight hundred credits. She has found somebody else to protect her from us.",
+	"ChapterId": "Chapter5",
+	"bMainStory": false,
+	"CompatiblePaths": [ "Criminal" ],
+	"Stages": [
+		{
+			"StageId": "Settle",
+			"JournalText": "The noodle stall is in the lower market. The man with the very big hat is leaning on it.",
+			"Objectives": [
+				{ "ObjectiveId": "SettleDebt", "Description": "Settle the debt at the noodle stall", "EventId": "Fang.DebtSettled" }
+			],
+			"Branches": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Debt_GuardFight" } ], "NextStageId": "Guard" },
+				{ "OutcomeId": "Settled" }
+			]
+		},
+		{
+			"StageId": "Guard",
+			"JournalText": "He has taken his hat off. I am told that this is a bad sign.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "BeatGuard", "Description": "Deal with the stall's guard", "EventId": "Encounter.LowerLevels.StallGuard" }
+			],
+			"OnEnter": [ { "Type": "WorldEvent", "Id": "Encounter.LowerLevels.StallGuard" } ],
+			"Branches": [
+				{ "OutcomeId": "Fought" }
+			]
+		}
+	],
+	"FailWhenAny": [ { "Type": "QuestFailed", "Id": "M5_3_ProveYourself" } ],
+	"Rewards": [
+		{ "Type": "GrantCredits", "Value": 250 },
+		{ "Type": "ChangeReputation", "Faction": "GildedFang", "Value": 3 },
+		{ "Type": "QuestEvent", "Id": "Fang.TaskDone" }
+	]
+}

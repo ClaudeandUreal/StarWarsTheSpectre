@@ -1,0 +1,59 @@
+{
+	"DialogueId": "TravelTerminal",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "A public travel terminal. The screen has been wiped clean in one spot, by a great many thumbs.",
+			"Choices": [
+				{
+					"ChoiceId": "Temple",
+					"Text": "The Jedi Temple workshop",
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_TempleWorkshop" } ]
+				},
+				{
+					"ChoiceId": "Senate",
+					"Text": "The Senate offices",
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_SenateOffices" } ]
+				},
+				{
+					"ChoiceId": "Lower",
+					"Text": "The lower levels",
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_LowerLevels" } ]
+				},
+				{
+					"ChoiceId": "Laundry",
+					"Text": "\"Laundry\"",
+					"Conditions": [ { "Type": "QuestActive", "Id": "M4_4_SithInitiation" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_SithHouse" } ]
+				},
+				{
+					"ChoiceId": "LaundryAgain",
+					"Text": "\"Laundry\"",
+					"Conditions": [ { "Type": "FactionInitiated", "Faction": "Sith" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_SithHouse" } ]
+				},
+				{
+					"ChoiceId": "Command",
+					"Text": "Strategic Command, visitors' entrance",
+					"Conditions": [ { "Type": "QuestActive", "Id": "M5_4_StrategicCommand" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_StrategicCommand" } ]
+				},
+				{
+					"ChoiceId": "CommandAgain",
+					"Text": "Strategic Command, staff entrance",
+					"Conditions": [ { "Type": "FactionAffiliated", "Faction": "RepublicStrategicCommand" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_StrategicCommand" } ]
+				},
+				{
+					"ChoiceId": "Yard",
+					"Text": "Transport yard 9 (closed)",
+					"Conditions": [ { "Type": "QuestActive", "Id": "M5_5a_VornKade" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_TransportYard" } ]
+				},
+				{ "ChoiceId": "Stay", "Text": "(Stay here.)" }
+			]
+		}
+	]
+}

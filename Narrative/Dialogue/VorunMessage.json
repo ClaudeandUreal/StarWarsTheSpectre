@@ -1,0 +1,68 @@
+{
+	"DialogueId": "VorunMessage",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Vorun",
+			"Line": "I do hope that this finds you well. It has cost me two clerks and a forger to see that it finds you at all.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "FactionInitiated", "Faction": "Sith" } ], "NodeId": "After" },
+				{ "Conditions": [ { "Type": "QuestActive", "Id": "M4_4_SithInitiation" } ], "NodeId": "Waiting" },
+				{ "Conditions": [ { "Type": "CanInitiate", "bNot": true, "Faction": "Sith" } ], "NodeId": "Silence" }
+			],
+			"Choices": [
+				{
+					"ChoiceId": "LetGo",
+					"Text": "You let me go. Why?",
+					"Conditions": [ { "Type": "EscapeMethod", "Escape": "Cooperation" } ],
+					"NextNodeId": "LetGo"
+				},
+				{
+					"ChoiceId": "Escaped",
+					"Text": "I escaped from you.",
+					"Conditions": [ { "Type": "EscapeMethod", "bNot": true, "Escape": "Cooperation" } ],
+					"NextNodeId": "Escaped"
+				},
+				{ "ChoiceId": "Want", "Text": "What do you want?", "NextNodeId": "Offer" },
+				{ "ChoiceId": "End", "Text": "(End the call.)" }
+			]
+		},
+		{ "NodeId": "LetGo", "SpeakerId": "Vorun", "Line": "I paid you for something. It would be very poor business to pay a thing's price and then never look at what else is on the shelf.", "NextNodeId": "Offer" },
+		{ "NodeId": "Escaped", "SpeakerId": "Vorun", "Line": "You did. I have watched the recording eleven times. Nira stopped at four. She said that it was putting her in a temper.", "NextNodeId": "Offer" },
+		{
+			"NodeId": "Offer",
+			"SpeakerId": "Vorun",
+			"Line": "There is a closed house beneath our old embassy. We have people there who are finding out what they are. I should like to find out whether I was right about you. No one will ask you to kneel. That comes a great deal later, and one or two of us never got round to it.",
+			"Redirects": [ { "Conditions": [ { "Type": "FactionInitiated", "Faction": "Jedi" } ], "NodeId": "OfferKnight" } ],
+			"Choices": [
+				{
+					"ChoiceId": "Accept",
+					"Text": "Tell them I'm coming.",
+					"Actions": [ { "Type": "StartQuest", "Id": "M4_4_SithInitiation" } ],
+					"NextNodeId": "Accept"
+				},
+				{ "ChoiceId": "Refuse", "Text": "No.", "NextNodeId": "Refuse" }
+			]
+		},
+		{
+			"NodeId": "OfferKnight",
+			"SpeakerId": "Vorun",
+			"Line": "They have made you a Knight, I hear. My congratulations. Do keep it. There is a closed house beneath our old embassy, and I should like you to visit it exactly as you are.",
+			"Choices": [
+				{
+					"ChoiceId": "Accept",
+					"Text": "Tell them I'm coming.",
+					"Actions": [ { "Type": "StartQuest", "Id": "M4_4_SithInitiation" } ],
+					"NextNodeId": "Accept"
+				},
+				{ "ChoiceId": "Refuse", "Text": "No.", "NextNodeId": "Refuse" }
+			]
+		},
+		{ "NodeId": "Accept", "SpeakerId": "Vorun", "Line": "How prompt. The travel terminal has the address under \"laundry\". I'm told that it was somebody's idea of a joke." },
+		{ "NodeId": "Refuse", "SpeakerId": "Vorun", "Line": "Of course. The address will keep. So shall I." },
+		{ "NodeId": "Waiting", "SpeakerId": "Vorun", "Line": "You are expected, and I am not. Do go and be interesting." },
+		{ "NodeId": "After", "SpeakerId": "Vorun", "Line": "You have the key, and you have my attention. I would not wear out either of them just yet." },
+		{ "NodeId": "Silence", "SpeakerId": "Narrator", "Line": "The line is open. Nobody is on it." }
+	]
+}

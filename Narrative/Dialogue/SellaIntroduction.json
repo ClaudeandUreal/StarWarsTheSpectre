@@ -1,0 +1,17 @@
+{
+	"DialogueId": "SellaIntroduction",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Sella",
+			"Line": "Right. Rule one, you're not impressed. Rule two, she'll offer you a drink. Take it, and don't drink it. Rule three, if I say that I left the oven on, run.",
+			"Choices": [
+				{ "ChoiceId": "What", "Text": "Do you even have an oven?", "NextNodeId": "Oven" },
+				{ "ChoiceId": "Go", "Text": "Lead on.", "NextNodeId": "Go" }
+			]
+		},
+		{ "NodeId": "Oven", "SpeakerId": "Sella", "Line": "See, that's just what someone would say who was about to get us both killed. Come on.", "NextNodeId": "Go" },
+		{ "NodeId": "Go", "SpeakerId": "Sella", "Line": "Evening, boys. It's only me. This one's with me. Yes, about the boat. No, I haven't. Yes, I'm going to tell her myself. There. See? Manners." }
+	]
+}

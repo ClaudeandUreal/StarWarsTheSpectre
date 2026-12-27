@@ -1,0 +1,53 @@
+{
+	"DialogueId": "SithExaminer",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "SithExaminer",
+			"Line": "I have one instruction for you. Strike me.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestCompleted", "Id": "M4_4_SithInitiation" } ], "NodeId": "After" },
+				{ "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M4_4_SithInitiation", "SubId": "Examiner" } ], "NodeId": "Later" }
+			],
+			"Choices": [
+				{
+					"ChoiceId": "Strike",
+					"Text": "(Strike.)",
+					"Actions": [ { "Type": "SetFlag", "Flag": "Story.SithTrial_StruckFirst" } ],
+					"NextNodeId": "Struck"
+				},
+				{
+					"ChoiceId": "Wait",
+					"Text": "(Don't move.)",
+					"Actions": [ { "Type": "SetFlag", "Flag": "Story.SithTrial_Waited" } ],
+					"NextNodeId": "Waited"
+				},
+				{ "ChoiceId": "Why", "Text": "Why?", "NextNodeId": "Why" }
+			]
+		},
+		{ "NodeId": "Struck", "SpeakerId": "SithExaminer", "Line": "Quick. You did not ask if I was armed, or whether I had earned it. A blade does not ask, either. But then somebody else is always holding the blade. Shall we see who is holding you?" },
+		{ "NodeId": "Waited", "SpeakerId": "SithExaminer", "Line": "No? You have wanted to hit someone since you came through that door, and you are standing on it, like a man with his foot on a snake. Good. Now lift your foot." },
+		{
+			"NodeId": "Why",
+			"SpeakerId": "SithExaminer",
+			"Line": "There it is. That is the Temple talking. Down here, \"why\" is something that you ask afterwards, of whoever is left.",
+			"Choices": [
+				{
+					"ChoiceId": "Strike",
+					"Text": "(Strike.)",
+					"Actions": [ { "Type": "SetFlag", "Flag": "Story.SithTrial_StruckFirst" } ],
+					"NextNodeId": "Struck"
+				},
+				{
+					"ChoiceId": "Wait",
+					"Text": "I'll choose when.",
+					"Actions": [ { "Type": "SetFlag", "Flag": "Story.SithTrial_Waited" } ],
+					"NextNodeId": "Waited"
+				}
+			]
+		},
+		{ "NodeId": "Later", "SpeakerId": "SithExaminer", "Line": "You have not been sent up to me yet. Do not stand there as though you had." },
+		{ "NodeId": "After", "SpeakerId": "SithExaminer", "Line": "You limp slightly on the left after a long fight. I tell you because I enjoyed it, and because it is the sort of thing that I would not tell anybody twice." }
+	]
+}

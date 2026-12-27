@@ -1,0 +1,33 @@
+{
+	"QuestId": "M5_3a_DataCylinder",
+	"DisplayName": "Still Warm",
+	"ShortDescription": "Steal the Black Tide's data cylinder.",
+	"LongDescription": "The Black Tide keep a data cylinder in their counting house behind the market. If they see me, they will lock it away for good.",
+	"ChapterId": "Chapter5",
+	"bMainStory": false,
+	"CompatiblePaths": [ "Criminal" ],
+	"Stages": [
+		{
+			"StageId": "Take",
+			"JournalText": "The counting house has a green lamp over the door. Two men and a camera.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "TakeCylinder", "Description": "Take the data cylinder without raising the alarm", "EventId": "Fang.CylinderTaken", "SatisfiedWhen": [ { "Type": "HasItem", "Id": "DataCylinder" } ] }
+			]
+		},
+		{
+			"StageId": "Bring",
+			"JournalText": "I have it. It is warmer than it ought to be.",
+			"Objectives": [
+				{ "ObjectiveId": "BringCylinder", "Description": "Bring the data cylinder to Raxen Noll", "EventId": "Fang.CylinderDelivered" }
+			],
+			"OnComplete": [ { "Type": "RemoveItem", "Id": "DataCylinder" } ]
+		}
+	],
+	"FailWhenAny": [ { "Type": "QuestFailed", "Id": "M5_3_ProveYourself" } ],
+	"Rewards": [
+		{ "Type": "GrantCredits", "Value": 350 },
+		{ "Type": "ChangeReputation", "Faction": "GildedFang", "Value": 3 },
+		{ "Type": "QuestEvent", "Id": "Fang.TaskDone" }
+	]
+}

@@ -1,0 +1,149 @@
+{
+	"DialogueId": "NaliaTerms",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Nalia",
+			"Line": "Do close the door. Thank you. Nobody is listening. I only like to watch people wonder.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "FactionInitiated", "Faction": "NewOrder" }, { "Type": "BaseWorld", "World": "Bothawui" } ], "NodeId": "Signed" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Malastare_GrantAgreed" }, { "Type": "FactionInitiated", "bNot": true, "Faction": "NewOrder" }, { "Type": "QuestActive", "Id": "M4_5_NewOrderFirstSteps" }, { "Type": "BaseWorld", "World": "Bothawui" }, { "Type": "FoundingTermsComplete" } ], "NodeId": "Settled" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Malastare_GrantAgreed" }, { "Type": "FactionInitiated", "bNot": true, "Faction": "NewOrder" }, { "Type": "QuestActive", "Id": "M4_5_NewOrderFirstSteps" } ], "NodeId": "Offer" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Who", "Text": "You're the senator for Bothawui?", "NextNodeId": "Who" },
+				{ "ChoiceId": "Leave", "Text": "I'll leave you to it." }
+			]
+		},
+		{ "NodeId": "Who", "SpeakerId": "Nalia", "Line": "On paper. In practice I sit between people who are angry with each other, and I pass things across. It is remarkable what sticks to one's fingers." },
+		{
+			"NodeId": "Offer",
+			"SpeakerId": "Nalia",
+			"Line": "You are Master Venn's friend with the Malastare money. There is a valley outside the capital: high walls, one road, excellent neighbours. I will not pretend that it's cheap.",
+			"Choices": [
+				{
+					"ChoiceId": "Terms",
+					"Text": "Let's talk about terms.",
+					"Actions": [ { "Type": "ChooseBaseWorld", "World": "Bothawui" } ],
+					"NextNodeId": "Land"
+				},
+				{ "ChoiceId": "Why", "Text": "Why would you want us there?", "NextNodeId": "Why" },
+				{ "ChoiceId": "Leave", "Text": "I'm still deciding." }
+			]
+		},
+		{ "NodeId": "Why", "SpeakerId": "Nalia", "Line": "Because everybody will come to see you, and they will all have to change ships at our port. People say such interesting things when they are waiting.", "NextNodeId": "Offer" },
+		{
+			"NodeId": "Land",
+			"SpeakerId": "Nalia",
+			"Line": "The land, then. Thirty-six thousand, and it is yours until the sun goes out. Or twenty-four, on a lease of fifty years, and we remain friends the whole time.",
+			"Choices": [
+				{
+					"ChoiceId": "Buy",
+					"Text": "We'll buy it outright. (36,000 from the founding fund.)",
+					"Actions": [ { "Type": "SetNewOrderTerm", "Id": "Land", "SubId": "Bought" } ],
+					"NextNodeId": "Access"
+				},
+				{
+					"ChoiceId": "Lease",
+					"Text": "We'll take the lease. (24,000 from the founding fund.)",
+					"Actions": [ { "Type": "SetNewOrderTerm", "Id": "Land", "SubId": "Leased" } ],
+					"NextNodeId": "Access"
+				}
+			]
+		},
+		{
+			"NodeId": "Access",
+			"SpeakerId": "Nalia",
+			"Line": "Next, who may visit you? I ask only out of love.",
+			"Choices": [
+				{
+					"ChoiceId": "Open",
+					"Text": "Anyone who comes in peace.",
+					"Actions": [ { "Type": "SetNewOrderTerm", "Id": "Access", "SubId": "Open" } ],
+					"NextNodeId": "Tax"
+				},
+				{
+					"ChoiceId": "Register",
+					"Text": "Anyone, and your office may keep the visitors' book.",
+					"Actions": [ { "Type": "SetNewOrderTerm", "Id": "Access", "SubId": "Registered" } ],
+					"NextNodeId": "Tax"
+				}
+			]
+		},
+		{
+			"NodeId": "Tax",
+			"SpeakerId": "Nalia",
+			"Line": "We tax a school one way, and an embassy another. Which are you?",
+			"Choices": [
+				{
+					"ChoiceId": "School",
+					"Text": "A school. We'll pay what schools pay.",
+					"Actions": [ { "Type": "SetNewOrderTerm", "Id": "Tax", "SubId": "School" } ],
+					"NextNodeId": "Security"
+				},
+				{
+					"ChoiceId": "Embassy",
+					"Text": "An embassy. No tax, and we keep your rules on couriers.",
+					"Actions": [ { "Type": "SetNewOrderTerm", "Id": "Tax", "SubId": "Exempt" } ],
+					"NextNodeId": "Security"
+				}
+			]
+		},
+		{
+			"NodeId": "Security",
+			"SpeakerId": "Nalia",
+			"Line": "And who stands at the gate?",
+			"Choices": [
+				{
+					"ChoiceId": "Local",
+					"Text": "Your guards. You know the road.",
+					"Actions": [ { "Type": "SetNewOrderTerm", "Id": "Security", "SubId": "Local" } ],
+					"NextNodeId": "Obligation"
+				},
+				{
+					"ChoiceId": "Own",
+					"Text": "Our own people.",
+					"Actions": [ { "Type": "SetNewOrderTerm", "Id": "Security", "SubId": "Own" } ],
+					"NextNodeId": "Obligation"
+				}
+			]
+		},
+		{
+			"NodeId": "Obligation",
+			"SpeakerId": "Nalia",
+			"Line": "One last small thing. The world gives you something, so you ought to give the world something. I had two ideas.",
+			"Choices": [
+				{
+					"ChoiceId": "Mediate",
+					"Text": "We'll sit between people when you ask us to.",
+					"Actions": [
+						{ "Type": "SetNewOrderTerm", "Id": "Obligation", "SubId": "Mediation" },
+						{ "Type": "QuestEvent", "Id": "NewOrder.TermsSettled" }
+					],
+					"NextNodeId": "Agreed"
+				},
+				{
+					"ChoiceId": "Share",
+					"Text": "We'll tell you what we hear, if it threatens the peace.",
+					"Actions": [
+						{ "Type": "SetNewOrderTerm", "Id": "Obligation", "SubId": "Information" },
+						{ "Type": "QuestEvent", "Id": "NewOrder.TermsSettled" }
+					],
+					"NextNodeId": "Agreed"
+				}
+			]
+		},
+		{ "NodeId": "Agreed", "SpeakerId": "Nalia", "Line": "How pleasant. I will have it written up twice, once for you and once for the people who will steal it. Take it to Master Venn. Until he signs, you may still break my heart." },
+		{
+			"NodeId": "Settled",
+			"SpeakerId": "Nalia",
+			"Line": "The paper is ready, and it is only waiting for a signature. Or have you come to be difficult?",
+			"Choices": [
+				{ "ChoiceId": "Again", "Text": "I'd like to go through the terms again.", "NextNodeId": "Land" },
+				{ "ChoiceId": "Leave", "Text": "It only needs signing." }
+			]
+		},
+		{ "NodeId": "Signed", "SpeakerId": "Nalia", "Line": "They have started on the walls. I hear that the first argument was about a kitchen. I didn't hear it from anybody, naturally." }
+	]
+}

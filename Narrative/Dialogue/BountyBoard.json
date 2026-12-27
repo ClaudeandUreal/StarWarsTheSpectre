@@ -1,0 +1,94 @@
+{
+	"DialogueId": "BountyBoard",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The bounty board. Three of the notices are fresh. Under them are the holes where a great many others have been.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "CommittedPath", "Path": "BountyHunter" } ], "NodeId": "Hunter" },
+				{ "Conditions": [ { "Type": "QuestAtStage", "Id": "M5_5_IndependentContracts", "SubId": "Register" } ], "NodeId": "Register" },
+				{ "Conditions": [ { "Type": "CanTakeBountyContracts", "bNot": true } ], "NodeId": "Closed" }
+			],
+			"NextNodeId": "List"
+		},
+		{
+			"NodeId": "List",
+			"SpeakerId": "Narrator",
+			"Line": "Each of the notices has a face, a figure, and a line of small print: independent operators only.",
+			"Choices": [
+				{
+					"ChoiceId": "Vorn",
+					"Text": "(Take the notice for Vorn Kade, mercenary.)",
+					"Conditions": [ { "Type": "QuestActive", "bNot": true, "Id": "M5_5a_VornKade" }, { "Type": "QuestCompleted", "bNot": true, "Id": "M5_5a_VornKade" } ],
+					"NextNodeId": "Vorn"
+				},
+				{
+					"ChoiceId": "Ghakko",
+					"Text": "(Take the notice for Ghakko, organiser.)",
+					"Conditions": [ { "Type": "QuestActive", "bNot": true, "Id": "M5_5b_Ghakko" }, { "Type": "QuestCompleted", "bNot": true, "Id": "M5_5b_Ghakko" } ],
+					"NextNodeId": "Ghakko"
+				},
+				{
+					"ChoiceId": "Tarin",
+					"Text": "(Take the notice for Tarin Vale, smuggler.)",
+					"Conditions": [ { "Type": "QuestActive", "bNot": true, "Id": "M5_5c_TarinVale" }, { "Type": "QuestCompleted", "bNot": true, "Id": "M5_5c_TarinVale" } ],
+					"NextNodeId": "Tarin"
+				},
+				{ "ChoiceId": "Print", "Text": "(Read the small print.)", "NextNodeId": "Print" },
+				{ "ChoiceId": "Leave", "Text": "(Leave the board.)" }
+			]
+		},
+		{ "NodeId": "Print", "SpeakerId": "Narrator", "Line": "\"Independent\" means no order, no syndicate, no flag, and no friends on the payroll. Whoever closes three may sign the register. Nobody has ever signed it, and then gone back.", "NextNodeId": "List" },
+		{
+			"NodeId": "Vorn",
+			"SpeakerId": "Narrator",
+			"Line": "VORN KADE. Mon Calamari. Broke a contract with the wrong shipping line and kept the ship's payroll. Last seen near transport yard 9, which has been closed for eleven years. Do not expect him to be careless.",
+			"OnEnter": [
+				{ "Type": "OfferQuest", "Id": "M5_5_IndependentContracts" },
+				{ "Type": "StartQuest", "Id": "M5_5a_VornKade" }
+			],
+			"NextNodeId": "List"
+		},
+		{
+			"NodeId": "Ghakko",
+			"SpeakerId": "Narrator",
+			"Line": "GHAKKO. Runs a table in the lower levels where the house always wins, and the losers are never seen to leave. Hired muscle. Traps. You will hear him before you see him.",
+			"OnEnter": [
+				{ "Type": "OfferQuest", "Id": "M5_5_IndependentContracts" },
+				{ "Type": "StartQuest", "Id": "M5_5b_Ghakko" }
+			],
+			"NextNodeId": "List"
+		},
+		{
+			"NodeId": "Tarin",
+			"SpeakerId": "Narrator",
+			"Line": "TARIN VALE. Human. Pilot, card player, and three times somebody's fiancé. His ship is berthed at the Crossroads under a name that is not hers. He will not fight if there is a door.",
+			"OnEnter": [
+				{ "Type": "OfferQuest", "Id": "M5_5_IndependentContracts" },
+				{ "Type": "StartQuest", "Id": "M5_5c_TarinVale" }
+			],
+			"NextNodeId": "List"
+		},
+		{
+			"NodeId": "Register",
+			"SpeakerId": "Narrator",
+			"Line": "A slot lights up beside the board, and a ledger slides out of it. The last page has room for one more name.",
+			"Choices": [
+				{
+					"ChoiceId": "Sign",
+					"Text": "(Sign the register.)",
+					"bIrreversible": true,
+					"ConfirmText": "You will be a Bounty Hunter for the rest of this story. No organisation will take you, no companion will join you, and the other paths will close for good.",
+					"Actions": [ { "Type": "QuestEvent", "Id": "Bounty.Registered" } ],
+					"NextNodeId": "Signed"
+				},
+				{ "ChoiceId": "Wait", "Text": "(Not yet.)" }
+			]
+		},
+		{ "NodeId": "Signed", "SpeakerId": "Narrator", "Line": "The ledger slides back. The third payment lands. Nobody congratulates you, and the man next to you moves a little further along the rail." },
+		{ "NodeId": "Hunter", "SpeakerId": "Narrator", "Line": "The board is empty. Your name is on the register. The space beside it, for next of kin, was already crossed out when it reached you." },
+		{ "NodeId": "Closed", "SpeakerId": "Narrator", "Line": "Three notices, and a line of small print: independent operators only. The board has already read your face, and it doesn't light up." }
+	]
+}

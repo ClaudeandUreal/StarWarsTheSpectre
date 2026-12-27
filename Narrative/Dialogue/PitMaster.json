@@ -1,0 +1,77 @@
+{
+	"DialogueId": "PitMaster",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "PitMaster",
+			"Line": "No standing on the rail. If you fall in, you're in the next match, and I have to do the board again.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M5_3e_PitMatch", "SubId": "Arrange" } ], "NodeId": "Busy" } ],
+			"Choices": [
+				{ "ChoiceId": "Fang", "Text": "I'm here about the Gilded Fang's fighter.", "NextNodeId": "Fang" },
+				{ "ChoiceId": "Leave", "Text": "Just watching." }
+			]
+		},
+		{
+			"NodeId": "Fang",
+			"SpeakerId": "PitMaster",
+			"Line": "The one with the crane. Yes. I need a name in that box by the bell. Whose is it?",
+			"Choices": [
+				{
+					"ChoiceId": "Me",
+					"Text": "Mine.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Pit_Arranged" },
+						{ "Type": "RecordDecision", "Text": "You put your own name down for the Gilded Fang's match in the pit." }
+					],
+					"NextNodeId": "Me"
+				},
+				{ "ChoiceId": "Brakk", "Text": "Is there anybody here who'd fight for us?", "NextNodeId": "Brakk" },
+				{ "ChoiceId": "Leave", "Text": "Give me a minute." }
+			]
+		},
+		{ "NodeId": "Me", "SpeakerId": "PitMaster", "Line": "Can you spell it? Good. You'd be surprised. Down the steps, and wait for the bell. Nobody dies in my pit. It's a rule, and mostly they keep it.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Fang.PitArranged" } ] },
+		{
+			"NodeId": "Brakk",
+			"SpeakerId": "PitMaster",
+			"Line": "There's Brakk Grusk. The Gamorrean on the bench, who looks like he's thinking. He is. He'll do it for a hundred and fifty, or for a good reason, and he's fussy about reasons.",
+			"Choices": [
+				{
+					"ChoiceId": "Pay",
+					"Text": "A hundred and fifty, then.",
+					"Conditions": [ { "Type": "CreditsAtLeast", "Value": 150 } ],
+					"Actions": [
+						{ "Type": "SpendCredits", "Value": 150 },
+						{ "Type": "SetFlag", "Flag": "Story.Pit_Substitute" },
+						{ "Type": "SetFlag", "Flag": "Story.Pit_Arranged" },
+						{ "Type": "RecordDecision", "Text": "You paid Brakk Grusk to fight in the pit in your place." }
+					],
+					"NextNodeId": "BrakkPaid"
+				},
+				{
+					"ChoiceId": "Reason",
+					"Text": "Tell him that a man lost both his feet, and he'll lose his place as well if nobody stands in for him.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Pit_Substitute" },
+						{ "Type": "SetFlag", "Flag": "Story.Pit_Arranged" },
+						{ "Type": "ChangeReputation", "Faction": "GildedFang", "Value": 1 },
+						{ "Type": "RecordDecision", "Text": "You gave Brakk Grusk a reason to fight in the pit in your place." }
+					],
+					"NextNodeId": "BrakkAsked"
+				},
+				{
+					"ChoiceId": "Me",
+					"Text": "Never mind. Put me down.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Pit_Arranged" },
+						{ "Type": "RecordDecision", "Text": "You put your own name down for the Gilded Fang's match in the pit." }
+					],
+					"NextNodeId": "Me"
+				}
+			]
+		},
+		{ "NodeId": "BrakkPaid", "SpeakerId": "Brakk", "Line": "Fair. I will not enjoy it. I will win.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Fang.PitArranged" } ] },
+		{ "NodeId": "BrakkAsked", "SpeakerId": "Brakk", "Line": "That is a reason. Keep the money. Give it to him with the feet.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Fang.PitArranged" } ] },
+		{ "NodeId": "Busy", "SpeakerId": "PitMaster", "Line": "Next match at the bell. The bell's when I say." }
+	]
+}

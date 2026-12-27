@@ -1,0 +1,33 @@
+{
+	"DialogueId": "TovanHub",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Tovan",
+			"Line": "I keep counting the doors. There are eleven, if you're wondering. I don't think that I'll be doing that for ever, but I'm doing it today.",
+			"Choices": [
+				{
+					"ChoiceId": "Party",
+					"Text": "Let's talk about who comes with me.",
+					"Actions": [ { "Type": "OpenPanel", "Id": "Companions" } ]
+				},
+				{
+					"ChoiceId": "Trials",
+					"Text": "What are the trials like?",
+					"Conditions": [ { "Type": "JediTrialsAvailable" } ],
+					"NextNodeId": "Trials"
+				},
+				{
+					"ChoiceId": "Sith",
+					"Text": "I've been to see Vorun Kess.",
+					"Conditions": [ { "Type": "FactionInitiated", "Faction": "Sith" } ],
+					"NextNodeId": "Sith"
+				},
+				{ "ChoiceId": "Leave", "Text": "See you later." }
+			]
+		},
+		{ "NodeId": "Trials", "SpeakerId": "Tovan", "Line": "You'll think that there's a trick to the last one. I did. I stood there for ages, looking for it. There isn't. That's what's so horrible about it." },
+		{ "NodeId": "Sith", "SpeakerId": "Tovan", "Line": "I know. I could tell by the way you came in. I spent nineteen days in that man's cells. I'm not going to shout. I only want you to have heard me say it: nineteen days." }
+	]
+}

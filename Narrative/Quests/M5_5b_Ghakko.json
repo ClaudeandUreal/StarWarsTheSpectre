@@ -1,0 +1,49 @@
+{
+	"QuestId": "M5_5b_Ghakko",
+	"DisplayName": "The House Always Wins",
+	"ShortDescription": "Find Ghakko in his gambling den.",
+	"LongDescription": "Ghakko runs a table in the lower levels. The house always wins, and the losers are never seen to leave.",
+	"ChapterId": "Chapter5",
+	"bMainStory": false,
+	"StartConditions": [ { "Type": "CanTakeBountyContracts" } ],
+	"CompatiblePaths": [ "BountyHunter" ],
+	"Stages": [
+		{
+			"StageId": "Door",
+			"JournalText": "The den is behind a laundry in the lower levels. There is a man on the door, and a hatch round the side for deliveries.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "EnterDen", "Description": "Get into the gambling den, past the doorman or through the service hatch", "EventId": "Bounty.DenEntered", "SatisfiedWhen": [ { "Type": "HasFlag", "Flag": "Story.Ghakko_DoorOpen" } ] }
+			]
+		},
+		{
+			"StageId": "Table",
+			"JournalText": "I am in. I cannot see him, but I can certainly hear him. There are three back rooms, and only one of them is his.",
+			"Objectives": [
+				{ "ObjectiveId": "AskDealer", "Description": "Learn from the dealer which room is Ghakko's", "EventId": "Bounty.GhakkoPlaced" },
+				{ "ObjectiveId": "CutTraps", "Description": "Find the fuse box and cut the power to his traps", "EventId": "Bounty.TrapsCut", "bOptional": true, "SatisfiedWhen": [ { "Type": "HasFlag", "Flag": "Story.Ghakko_TrapsCut" } ] }
+			]
+		},
+		{
+			"StageId": "Fight",
+			"JournalText": "He has seen me. So has everyone he pays.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "BeatGhakko", "Description": "Defeat Ghakko and his hired muscle", "EventId": "Encounter.Bounty.Ghakko" }
+			],
+			"OnEnter": [ { "Type": "WorldEvent", "Id": "Encounter.Bounty.Ghakko" } ]
+		},
+		{
+			"StageId": "Fate",
+			"JournalText": "He is on the floor, and he is still shouting.",
+			"Objectives": [
+				{ "ObjectiveId": "JudgeGhakko", "Description": "Decide how to close the contract on Ghakko", "EventId": "Dialogue.GhakkoFate" }
+			]
+		}
+	],
+	"FailWhenAny": [ { "Type": "CanTakeBountyContracts", "bNot": true } ],
+	"Rewards": [
+		{ "Type": "GrantCredits", "Value": 1200 },
+		{ "Type": "QuestEvent", "Id": "Bounty.Closed" }
+	]
+}

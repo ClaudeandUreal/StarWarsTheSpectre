@@ -1,0 +1,40 @@
+{
+	"QuestId": "M5_3e_PitMatch",
+	"DisplayName": "Ours",
+	"ShortDescription": "See that the Gilded Fang wins its match in the pit.",
+	"LongDescription": "The Fang's fighter cannot fight. Somebody has to win that match. It need not be me. It only has to be ours.",
+	"ChapterId": "Chapter5",
+	"bMainStory": false,
+	"CompatiblePaths": [ "Criminal" ],
+	"Stages": [
+		{
+			"StageId": "Arrange",
+			"JournalText": "The pit master is at the rail over the fighting pit. She has a list, and a pencil behind each ear.",
+			"Objectives": [
+				{ "ObjectiveId": "ArrangeMatch", "Description": "Arrange the match with the pit master", "EventId": "Fang.PitArranged", "SatisfiedWhen": [ { "Type": "HasFlag", "Flag": "Story.Pit_Arranged" } ] }
+			],
+			"Branches": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Pit_Substitute" } ], "OutcomeId": "Substitute" },
+				{ "NextStageId": "Match" }
+			]
+		},
+		{
+			"StageId": "Match",
+			"JournalText": "I am down for the third match. The one before it did not take long.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "WinMatch", "Description": "Win the match in the fighting pit", "EventId": "Encounter.Pit.Match" }
+			],
+			"OnEnter": [ { "Type": "WorldEvent", "Id": "Encounter.Pit.Match" } ],
+			"Branches": [
+				{ "OutcomeId": "Fought" }
+			]
+		}
+	],
+	"FailWhenAny": [ { "Type": "QuestFailed", "Id": "M5_3_ProveYourself" } ],
+	"Rewards": [
+		{ "Type": "GrantCredits", "Value": 400 },
+		{ "Type": "ChangeReputation", "Faction": "GildedFang", "Value": 3 },
+		{ "Type": "QuestEvent", "Id": "Fang.TaskDone" }
+	]
+}

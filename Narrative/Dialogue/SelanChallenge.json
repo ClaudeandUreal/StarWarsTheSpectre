@@ -1,0 +1,28 @@
+{
+	"DialogueId": "SelanChallenge",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Selan",
+			"Line": "Selan Rusk. No relation to the general, before you ask. I've read your account of the Meridian. All of it.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestCompleted", "Id": "M4_3_JediTrials" } ], "NodeId": "After" } ],
+			"Choices": [
+				{ "ChoiceId": "Think", "Text": "What did you think of it?", "NextNodeId": "Think" },
+				{ "ChoiceId": "Fight", "Text": "Are we talking or fighting?", "NextNodeId": "Fight" }
+			]
+		},
+		{ "NodeId": "Think", "SpeakerId": "Selan", "Line": "I thought that it was very complete. People who tell us everything make me wonder what they've decided that we could do without. It's nothing personal. It's what I'm for.", "NextNodeId": "Fight" },
+		{
+			"NodeId": "Fight",
+			"SpeakerId": "Selan",
+			"Line": "First to three clean touches. I won't be kind about it. The Order can't afford Knights who have only ever fought people who were being kind.",
+			"Choices": [
+				{ "ChoiceId": "Bow", "Text": "(Bow.)" },
+				{ "ChoiceId": "Boast", "Text": "I'll try to be kind, then.", "NextNodeId": "Boast" }
+			]
+		},
+		{ "NodeId": "Boast", "SpeakerId": "Selan", "Line": "Good. Keep hold of that. You'll want something to laugh about afterwards." },
+		{ "NodeId": "After", "SpeakerId": "Selan", "Line": "Three touches. I've been over them all, and I would still make the same choices. That troubles me rather more than losing did." }
+	]
+}

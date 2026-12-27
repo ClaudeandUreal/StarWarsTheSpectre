@@ -1,0 +1,55 @@
+{
+	"QuestId": "M4_5_NewOrderFirstSteps",
+	"DisplayName": "A Different Roof",
+	"ShortDescription": "Help Jorad Venn found an order that answers to nobody's war.",
+	"LongDescription": "Jorad has the principle. He does not yet have the roof, the money, or the agreement of a single planet. He would like me to ask for all three.",
+	"ChapterId": "Chapter4",
+	"bMainStory": false,
+	"StartConditions": [ { "Type": "CanInitiate", "Faction": "NewOrder" } ],
+	"RequiredFlags": [ "Story.CouncilDebrief_Completed" ],
+	"CompatiblePaths": [ "NewOrder" ],
+	"Stages": [
+		{
+			"StageId": "Delegation",
+			"JournalText": "Malastare has money, and a delegation in the Senate offices. They have not been told about us yet. The travel terminal at the Crossroads goes there.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "PersuadeDelegation", "Description": "Persuade the Malastare delegation to hear you out", "EventId": "NewOrder.DelegationPersuaded", "SatisfiedWhen": [ { "Type": "HasFlag", "Flag": "Story.Malastare_Persuaded" } ] }
+			]
+		},
+		{
+			"StageId": "Grant",
+			"JournalText": "Senator Daro Keln will see me. His people say that he likes figures, and dislikes adjectives.",
+			"Objectives": [
+				{ "ObjectiveId": "AgreeGrant", "Description": "Negotiate the amount and the conditions with Senator Daro Keln", "EventId": "NewOrder.GrantAgreed", "SatisfiedWhen": [ { "Type": "HasFlag", "Flag": "Story.Malastare_GrantAgreed" } ] }
+			]
+		},
+		{
+			"StageId": "World",
+			"JournalText": "The money is real, and it is not mine: every credit of it is for the founding. Now we need somewhere to put a roof. Bothawui is safe and dear. Ryloth is kind and exposed. Ord Mantell is cheap, and looks it.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "AskJorad", "Description": "Ask Jorad what he thinks of the three worlds", "EventId": "Dialogue.JoradNewOrder", "bOptional": true },
+				{ "ObjectiveId": "SettleTerms", "Description": "Agree on land, access, tax, security and obligations with the senator of Bothawui, Ryloth or Ord Mantell", "EventId": "NewOrder.TermsSettled", "SatisfiedWhen": [ { "Type": "FoundingTermsComplete" } ] }
+			]
+		},
+		{
+			"StageId": "Founding",
+			"JournalText": "There is an agreement. It has a planet's name in it. Jorad has the pen.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Sign", "Description": "Sign the founding agreement with Jorad", "EventId": "NewOrder.Signed" }
+			],
+			"OnComplete": [
+				{ "Type": "Initiate", "Faction": "NewOrder" },
+				{ "Type": "ChangeReputation", "Faction": "NewOrder", "Value": 10 },
+				{ "Type": "Autosave" }
+			]
+		}
+	],
+	"Rewards": [ { "Type": "QuestEvent", "Id": "Senate.Introduced" } ],
+	"CompanionReactions": [
+		{ "CompanionId": "Tovan", "LoyaltyDelta": -3 },
+		{ "CompanionId": "Mira", "LoyaltyDelta": 5 }
+	]
+}

@@ -1,0 +1,7 @@
+{
+	"DialogueId": "BerthEmpty",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "Narrator", "Line": "An ordinary freighter, with an ordinary name, in ordinary dry paint. The pilot asks you if you are the man about the cheese." }
+	]
+}

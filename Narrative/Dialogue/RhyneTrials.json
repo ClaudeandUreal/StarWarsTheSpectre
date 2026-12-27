@@ -1,0 +1,48 @@
+{
+	"DialogueId": "RhyneTrials",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Rhyne",
+			"Line": "You have built your own. Good. Hold it as you mean to use it, and not as you were told to.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestCompleted", "Id": "M4_3_JediTrials" } ], "NodeId": "After" },
+				{ "Conditions": [ { "Type": "JediTrialsAvailable" }, { "Type": "HasFlag", "bNot": true, "Flag": "Story.Lightsaber_Built" } ], "NodeId": "NotYet" },
+				{ "Conditions": [ { "Type": "QuestActive", "bNot": true, "Id": "M4_3_JediTrials" } ], "NodeId": "Closed" },
+				{ "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M4_3_JediTrials", "SubId": "Summons" } ], "NodeId": "Continue" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Why", "Text": "Why now? You barely know me.", "NextNodeId": "Why" },
+				{ "ChoiceId": "Ready", "Text": "I'm ready.", "NextNodeId": "Trials" },
+				{ "ChoiceId": "Talia", "Text": "Talia should be here.", "NextNodeId": "Talia" }
+			]
+		},
+		{ "NodeId": "Why", "SpeakerId": "Rhyne", "Line": "Because we are losing, and I need Knights more than I need certainty. You asked. I would sooner you heard it from me.", "NextNodeId": "Trials" },
+		{ "NodeId": "Talia", "SpeakerId": "Rhyne", "Line": "Yes. She should. I have her place laid out in my mind, two steps to the left of where you are standing, and she is annoyed with me for being solemn.", "NextNodeId": "Trials" },
+		{
+			"NodeId": "Trials",
+			"SpeakerId": "Rhyne",
+			"Line": "There are four. You will be fought, you will be matched, you will be shot at, and then you will be asked a question. The last is the one that people fail, and it is not because they answer it wrongly.",
+			"Choices": [
+				{ "ChoiceId": "Begin", "Text": "Then let's begin.", "NextNodeId": "Begin" },
+				{ "ChoiceId": "Question", "Text": "How do they fail it?", "NextNodeId": "Question" }
+			]
+		},
+		{ "NodeId": "Question", "SpeakerId": "Rhyne", "Line": "By waiting for me to answer it for them.", "NextNodeId": "Begin" },
+		{ "NodeId": "Begin", "SpeakerId": "Rhyne", "Line": "The hall remembers every Jedi who has fought in it. Go to the centre. It will show you a few of them." },
+		{ "NodeId": "NotYet", "SpeakerId": "Rhyne", "Line": "You are early, and you are holding nothing. The workshop is behind you. The trials can wait for a lightsaber. They cannot very well begin without one." },
+		{ "NodeId": "Continue", "SpeakerId": "Rhyne", "Line": "The hall is waiting for you. I am not going anywhere." },
+		{ "NodeId": "Closed", "SpeakerId": "Rhyne", "Line": "You still have a home here. The other matter is closed, and I take no pleasure in it." },
+		{
+			"NodeId": "After",
+			"SpeakerId": "Rhyne",
+			"Line": "Knight. It will sound strange for a year or so, and after that you will only notice when somebody leaves it out.",
+			"Choices": [
+				{ "ChoiceId": "Orders", "Text": "Is there something you need from me?", "NextNodeId": "Orders" },
+				{ "ChoiceId": "Leave", "Text": "Grandmaster." }
+			]
+		},
+		{ "NodeId": "Orders", "SpeakerId": "Rhyne", "Line": "The Senate has begun to ask questions about ships that vanish. If they should ask you, answer them. And then come and tell me what they asked." }
+	]
+}

@@ -1,0 +1,27 @@
+{
+	"DialogueId": "DenDealer",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Dealer",
+			"Line": "Place your bets. Or don't, and stand there, and make me nervous.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M5_5b_Ghakko", "SubId": "Table" } ], "NodeId": "Idle" } ],
+			"Choices": [
+				{ "ChoiceId": "Losers", "Text": "Where do people go when they lose?", "NextNodeId": "Losers" },
+				{ "ChoiceId": "Ghakko", "Text": "I'm looking for Ghakko.", "NextNodeId": "Ghakko" }
+			]
+		},
+		{
+			"NodeId": "Losers",
+			"SpeakerId": "Dealer",
+			"Line": "They go in to talk about credit. It's the room with the red door. I hear them go in. I've got very good at not hearing the rest.",
+			"Choices": [
+				{ "ChoiceId": "Out", "Text": "Go home. Take the back way, and go now.", "NextNodeId": "Out" }
+			]
+		},
+		{ "NodeId": "Ghakko", "SpeakerId": "Dealer", "Line": "Everyone's looking for Ghakko, until they find him. Are you from the city? No. You've got the other kind of face.", "NextNodeId": "Losers" },
+		{ "NodeId": "Out", "SpeakerId": "Dealer", "Line": "I've two hands left to deal. You know what? No, I haven't. The fuse box is behind the bar. He's very proud of his floor. You should turn it off.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Bounty.GhakkoPlaced" } ] },
+		{ "NodeId": "Idle", "SpeakerId": "Dealer", "Line": "House wins. House wins. Oh, look. House wins." }
+	]
+}

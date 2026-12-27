@@ -1,0 +1,21 @@
+{
+	"DialogueId": "VendorParts",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "PartsVendor",
+			"Line": "Everything on this bench is an antique, and none of it does anything. That is the law, and I agree with it out loud.",
+			"Choices": [
+				{
+					"ChoiceId": "Shop",
+					"Text": "Show me an antique.",
+					"Actions": [ { "Type": "OpenPanel", "Id": "Shop", "SubId": "SaberParts" } ]
+				},
+				{ "ChoiceId": "From", "Text": "Where do they come from?", "NextNodeId": "From" },
+				{ "ChoiceId": "Leave", "Text": "Another time." }
+			]
+		},
+		{ "NodeId": "From", "SpeakerId": "PartsVendor", "Line": "From people who no longer needed them. I write the names down when I know them. If you buy one, I'll tell you whose it was. Some people would rather not hear." }
+	]
+}

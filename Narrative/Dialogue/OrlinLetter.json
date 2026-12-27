@@ -1,0 +1,42 @@
+{
+	"DialogueId": "OrlinLetter",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Marren",
+			"Line": "Forgive me for interrupting. Marren Koth. I have the honour of keeping Senator Orlin alive, and on slower days I carry his letters.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasItem", "Id": "OrlinLetter" } ], "NodeId": "Given" },
+				{ "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M5_6_SenatorsInvitation", "SubId": "Letter" } ], "NodeId": "Idle" }
+			],
+			"Choices": [
+				{ "ChoiceId": "How", "Text": "How did he hear about me?", "NextNodeId": "How" },
+				{ "ChoiceId": "Letter", "Text": "What does it say?", "NextNodeId": "Letter" }
+			]
+		},
+		{
+			"NodeId": "How",
+			"SpeakerId": "Marren",
+			"Line": "Everyone who matters has been vouched for by somebody who doesn't quite. In your case it was rather interesting.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "CommittedPath", "Path": "BountyHunter" } ], "NodeId": "HowHunter" },
+				{ "Conditions": [ { "Type": "FactionInitiated", "Faction": "Jedi" } ], "NodeId": "HowJedi" },
+				{ "Conditions": [ { "Type": "FactionAffiliated", "Faction": "RepublicStrategicCommand" } ], "NodeId": "HowCommand" },
+				{ "Conditions": [ { "Type": "FactionInitiated", "Faction": "NewOrder" } ], "NodeId": "HowOrder" },
+				{ "Conditions": [ { "Type": "FactionInitiated", "Faction": "GildedFang" } ], "NodeId": "HowFang" }
+			],
+			"NextNodeId": "HowSith"
+		},
+		{ "NodeId": "HowJedi", "SpeakerId": "Marren", "Line": "Grandmaster Rhyne mentioned a new Knight. He mentioned it the way another man would mention his daughter. The Senator noticed.", "NextNodeId": "Letter" },
+		{ "NodeId": "HowCommand", "SpeakerId": "Marren", "Line": "Your name was on a file that Strategic Command would have preferred to lose. The Senator collects those.", "NextNodeId": "Letter" },
+		{ "NodeId": "HowOrder", "SpeakerId": "Marren", "Line": "Three senators have complained to him about you in a single week, and all three of them were smiling. He would like to know how that is done.", "NextNodeId": "Letter" },
+		{ "NodeId": "HowFang", "SpeakerId": "Marren", "Line": "Somebody sent him a basket of fruit, with your name on the card, and a gold tooth in it. I didn't ask. I did have the fruit tested.", "NextNodeId": "Letter" },
+		{ "NodeId": "HowSith", "SpeakerId": "Marren", "Line": "We had it from a source that I would rather not describe. The Senator says that a neutral man ought to have the worst possible friends on both sides. I only drive the car.", "NextNodeId": "Letter" },
+		{ "NodeId": "HowHunter", "SpeakerId": "Marren", "Line": "You closed three contracts, and you left no friends behind you. The Senator thinks that it is sad. I think that it is tidy.", "NextNodeId": "Letter" },
+		{ "NodeId": "Letter", "SpeakerId": "Marren", "Line": "It asks for your help with a damaged ship. It will also get you past the desk, and I'm told that this is the difficult part. Commander Tern will want to hold it up to the light. Do let him. He has so few pleasures.", "OnEnter": [ { "Type": "GrantItem", "Id": "OrlinLetter" } ] },
+		{ "NodeId": "Given", "SpeakerId": "Marren", "Line": "The Senate offices. Commander Tern has the door. I'll be somewhere behind you. I generally am." },
+		{ "NodeId": "Idle", "SpeakerId": "Marren", "Line": "I'm waiting for somebody. I don't yet know who. It's a pleasant enough way to spend a day." }
+	]
+}

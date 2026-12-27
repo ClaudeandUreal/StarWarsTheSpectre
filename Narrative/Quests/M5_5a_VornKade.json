@@ -1,0 +1,48 @@
+{
+	"QuestId": "M5_5a_VornKade",
+	"DisplayName": "Nine Years Dry",
+	"ShortDescription": "Find Vorn Kade in the wrecked transport yard.",
+	"LongDescription": "Vorn Kade broke a contract and kept the payroll. He is said to be living in transport yard 9, among the ships that nobody came back for.",
+	"ChapterId": "Chapter5",
+	"bMainStory": false,
+	"StartConditions": [ { "Type": "CanTakeBountyContracts" } ],
+	"CompatiblePaths": [ "BountyHunter" ],
+	"Stages": [
+		{
+			"StageId": "Yard",
+			"JournalText": "Yard 9 is a kilometre of dead transports. Somebody is living in one of them. Somebody always leaves something.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "SearchYard", "Description": "Search the yard for signs of Vorn Kade", "EventId": "Bounty.VornSign", "RequiredCount": 3 }
+			]
+		},
+		{
+			"StageId": "Hulk",
+			"JournalText": "Fresh sealant, a water line where no water ought to be, and a cable that is warm. He is Mon Calamari. He would need the damp.",
+			"Objectives": [
+				{ "ObjectiveId": "FindHulk", "Description": "Work out which wreck he is living in, and knock", "EventId": "Dialogue.VornKade" }
+			]
+		},
+		{
+			"StageId": "Fight",
+			"JournalText": "He put his cup down before he drew. He rinsed it first.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "BeatVorn", "Description": "Defeat Vorn Kade", "EventId": "Encounter.Bounty.VornKade" }
+			],
+			"OnEnter": [ { "Type": "WorldEvent", "Id": "Encounter.Bounty.VornKade" } ]
+		},
+		{
+			"StageId": "Fate",
+			"JournalText": "He is down, and he is not asking for anything.",
+			"Objectives": [
+				{ "ObjectiveId": "JudgeVorn", "Description": "Decide how to close the contract on Vorn Kade", "EventId": "Dialogue.VornFate" }
+			]
+		}
+	],
+	"FailWhenAny": [ { "Type": "CanTakeBountyContracts", "bNot": true } ],
+	"Rewards": [
+		{ "Type": "GrantCredits", "Value": 900 },
+		{ "Type": "QuestEvent", "Id": "Bounty.Closed" }
+	]
+}

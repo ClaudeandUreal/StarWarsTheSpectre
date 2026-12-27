@@ -1,0 +1,7 @@
+{
+	"DialogueId": "ReportConvoy",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "Narrator", "Line": "\"Convoy LANTERN. Departed 0400 with three escorts. One escort turned back at 0650, engine trouble. Convoy arrived 1900 with two escorts. Fuel on arrival: nine per cent.\" Somebody has written in the margin: tight, but fine." }
+	]
+}

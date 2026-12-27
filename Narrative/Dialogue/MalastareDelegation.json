@@ -1,0 +1,71 @@
+{
+	"DialogueId": "MalastareDelegation",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "MalastareDelegate",
+			"Line": "We receive forty proposals a month. Thirty-nine of them begin with the word \"hope\". Go on.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Malastare_Persuaded" } ], "NodeId": "Done" },
+				{ "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M4_5_NewOrderFirstSteps", "SubId": "Delegation" } ], "NodeId": "Idle" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Trade", "Text": "Forty of your freighters were lost last year. Neither fleet will escort you. We would.", "NextNodeId": "Trade" },
+				{ "ChoiceId": "Principle", "Text": "The Jedi serve the war now. Somebody ought to serve everyone else.", "NextNodeId": "Principle" },
+				{ "ChoiceId": "Threat", "Text": "When this war ends, people will remember who helped.", "NextNodeId": "Threat" }
+			]
+		},
+		{
+			"NodeId": "Trade",
+			"SpeakerId": "MalastareDelegate",
+			"Line": "Forty-one. You have been reading. An escort that owes nothing to either admiral. And what would you do on the day that one of them orders you off?",
+			"Choices": [
+				{ "ChoiceId": "Refuse", "Text": "Say no, and stay where we are. That's the whole idea.", "NextNodeId": "Won" },
+				{
+					"ChoiceId": "Honest",
+					"Text": "I don't know. It hasn't happened yet.",
+					"Actions": [ { "Type": "SetFlag", "Flag": "Story.Malastare_Candour" } ],
+					"NextNodeId": "Candour"
+				}
+			]
+		},
+		{
+			"NodeId": "Principle",
+			"SpeakerId": "MalastareDelegate",
+			"Line": "That is a fine sentence. What does it cost us, and what do we get?",
+			"Choices": [
+				{
+					"ChoiceId": "Honest",
+					"Text": "It costs a great deal, and I can't promise you anything yet.",
+					"Actions": [ { "Type": "SetFlag", "Flag": "Story.Malastare_Candour" } ],
+					"NextNodeId": "Candour"
+				},
+				{ "ChoiceId": "Escort", "Text": "It gets you an escort that no admiral can call away.", "NextNodeId": "Won" },
+				{ "ChoiceId": "Nothing", "Text": "It costs you nothing.", "NextNodeId": "Nothing" }
+			]
+		},
+		{ "NodeId": "Threat", "SpeakerId": "MalastareDelegate", "Line": "We were threatened by professionals this morning, before breakfast. Come back when you have something to sell." },
+		{ "NodeId": "Nothing", "SpeakerId": "MalastareDelegate", "Line": "Then either you haven't done the sums, or you have. Come back when you can tell us which." },
+		{
+			"NodeId": "Candour",
+			"SpeakerId": "MalastareDelegate",
+			"Line": "Hm. Nobody has said that in this room since I was given the chair. The Senator will want to see you, if only to find out whether you do it twice.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Malastare_Persuaded" },
+				{ "Type": "QuestEvent", "Id": "NewOrder.DelegationPersuaded" }
+			]
+		},
+		{
+			"NodeId": "Won",
+			"SpeakerId": "MalastareDelegate",
+			"Line": "That is a thing with a price on it. Good. The Senator is through there. Keep to figures.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Malastare_Persuaded" },
+				{ "Type": "QuestEvent", "Id": "NewOrder.DelegationPersuaded" }
+			]
+		},
+		{ "NodeId": "Done", "SpeakerId": "MalastareDelegate", "Line": "Your file has a colour now. It means that we stopped laughing." },
+		{ "NodeId": "Idle", "SpeakerId": "MalastareDelegate", "Line": "The delegation of Malastare is in session. It's about tariffs. You would be welcome to stay, and you would regret it." }
+	]
+}

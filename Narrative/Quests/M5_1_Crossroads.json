@@ -1,0 +1,31 @@
+{
+	"QuestId": "M5_1_Crossroads",
+	"DisplayName": "The Crossroads",
+	"ShortDescription": "Find your feet at the Crossroads.",
+	"LongDescription": "Below the Temple there is a place where everything on Coruscant changes hands. Master Renn used to come here on her free days. She always said that it was for the noodles.",
+	"ChapterId": "Chapter5",
+	"bMainStory": true,
+	"Stages": [
+		{
+			"StageId": "Descend",
+			"JournalText": "The Temple lift goes down as far as the Crossroads. I can come back for the trials, or for anything else, whenever I like.",
+			"Objectives": [
+				{ "ObjectiveId": "GoDown", "Description": "Take the travel terminal to the Crossroads", "EventId": "Crossroads.Arrived" }
+			]
+		},
+		{
+			"StageId": "LookAround",
+			"JournalText": "It is loud, and nobody here cares who I am. There is a woman at a corner table who has been watching me since the doors opened.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "MeetMeli", "Description": "Speak with the rumour broker, Meli Sorn", "EventId": "Dialogue.MeliSorn" },
+				{ "ObjectiveId": "SeeArms", "Description": "Look at the weapons and armour", "EventId": "Dialogue.VendorArms", "bOptional": true },
+				{ "ObjectiveId": "SeeSupplies", "Description": "Look at the general supplies", "EventId": "Dialogue.VendorSupplies", "bOptional": true },
+				{ "ObjectiveId": "SeeParts", "Description": "Look at the lightsaber parts", "EventId": "Dialogue.VendorParts", "bOptional": true },
+				{ "ObjectiveId": "SeeBoard", "Description": "Read the bounty board", "EventId": "Dialogue.BountyBoard", "bOptional": true }
+			],
+			"OnEnter": [ { "Type": "SetChapter", "Id": "Chapter5", "SubId": "Coruscant" } ]
+		}
+	],
+	"Rewards": [ { "Type": "StartQuest", "Id": "M5_6_SenatorsInvitation" } ]
+}

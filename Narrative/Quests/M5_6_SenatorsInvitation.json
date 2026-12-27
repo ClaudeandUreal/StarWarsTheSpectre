@@ -1,0 +1,38 @@
+{
+	"QuestId": "M5_6_SenatorsInvitation",
+	"DisplayName": "The Senator's Invitation",
+	"ShortDescription": "Find somebody who will vouch for you to the Senate.",
+	"LongDescription": "A senator from Chandrila is asking who came back from the lost ships. I did. But the Senate does not open its doors to a Padawan with a story. Somebody will have to vouch for me.",
+	"ChapterId": "Chapter5",
+	"bMainStory": true,
+	"Stages": [
+		{
+			"StageId": "Introduction",
+			"JournalText": "The Council has its trials. Vorun Kess has a patient telephone manner. Jorad has an idea, Vorga Nesh has a list, and there is an officer with clean boots who wants to know how I think. Or there is the bounty board, if I would sooner belong to nobody.",
+			"Objectives": [
+				{ "ObjectiveId": "BeVouchedFor", "Description": "Join any one of the five organisations, or close three bounty contracts alone", "EventId": "Senate.Introduced", "SatisfiedWhen": [ { "Type": "HasSenateIntroduction" } ] }
+			]
+		},
+		{
+			"StageId": "Letter",
+			"JournalText": "Word gets about. A man in a grey coat is waiting for me at the Crossroads, and he has a letter.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "TakeLetter", "Description": "Speak with Senator Orlin's aide at the Crossroads", "EventId": "Dialogue.OrlinLetter" }
+			]
+		},
+		{
+			"StageId": "Senate",
+			"JournalText": "The letter is on real paper. It asks the reader, very courteously, to let me through.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "ShowLetter", "Description": "Show the letter to Commander Raal Tern at the Senate offices", "EventId": "Dialogue.RaalTernDoor" }
+			],
+			"OnComplete": [
+				{ "Type": "SetFlag", "Flag": "Story.Senate_AccessGranted" },
+				{ "Type": "RecordDecision", "Text": "Senator Cael Orlin invited you to join the Senate's investigation of the lost ships." },
+				{ "Type": "Autosave" }
+			]
+		}
+	]
+}

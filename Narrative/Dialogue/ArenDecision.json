@@ -1,0 +1,77 @@
+{
+	"DialogueId": "ArenDecision",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Aren",
+			"Line": "Eleven ships. I'd been told about four. The file was locked with a key that only three offices have, so somebody decided that the rest of us needn't be frightened.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M5_4_StrategicCommand", "SubId": "Intelligence" } ], "NodeId": "Other" } ],
+			"Choices": [
+				{ "ChoiceId": "Who", "Text": "Who ought to have it?", "NextNodeId": "Who" },
+				{ "ChoiceId": "You", "Text": "What would you do?", "NextNodeId": "You" }
+			]
+		},
+		{
+			"NodeId": "Who",
+			"SpeakerId": "Aren",
+			"Line": "The Senate pays for the ships, and it would hold an inquiry, and the news would be all over the city by supper. The Council could act tonight, and nobody would ever hear of it. I've been told that both of those are advantages.",
+			"Choices": [
+				{
+					"ChoiceId": "Senate",
+					"Text": "The Senate. They're the ones who have to answer for it.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Intelligence_SharedWithSenate" },
+						{ "Type": "ChangeLoyalty", "Id": "Aren", "Value": 10 },
+						{ "Type": "ChangeReputation", "Faction": "Jedi", "Value": -3 },
+						{ "Type": "RecordDecision", "Text": "You had Strategic Command send the file on the lost ships to the Senate." }
+					],
+					"NextNodeId": "Senate"
+				},
+				{
+					"ChoiceId": "Council",
+					"Text": "The Council. Somebody has to act tonight.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Intelligence_SharedWithCouncil" },
+						{ "Type": "ChangeLoyalty", "Id": "Aren", "Value": -10 },
+						{ "Type": "ChangeReputation", "Faction": "Jedi", "Value": 5 },
+						{ "Type": "RecordDecision", "Text": "You had Strategic Command send the file on the lost ships to the Jedi Council." }
+					],
+					"NextNodeId": "Council"
+				}
+			]
+		},
+		{
+			"NodeId": "You",
+			"SpeakerId": "Aren",
+			"Line": "I'd send it to the people we work for. But I've been passed over four times, so don't mistake that for advice.",
+			"Choices": [
+				{
+					"ChoiceId": "Senate",
+					"Text": "Send it to the Senate.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Intelligence_SharedWithSenate" },
+						{ "Type": "ChangeLoyalty", "Id": "Aren", "Value": 10 },
+						{ "Type": "ChangeReputation", "Faction": "Jedi", "Value": -3 },
+						{ "Type": "RecordDecision", "Text": "You had Strategic Command send the file on the lost ships to the Senate." }
+					],
+					"NextNodeId": "Senate"
+				},
+				{
+					"ChoiceId": "Council",
+					"Text": "Send it to the Council. We can't wait for a vote.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Intelligence_SharedWithCouncil" },
+						{ "Type": "ChangeLoyalty", "Id": "Aren", "Value": -10 },
+						{ "Type": "ChangeReputation", "Faction": "Jedi", "Value": 5 },
+						{ "Type": "RecordDecision", "Text": "You had Strategic Command send the file on the lost ships to the Jedi Council." }
+					],
+					"NextNodeId": "Council"
+				}
+			]
+		},
+		{ "NodeId": "Senate", "SpeakerId": "Aren", "Line": "Sent. In about an hour a lot of people are going to be very loud, and it'll be the first honest noise that I've heard all year. You're on the books as an associate. There's a badge. It's hideous." },
+		{ "NodeId": "Council", "SpeakerId": "Aren", "Line": "Sent. It'll be handled, I'm sure. It always is. You're on the books as an associate. There's a badge. I'd rather hoped to enjoy giving it to you." },
+		{ "NodeId": "Other", "SpeakerId": "Aren", "Line": "Not here. The walls have rank." }
+	]
+}

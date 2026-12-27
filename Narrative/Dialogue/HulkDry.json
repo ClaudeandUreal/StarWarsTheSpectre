@@ -1,0 +1,7 @@
+{
+	"DialogueId": "HulkDry",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "Narrator", "Line": "You put your hand on the hatch. It is cold, and quite dry, and the rust on the wheel is whole. Nobody has turned it in years." }
+	]
+}

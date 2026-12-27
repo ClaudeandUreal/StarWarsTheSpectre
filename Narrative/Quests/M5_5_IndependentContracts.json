@@ -1,0 +1,36 @@
+{
+	"QuestId": "M5_5_IndependentContracts",
+	"DisplayName": "Paid by the Head",
+	"ShortDescription": "Take three bounty contracts from the Crossroads board.",
+	"LongDescription": "There is a board at the Crossroads. It pays by the head, and it does not care whose Padawan I am. I notice that nobody else does, either.",
+	"ChapterId": "Chapter5",
+	"bMainStory": false,
+	"StartConditions": [ { "Type": "CanTakeBountyContracts" } ],
+	"CompatiblePaths": [ "BountyHunter" ],
+	"Stages": [
+		{
+			"StageId": "Contracts",
+			"JournalText": "Three names. I can take them in any order.",
+			"Objectives": [
+				{ "ObjectiveId": "CloseContracts", "Description": "Close three bounty contracts", "EventId": "Bounty.Closed", "RequiredCount": 3 }
+			]
+		},
+		{
+			"StageId": "Register",
+			"JournalText": "All three are closed. The board wants a name for its register before it will pay for the last one.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "SignRegister", "Description": "Sign the hunters' register at the bounty board", "EventId": "Bounty.Registered" }
+			],
+			"OnComplete": [
+				{ "Type": "SetFlag", "Flag": "Story.BountyHunter_ThreeContractsComplete" },
+				{ "Type": "CommitPath", "Path": "BountyHunter" },
+				{ "Type": "GrantCredits", "Value": 1000 },
+				{ "Type": "RecordDecision", "Text": "You signed the hunters' register. You work for nobody, and nobody works for you." },
+				{ "Type": "Autosave" }
+			]
+		}
+	],
+	"FailWhenAny": [ { "Type": "CanTakeBountyContracts", "bNot": true } ],
+	"Rewards": [ { "Type": "QuestEvent", "Id": "Senate.Introduced" } ]
+}

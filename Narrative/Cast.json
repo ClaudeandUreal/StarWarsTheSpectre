@@ -68,6 +68,26 @@
 		{ "CharacterId": "CouncilMaster", "DisplayName": "Council Master", "DesignRole": "Unnamed member of the Jedi Council." },
 		{ "CharacterId": "JuniorPadawan", "DisplayName": "Junior Padawan", "DesignRole": "Unnamed Temple student." },
 		{ "CharacterId": "DoubtingPadawan", "DisplayName": "Restless Padawan", "DesignRole": "Unnamed Padawan who foreshadows Jorad when he is not in the Temple." },
-		{ "CharacterId": "JediKnight", "DisplayName": "Jedi Knight", "DesignRole": "Unnamed Temple Jedi." }
+		{ "CharacterId": "JediKnight", "DisplayName": "Jedi Knight", "DesignRole": "Unnamed Temple Jedi." },
+		{ "CharacterId": "WorkshopKeeper", "DisplayName": "Workshop Keeper", "DesignRole": "Unnamed Jedi who keeps the lightsaber workshop." },
+		{ "CharacterId": "SimulatedCivilian", "DisplayName": "Voice behind the Door", "DesignRole": "A projection in the last Jedi trial." },
+		{ "CharacterId": "TrialProjection", "DisplayName": "Projection", "DesignRole": "A projection of a past Jedi in the first trial." },
+		{ "CharacterId": "SithInitiate", "DisplayName": "Sith Initiate", "DesignRole": "Orrin. The initiate whose fate the player decides in the closed house." },
+		{ "CharacterId": "SithExaminer", "DisplayName": "Examiner", "DesignRole": "Unnamed Sith who tests the player in the closed house." },
+		{ "CharacterId": "MalastareDelegate", "DisplayName": "Malastare Delegate", "DesignRole": "Unnamed spokesperson of the Malastare delegation." },
+		{ "CharacterId": "SuppliesVendor", "DisplayName": "Supplies Vendor", "DesignRole": "Unnamed vendor at the Crossroads." },
+		{ "CharacterId": "PartsVendor", "DisplayName": "Parts Vendor", "DesignRole": "Unnamed vendor of lightsaber parts at the Crossroads." },
+		{ "CharacterId": "UndercityVendor", "DisplayName": "Undercity Vendor", "DesignRole": "Unnamed vendor in the lower levels." },
+		{ "CharacterId": "NoodleSeller", "DisplayName": "Noodle Seller", "DesignRole": "Owes the Gilded Fang a debt in mission 5.3." },
+		{ "CharacterId": "StallGuard", "DisplayName": "Hollis", "DesignRole": "The man with the very big hat. Guards the noodle stall." },
+		{ "CharacterId": "PitMaster", "DisplayName": "Pit Master", "DesignRole": "Runs the fighting pit in the lower levels." },
+		{ "CharacterId": "PitFighter", "DisplayName": "Pit Fighter", "DesignRole": "Opponent in the fighting pit." },
+		{ "CharacterId": "Underling", "DisplayName": "Gilded Fang Underling", "DesignRole": "Unnamed member of the Gilded Fang." },
+		{ "CharacterId": "BlackTide", "DisplayName": "Black Tide Guard", "DesignRole": "Unnamed member of the Black Tide, a rival gang." },
+		{ "CharacterId": "Constable", "DisplayName": "Constable", "DesignRole": "Unnamed underworld police officer." },
+		{ "CharacterId": "Adjutant", "DisplayName": "Adjutant", "DesignRole": "Republic adjutant who took the command key in mission 5.4." },
+		{ "CharacterId": "Doorman", "DisplayName": "Doorman", "DesignRole": "On the door of Ghakko's gambling den." },
+		{ "CharacterId": "Dealer", "DisplayName": "Dealer", "DesignRole": "Deals cards in Ghakko's gambling den." },
+		{ "CharacterId": "HiredMuscle", "DisplayName": "Hired Muscle", "DesignRole": "Unnamed fighters paid by the bounty targets." }
 	]
 }

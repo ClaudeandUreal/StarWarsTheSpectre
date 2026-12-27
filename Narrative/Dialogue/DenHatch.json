@@ -1,0 +1,27 @@
+{
+	"DialogueId": "DenHatch",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "A service hatch, just wide enough for a crate or for somebody who doesn't mind about their coat.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Ghakko_DoorOpen" } ], "NodeId": "Open" },
+				{ "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M5_5b_Ghakko", "SubId": "Door" } ], "NodeId": "Bolted" }
+			],
+			"Choices": [
+				{
+					"ChoiceId": "Crawl",
+					"Text": "(Crawl in.)",
+					"Actions": [ { "Type": "SetFlag", "Flag": "Story.Ghakko_DoorOpen" } ],
+					"NextNodeId": "Crawl"
+				},
+				{ "ChoiceId": "Leave", "Text": "(Leave it.)" }
+			]
+		},
+		{ "NodeId": "Crawl", "SpeakerId": "Narrator", "Line": "You come out behind a rack of coats. Not one of them has been collected.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Bounty.DenEntered" } ] },
+		{ "NodeId": "Open", "SpeakerId": "Narrator", "Line": "The hatch is hanging open." },
+		{ "NodeId": "Bolted", "SpeakerId": "Narrator", "Line": "The hatch is bolted. The bolts are very new." }
+	]
+}

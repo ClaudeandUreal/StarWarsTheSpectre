@@ -1,0 +1,25 @@
+{
+	"DialogueId": "DenFuseBox",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "A fuse box. One of the switches has been labelled FLOOR, and underlined twice.",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Ghakko_TrapsCut" } ], "NodeId": "Cut" } ],
+			"Choices": [
+				{
+					"ChoiceId": "Cut",
+					"Text": "(Turn off the floor.)",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Ghakko_TrapsCut" },
+						{ "Type": "QuestEvent", "Id": "Bounty.TrapsCut" }
+					],
+					"NextNodeId": "Cut"
+				},
+				{ "ChoiceId": "Leave", "Text": "(Leave it.)" }
+			]
+		},
+		{ "NodeId": "Cut", "SpeakerId": "Narrator", "Line": "Something under the back rooms stops humming." }
+	]
+}

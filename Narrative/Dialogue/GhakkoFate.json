@@ -1,0 +1,59 @@
+{
+	"DialogueId": "GhakkoFate",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Ghakko",
+			"Line": "You know who I am? You know who I KNOW? You're dead! You're so dead! Give me a hand up!",
+			"Choices": [
+				{
+					"ChoiceId": "Alive",
+					"Text": "You're under arrest. Loudly.",
+					"Actions": [
+						{ "Type": "SpareCharacter", "Id": "Ghakko", "SubId": "Bounty" },
+						{ "Type": "RecordDecision", "Text": "You brought Ghakko in alive, and he complained the whole way." }
+					],
+					"NextNodeId": "Alive"
+				},
+				{
+					"ChoiceId": "Kill",
+					"Text": "(Close the contract.)",
+					"Actions": [
+						{ "Type": "KillCharacter", "Id": "Ghakko", "SubId": "Bounty" },
+						{ "Type": "RecordDecision", "Text": "You killed Ghakko on the floor of his own back room." }
+					],
+					"NextNodeId": "Kill"
+				},
+				{ "ChoiceId": "Losers", "Text": "Where are the people who lost?", "NextNodeId": "Losers" }
+			]
+		},
+		{
+			"NodeId": "Losers",
+			"SpeakerId": "Ghakko",
+			"Line": "Working! They're working it off! It's a good clean mine! They get a bunk! Ask anyone! Well, not anyone!",
+			"Choices": [
+				{
+					"ChoiceId": "Alive",
+					"Text": "You'll tell the constables exactly where that mine is.",
+					"Actions": [
+						{ "Type": "SpareCharacter", "Id": "Ghakko", "SubId": "Bounty" },
+						{ "Type": "RecordDecision", "Text": "You brought Ghakko in alive, and he complained the whole way." }
+					],
+					"NextNodeId": "Alive"
+				},
+				{
+					"ChoiceId": "Kill",
+					"Text": "(Close the contract.)",
+					"Actions": [
+						{ "Type": "KillCharacter", "Id": "Ghakko", "SubId": "Bounty" },
+						{ "Type": "RecordDecision", "Text": "You killed Ghakko on the floor of his own back room." }
+					],
+					"NextNodeId": "Kill"
+				}
+			]
+		},
+		{ "NodeId": "Alive", "SpeakerId": "Ghakko", "Line": "This is an outrage! I'm a businessman! Mind the coat! MIND THE COAT!" },
+		{ "NodeId": "Kill", "SpeakerId": "Narrator", "Line": "It is astonishing how quiet the room is. Out at the table, somebody starts to count their own money, very slowly, and gets to keep it." }
+	]
+}

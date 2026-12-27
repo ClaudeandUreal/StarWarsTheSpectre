@@ -1,0 +1,21 @@
+{
+	"DialogueId": "VendorSupplies",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "SuppliesVendor",
+			"Line": "Medpacs, cells, rope, soup. If you're bleeding, stand on the mat.",
+			"Choices": [
+				{
+					"ChoiceId": "Shop",
+					"Text": "What have you got?",
+					"Actions": [ { "Type": "OpenPanel", "Id": "Shop", "SubId": "CrossroadsSupplies" } ]
+				},
+				{ "ChoiceId": "Business", "Text": "How's business?", "NextNodeId": "Business" },
+				{ "ChoiceId": "Leave", "Text": "Not today." }
+			]
+		},
+		{ "NodeId": "Business", "SpeakerId": "SuppliesVendor", "Line": "They used to buy one medpac. Now they buy four, and they look at the exit. So, very good, thank you." }
+	]
+}

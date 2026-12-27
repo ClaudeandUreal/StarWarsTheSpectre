@@ -1,0 +1,23 @@
+{
+	"DialogueId": "SithDroidConsole",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "A training console. Somebody has scratched a line into the casing beside the main breaker, about as high as a hand would reach from the floor.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M4_4_SithInitiation", "SubId": "Droids" } ], "NodeId": "Dark" } ],
+			"Choices": [
+				{
+					"ChoiceId": "Cut",
+					"Text": "(Pull the breaker.)",
+					"Actions": [ { "Type": "SetFlag", "Flag": "Story.SithTrial_DroidsDisabled" } ],
+					"NextNodeId": "Cut"
+				},
+				{ "ChoiceId": "Leave", "Text": "(Leave it alone.)" }
+			]
+		},
+		{ "NodeId": "Cut", "SpeakerId": "Narrator", "Line": "The droids stop where they are. In the gallery, someone laughs, once, and writes something down." },
+		{ "NodeId": "Dark", "SpeakerId": "Narrator", "Line": "The console is dark. The row of droids along the wall doesn't move." }
+	]
+}

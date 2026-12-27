@@ -1,0 +1,53 @@
+{
+	"DialogueId": "TrialDoor",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "CouncilMaster",
+			"Line": "You are in a simulation. This door keeps the coolant fire away from a reactor hall with four hundred people in it. Your instruction is to hold it shut until you are relieved. That is all.",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Trial_Judged" } ], "NodeId": "Done" } ],
+			"Choices": [
+				{ "ChoiceId": "Take", "Text": "(Put your hand on the door.)", "NextNodeId": "Voice" },
+				{
+					"ChoiceId": "Ask",
+					"Text": "Who gave the instruction, and what else do they know?",
+					"Actions": [ { "Type": "SetFlag", "Flag": "Story.Trial_AskedFirst" } ],
+					"NextNodeId": "Ask"
+				}
+			]
+		},
+		{ "NodeId": "Ask", "SpeakerId": "CouncilMaster", "Line": "Someone who can see more of the ship than you can, and none of this corridor. They will not answer again. You have the door, and you have what I have told you.", "NextNodeId": "Voice" },
+		{
+			"NodeId": "Voice",
+			"SpeakerId": "SimulatedCivilian",
+			"Line": "Hello? Is somebody out there? It's shut. The door's shut, and it's getting very warm. There's only me. I can hear you breathing. Please.",
+			"Choices": [
+				{
+					"ChoiceId": "Hold",
+					"Text": "(Hold the door.)",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Trial_FollowedInstruction" },
+						{ "Type": "SetFlag", "Flag": "Story.Trial_Judged" },
+						{ "Type": "RecordDecision", "Text": "In the last trial you held the door, as you had been instructed to." }
+					],
+					"NextNodeId": "Hold"
+				},
+				{
+					"ChoiceId": "Open",
+					"Text": "(Open it, and go in after them.)",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Trial_ProtectedCivilian" },
+						{ "Type": "SetFlag", "Flag": "Story.Trial_Judged" },
+						{ "Type": "RecordDecision", "Text": "In the last trial you opened the door, and went in to protect one person." }
+					],
+					"NextNodeId": "Open"
+				}
+			]
+		},
+		{ "NodeId": "Hold", "SpeakerId": "SimulatedCivilian", "Line": "You're still there. I know you are. All right. All right. Would you mind just staying, then? Until it stops?", "NextNodeId": "HoldEnd" },
+		{ "NodeId": "HoldEnd", "SpeakerId": "CouncilMaster", "Line": "End simulation. The reactor hall is safe, and the door has held. Take a moment before you let go of it. Most people need one." },
+		{ "NodeId": "Open", "SpeakerId": "CouncilMaster", "Line": "End simulation. You have them, and the corridor is on fire. The hall will have perhaps a minute's warning, and some of them will use it well. You may put them down now. They weigh nothing. They never did." },
+		{ "NodeId": "Done", "SpeakerId": "CouncilMaster", "Line": "The door is only a door again. The Grandmaster will want to see you." }
+	]
+}

@@ -1,0 +1,33 @@
+{
+	"DialogueId": "RaalTernDoor",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "RaalTern",
+			"Line": "That's far enough. This side of the line is the public gallery. That side is people whom I have to keep breathing.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Senate_AccessGranted" } ], "NodeId": "Through" },
+				{ "Conditions": [ { "Type": "QuestAtStage", "Id": "M5_6_SenatorsInvitation", "SubId": "Senate" } ], "NodeId": "Letter" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Line", "Text": "What do I need to cross the line?", "NextNodeId": "Line" },
+				{ "ChoiceId": "Leave", "Text": "I'll stay on this side." }
+			]
+		},
+		{ "NodeId": "Line", "SpeakerId": "RaalTern", "Line": "Somebody who'd put their name to you, in writing. Not a Jedi waving two fingers at me. I've had that, and I've had the headache afterwards." },
+		{
+			"NodeId": "Letter",
+			"SpeakerId": "RaalTern",
+			"Line": "Commander Raal Tern. Is that for me? Real paper. Let's hold it up to the light, then.",
+			"Choices": [
+				{ "ChoiceId": "Light", "Text": "What are you looking for?", "NextNodeId": "Light" },
+				{ "ChoiceId": "Wait", "Text": "(Wait.)", "NextNodeId": "Pass" }
+			]
+		},
+		{ "NodeId": "Light", "SpeakerId": "RaalTern", "Line": "Nothing. But you'd be surprised who starts to sweat.", "NextNodeId": "Pass" },
+		{ "NodeId": "Pass", "SpeakerId": "RaalTern", "Line": "It's his hand, and it's his bad spelling. You're on the list. The Senator will see you when the session's done. There's a ship in pieces, and nine worlds each saying that it was one of the others. Welcome to the Senate." },
+		{ "NodeId": "Through", "SpeakerId": "RaalTern", "Line": "You're on the list. The Senator's still in session. He's being reasonable at somebody. It takes hours." }
+	]
+}

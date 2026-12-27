@@ -1,0 +1,19 @@
+{
+	"DialogueId": "TarinVale",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Tarin",
+			"Line": "You must be from the harbour office! Thank goodness. It's about the paint, isn't it? I've been saying to them for days that it's about the paint.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M5_5c_TarinVale", "SubId": "Berth" } ], "NodeId": "Empty" } ],
+			"Choices": [
+				{ "ChoiceId": "Name", "Text": "You're Tarin Vale.", "NextNodeId": "Name" },
+				{ "ChoiceId": "Play", "Text": "It's about the name under the paint.", "NextNodeId": "Name" }
+			]
+		},
+		{ "NodeId": "Name", "SpeakerId": "Tarin", "Line": "Tarin Vale! Him! He owes me money. Tell you what, you go left, I'll go right, and we'll have him by supper. No? No. You've got a kind face, you know. It's a pity about the rest of it.", "NextNodeId": "Run" },
+		{ "NodeId": "Run", "SpeakerId": "Tarin", "Line": "Could you hold this for me? Just for a second. It's only my hat." },
+		{ "NodeId": "Empty", "SpeakerId": "Narrator", "Line": "Berth two. The board says that it is empty. The board is very sure." }
+	]
+}

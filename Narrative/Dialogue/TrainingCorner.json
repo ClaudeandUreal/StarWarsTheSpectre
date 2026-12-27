@@ -1,0 +1,19 @@
+{
+	"DialogueId": "TrainingCorner",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "A square of matting between two pillars. A sign says that breakages are to be paid for, and somebody has added, \"by the breakage\".",
+			"Choices": [
+				{
+					"ChoiceId": "Try",
+					"Text": "(Step on to the mat.)",
+					"Actions": [ { "Type": "WorldEvent", "Id": "Encounter.Crossroads.Training" } ]
+				},
+				{ "ChoiceId": "Leave", "Text": "(Leave it.)" }
+			]
+		}
+	]
+}

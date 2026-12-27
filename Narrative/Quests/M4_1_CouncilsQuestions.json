@@ -23,5 +23,6 @@
 				{ "Type": "Autosave" }
 			]
 		}
-	]
+	],
+	"Rewards": [ { "Type": "StartQuest", "Id": "M4_2_BuildALightsaber" } ]
 }

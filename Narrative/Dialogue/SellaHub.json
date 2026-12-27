@@ -1,0 +1,28 @@
+{
+	"DialogueId": "SellaHub",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Sella",
+			"Line": "Best seat in the place. You can see both exits, and the till.",
+			"Choices": [
+				{
+					"ChoiceId": "Party",
+					"Text": "Let's talk about who comes with me.",
+					"Actions": [ { "Type": "OpenPanel", "Id": "Companions" } ]
+				},
+				{
+					"ChoiceId": "Vorga",
+					"Text": "Do you know Vorga Nesh?",
+					"Conditions": [ { "Type": "CanInitiate", "Faction": "GildedFang" } ],
+					"NextNodeId": "Vorga"
+				},
+				{ "ChoiceId": "Till", "Text": "Leave the till alone.", "NextNodeId": "Till" },
+				{ "ChoiceId": "Leave", "Text": "See you later." }
+			]
+		},
+		{ "NodeId": "Vorga", "SpeakerId": "Sella", "Line": "Know her? I owe her a boat. That's practically family. I could get you through the front door, if you like. Meet me downstairs, and let me do the talking until she laughs. Then you do it.", "OnEnter": [ { "Type": "OfferQuest", "Id": "M5_2_Underworld" } ] },
+		{ "NodeId": "Till", "SpeakerId": "Sella", "Line": "I'm only looking. I look at art, too." }
+	]
+}

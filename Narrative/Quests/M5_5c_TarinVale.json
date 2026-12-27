@@ -1,0 +1,48 @@
+{
+	"QuestId": "M5_5c_TarinVale",
+	"DisplayName": "The Patient Margin",
+	"ShortDescription": "Track down Tarin Vale's ship at the Crossroads.",
+	"LongDescription": "Tarin Vale's ship is berthed at the Crossroads under a name that is not hers. He will not fight if there is a door. I shall have to be standing in it.",
+	"ChapterId": "Chapter5",
+	"bMainStory": false,
+	"StartConditions": [ { "Type": "CanTakeBountyContracts" } ],
+	"CompatiblePaths": [ "BountyHunter" ],
+	"Stages": [
+		{
+			"StageId": "Trail",
+			"JournalText": "The Crossroads has three berths and a great deal of paperwork. A ship has to eat, and wash, and lie about its age.",
+			"Objectives": [
+				{ "ObjectiveId": "FollowTrail", "Description": "Look for traces of Tarin Vale's ship around the Crossroads", "EventId": "Bounty.TarinTrace", "RequiredCount": 3 }
+			]
+		},
+		{
+			"StageId": "Berth",
+			"JournalText": "Berth two is listed as empty, and somebody has paid to fuel it. There is wet paint on the deck. He has painted out her name.",
+			"Objectives": [
+				{ "ObjectiveId": "FindBerth", "Description": "Confront Tarin Vale at the berth where his ship is hidden", "EventId": "Dialogue.TarinVale" }
+			]
+		},
+		{
+			"StageId": "Launch",
+			"JournalText": "He is running, and he has friends. The clamps are the only thing keeping that ship on the deck.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "LockClamps", "Description": "Lock the docking clamps before he launches", "EventId": "Bounty.ClampsLocked" },
+				{ "ObjectiveId": "BeatCrew", "Description": "Defeat Tarin Vale's hired hands", "EventId": "Encounter.Bounty.TarinVale" }
+			],
+			"OnEnter": [ { "Type": "WorldEvent", "Id": "Encounter.Bounty.TarinVale" } ]
+		},
+		{
+			"StageId": "Fate",
+			"JournalText": "The engines are winding down. He has come out with his hands up, and he is smiling.",
+			"Objectives": [
+				{ "ObjectiveId": "JudgeTarin", "Description": "Decide how to close the contract on Tarin Vale", "EventId": "Dialogue.TarinFate" }
+			]
+		}
+	],
+	"FailWhenAny": [ { "Type": "CanTakeBountyContracts", "bNot": true } ],
+	"Rewards": [
+		{ "Type": "GrantCredits", "Value": 1000 },
+		{ "Type": "QuestEvent", "Id": "Bounty.Closed" }
+	]
+}

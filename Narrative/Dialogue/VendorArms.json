@@ -1,0 +1,33 @@
+{
+	"DialogueId": "VendorArms",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "DaroVenn",
+			"Line": "Welcome, welcome! Pick it up, go on, everybody wants to. That's what it's there for. Daro Venn. If it goes bang and it's legal, it's mine.",
+			"Choices": [
+				{
+					"ChoiceId": "Shop",
+					"Text": "Show me what you have.",
+					"Actions": [ { "Type": "OpenPanel", "Id": "Shop", "SubId": "CrossroadsArms" } ]
+				},
+				{ "ChoiceId": "Illegal", "Text": "And if it isn't legal?", "NextNodeId": "Illegal" },
+				{ "ChoiceId": "Leave", "Text": "Just looking." }
+			]
+		},
+		{
+			"NodeId": "Illegal",
+			"SpeakerId": "DaroVenn",
+			"Line": "Ha! No. I mean it kindly, but no. I had a very polite customer once who bought six of something. I read about it afterwards. Now I ask questions, and I smile while I'm asking them.",
+			"Choices": [
+				{
+					"ChoiceId": "Shop",
+					"Text": "Then show me the legal ones.",
+					"Actions": [ { "Type": "OpenPanel", "Id": "Shop", "SubId": "CrossroadsArms" } ]
+				},
+				{ "ChoiceId": "Leave", "Text": "Fair enough." }
+			]
+		}
+	]
+}

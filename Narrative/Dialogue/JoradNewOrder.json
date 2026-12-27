@@ -1,0 +1,196 @@
+{
+	"DialogueId": "JoradNewOrder",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Jorad",
+			"Line": "So they let you out again. I was sorry about Talia. I went to the wall where they put the names, and there was a queue. Nobody should have to queue for that.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "FactionInitiated", "Faction": "NewOrder" } ], "NodeId": "After" },
+				{ "Conditions": [ { "Type": "QuestAtStage", "Id": "M4_5_NewOrderFirstSteps", "SubId": "Delegation" } ], "NodeId": "HintDelegation" },
+				{ "Conditions": [ { "Type": "QuestAtStage", "Id": "M4_5_NewOrderFirstSteps", "SubId": "Grant" } ], "NodeId": "HintGrant" },
+				{ "Conditions": [ { "Type": "QuestAtStage", "Id": "M4_5_NewOrderFirstSteps", "SubId": "World" } ], "NodeId": "Worlds" },
+				{ "Conditions": [ { "Type": "QuestAtStage", "Id": "M4_5_NewOrderFirstSteps", "SubId": "Founding" } ], "NodeId": "Founding" },
+				{ "Conditions": [ { "Type": "CanInitiate", "bNot": true, "Faction": "NewOrder" } ], "NodeId": "Closed" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Jorad_Met" } ], "NodeId": "Pitch" }
+			],
+			"Choices": [
+				{
+					"ChoiceId": "Where",
+					"Text": "Aren't you supposed to be in the Temple?",
+					"Actions": [ { "Type": "SetFlag", "Flag": "Story.Jorad_Met" } ],
+					"NextNodeId": "Where"
+				},
+				{
+					"ChoiceId": "Remember",
+					"Text": "You asked me a question, before all this.",
+					"Actions": [ { "Type": "SetFlag", "Flag": "Story.Jorad_Met" } ],
+					"NextNodeId": "Remember"
+				}
+			]
+		},
+		{ "NodeId": "Where", "SpeakerId": "Jorad", "Line": "I am on a walk. I have been on it for eleven days. Sooner or later somebody will have to decide what to call it.", "NextNodeId": "Pitch" },
+		{
+			"NodeId": "Remember",
+			"SpeakerId": "Jorad",
+			"Line": "I did. I asked if it troubled you.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Jorad_Heard_CouncilMustLead" } ], "NodeId": "RememberCouncil" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Jorad_Heard_JediTooPolitical" } ], "NodeId": "RememberPolitical" }
+			],
+			"NextNodeId": "RememberAsked"
+		},
+		{ "NodeId": "RememberCouncil", "SpeakerId": "Jorad", "Line": "You said that the Council must lead, because there was a war on. There is still a war on. I wondered if you had anything to add.", "NextNodeId": "Pitch" },
+		{ "NodeId": "RememberPolitical", "SpeakerId": "Jorad", "Line": "You said that we were meant to be Jedi, and not governors. I have been leaning on that sentence ever since. I hope you don't mind.", "NextNodeId": "Pitch" },
+		{ "NodeId": "RememberAsked", "SpeakerId": "Jorad", "Line": "And you asked me what I would do instead. Everybody nods, you know. You were the first in years to ask for the plan.", "NextNodeId": "Pitch" },
+		{
+			"NodeId": "Pitch",
+			"SpeakerId": "Jorad",
+			"Line": "I want to build a place for people with this gift, and it will belong to neither side. No throne, no fleet. For that I need money, land, and somebody whom a senator will listen to for ten minutes. I am told that I go on.",
+			"Choices": [
+				{
+					"ChoiceId": "Accept",
+					"Text": "Ten minutes I can do.",
+					"Actions": [ { "Type": "StartQuest", "Id": "M4_5_NewOrderFirstSteps" } ],
+					"NextNodeId": "Accept"
+				},
+				{ "ChoiceId": "Doubt", "Text": "And who leads it? You?", "NextNodeId": "Doubt" },
+				{ "ChoiceId": "Later", "Text": "Let me think about it.", "NextNodeId": "Later" }
+			]
+		},
+		{
+			"NodeId": "Doubt",
+			"SpeakerId": "Jorad",
+			"Line": "Yes. At first. You needn't look at me like that. I have looked at me like that. I would sooner have you there, asking.",
+			"Choices": [
+				{
+					"ChoiceId": "Accept",
+					"Text": "Then I'll ask. Where do we start?",
+					"Actions": [ { "Type": "StartQuest", "Id": "M4_5_NewOrderFirstSteps" } ],
+					"NextNodeId": "Accept"
+				},
+				{ "ChoiceId": "Later", "Text": "I'll think about it.", "NextNodeId": "Later" }
+			]
+		},
+		{ "NodeId": "Accept", "SpeakerId": "Jorad", "Line": "With Malastare. They have the money, and they have been left out of everything for a century. Ask for the delegation in the Senate offices. Be plain with them. They can smell a sermon." },
+		{ "NodeId": "Later", "SpeakerId": "Jorad", "Line": "Do. I have a chair, and they keep bringing me this terrible tea." },
+		{ "NodeId": "HintDelegation", "SpeakerId": "Jorad", "Line": "The delegation first. They will ask you what it is worth to them. It isn't an insult. It's how they say hello." },
+		{ "NodeId": "HintGrant", "SpeakerId": "Jorad", "Line": "Keln will want guarantees. Give him the ones that we can live with. Whatever he pays belongs to the founding, mind. If you buy so much as a sandwich with it, he will know what was in the sandwich." },
+		{
+			"NodeId": "Worlds",
+			"SpeakerId": "Jorad",
+			"Line": "Three senators have said that they will listen. That's three more than I expected. Which would you like to hear about?",
+			"Choices": [
+				{ "ChoiceId": "Bothawui", "Text": "Bothawui.", "NextNodeId": "Bothawui" },
+				{ "ChoiceId": "Ryloth", "Text": "Ryloth.", "NextNodeId": "Ryloth" },
+				{ "ChoiceId": "OrdMantell", "Text": "Ord Mantell.", "NextNodeId": "OrdMantell" },
+				{ "ChoiceId": "Decide", "Text": "I'll go and speak to them." }
+			]
+		},
+		{ "NodeId": "Bothawui", "SpeakerId": "Jorad", "Line": "Safe, and watched. You would have the ear of every embassy, and they would have yours. The land costs more than all the rest together. Nalia Vos is honest. She will simply never tell you the whole of anything.", "NextNodeId": "Worlds" },
+		{ "NodeId": "Ryloth", "SpeakerId": "Jorad", "Line": "They would build it with you. I mean that they would turn up with tools. And if anybody came for us, they would be in the way, with their children. Sura Veln knows it, and she will still say yes. I find that hard.", "NextNodeId": "Worlds" },
+		{ "NodeId": "OrdMantell", "SpeakerId": "Jorad", "Line": "Smoke, and foundries, and people who pay their debts. We would never lack for a wall or a tool. Beran Tesh will shout at you about ideals. Let him. He gives a better price when he has shouted.", "NextNodeId": "Worlds" },
+		{
+			"NodeId": "Founding",
+			"SpeakerId": "Jorad",
+			"Line": "I have read it through four times. I keep expecting to find the place where it stops being true.",
+			"Redirects": [ { "Conditions": [ { "Type": "FoundingTermsComplete", "bNot": true } ], "NodeId": "Unsettled" } ],
+			"Choices": [
+				{
+					"ChoiceId": "SignBothawuiBought",
+					"Text": "Sign it, for Bothawui. (Pays 36,000 from the founding fund.)",
+					"Conditions": [ { "Type": "BaseWorld", "World": "Bothawui" }, { "Type": "NewOrderTerm", "Id": "Land", "SubId": "Bought" }, { "Type": "FoundingTermsComplete" }, { "Type": "NewOrderFundAtLeast", "Value": 36000 } ],
+					"bIrreversible": true,
+					"ConfirmText": "The New Order will be founded on this world, on these terms. Neither can be changed afterwards.",
+					"Actions": [
+						{ "Type": "SpendNewOrderFund", "Value": 36000 },
+						{ "Type": "RecordDecision", "Text": "You signed the founding agreement of the New Order, on Bothawui." },
+						{ "Type": "QuestEvent", "Id": "NewOrder.Signed" }
+					],
+					"NextNodeId": "Signed"
+				},
+				{
+					"ChoiceId": "SignBothawuiLeased",
+					"Text": "Sign it, for Bothawui. (Pays 24,000 from the founding fund.)",
+					"Conditions": [ { "Type": "BaseWorld", "World": "Bothawui" }, { "Type": "NewOrderTerm", "Id": "Land", "SubId": "Leased" }, { "Type": "FoundingTermsComplete" }, { "Type": "NewOrderFundAtLeast", "Value": 24000 } ],
+					"bIrreversible": true,
+					"ConfirmText": "The New Order will be founded on this world, on these terms. Neither can be changed afterwards.",
+					"Actions": [
+						{ "Type": "SpendNewOrderFund", "Value": 24000 },
+						{ "Type": "RecordDecision", "Text": "You signed the founding agreement of the New Order, on Bothawui." },
+						{ "Type": "QuestEvent", "Id": "NewOrder.Signed" }
+					],
+					"NextNodeId": "Signed"
+				},
+				{
+					"ChoiceId": "SignRylothBought",
+					"Text": "Sign it, for Ryloth. (Pays 16,000 from the founding fund.)",
+					"Conditions": [ { "Type": "BaseWorld", "World": "Ryloth" }, { "Type": "NewOrderTerm", "Id": "Land", "SubId": "Bought" }, { "Type": "FoundingTermsComplete" }, { "Type": "NewOrderFundAtLeast", "Value": 16000 } ],
+					"bIrreversible": true,
+					"ConfirmText": "The New Order will be founded on this world, on these terms. Neither can be changed afterwards.",
+					"Actions": [
+						{ "Type": "SpendNewOrderFund", "Value": 16000 },
+						{ "Type": "RecordDecision", "Text": "You signed the founding agreement of the New Order, on Ryloth." },
+						{ "Type": "QuestEvent", "Id": "NewOrder.Signed" }
+					],
+					"NextNodeId": "Signed"
+				},
+				{
+					"ChoiceId": "SignRylothShared",
+					"Text": "Sign it, for Ryloth. (Pays 10,000 from the founding fund.)",
+					"Conditions": [ { "Type": "BaseWorld", "World": "Ryloth" }, { "Type": "NewOrderTerm", "Id": "Land", "SubId": "Shared" }, { "Type": "FoundingTermsComplete" }, { "Type": "NewOrderFundAtLeast", "Value": 10000 } ],
+					"bIrreversible": true,
+					"ConfirmText": "The New Order will be founded on this world, on these terms. Neither can be changed afterwards.",
+					"Actions": [
+						{ "Type": "SpendNewOrderFund", "Value": 10000 },
+						{ "Type": "RecordDecision", "Text": "You signed the founding agreement of the New Order, on Ryloth." },
+						{ "Type": "QuestEvent", "Id": "NewOrder.Signed" }
+					],
+					"NextNodeId": "Signed"
+				},
+				{
+					"ChoiceId": "SignOrdMantellBought",
+					"Text": "Sign it, for Ord Mantell. (Pays 18,000 from the founding fund.)",
+					"Conditions": [ { "Type": "BaseWorld", "World": "OrdMantell" }, { "Type": "NewOrderTerm", "Id": "Land", "SubId": "Bought" }, { "Type": "FoundingTermsComplete" }, { "Type": "NewOrderFundAtLeast", "Value": 18000 } ],
+					"bIrreversible": true,
+					"ConfirmText": "The New Order will be founded on this world, on these terms. Neither can be changed afterwards.",
+					"Actions": [
+						{ "Type": "SpendNewOrderFund", "Value": 18000 },
+						{ "Type": "RecordDecision", "Text": "You signed the founding agreement of the New Order, on Ord Mantell." },
+						{ "Type": "QuestEvent", "Id": "NewOrder.Signed" }
+					],
+					"NextNodeId": "Signed"
+				},
+				{
+					"ChoiceId": "SignOrdMantellFoundry",
+					"Text": "Sign it, for Ord Mantell. (Pays 12,000 from the founding fund.)",
+					"Conditions": [ { "Type": "BaseWorld", "World": "OrdMantell" }, { "Type": "NewOrderTerm", "Id": "Land", "SubId": "Foundry" }, { "Type": "FoundingTermsComplete" }, { "Type": "NewOrderFundAtLeast", "Value": 12000 } ],
+					"bIrreversible": true,
+					"ConfirmText": "The New Order will be founded on this world, on these terms. Neither can be changed afterwards.",
+					"Actions": [
+						{ "Type": "SpendNewOrderFund", "Value": 12000 },
+						{ "Type": "RecordDecision", "Text": "You signed the founding agreement of the New Order, on Ord Mantell." },
+						{ "Type": "QuestEvent", "Id": "NewOrder.Signed" }
+					],
+					"NextNodeId": "Signed"
+				},
+				{ "ChoiceId": "Wait", "Text": "Not yet. I want to speak to the senators again.", "NextNodeId": "Wait" }
+			]
+		},
+		{ "NodeId": "Unsettled", "SpeakerId": "Jorad", "Line": "You have changed your mind about the world, and I am glad that you could. But there are gaps in this one. Finish it with the senator, and then bring it back." },
+		{ "NodeId": "Wait", "SpeakerId": "Jorad", "Line": "Then we wait. I have waited for this for longer than you have been alive. It is good practice." },
+		{ "NodeId": "Signed", "SpeakerId": "Jorad", "Line": "There. It looks so small. Well, founder. That is what it says here, look: it has your name next to mine. We shall have to try to deserve it." },
+		{
+			"NodeId": "After",
+			"SpeakerId": "Jorad",
+			"Line": "I have started a list of what a new order needs. It begins with \"roof\" and it goes on to \"spoons\". I had never once thought about spoons.",
+			"Choices": [
+				{ "ChoiceId": "World", "Text": "Did we choose the right world?", "NextNodeId": "Right" },
+				{ "ChoiceId": "Leave", "Text": "I'll look out for spoons." }
+			]
+		},
+		{ "NodeId": "Right", "SpeakerId": "Jorad", "Line": "Ask me when somebody tries to take it away from us. That's when one finds out." },
+		{ "NodeId": "Closed", "SpeakerId": "Jorad", "Line": "You have chosen where you stand, and I won't argue with it. Sit a while, all the same. The tea is terrible." }
+	]
+}

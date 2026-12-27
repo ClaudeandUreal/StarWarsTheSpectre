@@ -1,0 +1,80 @@
+{
+	"QuestId": "M4_4_SithInitiation",
+	"DisplayName": "An Open Door",
+	"ShortDescription": "Go to the closed house beneath the old Imperial embassy.",
+	"LongDescription": "Darth Vorun Kess would like to find out whether he was right about me. I would rather like to know what he thinks he saw.",
+	"ChapterId": "Chapter4",
+	"bMainStory": false,
+	"StartConditions": [ { "Type": "CanInitiate", "Faction": "Sith" } ],
+	"RequiredFlags": [ "Story.CouncilDebrief_Completed" ],
+	"CompatiblePaths": [ "Sith" ],
+	"Stages": [
+		{
+			"StageId": "Threshold",
+			"JournalText": "The embassy has been empty since the war began. The house beneath it has not. The travel terminal at the Crossroads can take me there.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "MeetNira", "Description": "Meet Nira Voss at the closed house", "EventId": "Dialogue.NiraThreshold" }
+			]
+		},
+		{
+			"StageId": "Initiates",
+			"JournalText": "There are initiates here. They have been told that one of us is not staying.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "DefeatInitiates", "Description": "Defeat the Sith initiates", "EventId": "Encounter.Sith.Initiates" }
+			],
+			"OnEnter": [ { "Type": "WorldEvent", "Id": "Encounter.Sith.Initiates" } ]
+		},
+		{
+			"StageId": "Droids",
+			"JournalText": "The training droids are next. There is a console on the wall, and nobody has mentioned it.",
+			"Objectives": [
+				{ "ObjectiveId": "StopDroids", "Description": "Destroy the training droids, or find a way to shut them down", "EventId": "Encounter.Sith.Droids", "SatisfiedWhen": [ { "Type": "HasFlag", "Flag": "Story.SithTrial_DroidsDisabled" } ] }
+			],
+			"OnEnter": [ { "Type": "WorldEvent", "Id": "Encounter.Sith.Droids" } ]
+		},
+		{
+			"StageId": "Examiner",
+			"JournalText": "The examiner has been watching from the gallery the whole time.",
+			"Objectives": [
+				{ "ObjectiveId": "FaceExaminer", "Description": "Face the examiner", "EventId": "Dialogue.SithExaminer" }
+			]
+		},
+		{
+			"StageId": "ExaminerFight",
+			"JournalText": "It seems that the conversation was the easy half.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "DefeatExaminer", "Description": "Defeat the examiner", "EventId": "Encounter.Sith.Examiner" }
+			],
+			"OnEnter": [ { "Type": "WorldEvent", "Id": "Encounter.Sith.Examiner" } ]
+		},
+		{
+			"StageId": "Rival",
+			"JournalText": "One of the initiates got up again. They have put him on his knees in the middle of the floor, and they are all looking at me.",
+			"Objectives": [
+				{ "ObjectiveId": "JudgeRival", "Description": "Decide what happens to the defeated initiate", "EventId": "Dialogue.SithRival" }
+			]
+		},
+		{
+			"StageId": "Welcome",
+			"JournalText": "Darth Vorun is on the holocomm. He sounds pleased. I am not sure that I like it.",
+			"Objectives": [
+				{ "ObjectiveId": "HearVorun", "Description": "Speak with Darth Vorun Kess", "EventId": "Dialogue.VorunWelcome" }
+			],
+			"OnComplete": [
+				{ "Type": "Initiate", "Faction": "Sith" },
+				{ "Type": "ChangeReputation", "Faction": "Sith", "Value": 10 },
+				{ "Type": "RecordDecision", "Text": "You passed the trial of the closed house, and the Sith opened a door to you." },
+				{ "Type": "Autosave" }
+			]
+		}
+	],
+	"Rewards": [ { "Type": "QuestEvent", "Id": "Senate.Introduced" } ],
+	"CompanionReactions": [
+		{ "CompanionId": "Tovan", "LoyaltyDelta": -10 },
+		{ "CompanionId": "Mira", "LoyaltyDelta": -5 },
+		{ "CompanionId": "Sella", "LoyaltyDelta": -2 }
+	]
+}

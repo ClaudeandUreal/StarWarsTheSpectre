@@ -1,0 +1,44 @@
+{
+	"DialogueId": "RuskHolocomm",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Rusk",
+			"Line": "General Rusk Talven, Vanguard Station. I've got nine minutes and a hull breach, so forgive me if I'm brief.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "EscapeMethod", "Escape": "RepublicSoldiers" }, { "Type": "HasFlag", "bNot": true, "Flag": "Story.Rusk_SupportGiven" } ], "NodeId": "Soldiers" },
+				{ "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M5_4_StrategicCommand", "SubId": "Report" } ], "NodeId": "Later" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Report", "Text": "Reporting as asked, General.", "NextNodeId": "Task" },
+				{ "ChoiceId": "Jedi", "Text": "You don't sound pleased to see a Jedi.", "NextNodeId": "Jedi" }
+			]
+		},
+		{
+			"NodeId": "Soldiers",
+			"SpeakerId": "Rusk",
+			"Line": "It's you. You're the one who brought eight of mine out of that ship. The sergeant told me that you went back for the last of them. I've written to a lot of families this year. You saved me eight letters.",
+			"Choices": [
+				{ "ChoiceId": "Welcome", "Text": "They'd have done the same.", "NextNodeId": "Gift" },
+				{ "ChoiceId": "Talia", "Text": "Somebody did it for me first.", "NextNodeId": "Gift" }
+			]
+		},
+		{
+			"NodeId": "Gift",
+			"SpeakerId": "Rusk",
+			"Line": "There's a vest on the table, and a few medpacs. It isn't a medal. Medals don't stop anything. If you ever need a hand and I've got one free, you call this station, and you ask for me by name.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Rusk_SupportGiven" },
+				{ "Type": "GrantItem", "Id": "PlatedVest" },
+				{ "Type": "GrantItem", "Id": "Medpac", "Value": 3 },
+				{ "Type": "GrantCredits", "Value": 300 },
+				{ "Type": "ChangeReputation", "Faction": "RepublicStrategicCommand", "Value": 5 }
+			],
+			"NextNodeId": "Task"
+		},
+		{ "NodeId": "Jedi", "SpeakerId": "Rusk", "Line": "I'm pleased to see anybody. But the last three Jedi I had in here each gave my people an order, and all three of the orders were different. I bury the difference.", "NextNodeId": "Task" },
+		{ "NodeId": "Task", "SpeakerId": "Rusk", "Line": "Somebody is feeding me rubbish. I moved a squadron last week on a report that was a lie, and I lost two pilots to an empty piece of sky. Commander Sol has it down to three pieces of paper. Find me the one." },
+		{ "NodeId": "Later", "SpeakerId": "Rusk", "Line": "Still here. Still patching. Talk to Sol. Sol's got the paper, and I've got the hole." }
+	]
+}

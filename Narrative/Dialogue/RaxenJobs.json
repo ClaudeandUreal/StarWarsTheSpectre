@@ -1,0 +1,178 @@
+{
+	"DialogueId": "RaxenJobs",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Raxen",
+			"Line": "Hi. Hello. You're the, yes. She said two. There are five, there were seven, but two of them got arrested. The jobs, I mean. No. The people. Which would you like?",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestActive", "bNot": true, "Id": "M5_3_ProveYourself" }, { "Type": "FactionInitiated", "bNot": true, "Faction": "GildedFang" } ], "NodeId": "Quiet" }
+			],
+			"Choices": [
+				{
+					"ChoiceId": "Cylinder",
+					"Text": "Tell me about the first one.",
+					"Conditions": [ { "Type": "QuestActive", "bNot": true, "Id": "M5_3a_DataCylinder" }, { "Type": "QuestCompleted", "bNot": true, "Id": "M5_3a_DataCylinder" } ],
+					"NextNodeId": "Cylinder"
+				},
+				{
+					"ChoiceId": "CylinderDone",
+					"Text": "I have your data cylinder.",
+					"Conditions": [ { "Type": "QuestAtStage", "Id": "M5_3a_DataCylinder", "SubId": "Bring" } ],
+					"NextNodeId": "CylinderDone"
+				},
+				{
+					"ChoiceId": "Record",
+					"Text": "The one with the police.",
+					"Conditions": [ { "Type": "QuestActive", "bNot": true, "Id": "M5_3b_FalseRecord" }, { "Type": "QuestCompleted", "bNot": true, "Id": "M5_3b_FalseRecord" } ],
+					"NextNodeId": "Record"
+				},
+				{
+					"ChoiceId": "Debt",
+					"Text": "The debt.",
+					"Conditions": [ { "Type": "QuestActive", "bNot": true, "Id": "M5_3c_Debt" }, { "Type": "QuestCompleted", "bNot": true, "Id": "M5_3c_Debt" } ],
+					"NextNodeId": "Debt"
+				},
+				{
+					"ChoiceId": "Shipment",
+					"Text": "The shipment.",
+					"Conditions": [ { "Type": "QuestActive", "bNot": true, "Id": "M5_3d_Shipment" }, { "Type": "QuestCompleted", "bNot": true, "Id": "M5_3d_Shipment" } ],
+					"NextNodeId": "Shipment"
+				},
+				{
+					"ChoiceId": "Pit",
+					"Text": "The pit.",
+					"Conditions": [ { "Type": "QuestActive", "bNot": true, "Id": "M5_3e_PitMatch" }, { "Type": "QuestCompleted", "bNot": true, "Id": "M5_3e_PitMatch" } ],
+					"NextNodeId": "Pit"
+				},
+				{
+					"ChoiceId": "Join",
+					"Text": "You could come with me, you know.",
+					"Conditions": [ { "Type": "FactionInitiated", "Faction": "GildedFang" }, { "Type": "CanRecruit", "Id": "Raxen" } ],
+					"NextNodeId": "Join"
+				},
+				{ "ChoiceId": "Leave", "Text": "That's enough to be going on with." }
+			]
+		},
+		{
+			"NodeId": "Cylinder",
+			"SpeakerId": "Raxen",
+			"Line": "The Black Tide have a data cylinder in their counting house. It's behind the market, with the green lamp. They have a couple of men and a camera, and if either of them sees you, they lock everything and we never get another go. So, um. Don't be seen.",
+			"Choices": [
+				{
+					"ChoiceId": "Accept",
+					"Text": "I won't be seen.",
+					"Actions": [ { "Type": "StartQuest", "Id": "M5_3a_DataCylinder" } ],
+					"NextNodeId": "Start2"
+				},
+				{ "ChoiceId": "Back", "Text": "What else is there?", "NextNodeId": "Start2" }
+			]
+		},
+		{ "NodeId": "CylinderDone", "SpeakerId": "Raxen", "Line": "You've got it? And they don't know? They don't know! Oh, that's lovely. It's still warm. That's just the encryption. I think that it's just the encryption.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Fang.CylinderDelivered" } ], "NextNodeId": "Start2" },
+		{
+			"NodeId": "Record",
+			"SpeakerId": "Raxen",
+			"Line": "There's a police post by the lift. If their terminal says that forty crates of gauze went through on Tuesday, then they did, and what really went through didn't. It's all here on the chip. You only have to walk in, um, without walking in.",
+			"Choices": [
+				{
+					"ChoiceId": "Accept",
+					"Text": "Give me the chip.",
+					"Actions": [ { "Type": "StartQuest", "Id": "M5_3b_FalseRecord" } ],
+					"NextNodeId": "Start2"
+				},
+				{ "ChoiceId": "Back", "Text": "What else is there?", "NextNodeId": "Start2" }
+			]
+		},
+		{
+			"NodeId": "Debt",
+			"SpeakerId": "Raxen",
+			"Line": "There's a lady with a noodle stall who owes us eight hundred. She stopped paying because the Black Tide are protecting her now. From us. She has a man with a very big hat. I like her noodles, so if there's a way that isn't horrible...",
+			"Choices": [
+				{
+					"ChoiceId": "Accept",
+					"Text": "I'll talk to her.",
+					"Actions": [ { "Type": "StartQuest", "Id": "M5_3c_Debt" } ],
+					"NextNodeId": "Start2"
+				},
+				{ "ChoiceId": "Back", "Text": "What else is there?", "NextNodeId": "Start2" }
+			]
+		},
+		{
+			"NodeId": "Shipment",
+			"SpeakerId": "Raxen",
+			"Line": "The Black Tide are bringing in rifles tonight. Three crates, on the loading dock. These go on the crates. You press the red bit. I've written \"careful\" on them, because I'd want somebody to tell me.",
+			"Choices": [
+				{
+					"ChoiceId": "Accept",
+					"Text": "Three crates. Red bit.",
+					"Actions": [ { "Type": "StartQuest", "Id": "M5_3d_Shipment" } ],
+					"NextNodeId": "Start2"
+				},
+				{ "ChoiceId": "Back", "Text": "What else is there?", "NextNodeId": "Start2" }
+			]
+		},
+		{
+			"NodeId": "Pit",
+			"SpeakerId": "Raxen",
+			"Line": "We've got a fighter down for the pit and he's got, um, cold feet. He's got no feet, actually, it was a crane. Somebody has to win that match. It needn't be you. It only has to be ours.",
+			"Choices": [
+				{
+					"ChoiceId": "Accept",
+					"Text": "I'll see the pit master.",
+					"Actions": [ { "Type": "StartQuest", "Id": "M5_3e_PitMatch" } ],
+					"NextNodeId": "Start2"
+				},
+				{ "ChoiceId": "Back", "Text": "What else is there?", "NextNodeId": "Start2" }
+			]
+		},
+		{
+			"NodeId": "Start2",
+			"SpeakerId": "Raxen",
+			"Line": "Anything else? I don't mind. It's nice to have somebody to talk to who isn't, you know. Holding something.",
+			"Choices": [
+				{
+					"ChoiceId": "Cylinder",
+					"Text": "The counting house.",
+					"Conditions": [ { "Type": "QuestActive", "bNot": true, "Id": "M5_3a_DataCylinder" }, { "Type": "QuestCompleted", "bNot": true, "Id": "M5_3a_DataCylinder" } ],
+					"NextNodeId": "Cylinder"
+				},
+				{
+					"ChoiceId": "Record",
+					"Text": "The one with the police.",
+					"Conditions": [ { "Type": "QuestActive", "bNot": true, "Id": "M5_3b_FalseRecord" }, { "Type": "QuestCompleted", "bNot": true, "Id": "M5_3b_FalseRecord" } ],
+					"NextNodeId": "Record"
+				},
+				{
+					"ChoiceId": "Debt",
+					"Text": "The debt.",
+					"Conditions": [ { "Type": "QuestActive", "bNot": true, "Id": "M5_3c_Debt" }, { "Type": "QuestCompleted", "bNot": true, "Id": "M5_3c_Debt" } ],
+					"NextNodeId": "Debt"
+				},
+				{
+					"ChoiceId": "Shipment",
+					"Text": "The shipment.",
+					"Conditions": [ { "Type": "QuestActive", "bNot": true, "Id": "M5_3d_Shipment" }, { "Type": "QuestCompleted", "bNot": true, "Id": "M5_3d_Shipment" } ],
+					"NextNodeId": "Shipment"
+				},
+				{
+					"ChoiceId": "Pit",
+					"Text": "The pit.",
+					"Conditions": [ { "Type": "QuestActive", "bNot": true, "Id": "M5_3e_PitMatch" }, { "Type": "QuestCompleted", "bNot": true, "Id": "M5_3e_PitMatch" } ],
+					"NextNodeId": "Pit"
+				},
+				{ "ChoiceId": "Leave", "Text": "That's all." }
+			]
+		},
+		{
+			"NodeId": "Join",
+			"SpeakerId": "Raxen",
+			"Line": "Me? Out there? With the shooting? I've got a turret. It's only small. I've never shown it to anyone. Yes. Yes, all right, before I think about it.",
+			"OnEnter": [
+				{ "Type": "RecruitCompanion", "Id": "Raxen" },
+				{ "Type": "RecordDecision", "Text": "You asked Raxen Noll to come with you, and he said yes before he could think about it." }
+			]
+		},
+		{ "NodeId": "Quiet", "SpeakerId": "Raxen", "Line": "Sorry. I'm not really here. If you want Vorga, she's the one that everybody's looking at." }
+	]
+}

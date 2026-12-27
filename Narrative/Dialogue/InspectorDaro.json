@@ -1,0 +1,18 @@
+{
+	"DialogueId": "InspectorDaro",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Pell",
+			"Line": "Move along. Or don't. I'm paid by the hour, and by several people.",
+			"Choices": [
+				{ "ChoiceId": "Who", "Text": "Who pays you?", "NextNodeId": "Who" },
+				{ "ChoiceId": "Law", "Text": "Aren't you supposed to be the law down here?", "NextNodeId": "Law" },
+				{ "ChoiceId": "Leave", "Text": "Moving along." }
+			]
+		},
+		{ "NodeId": "Who", "SpeakerId": "Pell", "Line": "The city, on the fifteenth. The others are more punctual. Inspector Pell Daro. If you mean to be shocked, there's a queue, and it starts upstairs." },
+		{ "NodeId": "Law", "SpeakerId": "Pell", "Line": "I am. It's a matter of depth. Up there the law's a wall. Down here it's more of a tide table: it tells you when it's safe to go out." }
+	]
+}

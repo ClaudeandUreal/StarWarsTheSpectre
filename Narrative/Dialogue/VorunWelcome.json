@@ -1,0 +1,32 @@
+{
+	"DialogueId": "VorunWelcome",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Vorun",
+			"Line": "There you are. I have been listening to three people describe you, and I should hardly think that they were in the same room.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M4_4_SithInitiation", "SubId": "Welcome" } ], "NodeId": "After" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.SithRival_Executed" } ], "NodeId": "Dead" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.SithRival_Spared" } ], "NodeId": "Spared" }
+			],
+			"NextNodeId": "Shamed"
+		},
+		{ "NodeId": "Dead", "SpeakerId": "Vorun", "Line": "You killed the boy. The examiner is delighted. I find it a little tidy. I do like to have something left over.", "NextNodeId": "Door" },
+		{ "NodeId": "Spared", "SpeakerId": "Vorun", "Line": "You let the boy up. The examiner is appalled. I told him that anybody can own a corpse.", "NextNodeId": "Door" },
+		{ "NodeId": "Shamed", "SpeakerId": "Vorun", "Line": "You left the boy where he was, and let them look. The examiner is delighted. One day that boy will be very good, and he will be thinking of you. I should keep it in mind.", "NextNodeId": "Door" },
+		{
+			"NodeId": "Door",
+			"SpeakerId": "Vorun",
+			"Line": "You will have noticed that nobody has asked you to swear to anything. An oath is only a debt that one has announced. You may come and go. You may keep your other friends. When it is time to choose, you will know, because everyone will be shouting.",
+			"Choices": [
+				{ "ChoiceId": "Thanks", "Text": "And what do you get?", "NextNodeId": "Get" },
+				{ "ChoiceId": "Leave", "Text": "I haven't chosen you.", "NextNodeId": "Chosen" }
+			]
+		},
+		{ "NodeId": "Get", "SpeakerId": "Vorun", "Line": "I was right about something. You have no idea how seldom that happens at my age, or how much people will give one for it." },
+		{ "NodeId": "Chosen", "SpeakerId": "Vorun", "Line": "No. You have only opened a door, and gone through it, and hit everyone you found on the other side. I shouldn't dream of reading anything into it." },
+		{ "NodeId": "After", "SpeakerId": "Vorun", "Line": "We have said what there was to say. Do give Nira my regards. She will pretend that you didn't." }
+	]
+}

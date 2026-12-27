@@ -1,0 +1,18 @@
+{
+	"DialogueId": "PoliceTerminal",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "An evidence terminal, logged in as \"Constable 4\". There is a half-eaten bun on the keys.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M5_3b_FalseRecord", "SubId": "Plant" } ], "NodeId": "Nothing" } ],
+			"Choices": [
+				{ "ChoiceId": "Plant", "Text": "(Load the false record.)", "NextNodeId": "Planted" },
+				{ "ChoiceId": "Leave", "Text": "(Leave it alone.)" }
+			]
+		},
+		{ "NodeId": "Planted", "SpeakerId": "Narrator", "Line": "Forty crates of medical gauze went through on Tuesday. They were inspected, and stamped, and nobody could be blamed for not remembering them. The bun is exactly where it was.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Fang.RecordPlanted" } ] },
+		{ "NodeId": "Nothing", "SpeakerId": "Narrator", "Line": "An evidence terminal. The screen asks for a password, and then, politely, suggests one." }
+	]
+}

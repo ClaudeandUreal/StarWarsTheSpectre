@@ -1,0 +1,59 @@
+{
+	"DialogueId": "TarinFate",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Tarin",
+			"Line": "Well, that's that. The clamps! Nobody ever thinks of the clamps. I'd like it noted that I came out of my own free will, about nine seconds before I'd have had to.",
+			"Choices": [
+				{
+					"ChoiceId": "Alive",
+					"Text": "Noted. Turn round.",
+					"Actions": [
+						{ "Type": "SpareCharacter", "Id": "Tarin", "SubId": "Bounty" },
+						{ "Type": "RecordDecision", "Text": "You brought Tarin Vale in alive, and counted your fingers afterwards." }
+					],
+					"NextNodeId": "Alive"
+				},
+				{
+					"ChoiceId": "Kill",
+					"Text": "(Close the contract.)",
+					"Actions": [
+						{ "Type": "KillCharacter", "Id": "Tarin", "SubId": "Bounty" },
+						{ "Type": "RecordDecision", "Text": "You killed Tarin Vale after he had given himself up." }
+					],
+					"NextNodeId": "Kill"
+				},
+				{ "ChoiceId": "Fiances", "Text": "Three fiancées?", "NextNodeId": "Fiances" }
+			]
+		},
+		{
+			"NodeId": "Fiances",
+			"SpeakerId": "Tarin",
+			"Line": "Two. The third one was conning me. She was marvellous. I still have the ring. It's glass.",
+			"Choices": [
+				{
+					"ChoiceId": "Alive",
+					"Text": "Turn round.",
+					"Actions": [
+						{ "Type": "SpareCharacter", "Id": "Tarin", "SubId": "Bounty" },
+						{ "Type": "RecordDecision", "Text": "You brought Tarin Vale in alive, and counted your fingers afterwards." }
+					],
+					"NextNodeId": "Alive"
+				},
+				{
+					"ChoiceId": "Kill",
+					"Text": "(Close the contract.)",
+					"Actions": [
+						{ "Type": "KillCharacter", "Id": "Tarin", "SubId": "Bounty" },
+						{ "Type": "RecordDecision", "Text": "You killed Tarin Vale after he had given himself up." }
+					],
+					"NextNodeId": "Kill"
+				}
+			]
+		},
+		{ "NodeId": "Alive", "SpeakerId": "Tarin", "Line": "You won't regret it. Everybody says that they won't, and then, on the whole, they do. Is that a real lightsaber?" },
+		{ "NodeId": "Kill", "SpeakerId": "Narrator", "Line": "He is still smiling. It takes a moment to see that he had not been expecting it at all." }
+	]
+}

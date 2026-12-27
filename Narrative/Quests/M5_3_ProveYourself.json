@@ -1,0 +1,42 @@
+{
+	"QuestId": "M5_3_ProveYourself",
+	"DisplayName": "Little Things",
+	"ShortDescription": "Do two or more jobs for the Gilded Fang.",
+	"LongDescription": "Vorga Nesh has a list. Two of the things on it will buy me a name down here. The rest are only money.",
+	"ChapterId": "Chapter5",
+	"bMainStory": false,
+	"StartConditions": [ { "Type": "CanInitiate", "Faction": "GildedFang" } ],
+	"CompatiblePaths": [ "Criminal" ],
+	"Stages": [
+		{
+			"StageId": "Jobs",
+			"JournalText": "Raxen Noll keeps the list. He is by the wall in Vorga's court, trying not to be noticed.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "AskRaxen", "Description": "Ask Raxen Noll about the jobs", "EventId": "Dialogue.RaxenJobs", "bOptional": true },
+				{ "ObjectiveId": "DoJobs", "Description": "Finish two jobs for the Gilded Fang", "EventId": "Fang.TaskDone", "RequiredCount": 2 }
+			]
+		},
+		{
+			"StageId": "Verdict",
+			"JournalText": "That is two. Vorga will have heard about it before I did it.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "SeeVorga", "Description": "Speak with Vorga Nesh", "EventId": "Dialogue.VorgaAudience" }
+			],
+			"OnComplete": [
+				{ "Type": "Initiate", "Faction": "GildedFang" },
+				{ "Type": "ChangeReputation", "Faction": "GildedFang", "Value": 10 },
+				{ "Type": "GrantCredits", "Value": 500 },
+				{ "Type": "RecordDecision", "Text": "You proved yourself to Vorga Nesh, and took a chair among the Gilded Fang." },
+				{ "Type": "Autosave" }
+			]
+		}
+	],
+	"Rewards": [ { "Type": "QuestEvent", "Id": "Senate.Introduced" } ],
+	"CompanionReactions": [
+		{ "CompanionId": "Sella", "LoyaltyDelta": 8 },
+		{ "CompanionId": "Tovan", "LoyaltyDelta": -8 },
+		{ "CompanionId": "Mira", "LoyaltyDelta": -4 }
+	]
+}

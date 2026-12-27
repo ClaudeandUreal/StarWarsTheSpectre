@@ -1,0 +1,19 @@
+{
+	"DialogueId": "VornKade",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "VornKade",
+			"Line": "It's open. You found the water, then. I told myself that I ought to bury that line. I'm getting old, and I like a long bath.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M5_5a_VornKade", "SubId": "Hulk" } ], "NodeId": "Shut" } ],
+			"Choices": [
+				{ "ChoiceId": "Come", "Text": "Vorn Kade. You're coming with me.", "NextNodeId": "Come" },
+				{ "ChoiceId": "Payroll", "Text": "Why did you take the payroll?", "NextNodeId": "Payroll" }
+			]
+		},
+		{ "NodeId": "Payroll", "SpeakerId": "VornKade", "Line": "They sent forty of us to hold a pump station, and then they sold it to the other side, with us inside. The payroll was for forty. I carried it to thirty-nine addresses. It took me most of a year.", "NextNodeId": "Come" },
+		{ "NodeId": "Come", "SpeakerId": "VornKade", "Line": "I won't go quietly, I'm afraid. It isn't you. Once you've gone quietly, they expect it. Let me just rinse this. There. Whenever you're ready." },
+		{ "NodeId": "Shut", "SpeakerId": "Narrator", "Line": "The hatch is shut. There is a little condensation on the glass." }
+	]
+}

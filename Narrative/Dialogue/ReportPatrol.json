@@ -1,0 +1,7 @@
+{
+	"DialogueId": "ReportPatrol",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "Narrator", "Line": "\"Patrol EMBER. Twelve launched, eleven landed. No casualties. Pilot of the twelfth was recovered by the tender CALDER, wet, and in good spirits.\" The tender's own log is pinned behind it, and says the same thing with more swearing." }
+	]
+}

@@ -1,0 +1,51 @@
+{
+	"QuestId": "M5_2_Underworld",
+	"DisplayName": "All Elbows",
+	"ShortDescription": "Find a way to Vorga Nesh.",
+	"LongDescription": "The Gilded Fang runs what the Senate would rather not know about. Their leader sees people when she likes, and never when they ask.",
+	"ChapterId": "Chapter5",
+	"bMainStory": false,
+	"StartConditions": [ { "Type": "CanInitiate", "Faction": "GildedFang" } ],
+	"CompatiblePaths": [ "Criminal" ],
+	"Stages": [
+		{
+			"StageId": "Descend",
+			"JournalText": "The lift at the back of the Crossroads goes down to the lower levels. People keep telling me not to take it.",
+			"Objectives": [
+				{ "ObjectiveId": "GoDown", "Description": "Go down to the lower levels", "EventId": "LowerLevels.Arrived" }
+			],
+			"Branches": [
+				{ "Conditions": [ { "Type": "CompanionRecruited", "Id": "Sella" }, { "Type": "CharacterAlive", "Id": "Sella" } ], "NextStageId": "Introduction" },
+				{ "NextStageId": "WayIn" }
+			]
+		},
+		{
+			"StageId": "Introduction",
+			"JournalText": "Sella knows the people at the front door. She has told me to look bored.",
+			"Objectives": [
+				{ "ObjectiveId": "FollowSella", "Description": "Let Sella introduce you", "EventId": "Dialogue.SellaIntroduction" }
+			],
+			"Branches": [
+				{ "NextStageId": "Audience" }
+			]
+		},
+		{
+			"StageId": "WayIn",
+			"JournalText": "Vorga's people have the street, and they are not letting anybody up it. There is a service way behind the stalls that stinks, and is watched.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "FightIn", "Description": "Fight your way up the street", "EventId": "Encounter.LowerLevels.Underlings", "bOptional": true },
+				{ "ObjectiveId": "ReachCourt", "Description": "Reach Vorga's door, through her people or around them", "EventId": "LowerLevels.CourtReached" }
+			]
+		},
+		{
+			"StageId": "Audience",
+			"JournalText": "So this is the Gilded Fang. There are more cushions than I had expected.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "MeetVorga", "Description": "Speak with Vorga Nesh", "EventId": "Dialogue.VorgaAudience" }
+			]
+		}
+	],
+	"Rewards": [ { "Type": "StartQuest", "Id": "M5_3_ProveYourself" } ]
+}

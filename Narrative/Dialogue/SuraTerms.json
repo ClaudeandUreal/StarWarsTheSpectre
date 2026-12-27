@@ -1,0 +1,149 @@
+{
+	"DialogueId": "SuraTerms",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Sura",
+			"Line": "Come in, please, and mind the boxes. They're blankets. They were to be somewhere else by now.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "FactionInitiated", "Faction": "NewOrder" }, { "Type": "BaseWorld", "World": "Ryloth" } ], "NodeId": "Signed" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Malastare_GrantAgreed" }, { "Type": "FactionInitiated", "bNot": true, "Faction": "NewOrder" }, { "Type": "QuestActive", "Id": "M4_5_NewOrderFirstSteps" }, { "Type": "BaseWorld", "World": "Ryloth" }, { "Type": "FoundingTermsComplete" } ], "NodeId": "Settled" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Malastare_GrantAgreed" }, { "Type": "FactionInitiated", "bNot": true, "Faction": "NewOrder" }, { "Type": "QuestActive", "Id": "M4_5_NewOrderFirstSteps" } ], "NodeId": "Offer" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Blankets", "Text": "Who are they for?", "NextNodeId": "Blankets" },
+				{ "ChoiceId": "Leave", "Text": "I won't keep you." }
+			]
+		},
+		{ "NodeId": "Blankets", "SpeakerId": "Sura", "Line": "Eleven hundred people who left home with what they were wearing. A month ago it was nine hundred. I keep the old figures. I'm afraid of getting used to them." },
+		{
+			"NodeId": "Offer",
+			"SpeakerId": "Sura",
+			"Line": "Master Venn wrote to me, by hand. There is a terrace above the village of Kessa that has been empty since the fighting. They asked me to ask you if you can dig a well.",
+			"Choices": [
+				{
+					"ChoiceId": "Terms",
+					"Text": "Let's talk about terms.",
+					"Actions": [ { "Type": "ChooseBaseWorld", "World": "Ryloth" } ],
+					"NextNodeId": "Land"
+				},
+				{ "ChoiceId": "Danger", "Text": "You know that we might draw trouble to them.", "NextNodeId": "Danger" },
+				{ "ChoiceId": "Leave", "Text": "I'm still deciding." }
+			]
+		},
+		{ "NodeId": "Danger", "SpeakerId": "Sura", "Line": "So do they. They held a meeting about it. An old woman stood up and said that trouble had never yet waited to be invited. And then they went on to the well.", "NextNodeId": "Offer" },
+		{
+			"NodeId": "Land",
+			"SpeakerId": "Sura",
+			"Line": "The terrace belongs to all of them. Sixteen thousand is fair, and it would rebuild the school. Or they will share it with you for ten, and use the lower half themselves.",
+			"Choices": [
+				{
+					"ChoiceId": "Buy",
+					"Text": "Sixteen. It should be the fair price. (16,000 from the founding fund.)",
+					"Actions": [ { "Type": "SetNewOrderTerm", "Id": "Land", "SubId": "Bought" } ],
+					"NextNodeId": "Access"
+				},
+				{
+					"ChoiceId": "Share",
+					"Text": "We'll share it. (10,000 from the founding fund.)",
+					"Actions": [ { "Type": "SetNewOrderTerm", "Id": "Land", "SubId": "Shared" } ],
+					"NextNodeId": "Access"
+				}
+			]
+		},
+		{
+			"NodeId": "Access",
+			"SpeakerId": "Sura",
+			"Line": "They'll want to come and go. The children certainly will. You won't be able to stop them, so I would sooner that you said yes.",
+			"Choices": [
+				{
+					"ChoiceId": "Open",
+					"Text": "Then yes. The gate stays open.",
+					"Actions": [ { "Type": "SetNewOrderTerm", "Id": "Access", "SubId": "Open" } ],
+					"NextNodeId": "Tax"
+				},
+				{
+					"ChoiceId": "Hours",
+					"Text": "By day. At night we close the gate.",
+					"Actions": [ { "Type": "SetNewOrderTerm", "Id": "Access", "SubId": "Daytime" } ],
+					"NextNodeId": "Tax"
+				}
+			]
+		},
+		{
+			"NodeId": "Tax",
+			"SpeakerId": "Sura",
+			"Line": "The village keeps a common chest for bad winters. Everyone pays in, and nobody talks about who takes out.",
+			"Choices": [
+				{
+					"ChoiceId": "Pay",
+					"Text": "We'll pay in, like everybody else.",
+					"Actions": [ { "Type": "SetNewOrderTerm", "Id": "Tax", "SubId": "CommonChest" } ],
+					"NextNodeId": "Security"
+				},
+				{
+					"ChoiceId": "Work",
+					"Text": "We'll pay in work, and not in money.",
+					"Actions": [ { "Type": "SetNewOrderTerm", "Id": "Tax", "SubId": "Labour" } ],
+					"NextNodeId": "Security"
+				}
+			]
+		},
+		{
+			"NodeId": "Security",
+			"SpeakerId": "Sura",
+			"Line": "They have a watch. It's eleven people and a horn.",
+			"Choices": [
+				{
+					"ChoiceId": "Join",
+					"Text": "We'll stand watch beside them.",
+					"Actions": [ { "Type": "SetNewOrderTerm", "Id": "Security", "SubId": "SharedWatch" } ],
+					"NextNodeId": "Obligation"
+				},
+				{
+					"ChoiceId": "Own",
+					"Text": "We'll guard ourselves, and spare them that.",
+					"Actions": [ { "Type": "SetNewOrderTerm", "Id": "Security", "SubId": "Own" } ],
+					"NextNodeId": "Obligation"
+				}
+			]
+		},
+		{
+			"NodeId": "Obligation",
+			"SpeakerId": "Sura",
+			"Line": "I want to ask for something, and I'd like you to know that you may say no. There are people who have nowhere to go.",
+			"Choices": [
+				{
+					"ChoiceId": "Shelter",
+					"Text": "They can come to us.",
+					"Actions": [
+						{ "Type": "SetNewOrderTerm", "Id": "Obligation", "SubId": "Shelter" },
+						{ "Type": "QuestEvent", "Id": "NewOrder.TermsSettled" }
+					],
+					"NextNodeId": "Agreed"
+				},
+				{
+					"ChoiceId": "Teach",
+					"Text": "We can't house them. We can teach, and heal, and send them on safely.",
+					"Actions": [
+						{ "Type": "SetNewOrderTerm", "Id": "Obligation", "SubId": "Healing" },
+						{ "Type": "QuestEvent", "Id": "NewOrder.TermsSettled" }
+					],
+					"NextNodeId": "Agreed"
+				}
+			]
+		},
+		{ "NodeId": "Agreed", "SpeakerId": "Sura", "Line": "Thank you. I shall write it down exactly as you said it. Take it to Master Venn. And if you change your mind before he signs, I'll understand. I'll tell them something kind." },
+		{
+			"NodeId": "Settled",
+			"SpeakerId": "Sura",
+			"Line": "It's all here. I've read it to them over the comm, and somebody cheered at the part about the gate.",
+			"Choices": [
+				{ "ChoiceId": "Again", "Text": "I'd like to go through the terms again.", "NextNodeId": "Land" },
+				{ "ChoiceId": "Leave", "Text": "It only needs signing." }
+			]
+		},
+		{ "NodeId": "Signed", "SpeakerId": "Sura", "Line": "They've found water. Forty metres down. I'm told that everybody is very muddy and that nobody has gone home." }
+	]
+}

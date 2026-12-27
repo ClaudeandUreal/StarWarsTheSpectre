@@ -1,0 +1,33 @@
+{
+	"DialogueId": "ArenReports",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Aren",
+			"Line": "Three reports, all with proper stamps and proper signatures. Two of them are only badly written. Which one's the lie?",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M5_4_StrategicCommand", "SubId": "FalseReport" } ], "NodeId": "Other" },
+				{ "Conditions": [ { "Type": "ObjectiveCompleted", "bNot": true, "Id": "M5_4_StrategicCommand", "SubId": "ReadConvoy" } ], "NodeId": "Unread" },
+				{ "Conditions": [ { "Type": "ObjectiveCompleted", "bNot": true, "Id": "M5_4_StrategicCommand", "SubId": "ReadPatrol" } ], "NodeId": "Unread" },
+				{ "Conditions": [ { "Type": "ObjectiveCompleted", "bNot": true, "Id": "M5_4_StrategicCommand", "SubId": "ReadSighting" } ], "NodeId": "Unread" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Convoy", "Text": "The convoy. Three escorts left, and two arrived.", "NextNodeId": "WrongConvoy" },
+				{ "ChoiceId": "Patrol", "Text": "The patrol. They lost a fighter, and they say that there were no casualties.", "NextNodeId": "WrongPatrol" },
+				{
+					"ChoiceId": "Sighting",
+					"Text": "The Meridian. I was aboard her. There's nothing left to sight.",
+					"Actions": [ { "Type": "SetFlag", "Flag": "Story.Command_FalseReportFound" } ],
+					"NextNodeId": "Right"
+				},
+				{ "ChoiceId": "Wait", "Text": "Let me read them again." }
+			]
+		},
+		{ "NodeId": "Unread", "SpeakerId": "Aren", "Line": "You haven't read all three. Nor had the officer who sent that squadron. Take your time." },
+		{ "NodeId": "WrongConvoy", "SpeakerId": "Aren", "Line": "One of them turned back at ten to seven. It's in the second line. I had the same thought, and I was very pleased with it for about a minute. Try again." },
+		{ "NodeId": "WrongPatrol", "SpeakerId": "Aren", "Line": "They lost a fighter, and fished out the pilot. Machines aren't casualties. We only grieve for them in the budget. Try again." },
+		{ "NodeId": "Right", "SpeakerId": "Aren", "Line": "Yes. Only somebody who'd been there could be sure. The rest of us thought that it was good news. That's how you get a lie past clever people: you make it something that they'd like.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Command.FalseReportFound" } ] },
+		{ "NodeId": "Other", "SpeakerId": "Aren", "Line": "Not here. The walls have rank." }
+	]
+}

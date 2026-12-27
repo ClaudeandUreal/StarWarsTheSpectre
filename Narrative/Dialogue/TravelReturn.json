@@ -1,0 +1,19 @@
+{
+	"DialogueId": "TravelReturn",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "A travel terminal. One line on it is always lit: the Crossroads.",
+			"Choices": [
+				{
+					"ChoiceId": "Crossroads",
+					"Text": "The Crossroads",
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_Crossroads" } ]
+				},
+				{ "ChoiceId": "Stay", "Text": "(Stay here.)" }
+			]
+		}
+	]
+}

@@ -1,0 +1,94 @@
+{
+	"DialogueId": "SithRival",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "SithInitiate",
+			"Line": "Well? They're waiting. I'd have done it by now.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M4_4_SithInitiation", "SubId": "Rival" } ], "NodeId": "Gone" } ],
+			"Choices": [
+				{ "ChoiceId": "Name", "Text": "What's your name?", "NextNodeId": "Name" },
+				{
+					"ChoiceId": "Kill",
+					"Text": "(Kill him.)",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.SithRival_Executed" },
+						{ "Type": "KillCharacter", "Id": "SithInitiate", "SubId": "SithTrial" },
+						{ "Type": "ChangeReputation", "Faction": "Sith", "Value": 10 },
+						{ "Type": "ChangeLoyalty", "Id": "Nira", "Value": -5 },
+						{ "Type": "RecordDecision", "Text": "You killed the initiate you had already beaten, because the Sith were watching." }
+					],
+					"NextNodeId": "Kill"
+				},
+				{
+					"ChoiceId": "Spare",
+					"Text": "Get up. You're no use to anyone down there.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.SithRival_Spared" },
+						{ "Type": "ChangeReputation", "Faction": "Sith", "Value": -5 },
+						{ "Type": "ChangeLoyalty", "Id": "Nira", "Value": 5 },
+						{ "Type": "RecordDecision", "Text": "You let the beaten initiate stand up again." }
+					],
+					"NextNodeId": "Spare"
+				},
+				{
+					"ChoiceId": "Shame",
+					"Text": "Leave him there. Let everybody have a good look.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.SithRival_Humiliated" },
+						{ "Type": "ChangeReputation", "Faction": "Sith", "Value": 5 },
+						{ "Type": "ChangeLoyalty", "Id": "Nira", "Value": -10 },
+						{ "Type": "RecordDecision", "Text": "You made an example of the beaten initiate in front of the others." }
+					],
+					"NextNodeId": "Shame"
+				}
+			]
+		},
+		{
+			"NodeId": "Name",
+			"SpeakerId": "SithInitiate",
+			"Line": "Orrin. Is that worse? They told us not to ask. They said that it was worse.",
+			"Choices": [
+				{
+					"ChoiceId": "Kill",
+					"Text": "(Kill him.)",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.SithRival_Executed" },
+						{ "Type": "KillCharacter", "Id": "SithInitiate", "SubId": "SithTrial" },
+						{ "Type": "ChangeReputation", "Faction": "Sith", "Value": 10 },
+						{ "Type": "ChangeLoyalty", "Id": "Nira", "Value": -5 },
+						{ "Type": "RecordDecision", "Text": "You killed the initiate you had already beaten, because the Sith were watching." }
+					],
+					"NextNodeId": "Kill"
+				},
+				{
+					"ChoiceId": "Spare",
+					"Text": "Get up, Orrin.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.SithRival_Spared" },
+						{ "Type": "ChangeReputation", "Faction": "Sith", "Value": -5 },
+						{ "Type": "ChangeLoyalty", "Id": "Nira", "Value": 5 },
+						{ "Type": "RecordDecision", "Text": "You let the beaten initiate stand up again." }
+					],
+					"NextNodeId": "Spare"
+				},
+				{
+					"ChoiceId": "Shame",
+					"Text": "Everyone, this is Orrin. Remember the name. He won't be using it.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.SithRival_Humiliated" },
+						{ "Type": "ChangeReputation", "Faction": "Sith", "Value": 5 },
+						{ "Type": "ChangeLoyalty", "Id": "Nira", "Value": -10 },
+						{ "Type": "RecordDecision", "Text": "You made an example of the beaten initiate in front of the others." }
+					],
+					"NextNodeId": "Shame"
+				}
+			]
+		},
+		{ "NodeId": "Kill", "SpeakerId": "Narrator", "Line": "It is very quiet afterwards. Nobody in the gallery writes anything down." },
+		{ "NodeId": "Spare", "SpeakerId": "SithInitiate", "Line": "You can't just-- They'll say that you're weak. They'll say that I'm yours. Oh. I see. All right." },
+		{ "NodeId": "Shame", "SpeakerId": "Narrator", "Line": "They look. It takes a long time. He keeps his eyes on one particular tile, as if he meant to know it again." },
+		{ "NodeId": "Gone", "SpeakerId": "Narrator", "Line": "The middle of the floor has been cleaned. It is the only part of the room that has." }
+	]
+}

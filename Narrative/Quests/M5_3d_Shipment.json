@@ -1,0 +1,27 @@
+{
+	"QuestId": "M5_3d_Shipment",
+	"DisplayName": "Careful",
+	"ShortDescription": "Sabotage the Black Tide's weapons shipment.",
+	"LongDescription": "Three crates of rifles are on the loading dock, on their way to people who should not have them. Raxen would like them not to arrive.",
+	"ChapterId": "Chapter5",
+	"bMainStory": false,
+	"CompatiblePaths": [ "Criminal" ],
+	"Stages": [
+		{
+			"StageId": "Plant",
+			"JournalText": "Three crates, three charges. Each of the charges has \"careful\" written on it, in a very small, neat hand.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "PlantCharges", "Description": "Put a charge on each of the three crates without being seen", "EventId": "Fang.ChargePlaced", "RequiredCount": 3 }
+			],
+			"OnEnter": [ { "Type": "GrantItem", "Id": "ShapedCharges", "Value": 3 } ],
+			"OnComplete": [ { "Type": "RemoveItem", "Id": "ShapedCharges", "Value": 3 } ]
+		}
+	],
+	"FailWhenAny": [ { "Type": "QuestFailed", "Id": "M5_3_ProveYourself" } ],
+	"Rewards": [
+		{ "Type": "GrantCredits", "Value": 350 },
+		{ "Type": "ChangeReputation", "Faction": "GildedFang", "Value": 3 },
+		{ "Type": "QuestEvent", "Id": "Fang.TaskDone" }
+	]
+}

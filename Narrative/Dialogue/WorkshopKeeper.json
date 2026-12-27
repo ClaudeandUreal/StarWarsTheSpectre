@@ -1,0 +1,76 @@
+{
+	"DialogueId": "WorkshopKeeper",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "WorkshopKeeper",
+			"Line": "You're Renn's. Sit down. Your hands are shaking, and I won't have shaking hands near the crystals.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Saber_KeptAsPattern" } ], "NodeId": "Again" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Saber_Dismantled" } ], "NodeId": "Again" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Lost", "Text": "I lost my lightsaber.", "NextNodeId": "Hilt" },
+				{ "ChoiceId": "Fine", "Text": "I'm fine.", "NextNodeId": "Fine" }
+			]
+		},
+		{ "NodeId": "Fine", "SpeakerId": "WorkshopKeeper", "Line": "Everybody who sits on that stool is fine. Look at this, then, while you're being fine.", "NextNodeId": "Hilt" },
+		{
+			"NodeId": "Hilt",
+			"SpeakerId": "WorkshopKeeper",
+			"Line": "Every Padawan builds two. One to carry, and before that, one to get wrong. The one you carried is gone. This is the other. Talia asked me to put it by. She wrote the label herself.",
+			"Choices": [
+				{ "ChoiceId": "Read", "Text": "What does it say?", "NextNodeId": "Label" }
+			]
+		},
+		{
+			"NodeId": "Label",
+			"SpeakerId": "WorkshopKeeper",
+			"Line": "It says, \"Better than my first.\" It isn't, you know. I remember hers. Well, it's yours to decide about. I can keep it whole and we'll work from its pattern, or we can open it up and use what's inside.",
+			"Choices": [
+				{
+					"ChoiceId": "Keep",
+					"Text": "Keep it whole. I'd like to build from the pattern.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Saber_KeptAsPattern" },
+						{ "Type": "RecordDecision", "Text": "You kept your first hilt whole, as a pattern for the new one." }
+					],
+					"NextNodeId": "Kept"
+				},
+				{
+					"ChoiceId": "Dismantle",
+					"Text": "Take it apart. She'd want it used.",
+					"bIrreversible": true,
+					"ConfirmText": "Your first hilt will be taken apart for its components. It cannot be put back together.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Saber_Dismantled" },
+						{ "Type": "GrantItem", "Id": "Part_WeightedPommel" },
+						{ "Type": "GrantItem", "Id": "Part_LeatherGrip" },
+						{ "Type": "RecordDecision", "Text": "You took your first hilt apart and used what was in it." }
+					],
+					"NextNodeId": "Opened"
+				}
+			]
+		},
+		{ "NodeId": "Kept", "SpeakerId": "WorkshopKeeper", "Line": "Then it goes back on the shelf with its label on. I'll cut you a blank to match, dents and all.", "NextNodeId": "Bench" },
+		{ "NodeId": "Opened", "SpeakerId": "WorkshopKeeper", "Line": "Ha. She would. There's a good pommel in here, and the leather under this wrap has never seen daylight. Both yours.", "NextNodeId": "Bench" },
+		{ "NodeId": "Bench", "SpeakerId": "WorkshopKeeper", "Line": "The bench is over there, and nobody will hurry you. We tell the children that the crystal chooses. What really happens is that you look at the tray, and one of them is already yours." },
+		{
+			"NodeId": "Again",
+			"SpeakerId": "WorkshopKeeper",
+			"Line": "The bench is free. It generally is. They all think that they'll only ever need the one.",
+			"Choices": [
+				{
+					"ChoiceId": "Bench",
+					"Text": "I'd like to change something.",
+					"Actions": [ { "Type": "OpenPanel", "Id": "Workshop" } ]
+				},
+				{ "ChoiceId": "Talia", "Text": "What was her first one like?", "NextNodeId": "TaliaFirst" },
+				{ "ChoiceId": "Leave", "Text": "Another time." }
+			]
+		},
+		{ "NodeId": "TaliaFirst", "SpeakerId": "WorkshopKeeper", "Line": "It was backwards. She'd put the emitter where the pommel goes. She lit it, looked at it, and said, \"Well, now I know which end to be careful of.\" She was nine." }
+	]
+}

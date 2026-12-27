@@ -1,0 +1,83 @@
+{
+	"QuestId": "M4_3_JediTrials",
+	"DisplayName": "The Trials",
+	"ShortDescription": "Take the trials and become a Jedi Knight.",
+	"LongDescription": "The Council will let me take the trials. Master Renn went aboard the Meridian owing them an answer about me, and never gave it. I will have to give it myself.",
+	"ChapterId": "Chapter4",
+	"bMainStory": false,
+	"StartConditions": [ { "Type": "JediTrialsAvailable" } ],
+	"RequiredFlags": [ "Story.CouncilDebrief_Completed", "Story.Lightsaber_Built" ],
+	"CompatiblePaths": [ "Jedi" ],
+	"Stages": [
+		{
+			"StageId": "Summons",
+			"JournalText": "Grandmaster Rhyne is waiting in the trial hall, through the doors beyond the workshop.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "MeetRhyne", "Description": "Speak with Grandmaster Rhyne in the trial hall", "EventId": "Dialogue.RhyneTrials" }
+			]
+		},
+		{
+			"StageId": "Projections",
+			"JournalText": "The first trial. They are only light and memory, but they hit like people do.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Duelist", "Description": "Defeat the lone duellist", "EventId": "Encounter.Trials.Duelist" },
+				{ "ObjectiveId": "Pair", "Description": "Defeat the pair who fight as one", "EventId": "Encounter.Trials.Pair" },
+				{ "ObjectiveId": "Marksman", "Description": "Reach and defeat the marksman", "EventId": "Encounter.Trials.Marksman" }
+			],
+			"OnEnter": [ { "Type": "WorldEvent", "Id": "Encounter.Trials.Projections" } ]
+		},
+		{
+			"StageId": "Challenger",
+			"JournalText": "The second trial is a duel, against somebody who is not made of light.",
+			"Objectives": [
+				{ "ObjectiveId": "MeetSelan", "Description": "Speak with Knight Selan Rusk", "EventId": "Dialogue.SelanChallenge" }
+			]
+		},
+		{
+			"StageId": "Duel",
+			"JournalText": "Knight Rusk has never lost in this hall. He mentioned it as one mentions the weather.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "DuelSelan", "Description": "Win the duel against Knight Selan Rusk", "EventId": "Encounter.Trials.Duel" }
+			],
+			"OnEnter": [ { "Type": "WorldEvent", "Id": "Encounter.Trials.Duel" } ]
+		},
+		{
+			"StageId": "Remotes",
+			"JournalText": "The third trial. The droids will shoot, and I am not to shoot back.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Remotes", "Description": "Last until the training droids fall silent, dodging or parrying their shots", "EventId": "Trials.RemotesSurvived" }
+			],
+			"OnEnter": [ { "Type": "WorldEvent", "Id": "Trials.Remotes" } ]
+		},
+		{
+			"StageId": "Judgement",
+			"JournalText": "The last trial is a door, and an instruction about it.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Judge", "Description": "Take your place at the simulated door", "EventId": "Dialogue.TrialDoor", "SatisfiedWhen": [ { "Type": "HasFlag", "Flag": "Story.Trial_Judged" } ] }
+			]
+		},
+		{
+			"StageId": "Knighthood",
+			"JournalText": "It is over. Grandmaster Rhyne has asked to see me.",
+			"Objectives": [
+				{ "ObjectiveId": "HearVerdict", "Description": "Speak with Grandmaster Rhyne", "EventId": "Dialogue.RhyneKnighting" }
+			],
+			"OnComplete": [
+				{ "Type": "CompleteJediTrials" },
+				{ "Type": "ChangeReputation", "Faction": "Jedi", "Value": 10 },
+				{ "Type": "RecordDecision", "Text": "You passed the trials and became a Jedi Knight." },
+				{ "Type": "Autosave" }
+			]
+		}
+	],
+	"Rewards": [ { "Type": "QuestEvent", "Id": "Senate.Introduced" } ],
+	"CompanionReactions": [
+		{ "CompanionId": "Tovan", "LoyaltyDelta": 10 },
+		{ "CompanionId": "Mira", "LoyaltyDelta": 5 }
+	]
+}

@@ -1,0 +1,19 @@
+{
+	"DialogueId": "UndercityStall",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "UndercityVendor",
+			"Line": "No names, no receipts, no returns. And don't lean on that, it isn't what it looks like.",
+			"Choices": [
+				{
+					"ChoiceId": "Shop",
+					"Text": "What is it, then?",
+					"Actions": [ { "Type": "OpenPanel", "Id": "Shop", "SubId": "UndercityStall" } ]
+				},
+				{ "ChoiceId": "Leave", "Text": "I never saw you." }
+			]
+		}
+	]
+}

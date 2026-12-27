@@ -1,0 +1,59 @@
+{
+	"DialogueId": "VornFate",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "VornKade",
+			"Line": "That was well done. You waited for the left. Most of them don't see the left.",
+			"Choices": [
+				{
+					"ChoiceId": "Alive",
+					"Text": "You can walk to the constables, or I can carry you.",
+					"Actions": [
+						{ "Type": "SpareCharacter", "Id": "VornKade", "SubId": "Bounty" },
+						{ "Type": "RecordDecision", "Text": "You brought Vorn Kade in alive." }
+					],
+					"NextNodeId": "Alive"
+				},
+				{
+					"ChoiceId": "Kill",
+					"Text": "The notice doesn't say alive.",
+					"Actions": [
+						{ "Type": "KillCharacter", "Id": "VornKade", "SubId": "Bounty" },
+						{ "Type": "RecordDecision", "Text": "You killed Vorn Kade for the price on him." }
+					],
+					"NextNodeId": "Kill"
+				},
+				{ "ChoiceId": "Address", "Text": "What about the fortieth address?", "NextNodeId": "Address" }
+			]
+		},
+		{
+			"NodeId": "Address",
+			"SpeakerId": "VornKade",
+			"Line": "Mine. I hadn't decided what to do with it. There's a tin under the sink. You might post it to somebody who's wet.",
+			"Choices": [
+				{
+					"ChoiceId": "Alive",
+					"Text": "You can post it yourself, from a cell. Get up.",
+					"Actions": [
+						{ "Type": "SpareCharacter", "Id": "VornKade", "SubId": "Bounty" },
+						{ "Type": "RecordDecision", "Text": "You brought Vorn Kade in alive." }
+					],
+					"NextNodeId": "Alive"
+				},
+				{
+					"ChoiceId": "Kill",
+					"Text": "I'll see to it.",
+					"Actions": [
+						{ "Type": "KillCharacter", "Id": "VornKade", "SubId": "Bounty" },
+						{ "Type": "RecordDecision", "Text": "You killed Vorn Kade for the price on him." }
+					],
+					"NextNodeId": "Kill"
+				}
+			]
+		},
+		{ "NodeId": "Alive", "SpeakerId": "VornKade", "Line": "I'll walk. I have never been carried in my life, and I don't mean to begin with a customer." },
+		{ "NodeId": "Kill", "SpeakerId": "Narrator", "Line": "He nods, as if you had told him the time. Afterwards the only sound in the hulk is the tap." }
+	]
+}

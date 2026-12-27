@@ -1,0 +1,7 @@
+{
+	"DialogueId": "ReportSighting",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "Narrator", "Line": "\"RNS MERIDIAN, sighted under her own power at the Harrin relay. Intact. Running lights lit. Did not answer hails.\" The date on it is four days after you watched her burn." }
+	]
+}

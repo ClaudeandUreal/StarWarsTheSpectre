@@ -1,0 +1,25 @@
+{
+	"DialogueId": "CommandKeyDrawer",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The command key is on the desk, in the middle of a ring of cold tea.",
+			"Choices": [
+				{
+					"ChoiceId": "Take",
+					"Text": "(Take the key.)",
+					"Actions": [
+						{ "Type": "GrantItem", "Id": "CommandKey" },
+						{ "Type": "QuestEvent", "Id": "Command.KeyRecovered" },
+						{ "Type": "RecordDecision", "Text": "You took the command key back by force." }
+					],
+					"NextNodeId": "Taken"
+				},
+				{ "ChoiceId": "Leave", "Text": "(Leave it.)" }
+			]
+		},
+		{ "NodeId": "Taken", "SpeakerId": "Narrator", "Line": "It weighs almost nothing. Eleven ships." }
+	]
+}

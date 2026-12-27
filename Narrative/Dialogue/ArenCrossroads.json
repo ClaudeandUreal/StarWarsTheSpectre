@@ -1,0 +1,96 @@
+{
+	"DialogueId": "ArenCrossroads",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Aren",
+			"Line": "Don't sit down yet. Turn round, as if you were admiring the noodles. Good. There's nobody following you. There ought to be. That's rather what worries me.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "FactionAffiliated", "Faction": "RepublicStrategicCommand" } ], "NodeId": "After" },
+				{ "Conditions": [ { "Type": "QuestActive", "Id": "M5_4_StrategicCommand" } ], "NodeId": "Waiting" },
+				{ "Conditions": [ { "Type": "CommittedPath", "Path": "Sith" } ], "NodeId": "Refused" },
+				{ "Conditions": [ { "Type": "CommittedPath", "Path": "BountyHunter" } ], "NodeId": "Refused" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Aren_Met" } ], "NodeId": "Offer" }
+			],
+			"Choices": [
+				{
+					"ChoiceId": "Who",
+					"Text": "And you are?",
+					"Actions": [ { "Type": "SetFlag", "Flag": "Story.Aren_Met" } ],
+					"NextNodeId": "Who"
+				},
+				{
+					"ChoiceId": "Noodles",
+					"Text": "They're good noodles.",
+					"Actions": [ { "Type": "SetFlag", "Flag": "Story.Aren_Met" } ],
+					"NextNodeId": "Noodles"
+				}
+			]
+		},
+		{ "NodeId": "Who", "SpeakerId": "Aren", "Line": "Commander Aren Sol, Strategic Command. We work for the Senate. I say so because people tend to assume that we work for the Jedi, and so, lately, do the Jedi.", "NextNodeId": "Offer" },
+		{ "NodeId": "Noodles", "SpeakerId": "Aren", "Line": "They're excellent. It's the one thing in this place that is what it says it is. Commander Aren Sol, Strategic Command.", "NextNodeId": "Offer" },
+		{
+			"NodeId": "Offer",
+			"SpeakerId": "Aren",
+			"Line": "You are very nearly the only person to have seen those pirates and walked home. I'd like to put three pieces of paper in front of you, and watch what you do.",
+			"Choices": [
+				{
+					"ChoiceId": "Accept",
+					"Text": "Three pieces of paper. All right.",
+					"Actions": [ { "Type": "OfferQuest", "Id": "M5_4_StrategicCommand" } ],
+					"NextNodeId": "Accept"
+				},
+				{ "ChoiceId": "Why", "Text": "Why me?", "NextNodeId": "Why" },
+				{ "ChoiceId": "Later", "Text": "Not now." }
+			]
+		},
+		{
+			"NodeId": "Why",
+			"SpeakerId": "Aren",
+			"Line": "Because everybody I could ask has a career to think of.",
+			"Choices": [
+				{
+					"ChoiceId": "Accept",
+					"Text": "All right.",
+					"Actions": [ { "Type": "OfferQuest", "Id": "M5_4_StrategicCommand" } ],
+					"NextNodeId": "Accept"
+				},
+				{ "ChoiceId": "Later", "Text": "Not now." }
+			]
+		},
+		{ "NodeId": "Accept", "SpeakerId": "Aren", "Line": "Visitors' entrance. They'll ask you to sign something. Read it first. It's part of the evaluation, and nobody ever does." },
+		{ "NodeId": "Waiting", "SpeakerId": "Aren", "Line": "Visitors' entrance. I'll be there before you. I always am. It's not a skill, it's insomnia." },
+		{ "NodeId": "Refused", "SpeakerId": "Aren", "Line": "I had an offer for you. I've read some more of your file since, and now I haven't. I'm sure that you understand. No hard feelings on paper." },
+		{
+			"NodeId": "After",
+			"SpeakerId": "Aren",
+			"Line": "I'm off duty. That's why I'm only reading this newssheet the one way up.",
+			"Choices": [
+				{
+					"ChoiceId": "Join",
+					"Text": "I could use somebody who reads things twice.",
+					"Conditions": [ { "Type": "HasFlag", "Flag": "Story.Intelligence_SharedWithSenate" }, { "Type": "CanRecruit", "Id": "Aren" } ],
+					"NextNodeId": "Join"
+				},
+				{
+					"ChoiceId": "JoinCouncil",
+					"Text": "Come with me.",
+					"Conditions": [ { "Type": "HasFlag", "Flag": "Story.Intelligence_SharedWithCouncil" }, { "Type": "CanRecruit", "Id": "Aren" }, { "Type": "LoyaltyAtLeast", "bNot": true, "Id": "Aren", "Value": 1 } ],
+					"NextNodeId": "Declined"
+				},
+				{ "ChoiceId": "Leave", "Text": "Enjoy the noodles." }
+			]
+		},
+		{
+			"NodeId": "Join",
+			"SpeakerId": "Aren",
+			"Line": "I'd have to take leave. I've four hundred and twelve days of it. Very well. I shoot straight, I complain in writing, and I'd like a window seat.",
+			"OnEnter": [
+				{ "Type": "RecruitCompanion", "Id": "Aren" },
+				{ "Type": "RecordDecision", "Text": "You asked Commander Aren Sol to come with you." }
+			]
+		},
+		{ "NodeId": "Declined", "SpeakerId": "Aren", "Line": "I'd like to. Then I remember which desk that file ended up on, and I find I'd rather stay here and keep an eye on it. Ask me again when somebody has told the Senate." }
+	]
+}

@@ -1,0 +1,73 @@
+{
+	"DialogueId": "NoodleStall",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "NoodleSeller",
+			"Line": "Large or small? The small's the same size, but I don't smile.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M5_3c_Debt", "SubId": "Settle" } ], "NodeId": "Noodles" } ],
+			"Choices": [
+				{ "ChoiceId": "Debt", "Text": "Vorga Nesh says that you owe her eight hundred.", "NextNodeId": "Debt" },
+				{ "ChoiceId": "Small", "Text": "Small.", "NextNodeId": "Noodles" }
+			]
+		},
+		{
+			"NodeId": "Debt",
+			"SpeakerId": "NoodleSeller",
+			"Line": "I borrowed three. I've paid her nine. Now it's eight. You look as though you went to a school, so you tell me how that works.",
+			"Choices": [
+				{ "ChoiceId": "Reason", "Text": "It doesn't. Pay her three hundred now, and I'll see that it stops there.", "NextNodeId": "Reason" },
+				{
+					"ChoiceId": "Pay",
+					"Text": "(Pay the eight hundred yourself.)",
+					"Conditions": [ { "Type": "CreditsAtLeast", "Value": 800 } ],
+					"Actions": [
+						{ "Type": "SpendCredits", "Value": 800 },
+						{ "Type": "SetFlag", "Flag": "Story.Debt_PaidByPlayer" },
+						{ "Type": "SetFlag", "Flag": "Story.Debt_Collected" },
+						{ "Type": "RecordDecision", "Text": "You paid a noodle seller's debt to the Gilded Fang out of your own pocket." }
+					],
+					"NextNodeId": "Pay"
+				},
+				{
+					"ChoiceId": "Threaten",
+					"Text": "It works like this: you pay, or I turn the stall over.",
+					"Actions": [ { "Type": "SetFlag", "Flag": "Story.Debt_GuardFight" } ],
+					"NextNodeId": "Threaten"
+				},
+				{ "ChoiceId": "Back", "Text": "I'll come back." }
+			]
+		},
+		{
+			"NodeId": "Reason",
+			"SpeakerId": "NoodleSeller",
+			"Line": "And you can do that? You can make it stop?",
+			"Choices": [
+				{
+					"ChoiceId": "Promise",
+					"Text": "I'll tell Raxen that it was three. He does the counting.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Debt_Collected" },
+						{ "Type": "RecordDecision", "Text": "You talked the noodle seller's debt down, and promised her that it would stay down." }
+					],
+					"NextNodeId": "Promise"
+				},
+				{
+					"ChoiceId": "Honest",
+					"Text": "I don't know. But I'll try, and nobody else is going to.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Debt_Collected" },
+						{ "Type": "RecordDecision", "Text": "You told the noodle seller that you would try to end her debt, and did not promise it." }
+					],
+					"NextNodeId": "Honest"
+				}
+			]
+		},
+		{ "NodeId": "Promise", "SpeakerId": "NoodleSeller", "Line": "Three hundred. There. It's in a noodle box. Don't drop it, it's all that I have in noodle boxes.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Fang.DebtSettled" } ] },
+		{ "NodeId": "Honest", "SpeakerId": "NoodleSeller", "Line": "Hm. The last one promised me. Here. If you'd promised, I'd have given you two.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Fang.DebtSettled" } ] },
+		{ "NodeId": "Pay", "SpeakerId": "NoodleSeller", "Line": "What are you doing? Why would you do that? Sit down. Sit. You're having the large. You're having the large for the rest of your life.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Fang.DebtSettled" } ] },
+		{ "NodeId": "Threaten", "SpeakerId": "NoodleSeller", "Line": "Oh, you're one of those. Hollis? Hollis, love. Take your hat off.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Fang.DebtSettled" } ] },
+		{ "NodeId": "Noodles", "SpeakerId": "NoodleSeller", "Line": "There. Careful, it's hot. Everybody says so, and everybody burns themselves." }
+	]
+}

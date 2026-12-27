@@ -1,0 +1,48 @@
+{
+	"DialogueId": "DenDoor",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Doorman",
+			"Line": "Laundry's closed.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Ghakko_DoorOpen" } ], "NodeId": "Known" },
+				{ "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M5_5b_Ghakko", "SubId": "Door" } ], "NodeId": "Shut" }
+			],
+			"Choices": [
+				{
+					"ChoiceId": "Pay",
+					"Text": "(Hand him a hundred credits.)",
+					"Conditions": [ { "Type": "CreditsAtLeast", "Value": 100 } ],
+					"Actions": [
+						{ "Type": "SpendCredits", "Value": 100 },
+						{ "Type": "SetFlag", "Flag": "Story.Ghakko_DoorOpen" }
+					],
+					"NextNodeId": "Paid"
+				},
+				{ "ChoiceId": "Bluff", "Text": "I've come to lose some money.", "NextNodeId": "Bluff" },
+				{ "ChoiceId": "Leave", "Text": "My mistake." }
+			]
+		},
+		{ "NodeId": "Paid", "SpeakerId": "Doorman", "Line": "Now that you mention it, we do a late service.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Bounty.DenEntered" } ] },
+		{
+			"NodeId": "Bluff",
+			"SpeakerId": "Doorman",
+			"Line": "They all say that they've come to win. What's your game?",
+			"Choices": [
+				{
+					"ChoiceId": "Honest",
+					"Text": "I'm terrible at all of them.",
+					"Actions": [ { "Type": "SetFlag", "Flag": "Story.Ghakko_DoorOpen" } ],
+					"NextNodeId": "Won"
+				},
+				{ "ChoiceId": "Clever", "Text": "I never lose.", "NextNodeId": "Lost" }
+			]
+		},
+		{ "NodeId": "Won", "SpeakerId": "Doorman", "Line": "Oh, he'll love you. Go in. Keep your coat on, or you'll lose that too.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Bounty.DenEntered" } ] },
+		{ "NodeId": "Lost", "SpeakerId": "Doorman", "Line": "Then you'd be bad for business. Laundry's closed." },
+		{ "NodeId": "Shut", "SpeakerId": "Doorman", "Line": "Laundry's closed. It's been closed all year. Yes, that's steam. It's old steam." },
+		{ "NodeId": "Known", "SpeakerId": "Doorman", "Line": "Late service. Mind the step. It isn't a step." }
+	]
+}
