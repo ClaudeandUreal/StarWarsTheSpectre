@@ -38,7 +38,7 @@ ASpectreCharacter::ASpectreCharacter(const FObjectInitializer& ObjectInitializer
 	: Super(ObjectInitializer)
 {
 	PrimaryActorTick.bCanEverTick = true;
-	CharacterId = SpectreCharacters::Protagonist;
+	CharacterId = SpectreCharacters::Player;
 
 	// The body turns towards movement; only the camera follows the controller.
 	bUseControllerRotationPitch = false;

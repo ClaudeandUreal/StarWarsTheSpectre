@@ -4,8 +4,6 @@
 #include "Story/SpectreCast.h"
 #include "Story/SpectreGameplayTags.h"
 
-using namespace SpectreCharacters;
-
 namespace
 {
 	const FName CauseKorribanWar(TEXT("KorribanWar"));
@@ -72,8 +70,8 @@ FSpectreRuleResult FSpectreStoryRules::Escape(FSpectreStoryState& State, ESpectr
 	}
 
 	const FName Recruit =
-		Method == ESpectreEscapeMethod::JediPrisoner ? Tovan :
-		Method == ESpectreEscapeMethod::CriminalPrisoner ? Sella : NAME_None;
+		Method == ESpectreEscapeMethod::JediPrisoner ? SpectreCharacters::Tovan :
+		Method == ESpectreEscapeMethod::CriminalPrisoner ? SpectreCharacters::Sella : NAME_None;
 	if (!Recruit.IsNone())
 	{
 		const FSpectreRuleResult Recruited = FSpectreStoryRules::Recruit(State, Recruit, Cast);
@@ -117,7 +115,7 @@ FSpectreRuleResult FSpectreStoryRules::CanRecruit(const FSpectreStoryState& Stat
 	{
 		return FSpectreRuleResult::Refuse(FString::Printf(TEXT("%s is dead."), *CharacterId.ToString()));
 	}
-	if (CharacterId == Kadr)
+	if (CharacterId == SpectreCharacters::Kadr)
 	{
 		return CanConvinceKadr(State);
 	}
@@ -163,7 +161,7 @@ FSpectreRuleResult FSpectreStoryRules::SetActiveParty(FSpectreStoryState& State,
 
 FSpectreRuleResult FSpectreStoryRules::Kill(FSpectreStoryState& State, FName CharacterId, FName Cause)
 {
-	if (CharacterId.IsNone() || CharacterId == Protagonist)
+	if (CharacterId.IsNone() || CharacterId == SpectreCharacters::Player)
 	{
 		return FSpectreRuleResult::Refuse(TEXT("Not a character whose death can be recorded."));
 	}
@@ -179,7 +177,7 @@ FSpectreRuleResult FSpectreStoryRules::Kill(FSpectreStoryState& State, FName Cha
 
 FSpectreRuleResult FSpectreStoryRules::Spare(FSpectreStoryState& State, FName CharacterId, FName Cause)
 {
-	if (CharacterId == Veyr)
+	if (CharacterId == SpectreCharacters::Veyr)
 	{
 		return FSpectreRuleResult::Refuse(TEXT("Veyr's fate is decided by ResolveVeyr."));
 	}
@@ -193,7 +191,7 @@ FSpectreRuleResult FSpectreStoryRules::Spare(FSpectreStoryState& State, FName Ch
 
 bool FSpectreStoryRules::IsHarrowerConflictForced(const FSpectreStoryState& State)
 {
-	return State.ActiveParty.Contains(Tovan) && State.ActiveParty.Contains(Nira);
+	return State.ActiveParty.Contains(SpectreCharacters::Tovan) && State.ActiveParty.Contains(SpectreCharacters::Nira);
 }
 
 FSpectreRuleResult FSpectreStoryRules::ResolveHarrowerConflict(FSpectreStoryState& State, bool bSideWithTovan)
@@ -202,7 +200,7 @@ FSpectreRuleResult FSpectreStoryRules::ResolveHarrowerConflict(FSpectreStoryStat
 	{
 		return FSpectreRuleResult::Refuse(TEXT("The confrontation only happens with both Tovan and Nira in the active party."));
 	}
-	const FSpectreRuleResult Result = Kill(State, bSideWithTovan ? Nira : Tovan, CauseHarrower);
+	const FSpectreRuleResult Result = Kill(State, bSideWithTovan ? SpectreCharacters::Nira : SpectreCharacters::Tovan, CauseHarrower);
 	if (Result)
 	{
 		SetFlag(State, bSideWithTovan ? SpectreTags::Harrower_SidedWithTovan : SpectreTags::Harrower_SidedWithNira);
@@ -236,7 +234,7 @@ FSpectreRuleResult FSpectreStoryRules::CanConvinceKadr(const FSpectreStoryState&
 	{
 		return FSpectreRuleResult::Refuse(TEXT("A committed Bounty Hunter cannot recruit companions."));
 	}
-	if (State.GetFate(Kadr) != ESpectreFate::Spared)
+	if (State.GetFate(SpectreCharacters::Kadr) != ESpectreFate::Spared)
 	{
 		return FSpectreRuleResult::Refuse(TEXT("Kadr must be defeated and spared first."));
 	}
@@ -394,7 +392,7 @@ FSpectreRuleResult FSpectreStoryRules::ResolveKorribanCampaign(FSpectreStoryStat
 	}
 	if (!State.HasFlag(SpectreTags::SenateAlliance_Active))
 	{
-		const FSpectreRuleResult Killed = Kill(State, Rhyne, CauseKorribanWar);
+		const FSpectreRuleResult Killed = Kill(State, SpectreCharacters::Rhyne, CauseKorribanWar);
 		if (!Killed)
 		{
 			return Killed;
@@ -414,7 +412,7 @@ FSpectreRuleResult FSpectreStoryRules::ResolveTempleSiege(FSpectreStoryState& St
 	{
 		return FSpectreRuleResult::Refuse(TEXT("The siege follows the Korriban campaign."));
 	}
-	const FSpectreRuleResult Killed = Kill(State, Rhyne, CauseTempleSiege);
+	const FSpectreRuleResult Killed = Kill(State, SpectreCharacters::Rhyne, CauseTempleSiege);
 	if (Killed)
 	{
 		SetFlag(State, SpectreTags::TempleSiege_Completed);
@@ -426,7 +424,7 @@ FSpectreRuleResult FSpectreStoryRules::ResolveTempleSiege(FSpectreStoryState& St
 
 bool FSpectreStoryRules::CanSpareVeyr(const FSpectreStoryState& State)
 {
-	return State.CommittedPath != ESpectrePath::BountyHunter && State.IsAlive(Veyr);
+	return State.CommittedPath != ESpectrePath::BountyHunter && State.IsAlive(SpectreCharacters::Veyr);
 }
 
 FSpectreRuleResult FSpectreStoryRules::ResolveVeyr(FSpectreStoryState& State, bool bSpare, const FSpectreCastData& Cast, FName& OutExecutioner)
@@ -437,7 +435,7 @@ FSpectreRuleResult FSpectreStoryRules::ResolveVeyr(FSpectreStoryState& State, bo
 		return FSpectreRuleResult::Refuse(TEXT("A Bounty Hunter must kill Veyr personally."));
 	}
 
-	FName Executioner = Protagonist;
+	FName Executioner = SpectreCharacters::Player;
 	if (bSpare)
 	{
 		// Highest loyalty among those who morally oppose him, then highest loyalty overall, then Senya.
@@ -464,11 +462,11 @@ FSpectreRuleResult FSpectreStoryRules::ResolveVeyr(FSpectreStoryState& State, bo
 		}
 		if (Executioner.IsNone())
 		{
-			Executioner = Senya;
+			Executioner = SpectreCharacters::Senya;
 		}
 	}
 
-	const FSpectreRuleResult Killed = Kill(State, Veyr, FName(TEXT("DathomirFinale")));
+	const FSpectreRuleResult Killed = Kill(State, SpectreCharacters::Veyr, FName(TEXT("DathomirFinale")));
 	if (Killed)
 	{
 		SetFlag(State, bSpare ? SpectreTags::VarnakVeyr_KilledByCompanion : SpectreTags::VarnakVeyr_KilledByPlayer);
@@ -479,7 +477,7 @@ FSpectreRuleResult FSpectreStoryRules::ResolveVeyr(FSpectreStoryState& State, bo
 
 ESpectreEnding FSpectreStoryRules::DetermineEnding(const FSpectreStoryState& State)
 {
-	if (!State.HasFlag(SpectreTags::Dathomir_FinaleSurvived) || State.IsAlive(Veyr))
+	if (!State.HasFlag(SpectreTags::Dathomir_FinaleSurvived) || State.IsAlive(SpectreCharacters::Veyr))
 	{
 		return ESpectreEnding::None;
 	}
@@ -487,20 +485,20 @@ ESpectreEnding FSpectreStoryRules::DetermineEnding(const FSpectreStoryState& Sta
 	switch (State.CommittedPath)
 	{
 	case ESpectrePath::Jedi:
-		if (State.HasFlag(SpectreTags::TempleSiege_Completed) && State.GetFateCause(Rhyne) == CauseTempleSiege)
+		if (State.HasFlag(SpectreTags::TempleSiege_Completed) && State.GetFateCause(SpectreCharacters::Rhyne) == CauseTempleSiege)
 		{
 			return ESpectreEnding::SenatorOfDathomir;
 		}
-		return State.GetFateCause(Rhyne) == CauseKorribanWar ? ESpectreEnding::JediGrandmaster : ESpectreEnding::None;
+		return State.GetFateCause(SpectreCharacters::Rhyne) == CauseKorribanWar ? ESpectreEnding::JediGrandmaster : ESpectreEnding::None;
 
 	case ESpectrePath::Sith:
-		return State.IsAlive(Malivar) ? ESpectreEnding::None : ESpectreEnding::SithEmperor;
+		return State.IsAlive(SpectreCharacters::Malivar) ? ESpectreEnding::None : ESpectreEnding::SithEmperor;
 
 	case ESpectrePath::NewOrder:
 		return State.HasFlag(SpectreTags::NewOrder_BaseDefended) ? ESpectreEnding::FounderOfTheNewOrder : ESpectreEnding::None;
 
 	case ESpectrePath::Criminal:
-		return State.IsAlive(Vorga) ? ESpectreEnding::None : ESpectreEnding::CriminalBoss;
+		return State.IsAlive(SpectreCharacters::Vorga) ? ESpectreEnding::None : ESpectreEnding::CriminalBoss;
 
 	case ESpectrePath::BountyHunter:
 	{
@@ -519,8 +517,8 @@ bool FSpectreStoryRules::IsLoneSpectreVariant(const FSpectreStoryState& State)
 		&& State.HasFlag(SpectreTags::BountyHunter_AlternativeRoute)
 		&& State.HasFlag(SpectreTags::Spectre_PlayerOwned)
 		&& State.HasFlag(SpectreTags::NoLooseEnds_Completed)
-		&& !State.IsAlive(Axiom)
-		&& !State.IsAlive(Jinx);
+		&& !State.IsAlive(SpectreCharacters::Axiom)
+		&& !State.IsAlive(SpectreCharacters::Jinx);
 }
 
 // --- Economy ---
@@ -589,7 +587,7 @@ TArray<FString> FSpectreStoryRules::ValidateAndRepair(FSpectreStoryState& State)
 	if (State.HasFlag(SpectreTags::Harrower_SidedWithTovan) && State.HasFlag(SpectreTags::Harrower_SidedWithNira))
 	{
 		// Whoever is dead tells us which side was really taken.
-		const FGameplayTag Wrong = State.IsAlive(Tovan) ? SpectreTags::Harrower_SidedWithNira : SpectreTags::Harrower_SidedWithTovan;
+		const FGameplayTag Wrong = State.IsAlive(SpectreCharacters::Tovan) ? SpectreTags::Harrower_SidedWithNira : SpectreTags::Harrower_SidedWithTovan;
 		Issues.Add(FString::Printf(TEXT("Removed the contradictory flag %s."), *Wrong.ToString()));
 		State.Flags.RemoveTag(Wrong);
 	}

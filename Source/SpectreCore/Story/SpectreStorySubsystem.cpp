@@ -16,7 +16,7 @@ void USpectreStorySubsystem::Initialize(FSubsystemCollectionBase& Collection)
 
 FText USpectreStorySubsystem::GetDisplayName(FName CharacterId) const
 {
-	if (CharacterId == SpectreCharacters::Protagonist)
+	if (CharacterId == SpectreCharacters::Player)
 	{
 		return FText::FromString(State.PlayerName);
 	}

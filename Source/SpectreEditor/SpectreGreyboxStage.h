@@ -22,6 +22,8 @@
 
 namespace SpectreGreybox
 {
+	inline const FLinearColor SoldierColour(0.42f, 0.42f, 0.36f);
+
 	inline FSpectreCondition AtStage(FName QuestId, FName StageId, bool bNot = false) { return Condition(ESpectreConditionType::QuestAtStage, QuestId, StageId, bNot); }
 	inline FSpectreCondition StageDone(FName QuestId, FName StageId, bool bNot = false) { return Condition(ESpectreConditionType::QuestStageCompleted, QuestId, StageId, bNot); }
 	inline FSpectreCondition Flagged(const TCHAR* Name, bool bNot = false) { return FlagCondition(FGameplayTag::RequestGameplayTag(FName(FString(TEXT("Story.")) + Name)), bNot); }

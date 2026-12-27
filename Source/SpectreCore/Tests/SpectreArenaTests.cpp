@@ -10,6 +10,7 @@
 #include "Combat/SpectreCombatAssets.h"
 #include "Combat/SpectreCombatComponent.h"
 #include "Combat/SpectreCombatSubsystem.h"
+#include "Player/SpectreFigureComponent.h"
 #include "Player/SpectreTargetingComponent.h"
 
 using FRules = FSpectreCombatRules;

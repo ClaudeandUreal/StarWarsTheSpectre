@@ -9,8 +9,7 @@
 
 namespace
 {
-	const FName GhostShip(TEXT("M0_1_GhostShip"));
-	const FName Rescued(TEXT("M3_1_RescuedByScavengers"));
+	using namespace SpectreTestQuests;
 
 	FGameplayTag Flag(const TCHAR* Name) { return FGameplayTag::RequestGameplayTag(FName(FString(TEXT("Story.")) + Name)); }
 

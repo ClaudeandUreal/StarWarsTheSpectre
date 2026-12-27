@@ -11,6 +11,8 @@
 
 namespace
 {
+	using namespace SpectreTestQuests;
+
 	bool Launch(FAutomationTestBase& Test, TFunctionRef<void(FSpectreAutopilot&)> Plan)
 	{
 		// Any level will do: every journey begins with a new game, which travels by itself.

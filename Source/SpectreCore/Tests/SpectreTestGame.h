@@ -17,12 +17,17 @@
 #define SPECTRE_TEST(ClassName, PrettyName) \
 	IMPLEMENT_SIMPLE_AUTOMATION_TEST(ClassName, "Spectre." PrettyName, EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter)
 
-// Missions that more than one file of tests plays.
-inline const FName SupplyRun(TEXT("M2_1_SupplyRun"));
-inline const FName NoSignal(TEXT("M2_2_NoSignal"));
-inline const FName Questioned(TEXT("M3_2_Interrogation"));
-inline const FName PrisonBreak(TEXT("M3_3_PrisonBreak"));
-inline const FName Council(TEXT("M4_1_CouncilsQuestions"));
+/** Quests that more than one test file refers to. In one place, because Unreal compiles several source files as one. */
+namespace SpectreTestQuests
+{
+	inline const FName GhostShip(TEXT("M0_1_GhostShip"));
+	inline const FName SupplyRun(TEXT("M2_1_SupplyRun"));
+	inline const FName NoSignal(TEXT("M2_2_NoSignal"));
+	inline const FName Rescued(TEXT("M3_1_RescuedByScavengers"));
+	inline const FName Questioned(TEXT("M3_2_Interrogation"));
+	inline const FName PrisonBreak(TEXT("M3_3_PrisonBreak"));
+	inline const FName Council(TEXT("M4_1_CouncilsQuestions"));
+}
 
 /** A running game without a level: its own game instance and subsystems, and save files that are deleted afterwards. */
 class FSpectreTestGame

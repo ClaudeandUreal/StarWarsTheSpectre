@@ -15,7 +15,6 @@ namespace
 	const FLinearColor GuardColour(0.12f, 0.11f, 0.13f);
 	const FLinearColor TovanColour(0.45f, 0.36f, 0.24f);
 	const FLinearColor SellaColour(0.16f, 0.3f, 0.34f);
-	const FLinearColor SoldierColour(0.42f, 0.42f, 0.36f);
 	const FLinearColor CouncilColour(0.38f, 0.29f, 0.2f);
 
 	/** A small craft the player leaves on. */
