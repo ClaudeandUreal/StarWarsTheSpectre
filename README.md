@@ -107,5 +107,7 @@ UnrealEditor-Cmd.exe StarWarsTheSpectre.uproject -ExecCmds="Automation RunTests 
 ```
 
 `Spectre.Play` presses keys to play Chapter 1 and to win every kind of fight in the arena with three different tactics. Without
-a renderer, `-benchmark -UseFixedTimeStep -FPS=60` makes those much faster than real time. With one, `-SpectreMeasure` adds the
-arena's frame rate and `-SpectreScreenshots` saves pictures in `Saved/SpectreScreenshots`.
+a renderer, `-benchmark -UseFixedTimeStep -FPS=60` makes those much faster than real time; `-FPS=30` shows that a slow machine
+plays by the same rules, and `-SpectreSeed=2` makes the enemies decide differently. With a renderer and in real time,
+`-SpectreMeasure` adds the arena's frame rate. `-SpectreScreenshots` saves pictures in `Saved/SpectreScreenshots`; use it with
+the fixed clock, because taking a picture holds up the frame.

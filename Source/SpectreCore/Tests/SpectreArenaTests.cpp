@@ -323,10 +323,11 @@ namespace
 		// Too heavy to be thrown out of an attack.
 		const bool bElite = Foe->GetFighter().Data->bElite;
 		const bool bDown = Foe->IsActing(EAction::Down) || Foe->IsActing(EAction::Broken) || Foe->IsActing(EAction::Flinching) || Foe->IsActing(EAction::GuardBroken);
-		if (bStruckAt || Bot.NextBolt() < 0.35f)
+		const float Bolt = Bot.NextBolt();
+		if (bStruckAt || Bolt < 0.35f)
 		{
 			if (!bElite && CanUse(TEXT("ForcePush")) && Seconds > 0.18f) { Bot.Pilot.Click(EKeys::Q); }
-			else if (Seconds < 0.14f)
+			else if (FMath::Min(Seconds, Bolt) < 0.14f)
 			{
 				Bot.Pilot.SetHeld(EKeys::S, true);
 				Bot.Pilot.Click(EKeys::C);
@@ -375,7 +376,14 @@ namespace
 		{
 			return Pilot.Controller().GetControlMode() == ESpectreControlMode::Exploration && Pilot.Player().GetCombat()->GetState().bArmed;
 		});
-		Pilot.Do(TEXT("fix the dice"), [] { FMath::RandInit(4711); FMath::SRandInit(4711); });
+		Pilot.Do(TEXT("fix the dice"), []
+		{
+			// -SpectreSeed= plays the same fights with other decisions by the enemies.
+			int32 Seed = 4711;
+			FParse::Value(FCommandLine::Get(), TEXT("SpectreSeed="), Seed);
+			FMath::RandInit(Seed);
+			FMath::SRandInit(Seed);
+		});
 	}
 
 	/** Starts an encounter and lets a style fight until it is won. Verify sees the tally afterwards. */
@@ -581,15 +589,20 @@ bool FSpectreArenaSyncTest::RunTest(const FString&)
 		float GuardGap = MAX_flt;
 		float StrikeGap = MAX_flt;
 		float ContactGap = MAX_flt;
-		bool bStriking = false;
+		/** How long the guard had been up when the frame of the contact began, and the longest frame since it went up. */
+		float GuardAge = 0.f;
+		float LongestFrame = 0.f;
+		int32 Frames = 0;
+		FString Gaps;
 	};
 	struct FCase { FName Who; FName Move; float PressBefore; EOutcome Expected; };
 	const FCase Cases[] = {
-		// Pressed early or late within the window, against every attack that can be parried.
-		{ TEXT("PirateBlade"), TEXT("Slash"), 0.03f, EOutcome::Parried }, { TEXT("PirateBlade"), TEXT("Slash"), 0.14f, EOutcome::Parried },
+		// Pressed early or late within the window, against every attack that can be parried. The blow lands up to 0.1 s after
+		// the strike begins, so "early" leaves two frames of the 0.2 s window at 60 fps.
+		{ TEXT("PirateBlade"), TEXT("Slash"), 0.03f, EOutcome::Parried }, { TEXT("PirateBlade"), TEXT("Slash"), 0.12f, EOutcome::Parried },
 		{ TEXT("PirateBlade"), TEXT("Thrust"), 0.03f, EOutcome::Parried }, { TEXT("PirateBlade"), TEXT("Thrust"), 0.12f, EOutcome::Parried },
-		{ TEXT("Bodyguard"), TEXT("Sweep"), 0.03f, EOutcome::Parried }, { TEXT("Bodyguard"), TEXT("Sweep"), 0.09f, EOutcome::Parried },
-		{ TEXT("Bodyguard"), TEXT("Slam"), 0.03f, EOutcome::Parried }, { TEXT("Bodyguard"), TEXT("Slam"), 0.12f, EOutcome::Parried },
+		{ TEXT("Bodyguard"), TEXT("Sweep"), 0.03f, EOutcome::Parried }, { TEXT("Bodyguard"), TEXT("Sweep"), 0.07f, EOutcome::Parried },
+		{ TEXT("Bodyguard"), TEXT("Slam"), 0.03f, EOutcome::Parried }, { TEXT("Bodyguard"), TEXT("Slam"), 0.08f, EOutcome::Parried },
 		// Held too long it is a block, and a guard-breaker gets through a block.
 		{ TEXT("PirateBlade"), TEXT("Slash"), 0.6f, EOutcome::Blocked }, { TEXT("Bodyguard"), TEXT("Sweep"), 0.6f, EOutcome::Blocked },
 		{ TEXT("PirateBlade"), TEXT("Thrust"), 0.6f, EOutcome::GuardBroken }, { TEXT("Bodyguard"), TEXT("Slam"), 0.6f, EOutcome::GuardBroken } };
@@ -635,12 +648,14 @@ bool FSpectreArenaSyncTest::RunTest(const FString&)
 		{
 			USpectreCombatComponent& Foe = *(*Enemy)->GetCombat();
 			const float Seconds = FRules::GetTimeToStrike(Foe.GetState(), Foe.GetFighter());
+			const FSpectreCombatState& Mine = P->Player().GetCombat()->GetState();
+			if (!Contact->bHappened && Mine.Action == EAction::Blocking) { Contact->GuardAge = Mine.Time; }
+			if (P->IsDown(EKeys::RightMouseButton)) { Contact->LongestFrame = FMath::Max(Contact->LongestFrame, static_cast<float>(FApp::GetDeltaTime())); }
 			P->SetHeld(EKeys::RightMouseButton, (Seconds <= Case.PressBefore || P->IsDown(EKeys::RightMouseButton)) && !Contact->bHappened);
 			return Contact->bHappened || Elapsed > 3.f;
 		});
-		// Two frames later both bodies show the contact.
-		P->Wait(0.02f);
-		P->Do(TEXT("measure ") + Name, [P, Case, Contact, Enemy]
+		// The two bodies move one after the other, so the contact is on screen within two frames, however long those are.
+		P->Add(TEXT("measure ") + Name, [P, Case, Contact, Enemy](float)
 		{
 			FVector Base[2];
 			FVector Tip[2];
@@ -649,10 +664,15 @@ bool FSpectreArenaSyncTest::RunTest(const FString&)
 			FVector A;
 			FVector B;
 			FMath::SegmentDistToSegmentSafe(Base[0], Tip[0], Base[1], Tip[1], A, B);
-			Contact->WeaponGap = FVector::Dist(A, B);
+			const float Gap = FVector::Dist(A, B);
+			Contact->Gaps += FString::Printf(TEXT(" %.1f"), Gap);
+			const bool bLast = ++Contact->Frames >= 2;
+			if (Gap >= Contact->WeaponGap) { return bLast; }
+			Contact->WeaponGap = Gap;
 			FSpectreAutopilot::Snap(FString::Printf(TEXT("Contact_%s_%s_%03d"), *Case.Who.ToString(), *Case.Move.ToString(), FMath::RoundToInt32(Case.PressBefore * 100.f)));
 			Contact->GuardGap = FMath::PointDistToSegment(Contact->Location, Base[0], Tip[0]);
 			Contact->StrikeGap = FMath::PointDistToSegment(Contact->Location, Base[1], Tip[1]);
+			return bLast;
 		});
 		P->Wait(0.1f);
 		P->Do(TEXT("judge ") + Name, [P, Case, Contact, Enemy, Handle, Name]
@@ -663,7 +683,8 @@ bool FSpectreArenaSyncTest::RunTest(const FString&)
 			Test.TestEqual(Name + TEXT(": outcome"), static_cast<int32>(Contact->Result.Outcome), static_cast<int32>(Case.Expected));
 			Test.TestTrue(FString::Printf(TEXT("%s: the contact lies on the attacking weapon (%.0f cm)"), *Name, Contact->ContactGap), Contact->ContactGap < 5.f);
 			if (Case.Expected != EOutcome::GuardBroken) { Test.TestTrue(FString::Printf(TEXT("%s: the weapons visibly meet (%.0f cm apart)"), *Name, Contact->WeaponGap), Contact->WeaponGap < 10.f); }
-			Test.AddInfo(FString::Printf(TEXT("[SPECTRE] %s: weapons %.1f cm apart; from the contact: guard %.1f cm, attacking weapon %.1f cm"), *Name, Contact->WeaponGap, Contact->GuardGap, Contact->StrikeGap));
+			Test.AddInfo(FString::Printf(TEXT("[SPECTRE] %s: weapons %.1f cm apart (frame by frame%s); from the contact: guard %.1f cm, attacking weapon %.1f cm; guard up for %.3f s, longest frame %.0f ms"),
+				*Name, Contact->WeaponGap, *Contact->Gaps, Contact->GuardGap, Contact->StrikeGap, Contact->GuardAge, Contact->LongestFrame * 1000.f));
 			USpectreCombatSubsystem::Get(&P->Player())->OnImpact.Remove(*Handle);
 			(*Enemy)->Destroy();
 		});

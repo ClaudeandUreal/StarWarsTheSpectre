@@ -485,7 +485,10 @@ void USpectreCombatComponent::TickComponent(float DeltaTime, ELevelTick TickType
 			Between.Blend(PreviousSpace, Space, Elapsed / DeltaTime);
 			UpdatePose(Between);
 			Trail.Add({ BladeBase, BladeTip, DeltaTime - Elapsed });
+			const float PauseBefore = HitStop;
 			SweepStrike();
+			// The pause begins at the contact, not at the end of the frame: otherwise the blade is drawn past what it hit.
+			if (HitStop > PauseBefore) { break; }
 		}
 	}
 	UpdatePose(Space);

@@ -229,8 +229,8 @@ void USpectreCombatSubsystem::UseForce(USpectreCombatComponent& User, const FSpe
 			// A thrown body follows an arc that ends in front of the user, wherever it started.
 			const float Distance = FMath::Max(static_cast<float>(Offset.Size2D()) - Ability.StopDistance, 0.f);
 			const float Seconds = FMath::Clamp(Distance / -Ability.Impulse, 0.25f, 1.2f);
-			const float Gravity = -CastChecked<ACharacter>(Other->GetOwner())->GetCharacterMovement()->GetGravityZ();
-			Velocity = (-Away * Distance / Seconds + FVector(0.f, 0.f, 0.5f * Gravity * Seconds - Offset.Z / Seconds)) * Result.Throw;
+			const float Fall = -CastChecked<ACharacter>(Other->GetOwner())->GetCharacterMovement()->GetGravityZ();
+			Velocity = (-Away * Distance / Seconds + FVector(0.f, 0.f, 0.5f * Fall * Seconds - Offset.Z / Seconds)) * Result.Throw;
 		}
 		Other->Throw(Velocity);
 

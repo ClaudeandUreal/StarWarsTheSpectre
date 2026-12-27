@@ -35,7 +35,7 @@
 namespace
 {
 	template <typename AssetClass>
-	AssetClass* NewAsset(const FString& PackageName)
+	AssetClass* NewCombatAsset(const FString& PackageName)
 	{
 		UPackage* Package = CreatePackage(*PackageName);
 		// Replaces a file of this name that was never loaded.
@@ -50,7 +50,7 @@ namespace
 	{
 	public:
 		FMaterialBuilder(const TCHAR* Name)
-			: Material(NewAsset<UMaterial>(FString(TEXT("/Game/Combat/Effects/")) + Name))
+			: Material(NewCombatAsset<UMaterial>(FString(TEXT("/Game/Combat/Effects/")) + Name))
 		{
 		}
 
@@ -237,7 +237,7 @@ namespace
 		const FString Folder = TEXT("/Game/Combat/Audio/");
 		bool bSaved = true;
 
-		USoundAttenuation* Attenuation = NewAsset<USoundAttenuation>(Folder + TEXT("SA_Combat"));
+		USoundAttenuation* Attenuation = NewCombatAsset<USoundAttenuation>(Folder + TEXT("SA_Combat"));
 		Attenuation->Attenuation.bAttenuate = true;
 		Attenuation->Attenuation.bSpatialize = true;
 		Attenuation->Attenuation.DistanceAlgorithm = EAttenuationDistanceModel::NaturalSound;
@@ -245,7 +245,7 @@ namespace
 		Attenuation->Attenuation.FalloffDistance = 4200.f;
 		bSaved &= SpectreContentPipeline::SaveAsset(*Attenuation);
 
-		USpectreSoundBank* Bank = NewAsset<USpectreSoundBank>(Folder + TEXT("DA_CombatSounds"));
+		USpectreSoundBank* Bank = NewCombatAsset<USpectreSoundBank>(Folder + TEXT("DA_CombatSounds"));
 		Bank->Attenuation = Attenuation;
 
 		USoundFactory* Factory = NewObject<USoundFactory>();
@@ -303,7 +303,7 @@ namespace
 	/** Reads like the design document's list of enemy states (GDD 16.4), most urgent first. */
 	bool BuildBrain()
 	{
-		UStateTree* Tree = NewAsset<UStateTree>(TEXT("/Game/Combat/AI/ST_Enemy"));
+		UStateTree* Tree = NewCombatAsset<UStateTree>(TEXT("/Game/Combat/AI/ST_Enemy"));
 		UStateTreeEditorData* Data = NewObject<UStateTreeEditorData>(Tree, NAME_None, RF_Transactional);
 		Tree->EditorData = Data;
 		Data->Schema = NewObject<UStateTreeAIComponentSchema>(Data);

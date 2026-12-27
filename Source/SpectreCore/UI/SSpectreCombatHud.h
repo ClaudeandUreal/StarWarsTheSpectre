@@ -26,8 +26,8 @@ public:
 
 private:
 	struct FCanvas;
-	void PaintPlayer(FCanvas& Canvas, const ASpectreCharacter& Player) const;
-	void PaintOpponent(FCanvas& Canvas, const ASpectreCharacter& Player, const USpectreCombatComponent& Opponent) const;
+	void PaintPlayer(FCanvas& Canvas, const ASpectreCharacter& Hero) const;
+	void PaintOpponent(FCanvas& Canvas, const ASpectreCharacter& Hero, const USpectreCombatComponent& Opponent) const;
 	void PaintWarning(FCanvas& Canvas, const FVector2f& Centre, const USpectreCombatComponent& Opponent) const;
 	void PaintControls(FCanvas& Canvas) const;
 

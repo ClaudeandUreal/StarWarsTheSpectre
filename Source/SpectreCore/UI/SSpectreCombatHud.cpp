@@ -38,7 +38,7 @@ struct SSpectreCombatHud::FCanvas
 	FVector2f Size;
 	/** Viewport pixels to widget units. */
 	FVector2f PixelScale;
-	const APlayerController& Player;
+	const APlayerController& Viewer;
 
 	void Box(const FVector2f& At, const FVector2f& BoxSize, const FLinearColor& Colour) const
 	{
@@ -81,7 +81,7 @@ struct SSpectreCombatHud::FCanvas
 	bool Project(const FVector& World, FVector2f& OutAt) const
 	{
 		FVector2D Pixels;
-		if (!Player.ProjectWorldLocationToScreen(World, Pixels, true))
+		if (!Viewer.ProjectWorldLocationToScreen(World, Pixels, true))
 		{
 			return false;
 		}
@@ -99,8 +99,8 @@ void SSpectreCombatHud::Construct(const FArguments& Args, ASpectrePlayerControll
 
 int32 SSpectreCombatHud::OnPaint(const FPaintArgs& Args, const FGeometry& Geometry, const FSlateRect& Culling, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const
 {
-	const ASpectreCharacter* Player = Controller.IsValid() ? Cast<ASpectreCharacter>(Controller->GetPawn()) : nullptr;
-	const USpectreCombatComponent* Combat = Player ? Player->GetCombat() : nullptr;
+	const ASpectreCharacter* Hero = Controller.IsValid() ? Cast<ASpectreCharacter>(Controller->GetPawn()) : nullptr;
+	const USpectreCombatComponent* Combat = Hero ? Hero->GetCombat() : nullptr;
 	if (!Combat || !Combat->IsReady() || Controller->GetControlMode() != ESpectreControlMode::Exploration)
 	{
 		return Layer;
@@ -112,16 +112,16 @@ int32 SSpectreCombatHud::OnPaint(const FPaintArgs& Args, const FGeometry& Geomet
 	FCanvas Canvas{ Geometry, Out, Layer + 1, Size, FVector2f(Size.X / FMath::Max(Width, 1), Size.Y / FMath::Max(Height, 1)), *Controller };
 
 	const FSpectreCombatState& State = Combat->GetState();
-	if (const USpectreCombatSubsystem* Fights = USpectreCombatSubsystem::Get(Player))
+	if (const USpectreCombatSubsystem* Fights = USpectreCombatSubsystem::Get(Hero))
 	{
 		for (const USpectreCombatComponent* Other : Fights->GetFighters())
 		{
-			if (Other->IsReady() && Other->IsAlive() && Combat->IsHostileTo(*Other)) { PaintOpponent(Canvas, *Player, *Other); }
+			if (Other->IsReady() && Other->IsAlive() && Combat->IsHostileTo(*Other)) { PaintOpponent(Canvas, *Hero, *Other); }
 		}
 	}
-	if (State.bArmed || Combat->GetHealthFraction() < 1.f) { PaintPlayer(Canvas, *Player); }
+	if (State.bArmed || Combat->GetHealthFraction() < 1.f) { PaintPlayer(Canvas, *Hero); }
 
-	const ASpectreGameMode* GameMode = Player->GetWorld()->GetAuthGameMode<ASpectreGameMode>();
+	const ASpectreGameMode* GameMode = Hero->GetWorld()->GetAuthGameMode<ASpectreGameMode>();
 	if (GameMode && GameMode->bShowsControls) { PaintControls(Canvas); }
 
 	if (!Combat->IsAlive())
@@ -131,12 +131,12 @@ int32 SSpectreCombatHud::OnPaint(const FPaintArgs& Args, const FGeometry& Geomet
 	return Layer + 2;
 }
 
-void SSpectreCombatHud::PaintPlayer(FCanvas& Canvas, const ASpectreCharacter& Player) const
+void SSpectreCombatHud::PaintPlayer(FCanvas& Canvas, const ASpectreCharacter& Hero) const
 {
-	const USpectreCombatComponent& Combat = *Player.GetCombat();
+	const USpectreCombatComponent& Combat = *Hero.GetCombat();
 	const FSpectreCombatState& State = Combat.GetState();
 	const FSpectreAttributes& Attributes = Combat.GetFighter().Attributes();
-	const float Now = Player.GetWorld()->GetTimeSeconds();
+	const float Now = Hero.GetWorld()->GetTimeSeconds();
 	const FVector2f At(44.f, Canvas.Size.Y - 118.f);
 	const FSlateFontInfo Small = SpectreStyle::Bold(10);
 
@@ -159,7 +159,7 @@ void SSpectreCombatHud::PaintPlayer(FCanvas& Canvas, const ASpectreCharacter& Pl
 	{
 		const float Cooldown = State.Cooldowns.FindRef(Ability->AbilityId);
 		const bool bReady = Cooldown <= 0.f && State.Focus >= Ability->FocusCost;
-		const bool bRefused = Player.GetRefusedAbility() == Ability->AbilityId && Now - Player.GetRefusedTime() < 0.4f;
+		const bool bRefused = Hero.GetRefusedAbility() == Ability->AbilityId && Now - Hero.GetRefusedTime() < 0.4f;
 		const FVector2f Slot(X, At.Y + 62.f);
 		Canvas.Box(Slot, FVector2f(130.f, 24.f), bRefused ? FLinearColor(0.4f, 0.05f, 0.04f, 0.9f) : FLinearColor(0.01f, 0.014f, 0.02f, 0.7f));
 		if (Cooldown > 0.f) { Canvas.Box(Slot, FVector2f(130.f * FMath::Clamp(Cooldown / FMath::Max(Ability->Cooldown, 0.01f), 0.f, 1.f), 24.f), FLinearColor(0.2f, 0.5f, 1.f, 0.25f)); }
@@ -170,12 +170,12 @@ void SSpectreCombatHud::PaintPlayer(FCanvas& Canvas, const ASpectreCharacter& Pl
 	}
 }
 
-void SSpectreCombatHud::PaintOpponent(FCanvas& Canvas, const ASpectreCharacter& Player, const USpectreCombatComponent& Opponent) const
+void SSpectreCombatHud::PaintOpponent(FCanvas& Canvas, const ASpectreCharacter& Hero, const USpectreCombatComponent& Opponent) const
 {
 	const ACharacter* Body = Opponent.GetCharacter();
-	const float Distance = FVector::Dist(Body->GetActorLocation(), Player.GetActorLocation());
+	const float Distance = FVector::Dist(Body->GetActorLocation(), Hero.GetActorLocation());
 	const ASpectreEnemyController* Mind = Cast<ASpectreEnemyController>(Body->GetController());
-	const bool bLocked = Player.GetTargeting()->GetLocked() == &Opponent;
+	const bool bLocked = Hero.GetTargeting()->GetLocked() == &Opponent;
 	if (Distance > ShowRange || (Mind && !Mind->IsEngaged() && !bLocked && Opponent.GetHealthFraction() >= 1.f))
 	{
 		return;
@@ -202,9 +202,9 @@ void SSpectreCombatHud::PaintOpponent(FCanvas& Canvas, const ASpectreCharacter& 
 	const float Size = FMath::Clamp(9000.f / FMath::Max(Distance, 100.f), 12.f, 34.f) * Scale;
 	if (State.Action == ESpectreCombatAction::Broken)
 	{
-		if (Player.GetCombat()->FindFinisherTarget() == &Opponent)
+		if (Hero.GetCombat()->FindFinisherTarget() == &Opponent)
 		{
-			Canvas.Polygon(Chest, Size * (1.f + 0.12f * FMath::Sin(Player.GetWorld()->GetTimeSeconds() * 9.f)), 4, 0.f, PostureColour, 3.f);
+			Canvas.Polygon(Chest, Size * (1.f + 0.12f * FMath::Sin(Hero.GetWorld()->GetTimeSeconds() * 9.f)), 4, 0.f, PostureColour, 3.f);
 			Canvas.Text(Chest + FVector2f(0.f, Size + 8.f), LOCTEXT("Finish", "LEFT CLICK / RB: FINISH"), SpectreStyle::Bold(13), PostureColour, 0.5f);
 		}
 		else
@@ -260,7 +260,7 @@ void SSpectreCombatHud::PaintWarning(FCanvas& Canvas, const FVector2f& Centre, c
 void SSpectreCombatHud::PaintControls(FCanvas& Canvas) const
 {
 	const FText Lines[] = {
-		LOCTEXT("ControlsAttack", "Left click  attack        F  heavy, breaks a guard"),
+		LOCTEXT("ControlsAttack", "Left click  attack        F  heavy, beats down a guard"),
 		LOCTEXT("ControlsGuard", "Right click  hold to block, press just before a strike to parry"),
 		LOCTEXT("ControlsDodge", "C  dodge        Q / R  Force Push / Pull"),
 		LOCTEXT("ControlsLock", "Tab  lock on, mouse wheel switches        T  lightsaber") };

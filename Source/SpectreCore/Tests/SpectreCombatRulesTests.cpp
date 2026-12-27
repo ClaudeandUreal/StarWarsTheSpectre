@@ -81,10 +81,10 @@ namespace
 		}
 	};
 
-	const TCHAR* const Player = TEXT("Player");
-	const TCHAR* const Blade = TEXT("PirateBlade");
-	const TCHAR* const Gunner = TEXT("PirateBlaster");
-	const TCHAR* const Elite = TEXT("Bodyguard");
+	const TCHAR* const PlayerId = TEXT("Player");
+	const TCHAR* const BladeId = TEXT("PirateBlade");
+	const TCHAR* const GunnerId = TEXT("PirateBlaster");
+	const TCHAR* const EliteId = TEXT("Bodyguard");
 }
 
 SPECTRE_TEST(FSpectreCombatDataTest, "Combat.Data")
@@ -94,14 +94,14 @@ bool FSpectreCombatDataTest::RunTest(const FString&)
 	{
 		AddError(Problem);
 	}
-	for (const TCHAR* Id : { Player, Blade, Gunner, Elite })
+	for (const TCHAR* Id : { PlayerId, BladeId, GunnerId, EliteId })
 	{
 		UTEST_TRUE(FString::Printf(TEXT("%s is complete"), Id), GetData().MakeFighter(Id).IsValid());
 	}
 
 	// The checks themselves must notice mistakes.
 	FSpectreCombatDatabase Damaged = GetData();
-	Damaged.Combatants[Blade].Behaviour.Attacks[0].MaxRange = 900.f;
+	Damaged.Combatants[BladeId].Behaviour.Attacks[0].MaxRange = 900.f;
 	TestEqual(TEXT("An attack that cannot reach is reported"), SpectreCombatValidation::Validate(Damaged).Num(), 1);
 	Damaged = GetData();
 	FSpectreMove* Slash = Damaged.Movesets[TEXT("Vibroblade")].Moves.FindByPredicate([](const FSpectreMove& Move) { return Move.MoveId == TEXT("Slash"); });
@@ -113,7 +113,7 @@ bool FSpectreCombatDataTest::RunTest(const FString&)
 SPECTRE_TEST(FSpectreCombatComboTest, "Combat.Combo")
 bool FSpectreCombatComboTest::RunTest(const FString&)
 {
-	FTestFighter Me(Player);
+	FTestFighter Me(PlayerId);
 	const FSpectreMoveset& Moveset = *Me.Fighter.Moveset;
 	TestEqual(TEXT("The first attack starts at once"), FRules::RequestAttack(Me.State, Me.Fighter, false), ESpectreRequestResult::Started);
 	TestEqual(TEXT("It is the light opener"), Me.State.MoveId, Moveset.Light);
@@ -134,7 +134,7 @@ bool FSpectreCombatComboTest::RunTest(const FString&)
 	}
 	TestEqual(TEXT("Four attacks, then the first again"), Played, TArray<FName>{ TEXT("Light1"), TEXT("Light2"), TEXT("Light3"), TEXT("Light4"), TEXT("Light1") });
 
-	FTestFighter Slow(Player);
+	FTestFighter Slow(PlayerId);
 	FRules::RequestAttack(Slow.State, Slow.Fighter, false);
 	Slow.Wait(0.03f);
 	TestEqual(TEXT("An early press is remembered"), FRules::RequestAttack(Slow.State, Slow.Fighter, true), ESpectreRequestResult::Buffered);
@@ -143,11 +143,11 @@ bool FSpectreCombatComboTest::RunTest(const FString&)
 	Slow.Wait(1.f);
 	TestEqual(TEXT("And then nothing happens"), Slow.State.Action, EAction::Ready);
 
-	FTestFighter Runner(Player);
+	FTestFighter Runner(PlayerId);
 	FRules::RequestAttack(Runner.State, Runner.Fighter, false, true);
 	TestEqual(TEXT("A sprinting attack is a thrust"), Runner.State.MoveId, Moveset.Sprint);
 
-	FTestFighter Unarmed(Player);
+	FTestFighter Unarmed(PlayerId);
 	Unarmed.State.bArmed = false;
 	TestEqual(TEXT("No attack without a weapon"), FRules::RequestAttack(Unarmed.State, Unarmed.Fighter, false), ESpectreRequestResult::Refused);
 	TestEqual(TEXT("But a dodge"), FRules::RequestDodge(Unarmed.State, Unarmed.Fighter), ESpectreRequestResult::Started);
@@ -157,13 +157,13 @@ bool FSpectreCombatComboTest::RunTest(const FString&)
 SPECTRE_TEST(FSpectreCombatParryTest, "Combat.Parry")
 bool FSpectreCombatParryTest::RunTest(const FString&)
 {
-	const float Window = FRules::GetParryWindow(GetData().MakeFighter(Player));
+	const float Window = FRules::GetParryWindow(GetData().MakeFighter(PlayerId));
 
 	// Exactly the window, at any moment inside it.
 	for (float Held = 0.f; Held < Window * 2.f; Held += 0.013f)
 	{
-		FTestFighter Me(Player);
-		FTestFighter Foe(Blade);
+		FTestFighter Me(PlayerId);
+		FTestFighter Foe(BladeId);
 		Me.Raise(Held);
 		const EOutcome Expected = Held + 1.f / 120.f < Window ? EOutcome::Parried : EOutcome::Blocked;
 		if (FMath::Abs(Held + 1.f / 120.f - Window) > 0.005f)
@@ -173,8 +173,8 @@ bool FSpectreCombatParryTest::RunTest(const FString&)
 	}
 
 	{
-		FTestFighter Me(Player);
-		FTestFighter Foe(Blade);
+		FTestFighter Me(PlayerId);
+		FTestFighter Foe(BladeId);
 		Me.State.Focus = 0.f;
 		Me.Raise(0.05f);
 		TestTrue(TEXT("Shown as parrying"), FRules::GetTags(Me.State, Me.Fighter).HasTag(SpectreTags::State_Parrying));
@@ -195,13 +195,13 @@ bool FSpectreCombatParryTest::RunTest(const FString&)
 
 	{
 		// People tap the button. The parry must not end with the finger.
-		FTestFighter Me(Player);
-		FTestFighter Foe(Blade);
+		FTestFighter Me(PlayerId);
+		FTestFighter Foe(BladeId);
 		Me.Raise(0.03f);
 		Me.Lower();
 		Me.Wait(Window - 0.06f);
 		TestEqual(TEXT("A tap parries for the whole window"), Foe.Strike(TEXT("Slash"), Me).Outcome, EOutcome::Parried);
-		FTestFighter Late(Player);
+		FTestFighter Late(PlayerId);
 		Late.Raise(0.03f);
 		Late.Lower();
 		Late.Wait(Window);
@@ -209,8 +209,8 @@ bool FSpectreCombatParryTest::RunTest(const FString&)
 	}
 
 	{
-		FTestFighter Me(Player);
-		FTestFighter Foe(Blade);
+		FTestFighter Me(PlayerId);
+		FTestFighter Foe(BladeId);
 		Me.Raise();
 		Me.Lower();
 		Me.Wait(Window + 0.1f);
@@ -227,9 +227,9 @@ bool FSpectreCombatParryTest::RunTest(const FString&)
 	}
 
 	{
-		FTestFighter Me(Player);
-		FTestFighter Foe(Blade);
-		FTestFighter Second(Blade);
+		FTestFighter Me(PlayerId);
+		FTestFighter Foe(BladeId);
+		FTestFighter Second(BladeId);
 		Me.Raise(0.05f);
 		TestEqual(TEXT("First of two strikes"), Foe.Strike(TEXT("Slash"), Me).Outcome, EOutcome::Parried);
 		Me.Wait(0.15f);
@@ -237,22 +237,22 @@ bool FSpectreCombatParryTest::RunTest(const FString&)
 	}
 
 	{
-		FTestFighter Me(Player);
-		FTestFighter Droid(Elite);
+		FTestFighter Me(PlayerId);
+		FTestFighter Droid(EliteId);
 		Me.Raise(0.05f);
 		TestEqual(TEXT("A guard-breaker can be parried"), Droid.Strike(TEXT("Slam"), Me).Outcome, EOutcome::Parried);
-		FTestFighter Other(Player);
+		FTestFighter Other(PlayerId);
 		Other.Raise(0.05f);
 		TestEqual(TEXT("A charge cannot"), Droid.Strike(TEXT("Charge"), Other).Outcome, EOutcome::Hit);
-		FTestFighter Back(Player);
+		FTestFighter Back(PlayerId);
 		Back.Raise(0.05f);
 		TestEqual(TEXT("Nor can a strike from behind"), Droid.Strike(TEXT("Sweep"), Back, 170.f).Outcome, EOutcome::Hit);
 	}
 
 	{
 		// Pressed while an attack is still ending: the guard comes up as soon as it can, and counts.
-		FTestFighter Me(Player);
-		FTestFighter Foe(Blade);
+		FTestFighter Me(PlayerId);
+		FTestFighter Foe(BladeId);
 		FRules::RequestAttack(Me.State, Me.Fighter, false);
 		const FSpectreMove* Light = FRules::GetMove(Me.State, Me.Fighter);
 		Me.Wait(Light->SecondsAt(Light->CancelFrom) - 0.1f);
@@ -269,7 +269,7 @@ bool FSpectreCombatFrameRateTest::RunTest(const FString&)
 	// The same button presses give the same fight, however long the frames are.
 	for (const float Frame : { 1.f / 24.f, 1.f / 30.f, 1.f / 60.f, 1.f / 144.f })
 	{
-		FTestFighter Me(Player);
+		FTestFighter Me(PlayerId);
 		FRules::RequestAttack(Me.State, Me.Fighter, true);
 		Me.Wait(1.f / 2.4f, Frame);
 		const FString Name = FString::Printf(TEXT("%.0f frames per second"), 1.f / Frame);
@@ -278,7 +278,7 @@ bool FSpectreCombatFrameRateTest::RunTest(const FString&)
 		TestEqual(Name + TEXT(": one strike begins"), Me.Count(ESpectreCombatEventType::StrikeBegan), 1);
 		TestEqual(Name + TEXT(": and ends"), Me.Count(ESpectreCombatEventType::StrikeEnded), 1);
 
-		FTestFighter Shooter(Gunner);
+		FTestFighter Shooter(GunnerId);
 		FRules::StartAttack(Shooter.State, Shooter.Fighter, TEXT("Burst"));
 		Shooter.Wait(3.f, Frame);
 		TestEqual(Name + TEXT(": three bolts"), Shooter.Count(ESpectreCombatEventType::ShotFired), 3);
@@ -291,8 +291,8 @@ bool FSpectreCombatGuardTest::RunTest(const FString&)
 {
 	const FSpectreCombatTuning& Tuning = GetData().Tuning;
 	{
-		FTestFighter Me(Player);
-		FTestFighter Foe(Blade);
+		FTestFighter Me(PlayerId);
+		FTestFighter Foe(BladeId);
 		Me.Raise(0.5f);
 		TestEqual(TEXT("Blocked"), Foe.Strike(TEXT("Slash"), Me).Outcome, EOutcome::Blocked);
 		TestEqual(TEXT("Costs no health"), Me.State.Health, 100.f);
@@ -309,8 +309,8 @@ bool FSpectreCombatGuardTest::RunTest(const FString&)
 	}
 	{
 		// Every guard breaks at the same point, and leaves its owner open for the same time.
-		FTestFighter Me(Player);
-		FTestFighter Foe(Blade);
+		FTestFighter Me(PlayerId);
+		FTestFighter Foe(BladeId);
 		Me.Raise(0.5f);
 		int32 Strikes = 0;
 		while (Strikes < 20)
@@ -332,14 +332,14 @@ bool FSpectreCombatGuardTest::RunTest(const FString&)
 		TestEqual(TEXT("With a fresh guard"), Me.State.Guard, 100.f);
 	}
 	{
-		FTestFighter Me(Player);
-		FTestFighter Droid(Elite);
+		FTestFighter Me(PlayerId);
+		FTestFighter Droid(EliteId);
 		Me.Raise(0.5f);
 		TestEqual(TEXT("A guard-breaker breaks even a full guard"), Droid.Strike(TEXT("Slam"), Me).Outcome, EOutcome::GuardBroken);
 	}
 	{
-		FTestFighter Me(Player);
-		FTestFighter Foe(Blade);
+		FTestFighter Me(PlayerId);
+		FTestFighter Foe(BladeId);
 		FRules::SetGuard(Foe.State, Foe.Fighter, true);
 		Foe.Wait(0.2f);
 		TestEqual(TEXT("Enemies do not parry"), Me.Strike(TEXT("Light1"), Foe).Outcome, EOutcome::Blocked);
@@ -347,8 +347,8 @@ bool FSpectreCombatGuardTest::RunTest(const FString&)
 		TestTrue(TEXT("Which costs balance"), Foe.State.Posture >= Foe.Fighter.Attributes().MaxPosture * Tuning.GuardBreakPosture);
 	}
 	{
-		FTestFighter Me(Player);
-		FTestFighter Foe(Blade);
+		FTestFighter Me(PlayerId);
+		FTestFighter Foe(BladeId);
 		Me.Raise(0.5f);
 		Foe.Strike(TEXT("Slash"), Me);
 		Me.Wait(3.f);
@@ -366,8 +366,8 @@ bool FSpectreCombatDodgeTest::RunTest(const FString&)
 	const float Safe = GetData().Tuning.DodgeInvulnerability;
 	for (const TCHAR* MoveId : { TEXT("Sweep"), TEXT("Slam"), TEXT("Charge") })
 	{
-		FTestFighter Me(Player);
-		FTestFighter Droid(Elite);
+		FTestFighter Me(PlayerId);
+		FTestFighter Droid(EliteId);
 		FRules::RequestDodge(Me.State, Me.Fighter);
 		Me.Wait(Safe * 0.5f);
 		TestEqual(FString(TEXT("Dodged: ")) + MoveId, Droid.Strike(MoveId, Me).Outcome, EOutcome::Avoided);
@@ -376,7 +376,7 @@ bool FSpectreCombatDodgeTest::RunTest(const FString&)
 		TestEqual(TEXT("Not safe forever"), Droid.Strike(MoveId, Me).Outcome, EOutcome::Hit);
 	}
 
-	FTestFighter Me(Player);
+	FTestFighter Me(PlayerId);
 	FRules::RequestAttack(Me.State, Me.Fighter, true);
 	Me.Wait(0.2f);
 	TestEqual(TEXT("A heavy attack can be abandoned early"), FRules::RequestDodge(Me.State, Me.Fighter), ESpectreRequestResult::Started);
@@ -386,7 +386,7 @@ bool FSpectreCombatDodgeTest::RunTest(const FString&)
 	TestEqual(TEXT("But not once it comes down"), FRules::RequestDodge(Me.State, Me.Fighter), ESpectreRequestResult::Buffered);
 
 	// Mashing the dodge must leave gaps, or nothing could ever hit.
-	FTestFighter Masher(Player);
+	FTestFighter Masher(PlayerId);
 	int32 Open = 0;
 	for (int32 Tick = 0; Tick < 300; ++Tick)
 	{
@@ -402,8 +402,8 @@ SPECTRE_TEST(FSpectreCombatStaggerTest, "Combat.Stagger")
 bool FSpectreCombatStaggerTest::RunTest(const FString&)
 {
 	{
-		FTestFighter Me(Player);
-		FTestFighter Foe(Blade);
+		FTestFighter Me(PlayerId);
+		FTestFighter Foe(BladeId);
 		FRules::StartAttack(Foe.State, Foe.Fighter, TEXT("Slash"));
 		Foe.Wait(0.3f);
 		TestTrue(TEXT("A light attack stops a common droid"), Me.Strike(TEXT("Light1"), Foe).bInterrupted);
@@ -413,8 +413,8 @@ bool FSpectreCombatStaggerTest::RunTest(const FString&)
 		TestEqual(TEXT("And recovers"), Foe.State.Action, EAction::Ready);
 	}
 	{
-		FTestFighter Me(Player);
-		FTestFighter Droid(Elite);
+		FTestFighter Me(PlayerId);
+		FTestFighter Droid(EliteId);
 		TestFalse(TEXT("The elite droid shrugs off a light attack"), Me.Strike(TEXT("Light1"), Droid).bInterrupted);
 		TestTrue(TEXT("But not a heavy one"), Me.Strike(TEXT("Heavy1"), Droid).bInterrupted);
 		Droid.Wait(2.f);
@@ -424,8 +424,8 @@ bool FSpectreCombatStaggerTest::RunTest(const FString&)
 		TestEqual(TEXT("It keeps coming"), Droid.State.Action, EAction::Attacking);
 	}
 	{
-		FTestFighter Me(Player);
-		FTestFighter Foe(Blade);
+		FTestFighter Me(PlayerId);
+		FTestFighter Foe(BladeId);
 		TestTrue(TEXT("More damage from behind"), Me.Strike(TEXT("Light1"), Foe, 170.f).Damage > 20.f);
 	}
 	return true;
@@ -448,8 +448,8 @@ bool FSpectreCombatFinisherTest::RunTest(const FString&)
 	};
 
 	{
-		FTestFighter Me(Player);
-		FTestFighter Foe(Blade);
+		FTestFighter Me(PlayerId);
+		FTestFighter Foe(BladeId);
 		TestFalse(TEXT("Not on an opponent who stands"), FRules::CanFinish(Me.State, Me.Fighter, Foe.State, Foe.Fighter, 150.f));
 		TestEqual(TEXT("Two parries expose a pirate droid"), Break(Me, Foe), 2);
 		TestTrue(TEXT("Tagged"), FRules::GetTags(Foe.State, Foe.Fighter).HasTag(SpectreTags::State_Exposed));
@@ -458,7 +458,7 @@ bool FSpectreCombatFinisherTest::RunTest(const FString&)
 
 		Me.State.Health = 50.f;
 		TestTrue(TEXT("Starts"), FRules::StartFinisher(Me.State, Me.Fighter, Foe.State, Foe.Fighter));
-		FTestFighter Friend(Blade);
+		FTestFighter Friend(BladeId);
 		TestEqual(TEXT("Nobody interrupts it"), Friend.Strike(TEXT("Slash"), Me).Outcome, EOutcome::Avoided);
 		Me.Wait(2.f);
 		TestEqual(TEXT("It lands once"), Me.Count(ESpectreCombatEventType::FinisherStruck), 1);
@@ -467,8 +467,8 @@ bool FSpectreCombatFinisherTest::RunTest(const FString&)
 		TestFalse(TEXT("Dead"), Foe.State.IsAlive());
 	}
 	{
-		FTestFighter Me(Player);
-		FTestFighter Droid(Elite);
+		FTestFighter Me(PlayerId);
+		FTestFighter Droid(EliteId);
 		TestEqual(TEXT("The elite droid takes five parries"), Break(Me, Droid), 5);
 		FRules::StartFinisher(Me.State, Me.Fighter, Droid.State, Droid.Fighter);
 		TestEqual(TEXT("With a longer finisher"), Me.State.MoveId, Me.Fighter.Moveset->EliteFinisher);
@@ -482,8 +482,8 @@ bool FSpectreCombatFinisherTest::RunTest(const FString&)
 		TestTrue(TEXT("And kills"), FRules::ResolveFinisher(Me.State, Me.Fighter, Droid.State, Droid.Fighter));
 	}
 	{
-		FTestFighter Me(Player);
-		FTestFighter Foe(Blade);
+		FTestFighter Me(PlayerId);
+		FTestFighter Foe(BladeId);
 		Break(Me, Foe);
 		Foe.Wait(Tuning.BrokenSeconds + 0.05f);
 		TestEqual(TEXT("The chance passes"), Foe.State.Action, EAction::Ready);
@@ -498,7 +498,7 @@ bool FSpectreCombatForceTest::RunTest(const FString&)
 	const FSpectreAbilityData& Push = GetData().Abilities[TEXT("ForcePush")];
 	const FSpectreAbilityData& Pull = GetData().Abilities[TEXT("ForcePull")];
 	{
-		FTestFighter Me(Player);
+		FTestFighter Me(PlayerId);
 		TestEqual(TEXT("Starts"), FRules::RequestAbility(Me.State, Me.Fighter, Push.AbilityId), ESpectreRequestResult::Started);
 		TestEqual(TEXT("Not paid yet"), Me.State.Focus, 100.f);
 		Me.Wait(0.5f);
@@ -511,8 +511,8 @@ bool FSpectreCombatForceTest::RunTest(const FString&)
 		TestEqual(TEXT("Unknown powers"), FRules::RequestAbility(Me.State, Me.Fighter, TEXT("ForceNonsense")), ESpectreRequestResult::Refused);
 	}
 	{
-		FTestFighter Me(Player);
-		FTestFighter Foe(Blade);
+		FTestFighter Me(PlayerId);
+		FTestFighter Foe(BladeId);
 		const FSpectreForceResult Result = FRules::ResolveAbility(Me.Fighter, Foe.State, Foe.Fighter, Push);
 		TestEqual(TEXT("A droid flies"), Foe.State.Action, EAction::Airborne);
 		TestEqual(TEXT("The full distance"), Result.Throw, 1.f);
@@ -523,23 +523,23 @@ bool FSpectreCombatForceTest::RunTest(const FString&)
 		TestEqual(TEXT("Leaning against one does not"), FRules::ResolveImpact(Foe.State, Foe.Fighter, 200.f), 0.f);
 	}
 	{
-		FTestFighter Me(Player);
-		FTestFighter Foe(Gunner);
+		FTestFighter Me(PlayerId);
+		FTestFighter Foe(GunnerId);
 		FRules::ResolveAbility(Me.Fighter, Foe.State, Foe.Fighter, Push);
 		FRules::Land(Foe.State, Foe.Fighter);
 		TestTrue(TEXT("Pushed droids lie down, or kneel if that was too much"), Foe.State.Action == EAction::Down || Foe.State.Action == EAction::Broken);
-		FTestFighter Other(Gunner);
+		FTestFighter Other(GunnerId);
 		FRules::ResolveAbility(Me.Fighter, Other.State, Other.Fighter, Pull);
 		FRules::Land(Other.State, Other.Fighter);
 		TestEqual(TEXT("Pulled ones stumble"), Other.State.Action, EAction::Recoiling);
 	}
 	{
-		FTestFighter Me(Player);
-		FTestFighter Droid(Elite);
+		FTestFighter Me(PlayerId);
+		FTestFighter Droid(EliteId);
 		const FSpectreForceResult Result = FRules::ResolveAbility(Me.Fighter, Droid.State, Droid.Fighter, Push);
 		TestTrue(TEXT("The elite droid only slides"), Result.Throw < 0.3f && Droid.State.Action != EAction::Airborne);
 		TestEqual(TEXT("But is interrupted"), Droid.State.Action, EAction::Flinching);
-		FTestFighter Guarding(Elite);
+		FTestFighter Guarding(EliteId);
 		FRules::SetGuard(Guarding.State, Guarding.Fighter, true);
 		Guarding.Wait(0.2f);
 		FRules::ResolveAbility(Me.Fighter, Guarding.State, Guarding.Fighter, Pull);
@@ -551,19 +551,19 @@ bool FSpectreCombatForceTest::RunTest(const FString&)
 SPECTRE_TEST(FSpectreCombatDifficultyTest, "Combat.Difficulty")
 bool FSpectreCombatDifficultyTest::RunTest(const FString&)
 {
-	FTestFighter Easy(Player, ESpectreDifficulty::Story);
-	FTestFighter Normal(Player);
-	FTestFighter Hard(Player, ESpectreDifficulty::Hard);
+	FTestFighter Easy(PlayerId, ESpectreDifficulty::Story);
+	FTestFighter Normal(PlayerId);
+	FTestFighter Hard(PlayerId, ESpectreDifficulty::Hard);
 	TestTrue(TEXT("Parry windows shrink"), FRules::GetParryWindow(Easy.Fighter) > FRules::GetParryWindow(Normal.Fighter) && FRules::GetParryWindow(Normal.Fighter) > FRules::GetParryWindow(Hard.Fighter));
 	TestTrue(TEXT("A parry stays humanly possible"), FRules::GetParryWindow(Hard.Fighter) >= 0.12f);
-	FTestFighter Foe(Blade);
+	FTestFighter Foe(BladeId);
 	const float EasyDamage = Foe.Strike(TEXT("Slash"), Easy).Damage;
 	const float NormalDamage = Foe.Strike(TEXT("Slash"), Normal).Damage;
 	const float HardDamage = Foe.Strike(TEXT("Slash"), Hard).Damage;
 	TestTrue(TEXT("Damage grows"), EasyDamage < NormalDamage && NormalDamage < HardDamage);
 
-	FTestFighter EasyFoe(Blade, ESpectreDifficulty::Story);
-	FTestFighter HardFoe(Blade, ESpectreDifficulty::Hard);
+	FTestFighter EasyFoe(BladeId, ESpectreDifficulty::Story);
+	FTestFighter HardFoe(BladeId, ESpectreDifficulty::Hard);
 	TestEqual(TEXT("Enemies are not affected: strategy changes, not their armour"), Normal.Strike(TEXT("Light1"), EasyFoe).Damage, Normal.Strike(TEXT("Light1"), HardFoe).Damage);
 	return true;
 }
@@ -601,8 +601,8 @@ bool FSpectreCombatAnimationTest::RunTest(const FString&)
 	// On the frame a parry counts, the two weapons touch, wherever the strike arrives.
 	for (const FVector& Contact : { FVector(50.f, 10.f, 30.f), FVector(55.f, -20.f, 0.f), FVector(45.f, 25.f, 10.f), FVector(48.f, 0.f, 70.f) })
 	{
-		FTestFighter Me(Player);
-		FTestFighter Foe(Blade);
+		FTestFighter Me(PlayerId);
+		FTestFighter Foe(BladeId);
 		FRules::StartAttack(Foe.State, Foe.Fighter, TEXT("Slash"));
 		Me.Raise(0.05f);
 		FSpectreHitContext Context;
@@ -620,11 +620,11 @@ bool FSpectreCombatAnimationTest::RunTest(const FString&)
 SPECTRE_TEST(FSpectreCombatTacticsTest, "Combat.Tactics")
 bool FSpectreCombatTacticsTest::RunTest(const FString&)
 {
-	for (const TCHAR* Id : { Blade, Gunner, Elite })
+	for (const TCHAR* Id : { BladeId, GunnerId, EliteId })
 	{
 		// Wait, parry, answer.
 		{
-			FTestFighter Me(Player);
+			FTestFighter Me(PlayerId);
 			FTestFighter Foe(Id);
 			float Seconds = 0.f;
 			for (int32 Round = 0; Round < 40 && Foe.State.IsAlive(); ++Round)
@@ -645,7 +645,7 @@ bool FSpectreCombatTacticsTest::RunTest(const FString&)
 		}
 		// Heavy attacks into a guard.
 		{
-			FTestFighter Me(Player);
+			FTestFighter Me(PlayerId);
 			FTestFighter Foe(Id);
 			int32 Hits = 0;
 			for (; Hits < 60 && Foe.State.IsAlive(); ++Hits)
@@ -660,7 +660,7 @@ bool FSpectreCombatTacticsTest::RunTest(const FString&)
 		}
 		// The Force, and a strike while they lie there.
 		{
-			FTestFighter Me(Player);
+			FTestFighter Me(PlayerId);
 			FTestFighter Foe(Id);
 			int32 Pushes = 0;
 			for (; Pushes < 30 && Foe.State.IsAlive(); ++Pushes)
