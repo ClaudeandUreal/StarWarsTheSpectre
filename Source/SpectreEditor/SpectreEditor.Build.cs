@@ -11,7 +11,9 @@ public class SpectreEditor : ModuleRules
 		PrivateDependencyModuleNames.AddRange(new string[]
 		{
 			"Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "GameplayTags",
-			"UnrealEd", "AssetRegistry", "Json", "JsonUtilities", "MaterialEditor", "LevelSequence", "MovieScene", "MovieSceneTracks", "SpectreCore"
+			"UnrealEd", "AssetRegistry", "Json", "JsonUtilities", "MaterialEditor", "AudioEditor", "NavigationSystem",
+			"AIModule", "GameplayStateTreeModule", "StateTreeModule", "StateTreeEditorModule", "PropertyBindingUtils",
+			"LevelSequence", "MovieScene", "MovieSceneTracks", "SpectreCore"
 		});
 	}
 }

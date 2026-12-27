@@ -55,9 +55,7 @@ namespace
 			}, NAME_None },
 			{ ESpectreEscapeMethod::JediPrisoner, TEXT("TovanGrille"), TEXT("Jedi_Guards"), { TEXT("Lie") }, [](FSpectreTestGame& Game)
 			{
-				Game.Quests->DispatchEvent(TEXT("Encounter.Keizar.CellBlock"), 3);
-				Game.Quests->DispatchEvent(TEXT("Encounter.Keizar.ServiceDeck"), 3);
-				Send(Game, { TEXT("Keizar.Jedi.Boarded") });
+				Send(Game, { TEXT("Encounter.Keizar.CellBlock"), TEXT("Encounter.Keizar.ServiceDeck"), TEXT("Keizar.Jedi.Boarded") });
 			}, SpectreCharacters::Tovan },
 			{ ESpectreEscapeMethod::CriminalPrisoner, TEXT("SellaGrille"), TEXT("Criminal_Controls"), { TEXT("Withhold") }, [](FSpectreTestGame& Game)
 			{
@@ -68,9 +66,7 @@ namespace
 			}, SpectreCharacters::Sella },
 			{ ESpectreEscapeMethod::RepublicSoldiers, TEXT("SoldiersSlot"), TEXT("Republic_Keys"), { TEXT("Other") }, [](FSpectreTestGame& Game)
 			{
-				Send(Game, { TEXT("Encounter.Keizar.Keys"), TEXT("Keizar.SoldiersFreed") });
-				Game.Quests->DispatchEvent(TEXT("Encounter.Keizar.CargoRoute"), 6);
-				Send(Game, { TEXT("Keizar.Republic.Boarded") });
+				Send(Game, { TEXT("Encounter.Keizar.Keys"), TEXT("Keizar.SoldiersFreed"), TEXT("Encounter.Keizar.CargoRoute"), TEXT("Keizar.Republic.Boarded") });
 			}, NAME_None }
 		};
 	}
@@ -135,14 +131,13 @@ bool FSpectreMeridianTest::RunTest(const FString&)
 		TestTrue(Branch + TEXT("waiting with Talia starts it"), Talk(Game, TEXT("TaliaFuture"), { TEXT("Stay") }));
 		TestTrue(Branch + TEXT("the power goes"), Game.State().HasFlag(Flag(TEXT("Meridian_Attacked"))));
 		TestTrue(Branch + TEXT("Talia"), Talk(Game, TEXT("TaliaBlackout")));
-		Game.Quests->DispatchEvent(TEXT("Encounter.Meridian.Boarding"), 2);
-		TestEqual(Branch + TEXT("two droids are not all of them"), Game.Stage(NoSignal), FName(TEXT("Boarders")));
+		TestEqual(Branch + TEXT("the droids are aboard"), Game.Stage(NoSignal), FName(TEXT("Boarders")));
 		SaveAndReload(Game);
 		Send(Game, { TEXT("Encounter.Meridian.Boarding") });
 		TestEqual(Branch + TEXT("repairing the coupler opens the bulkhead"), Game.Stage(NoSignal), FName(bRepaired ? TEXT("Junction") : TEXT("Bulkhead")));
 		Send(Game, { TEXT("Meridian.BulkheadReleased"), TEXT("Meridian.Junction") });
 		TestTrue(Branch + TEXT("the route collapses"), Game.State().HasFlag(Flag(TEXT("Meridian_RouteCollapsed"))));
-		Game.Quests->DispatchEvent(TEXT("Encounter.Meridian.PodDeck"), 2);
+		Send(Game, { TEXT("Encounter.Meridian.PodDeck") });
 		TestTrue(Branch + TEXT("the farewell"), Talk(Game, TEXT("TaliaFarewell")));
 		Send(Game, { TEXT("Meridian.EnteredPod") });
 		TestTrue(Branch + TEXT("Talia lives until the player has seen it"), Game.State().IsAlive(SpectreCharacters::Talia));

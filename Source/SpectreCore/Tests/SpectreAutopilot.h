@@ -15,6 +15,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Misc/App.h"
 #include "Misc/Paths.h"
+#include "NavigationSystem.h"
 #include "Player/SpectreCharacter.h"
 #include "Player/SpectreGameMode.h"
 #include "Player/SpectrePlayerController.h"
@@ -182,7 +183,7 @@ public:
 	}
 
 	/** Strikes down everyone who belongs to an encounter, nearest first. */
-	void Fight(FName EncounterEvent, int32 Count)
+	void StrikeDown(FName EncounterEvent, int32 Count)
 	{
 		for (int32 Index = 0; Index < Count; ++Index)
 		{
@@ -225,7 +226,7 @@ public:
 	}
 
 	/** Clicks a button on the screen by the beginning of its label. */
-	void Click(const FString& Label)
+	void ClickButton(const FString& Label)
 	{
 		Add(TEXT("click ") + Label, [this, Label](float)
 		{
@@ -267,7 +268,7 @@ public:
 		}
 		else
 		{
-			Click(TEXT("Leave"));
+			ClickButton(TEXT("Leave"));
 		}
 		Check(TEXT("The panel closes and the player can move"), [this] { return Controller().GetOpenPanel().IsNone() && Controller().GetControlMode() == ESpectreControlMode::Exploration && !World().IsPaused(); });
 	}
@@ -454,6 +455,45 @@ public:
 		}, Preferred);
 	}
 
+	// --- Fights: keys that go down and up while other things happen ---
+
+	/**
+	 * Presses a key now and lets go shortly after, without holding up anything else. The key stays up for a moment before it can
+	 * go down again: let go and pressed within one frame, it would count as held.
+	 */
+	void Click(FKey Key, float Seconds = 0.06f)
+	{
+		if (!IsDown(Key) && !RestingKeys.Contains(Key))
+		{
+			Send(Key, IE_Pressed);
+			PressedKeys.Add(Key, Seconds);
+		}
+	}
+
+	/** Keeps a key down or up. Costs nothing if it already is. */
+	void SetHeld(FKey Key, bool bHeld)
+	{
+		if (bHeld == HeldKeys.Contains(Key))
+		{
+			return;
+		}
+		Send(Key, bHeld ? IE_Pressed : IE_Released);
+		if (bHeld) { HeldKeys.Add(Key); }
+		else { HeldKeys.Remove(Key); }
+	}
+
+	void ReleaseAll()
+	{
+		for (const FKey& Key : HeldKeys) { Send(Key, IE_Released); }
+		for (const auto& Entry : PressedKeys) { Send(Entry.Key, IE_Released); }
+		HeldKeys.Reset();
+		PressedKeys.Reset();
+	}
+
+	bool IsDown(FKey Key) const { return HeldKeys.Contains(Key) || PressedKeys.Contains(Key); }
+
+	// --- Pictures ---
+
 	/** Pictures for a person to look at. Only taken with -SpectreScreenshots, because they need a renderer. */
 	void Shot(const FString& Name)
 	{
@@ -463,6 +503,12 @@ public:
 			Do(TEXT("screenshot ") + Name, [Name] { RequestPicture(Name); });
 			Wait(0.3f);
 		}
+	}
+
+	/** The same, but of this very frame. For moments that are over too quickly to plan. */
+	static void Snap(const FString& Name)
+	{
+		if (WantsPictures() && !FScreenshotRequest::IsScreenshotRequested()) { RequestPicture(Name); }
 	}
 
 	static bool WantsPictures() { return FParse::Param(FCommandLine::Get(), TEXT("SpectreScreenshots")); }
@@ -579,6 +625,22 @@ public:
 		{
 			return true;
 		}
+		WaitForNavigation();
+		for (auto It = RestingKeys.CreateIterator(); It; ++It)
+		{
+			It.Value() -= FApp::GetDeltaTime();
+			if (It.Value() <= 0.f) { It.RemoveCurrent(); }
+		}
+		for (auto It = PressedKeys.CreateIterator(); It; ++It)
+		{
+			It.Value() -= FApp::GetDeltaTime();
+			if (It.Value() <= 0.f)
+			{
+				Send(It.Key(), IE_Released);
+				RestingKeys.Add(It.Key(), RestSeconds);
+				It.RemoveCurrent();
+			}
+		}
 		if (const int32 Noticed = CountNoticed(); Noticed != LastNoticed)
 		{
 			if (Noticed > LastNoticed) { Test.AddInfo(FString::Printf(TEXT("Autopilot: noticed during step %d (%s) at %s"), Current, *Steps[Current].Name, *Player().GetActorLocation().ToCompactString())); }
@@ -594,7 +656,10 @@ public:
 		return StepTime > Steps[Current].Timeout ? Fail(FString::Printf(TEXT("stuck at step %d (%s) in %s, standing at %s"), Current, *Steps[Current].Name, *GetMap(), *Player().GetActorLocation().ToCompactString())) : false;
 	}
 
+	/** Timeout is how many seconds the step may take. */
 	void Add(const FString& Name, FStep Step, float Timeout = 25.f) { Steps.Add({ Name, MoveTemp(Step), Timeout }); }
+
+	FAutomationTestBase& GetTest() const { return Test; }
 
 private:
 	struct FEntry
@@ -615,6 +680,16 @@ private:
 			if (const TSharedPtr<SButton> Found = FindButton(Children->GetChildAt(Index), Label, Within)) { return Found; }
 		}
 		return nullptr;
+	}
+
+	/**
+	 * The navigation mesh is built by other threads, in real time. On the fast clock of a run without a renderer it would be
+	 * late by minutes, so while it is being built the clock runs at its normal speed.
+	 */
+	void WaitForNavigation() const
+	{
+		const UNavigationSystemV1* Navigation = FApp::UseFixedTimeStep() ? FNavigationSystem::GetCurrent<UNavigationSystemV1>(&World()) : nullptr;
+		if (Navigation && UNavigationSystemV1::IsNavigationBeingBuilt(&World())) { FPlatformProcess::Sleep(FApp::GetFixedDeltaTime()); }
 	}
 
 	void Face(const FVector& Target) const
@@ -658,6 +733,10 @@ private:
 
 	FAutomationTestBase& Test;
 	TArray<FEntry> Steps;
+	static constexpr float RestSeconds = 0.05f;
+	TMap<FKey, float> PressedKeys;
+	TMap<FKey, float> RestingKeys;
+	TSet<FKey> HeldKeys;
 	int32 Current = 0;
 	float StepTime = 0.f;
 	int32 LastNoticed = 0;

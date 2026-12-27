@@ -16,18 +16,24 @@ namespace SpectreContentPipeline
 	 */
 	bool ImportNarrative();
 
+	/** Combat/*.json is the source of truth for attacks, fighters, Force powers and tuning. Works like the narrative import. */
+	bool ImportCombat();
+
+	/** Materials, synthesised sounds and the enemy StateTree. Existing assets are kept unless bRebuild. */
+	bool BuildCombatArt(bool bRebuild);
+
 	/** Input actions and contexts. Existing assets are kept unless bRebuild, so key changes made in the editor survive. */
 	bool BuildInput(bool bRebuild);
 
-	/** Greybox maps. Existing maps are kept unless bRebuild, so work done in the editor survives. */
-	bool BuildGreybox(bool bRebuild);
+	/** Greybox maps. Existing maps are kept unless bRebuild, so work done in the editor survives. Only limits it to the named maps. */
+	bool BuildGreybox(bool bRebuild, const TArray<FString>& Only = {});
 
 	/** Saves an asset or map to its package file. */
 	bool SaveAsset(UObject& Asset);
 }
 
 /**
- * UnrealEditor-Cmd <project> -run=SpectreContent [-Narrative] [-Input] [-Greybox] [-Rebuild] [-Only=<levels>]
+ * UnrealEditor-Cmd <project> -run=SpectreContent [-Narrative] [-Combat] [-Art] [-Input] [-Greybox] [-Rebuild] [-Only=Map,Map]
  * Without a step name, all of them run.
  */
 UCLASS()

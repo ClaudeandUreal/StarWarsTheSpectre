@@ -119,6 +119,18 @@ namespace SpectreGreybox
 			return Npc(CharacterId, Location, Yaw, Colour, MoveTemp(When), { { {}, DialogueId } });
 		}
 
+		/** Somebody who falls to one blow, until this faction has fighters of its own. */
+		void Foe(FName CharacterId, const FVector2D& Location, float Yaw, FLinearColor Colour, FName EncounterEvent, TArray<FSpectreCondition> PresentWhen)
+		{
+			ASpectreStandInFoe* Actor = Spawn<ASpectreStandInFoe>(TEXT("Foe_") + CharacterId.ToString(), FVector(Location, NpcHeight), FRotator(0.f, Yaw, 0.f));
+			Actor->CharacterId = CharacterId;
+			Actor->PlaceholderColour = Colour;
+			Actor->EncounterEvent = EncounterEvent;
+			Actor->PresentWhen->Conditions = MoveTemp(PresentWhen);
+			Actor->SetFolderPath(TEXT("Encounters"));
+			Actor->RerunConstructionScripts();
+		}
+
 		/** Opponents who count as one encounter. */
 		void Group(FName EncounterEvent, FName CharacterId, const TArray<FVector2D>& Posts, float Yaw, FLinearColor Colour, const TArray<FSpectreCondition>& When)
 		{

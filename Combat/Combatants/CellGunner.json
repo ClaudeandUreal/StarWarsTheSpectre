@@ -1,0 +1,33 @@
+{
+	"CombatantId": "CellGunner",
+	"DisplayName": "Deck Guard",
+	"MovesetId": "Blaster",
+	"Attributes": {
+		"MaxHealth": 55,
+		"MaxPosture": 40,
+		"StaggerResistance": 5,
+		"MeleeDamage": 8,
+		"RangedDamage": 6
+	},
+	"Behaviour": {
+		"SightRange": 1700,
+		"HearingRange": 600,
+		"CallRange": 500,
+		"MinDistance": 500,
+		"MaxDistance": 1000,
+		"RetreatDistance": 260,
+		"WalkSpeed": 180,
+		"RunSpeed": 400,
+		"FlankChance": 0.1,
+		"MinPause": 1.2,
+		"MaxPause": 2.4,
+		"Attacks": [
+			{ "MoveId": "Burst", "MinRange": 260, "MaxRange": 2200, "Weight": 3 },
+			{ "MoveId": "Shove", "MaxRange": 200, "Weight": 3, "Cooldown": 2.5 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "Blaster",
+	"WeaponColour": { "R": 1, "G": 0.05, "B": 0.03, "A": 1 },
+	"BodyColour": { "R": 0.16, "G": 0.05, "B": 0.05, "A": 1 }
+}

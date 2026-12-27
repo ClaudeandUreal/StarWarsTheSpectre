@@ -1,0 +1,64 @@
+{
+	"MovesetId": "Polearm",
+	"BasedOn": "Reactions",
+	"BladeLength": 128,
+	"BladeRadius": 14,
+	"Light": "Sweep",
+	"Heavy": "Slam",
+	"Ready": { "Grip": [28, 26, -2], "Blade": [0.5, -0.3, 0.82], "TwoHanded": 1, "Twist": 20, "Crouch": 0.15, "Bend": 4 },
+	"Guard": { "Grip": [40, 34, 2], "Blade": [0.1, -0.8, 0.6], "TwoHanded": 1, "Twist": 4, "Crouch": 0.25, "Bend": 2 },
+	"Moves": [
+		{
+			"MoveId": "Sweep", "Windup": 0.72, "Active": 0.24, "Recovery": 0.6, "CancelUntil": 0, "CancelFrom": 2.35,
+			"Damage": 1, "GuardDamage": 32, "PostureDamage": 10, "Stagger": 35, "Armour": 40, "Lunge": 170, "NextLight": "ReturnSweep",
+			"Keys": [
+				{ "At": 0.7, "Pose": { "Grip": [2, 46, 24], "Blade": [-0.7, 0.7, 0.15], "TwoHanded": 0.6, "Twist": 52, "Bend": 4, "Crouch": 0.35 } },
+				{ "At": 1, "Pose": { "Grip": [-2, 46, 24], "Blade": [-0.8, 0.6, 0.15], "TwoHanded": 0.6, "Twist": 58, "Bend": 4, "Crouch": 0.4 } },
+				{ "At": 1.3, "Pose": { "Grip": [36, 38, 18], "Blade": [0.5, 0.86, 0], "TwoHanded": 1, "Twist": 26, "Bend": 8, "Crouch": 0.4 } },
+				{ "At": 1.55, "Pose": { "Grip": [54, 4, 14], "Blade": [1, 0, -0.03], "TwoHanded": 1, "Twist": -4, "Bend": 10, "Crouch": 0.4 } },
+				{ "At": 1.8, "Pose": { "Grip": [38, -26, 14], "Blade": [0.5, -0.86, 0], "TwoHanded": 1, "Twist": -34, "Bend": 10, "Crouch": 0.35 } },
+				{ "At": 2, "Pose": { "Grip": [20, -32, 16], "Blade": [-0.25, -0.96, 0.05], "TwoHanded": 1, "Twist": -52, "Bend": 8, "Crouch": 0.3 } }
+			]
+		},
+		{
+			"MoveId": "ReturnSweep", "Windup": 0.5, "Active": 0.24, "Recovery": 0.7, "CancelUntil": 0, "CancelFrom": 2.6,
+			"Damage": 1.1, "GuardDamage": 34, "PostureDamage": 10, "Stagger": 35, "Armour": 40, "Lunge": 150,
+			"Keys": [
+				{ "At": 1, "Pose": { "Grip": [16, -32, 22], "Blade": [-0.5, -0.85, 0.15], "TwoHanded": 1, "Twist": -58, "Bend": 4, "Crouch": 0.35 } },
+				{ "At": 1.3, "Pose": { "Grip": [38, -24, 20], "Blade": [0.5, -0.86, 0.05], "TwoHanded": 1, "Twist": -28, "Bend": 8, "Crouch": 0.35 } },
+				{ "At": 1.55, "Pose": { "Grip": [54, 6, 18], "Blade": [1, 0, 0], "TwoHanded": 1, "Twist": 2, "Bend": 10, "Crouch": 0.35 } },
+				{ "At": 2, "Pose": { "Grip": [14, 48, 24], "Blade": [-0.1, 0.97, 0.15], "TwoHanded": 0.5, "Twist": 48, "Bend": 4, "Crouch": 0.3 } }
+			]
+		},
+		{
+			"MoveId": "Slam", "Windup": 1.05, "Active": 0.17, "Recovery": 0.95, "CancelUntil": 0, "CancelFrom": 2.85, "Kind": "GuardBreaker",
+			"Damage": 1.6, "PostureDamage": 18, "Stagger": 60, "Armour": 60, "Lunge": 180,
+			"Keys": [
+				{ "At": 0.6, "Pose": { "Grip": [6, 12, 86], "Blade": [-0.7, 0.05, 0.7], "TwoHanded": 1, "Twist": 8, "Bend": -14, "Crouch": 0.05 } },
+				{ "At": 1, "Pose": { "Grip": [2, 12, 90], "Blade": [-0.9, 0.05, 0.4], "TwoHanded": 1, "Twist": 8, "Bend": -18, "Crouch": 0.05 } },
+				{ "At": 1.35, "Pose": { "Grip": [38, 8, 78], "Blade": [0.35, 0, 0.93], "TwoHanded": 1, "Twist": 2, "Bend": 4, "Crouch": 0.15 } },
+				{ "At": 1.7, "Pose": { "Grip": [54, 6, 36], "Blade": [0.98, 0, -0.1], "TwoHanded": 1, "Twist": 0, "Bend": 22, "Crouch": 0.4 } },
+				{ "At": 2, "Pose": { "Grip": [46, 6, 0], "Blade": [0.83, 0, -0.55], "TwoHanded": 1, "Twist": 0, "Bend": 32, "Crouch": 0.55 } }
+			]
+		},
+		{
+			"MoveId": "Charge", "Windup": 1.1, "Active": 0.42, "Recovery": 1, "CancelUntil": 0, "CancelFrom": 2.9, "Kind": "Unblockable",
+			"Damage": 1.5, "PostureDamage": 20, "Stagger": 80, "Armour": 100, "Lunge": 850,
+			"Keys": [
+				{ "At": 0.5, "Pose": { "Grip": [-12, 42, 6], "Blade": [0.97, -0.05, 0.15], "TwoHanded": 0.6, "Twist": 48, "Bend": 16, "Crouch": 0.6 } },
+				{ "At": 1, "Pose": { "Grip": [-16, 42, 8], "Blade": [0.98, -0.05, 0.1], "TwoHanded": 0.6, "Twist": 54, "Bend": 20, "Crouch": 0.7 } },
+				{ "At": 1.3, "Pose": { "Grip": [56, 20, 16], "Blade": [1, 0, -0.05], "TwoHanded": 0.6, "Twist": -10, "Bend": 24, "Crouch": 0.45 } },
+				{ "At": 2, "Pose": { "Grip": [58, 18, 14], "Blade": [1, 0, -0.05], "TwoHanded": 0.6, "Twist": -14, "Bend": 26, "Crouch": 0.45 } }
+			]
+		},
+		{
+			"MoveId": "Shove", "Windup": 0.42, "Active": 0.16, "Recovery": 0.6, "CancelUntil": 0, "CancelFrom": 2.6,
+			"Damage": 0.6, "GuardDamage": 40, "PostureDamage": 10, "Stagger": 60, "Armour": 100, "Lunge": 200,
+			"Keys": [
+				{ "At": 1, "Pose": { "Grip": [16, 36, 24], "Blade": [0.05, -0.95, 0.3], "TwoHanded": 1, "Twist": 26, "Bend": -10, "Crouch": 0.35 } },
+				{ "At": 1.5, "Pose": { "Grip": [52, 32, 24], "Blade": [0.4, -0.9, 0.05], "TwoHanded": 1, "Twist": 6, "Bend": 16, "Crouch": 0.35 } },
+				{ "At": 2, "Pose": { "Grip": [54, 30, 22], "Blade": [0.45, -0.88, 0], "TwoHanded": 1, "Twist": 0, "Bend": 20, "Crouch": 0.4 } }
+			]
+		}
+	]
+}

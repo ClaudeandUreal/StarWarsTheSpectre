@@ -11,7 +11,7 @@ class UInputMappingContext;
 
 /**
  * Points code at the input assets, so that keys can be remapped in the editor without touching player logic.
- * The Combat, Inventory, Customisation and Ship contexts from GDD 16.3 join this list with the systems that need them.
+ * The Inventory, Customisation and Ship contexts from GDD 16.3 join this list with the systems that need them.
  */
 UCLASS(BlueprintType)
 class SPECTRECORE_API USpectreInputConfig : public UDataAsset
@@ -21,6 +21,10 @@ class SPECTRECORE_API USpectreInputConfig : public UDataAsset
 public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Contexts")
 	TObjectPtr<UInputMappingContext> ExplorationContext;
+
+	/** On top of Exploration while the lightsaber is lit: a key mapped in both does what it says here. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Contexts")
+	TObjectPtr<UInputMappingContext> CombatContext;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Contexts")
 	TObjectPtr<UInputMappingContext> DialogueContext;
@@ -51,6 +55,36 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Exploration")
 	TObjectPtr<UInputAction> OpenJournal;
+
+	/** Draws or puts away the lightsaber. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat")
+	TObjectPtr<UInputAction> DrawWeapon;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat")
+	TObjectPtr<UInputAction> Attack;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat")
+	TObjectPtr<UInputAction> HeavyAttack;
+
+	/** Held to block; pressed just before a strike to parry. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat")
+	TObjectPtr<UInputAction> Guard;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat")
+	TObjectPtr<UInputAction> Dodge;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat")
+	TObjectPtr<UInputAction> ForcePush;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat")
+	TObjectPtr<UInputAction> ForcePull;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat")
+	TObjectPtr<UInputAction> LockOn;
+
+	/** Axis: positive is the next target to the right. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat")
+	TObjectPtr<UInputAction> SwitchTarget;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Dialogue")
 	TObjectPtr<UInputAction> DialogueAdvance;

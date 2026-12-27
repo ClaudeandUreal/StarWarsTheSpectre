@@ -2,6 +2,7 @@
 	"Members": [
 		{ "CharacterId": "Player", "DisplayName": "Player", "DesignRole": "The protagonist. The display name is replaced by the name the player chose." },
 		{ "CharacterId": "Narrator", "DisplayName": "Narrator", "DesignRole": "Inspection text and ending narration." },
+		{ "CharacterId": "ArenaConsole", "DisplayName": "Training Console", "DesignRole": "The console in the combat test arena. Not part of the story." },
 		{ "CharacterId": "Talia", "DisplayName": "Master Talia Renn", "DesignRole": "The player's master and mentor. Dies in mission 2.2." },
 		{ "CharacterId": "Jorad", "DisplayName": "Master Jorad Venn", "DesignRole": "Disillusioned Jedi, founder of the New Order movement." },
 		{ "CharacterId": "Rhyne", "DisplayName": "Grandmaster Kessian Rhyne", "DesignRole": "Leader of the Jedi Order." },

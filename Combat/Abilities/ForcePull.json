@@ -1,0 +1,17 @@
+{
+	"AbilityId": "ForcePull",
+	"DisplayName": "Force Pull",
+	"MoveId": "PullGesture",
+	"FocusCost": 25,
+	"Cooldown": 2,
+	"Range": 1600,
+	"HalfAngle": 25,
+	"bSingleTarget": true,
+	"Impulse": -1500,
+	"Lift": 240,
+	"StopDistance": 160,
+	"Damage": 0,
+	"GuardDamage": 60,
+	"PostureDamage": 15,
+	"Stagger": 80
+}

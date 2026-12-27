@@ -2,6 +2,9 @@
 
 #pragma once
 
+#include "AI/SpectreEncounter.h"
+#include "ActorFactories/ActorFactory.h"
+#include "Builders/CubeBuilder.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/PointLightComponent.h"
@@ -24,6 +27,7 @@
 #include "Materials/MaterialExpressionVectorParameter.h"
 #include "Materials/MaterialInstanceConstant.h"
 #include "Misc/PackageName.h"
+#include "NavMesh/NavMeshBoundsVolume.h"
 #include "Player/SpectreGameMode.h"
 #include "SpectreContentPipeline.h"
 #include "World/SpectreConditionComponent.h"
@@ -252,6 +256,29 @@ namespace SpectreGreybox
 			Actor->OpenWhen->Conditions = MoveTemp(OpenWhen);
 			Actor->SetFolderPath(TEXT("Interactive"));
 		}
+
+		/** Where enemies can find their way. The mesh itself is built when the level starts, so no stale one can be saved. */
+		void Navigation(const FVector& Min, const FVector& Max)
+		{
+			ANavMeshBoundsVolume* Volume = Spawn<ANavMeshBoundsVolume>(TEXT("Navigation"), (Min + Max) * 0.5);
+			UCubeBuilder* Builder = NewObject<UCubeBuilder>();
+			Builder->X = Max.X - Min.X;
+			Builder->Y = Max.Y - Min.Y;
+			Builder->Z = Max.Z - Min.Z;
+			UActorFactory::CreateBrushForVolumeActor(Volume, Builder);
+		}
+
+		/** A fight that begins with a world event. */
+		ASpectreEncounter* Encounter(FName StartEvent, TArray<FSpectreWave> Waves)
+		{
+			ASpectreEncounter* Actor = Spawn<ASpectreEncounter>(TEXT("Encounter_") + StartEvent.ToString(), FVector::ZeroVector);
+			Actor->StartEvent = StartEvent;
+			Actor->Waves = MoveTemp(Waves);
+			Actor->SetFolderPath(TEXT("Encounters"));
+			return Actor;
+		}
+
+		void SetGameMode(TSubclassOf<AGameModeBase> GameMode) { World->GetWorldSettings()->DefaultGameMode = GameMode; }
 
 		const FPalette& Palette;
 

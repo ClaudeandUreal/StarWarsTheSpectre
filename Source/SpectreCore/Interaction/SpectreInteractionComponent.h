@@ -22,6 +22,8 @@ public:
 
 	/** Uses the focused actor. Returns false if there is nothing to use. */
 	bool TryInteract();
+	/** Off, nothing is offered. */
+	void SetEnabled(bool bNowEnabled) { bEnabled = bNowEnabled; Refresh(); }
 
 	/** Looks for the best target now instead of waiting for the next scan. */
 	void Refresh();
@@ -40,4 +42,5 @@ private:
 
 	TWeakObjectPtr<AActor> Focus;
 	FTimerHandle ScanTimer;
+	bool bEnabled = true;
 };

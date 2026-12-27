@@ -1,17 +1,21 @@
-// Star Wars: The Spectre - shared body for the player and NPCs.
+// Star Wars: The Spectre - shared body for the player, NPCs and enemies.
 
 #pragma once
 
+#include "Combat/SpectreCombatTypes.h"
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "SpectreCharacterBase.generated.h"
 
 class UAnimInstance;
-class UStaticMeshComponent;
+class USpectreCombatComponent;
+class USpectreFigureComponent;
+struct FSpectreBodyMotion;
 
 /**
- * Uses a skeletal mesh when the project has one at SkeletalBody, and simple shapes otherwise. Epic's mannequins may not be
- * redistributed in a public repository, so a fresh clone runs with shapes until Tools/AddMannequins.ps1 has been run.
+ * Uses a skeletal mesh when the project has one at SkeletalBody, and a figure made of simple shapes otherwise. Epic's
+ * mannequins may not be redistributed in a public repository, so a fresh clone runs with figures until
+ * Tools/AddMannequins.ps1 has been run.
  */
 UCLASS(Abstract)
 class SPECTRECORE_API ASpectreCharacterBase : public ACharacter
@@ -22,6 +26,9 @@ public:
 	ASpectreCharacterBase(const FObjectInitializer& ObjectInitializer);
 
 	virtual void OnConstruction(const FTransform& Transform) override;
+	virtual void Tick(float DeltaSeconds) override;
+	virtual void MoveBlockedBy(const FHitResult& Impact) override;
+	virtual void Landed(const FHitResult& Hit) override;
 
 	/** Cast id, for example "Talia". */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
@@ -33,22 +40,30 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre|Body")
 	TSoftClassPtr<UAnimInstance> BodyAnimation;
 
-	/** Colour of the placeholder shapes, or of the mannequin's paint. */
+	/** The stand-in without a skeletal mesh. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre|Body")
+	ESpectreFigure FigureKind = ESpectreFigure::Person;
+
+	/** Colour of the stand-in's clothes or armour, or of the mannequin's paint. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre|Body")
 	FLinearColor PlaceholderColour = FLinearColor(0.45f, 0.32f, 0.2f);
 
+	USpectreFigureComponent* GetFigure() const { return Figure; }
+	/** Null for characters that never fight. */
+	USpectreCombatComponent* GetCombat() const { return Combat; }
+
+	/** Where the body is and what it does, for whatever draws it. */
+	void DescribeBody(FTransform& OutSpace, FSpectrePose& OutPose, FSpectreBodyMotion& OutMotion) const;
+
 protected:
 	virtual void BeginPlay() override;
-	virtual void OnStartCrouch(float HalfHeightAdjust, float ScaledHalfHeightAdjust) override;
-	virtual void OnEndCrouch(float HalfHeightAdjust, float ScaledHalfHeightAdjust) override;
+	void ApplyBody();
+
+	/** Created by the classes that fight. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Spectre|Combat")
+	TObjectPtr<USpectreCombatComponent> Combat;
 
 private:
-	void ApplyBody();
-	void UpdatePlaceholderHeight(float HalfHeight);
-
 	UPROPERTY(VisibleAnywhere, Category = "Spectre|Body")
-	TObjectPtr<UStaticMeshComponent> PlaceholderTorso;
-
-	UPROPERTY(VisibleAnywhere, Category = "Spectre|Body")
-	TObjectPtr<UStaticMeshComponent> PlaceholderHead;
+	TObjectPtr<USpectreFigureComponent> Figure;
 };

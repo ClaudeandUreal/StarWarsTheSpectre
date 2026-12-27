@@ -55,6 +55,7 @@ private:
 
 	TSharedPtr<SSpectreOverlay> Overlay;
 	TSharedPtr<SWidget> OverlayRoot;
+	TSharedPtr<SWidget> CombatRoot;
 	TSharedPtr<SSpectreMenu> Menu;
 	TSharedPtr<SWidget> MenuRoot;
 };

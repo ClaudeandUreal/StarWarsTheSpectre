@@ -237,16 +237,12 @@ namespace SpectreGreybox
 	}
 }
 
-bool SpectreContentPipeline::BuildGreybox(bool bRebuild)
+bool SpectreContentPipeline::BuildGreybox(bool bRebuild, const TArray<FString>& Only)
 {
-	// -Only=L_Meridian,L_Harrower limits a rebuild to those levels.
-	FString Only;
-	FParse::Value(FCommandLine::Get(), TEXT("-Only="), Only, false);
-	TArray<FString> Chosen;
-	Only.ParseIntoArray(Chosen, TEXT(","));
-	auto Wanted = [bRebuild, &Chosen](const TCHAR* PackageName)
+	auto Wanted = [bRebuild, &Only](const TCHAR* PackageName)
 	{
-		const bool bChosen = Chosen.IsEmpty() || Chosen.Contains(FPackageName::GetShortName(PackageName));
+		// Naming levels limits what is rebuilt. A level that is missing is always built.
+		const bool bChosen = Only.IsEmpty() || Only.Contains(FPackageName::GetShortName(PackageName));
 		const bool bBuild = (bRebuild && bChosen) || !FPackageName::DoesPackageExist(PackageName);
 		UE_CLOG(!bBuild, LogSpectreContent, Display, TEXT("Greybox: kept the existing %s."), PackageName);
 		return bBuild;

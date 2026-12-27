@@ -6,16 +6,19 @@ The game is built in the order of the design document's production plan. In plac
 
 - **Phase 1, the technical foundation:** the story, quest, dialogue and save systems, a playable character, and the three
   Chapter 1 missions.
+- **Phase 2, the combat slice:** single-lightsaber combat with combos, block, parry, dodge, stagger and finishers; Force Push
+  and Force Pull; a pirate droid with a vibroblade, a pirate gunner and an elite bodyguard droid; and an arena to fight them in.
 - **Phase 3, the prologue and the prison:** the opening, the Meridian, Talia's death, the interrogation, all five ways out of
   Keizar-Volvec, and the return to the Council.
 - **Phase 4, the Coruscant hub and the initiations:** building a lightsaber, the Crossroads with its shops and training
   corner, and the way into each organisation: the Jedi trials, the Sith house, the founding of the New Order, the Gilded
   Fang, Strategic Command and three independent bounties. Any one of them leads to the senator's letter.
 
-Everything can be played from a new game to the Senate's door, in greybox levels. Phase 2, combat, is not in it: opponents
-are stand-ins that fall to one press of E, so what a shop sells or a workbench builds is remembered but changes no fight yet.
-Ghakko's trapped floor glows, and can be switched off, but does no harm. The only lightsaber shape is the single blade, until
-the others have movesets. There is no sound yet, and the cinematics are blocked out with the same placeholder figures.
+Everything can be played from a new game to the Senate's door, in greybox levels. The Meridian and the prison have real
+fights, in which Talia, Tovan and the freed soldiers stand beside the player. On Coruscant the opponents are still stand-ins that
+fall to one press of E, so what a shop sells changes no fight yet, and Ghakko's trapped floor glows but does no harm. The only
+lightsaber shape is the single blade, until the others have movesets. The cinematics are blocked out with the same placeholder
+figures, and only combat has sound.
 
 ## Running it
 
@@ -23,7 +26,9 @@ the others have movesets. There is no sound yet, and the cinematics are blocked 
 2. Open `StarWarsTheSpectre.uproject` and let it build the C++ modules.
 3. Optional: replace the placeholder shapes with Epic's mannequins. They stay out of this repository because of their
    licence. With the editor closed, run `powershell -ExecutionPolicy Bypass -File Tools\AddMannequins.ps1`.
-4. Press Play in `Content/Levels/Coruscant/L_JediTemple` and choose New game. The story moves between the levels by itself.
+4. For the story, press Play in `Content/Levels/Coruscant/L_JediTemple` and choose New game; it moves between the levels by
+   itself. For combat, press Play in `Content/Levels/Testing/L_CombatArena`; the console next to the start sets up the fights
+   and the difficulty.
 
 | | Keyboard and mouse | Gamepad |
 |---|---|---|
@@ -37,6 +42,26 @@ the others have movesets. There is no sound yet, and the cinematics are blocked 
 | Journal | J | View / Create |
 | Menu, save and load | P (or Esc outside the editor) | Menu / Options |
 | Leave a shop or the workbench | Esc | B / Circle |
+| Light or put away the lightsaber | T; the left mouse button also lights it | D-pad up |
+
+With the lightsaber lit:
+
+| | Keyboard and mouse | Gamepad |
+|---|---|---|
+| Light attack, finisher | Left mouse button | RB / R1 |
+| Heavy attack | F or mouse button 5 | RT / R2 |
+| Block (hold), parry (press just before the hit) | Right mouse button | LB / L1 |
+| Dodge | C or mouse button 4, with a direction | B / Circle |
+| Force Push, Force Pull | Q, R | LT / L2, Y / Triangle |
+| Lock on, switch target | Tab or middle button, mouse wheel | Right stick click, D-pad left and right |
+| Crouch | Ctrl | |
+
+An attack announces itself above the opponent. White can be blocked, parried or dodged; an amber "guard breaker" goes through
+a block but can be parried; a red "unblockable" can only be dodged. A parry just in time also sends blaster bolts back. Broken
+posture leaves an opponent open to a finisher.
+
+Between the capture and a new lightsaber the player fights with bare hands and the Force, with the same keys: T raises them.
+They turn blades and bolts aside, but do not send bolts back.
 
 ## How it fits together
 
@@ -47,13 +72,41 @@ the others have movesets. There is no sound yet, and the cinematics are blocked 
 | `Source/SpectreCore/Narrative` | The conditions and actions both share, and the checks that keep data from stranding the player |
 | `Source/SpectreCore/Armoury` | Items, shops and the lightsaber workshop, with their rules |
 | `Source/SpectreCore/SaveGame` | Save slots and rotating autosaves |
+| `Source/SpectreCore/Combat` | The combat rules (`FSpectreCombatRules`) as plain functions, the component that runs them on a character, bolts, effects and sounds |
+| `Source/SpectreCore/AI` | What enemies perceive and do, and the encounters that place them |
 | `Source/SpectreCore/Player`, `Interaction`, `World`, `UI` | The character, interaction, level actors and the prototype interface |
 | `Source/SpectreEditor` | Builds assets from their sources |
 | `Narrative/` | The cast, quests, dialogue, shops and lightsaber parts, as JSON |
+| `Narrative/` | The cast, quests and dialogue, as JSON |
+| `Combat/` | Moves, fighters, Force powers, tuning and difficulty, as JSON |
 
 A choice in dialogue or a trigger in a level sends an event or changes the story; quests react to it. Nothing polls. Rules
 that must hold whatever order content runs in, such as "commitment is permanent", live in `FSpectreStoryRules`, so no quest
 can bypass them.
+
+### Combat
+
+A move is a file entry with three phases - wind-up, strike, recovery - and poses at points in them. The same clock decides
+when it hits, when it can be parried and what the body looks like, so what is seen and what counts cannot drift apart. During
+a strike the blade that is drawn is also the blade that is tested for contact.
+
+- To change a fighter or a weapon, edit the files in `Combat/` and run `Spectre.ImportCombat` in the editor console. The
+  import refuses moves the arms cannot reach, attacks without a way to answer them, and names that do not exist.
+- What an enemy does is decided in the StateTree `Content/Combat/AI/ST_Enemy`, from facts that `FSpectreTactics` works out.
+  Values such as distances, pauses and favourite attacks are in the fighter's file.
+- To add a fight to a level, place an `ASpectreEncounter` and list its waves. A fight of the story gets `ActiveWhen`, usually
+  the stage of a mission, and runs for as long as that holds: it is there again after loading a save, starts over after a
+  defeat, and reports `CompletedEvent` to the quests once, when it is won. An exercise gets a `StartEvent` instead.
+- A fighter with `bAlly` in its file fights beside the player and follows them. It leaves the last blow to the player: whoever
+  it would have beaten stands open to a finisher. It cannot be beaten itself: who lives
+  is up to the story.
+- The flag `Story.Lightsaber_Confiscated` decides whether the player has the lightsaber (`Player`) or not (`PlayerUnarmed`).
+  Building
+  one at the workbench clears it, and the blade then has the colour of the crystal chosen there.
+- Attributes and states carry the names the design document plans for the Gameplay Ability System (`State.Combat.*` and so
+  on), but the prototype does not use that system: the rules are plain functions that tests can run without a level.
+- Sounds are computed by `FSpectreAudioSynth` and figures are built from simple shapes. `DA_CombatSounds` is where recorded
+  sounds take their place.
 
 ### Levels
 
@@ -72,6 +125,7 @@ can bypass them.
 | `Coruscant/L_LowerLevels` | The Gilded Fang and its five jobs, and Ghakko's den |
 | `Coruscant/L_StrategicCommand` | The three reports |
 | `Coruscant/L_TransportYard` | Vorn Kade |
+| `Testing/L_CombatArena` | None: a place to fight |
 
 The levels are generated by `Source/SpectreEditor/SpectreGreybox*.cpp`, and the cinematics with them. A cinematic can be
 skipped with two presses of E, apart from Talia's death, which cannot be skipped until it has happened.
@@ -86,11 +140,11 @@ JSON rather than the generated assets: the next import overwrites them. New stor
 The same steps from a command line, together with the input assets and greybox maps:
 
 ```
-UnrealEditor-Cmd.exe StarWarsTheSpectre.uproject -run=SpectreContent [-Narrative] [-Input] [-Greybox] [-Rebuild] [-Only=L_Meridian,L_Harrower]
+UnrealEditor-Cmd.exe StarWarsTheSpectre.uproject -run=SpectreContent [-Narrative] [-Combat] [-Art] [-Input] [-Greybox] [-Rebuild] [-Only=L_Meridian,L_Harrower]
 ```
 
-Input assets and maps are only created if they are missing, so work done in the editor is kept. `-Rebuild` replaces them;
-`-Only` limits that to the named levels.
+Combat materials and sounds (`-Art`), input assets and maps are only created if they are missing, so work done in the editor
+is kept. `-Rebuild` replaces them; `-Only` limits that to the named levels.
 
 ### Tests
 
@@ -101,6 +155,9 @@ UnrealEditor-Cmd.exe StarWarsTheSpectre.uproject -ExecCmds="Automation RunTests 
 ```
 
 `Spectre.Rules`, `Spectre.Systems`, `Spectre.Armoury`, `Spectre.ChapterOne`, `Spectre.Prologue` and `Spectre.Coruscant`
-check the story without a level.
-`Spectre.Play` plays the levels by pressing keys, one journey per test, and needs `-game`. Add `-SpectreScreenshots` in place
-of `-nullrhi` for pictures of the way, in `Saved/SpectreScreenshots`.
+check the story without a level, `Spectre.Combat` and `Spectre.AI` the rules of a fight. `Spectre.Play` presses keys to play the story, one journey per test,
+and to win every kind of fight in the arena with three different tactics; the journeys need `-game`. Without
+a renderer, `-benchmark -UseFixedTimeStep -FPS=60` makes those much faster than real time; `-FPS=30` shows that a slow machine
+plays by the same rules, and `-SpectreSeed=2` makes the enemies decide differently. With a renderer and in real time,
+`-SpectreMeasure` adds the arena's frame rate. `-SpectreScreenshots` saves pictures in `Saved/SpectreScreenshots`; use it with
+the fixed clock, because taking a picture holds up the frame.

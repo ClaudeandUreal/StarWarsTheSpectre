@@ -3,6 +3,8 @@
 #include "SpectreContentPipeline.h"
 #include "Armoury/SpectreArmouryRules.h"
 #include "AssetRegistry/AssetRegistryModule.h"
+#include "Combat/SpectreCombatAssets.h"
+#include "Combat/SpectreCombatValidation.h"
 #include "Dialogue/SpectreDialogueDefinition.h"
 #include "Dom/JsonObject.h"
 #include "EnhancedActionKeyMapping.h"
@@ -28,15 +30,26 @@ DEFINE_LOG_CATEGORY(LogSpectreContent);
 int32 USpectreContentCommandlet::Main(const FString& Params)
 {
 	const bool bNarrative = FParse::Param(*Params, TEXT("Narrative"));
+	const bool bCombat = FParse::Param(*Params, TEXT("Combat"));
+	const bool bArt = FParse::Param(*Params, TEXT("Art"));
 	const bool bInput = FParse::Param(*Params, TEXT("Input"));
 	const bool bGreybox = FParse::Param(*Params, TEXT("Greybox"));
-	const bool bAll = !bNarrative && !bInput && !bGreybox;
+	const bool bAll = !bNarrative && !bCombat && !bArt && !bInput && !bGreybox;
 	const bool bRebuild = FParse::Param(*Params, TEXT("Rebuild"));
 
 	bool bSucceeded = true;
 	if (bAll || bNarrative) { bSucceeded &= SpectreContentPipeline::ImportNarrative(); }
+	if (bAll || bCombat) { bSucceeded &= SpectreContentPipeline::ImportCombat(); }
+	if (bAll || bArt) { bSucceeded &= SpectreContentPipeline::BuildCombatArt(bRebuild); }
 	if (bAll || bInput) { bSucceeded &= SpectreContentPipeline::BuildInput(bRebuild); }
-	if (bAll || bGreybox) { bSucceeded &= SpectreContentPipeline::BuildGreybox(bRebuild); }
+	if (bAll || bGreybox)
+	{
+		FString Names;
+		TArray<FString> Only;
+		FParse::Value(*Params, TEXT("Only="), Names, false);
+		Names.ParseIntoArray(Only, TEXT(","));
+		bSucceeded &= SpectreContentPipeline::BuildGreybox(bRebuild, Only);
+	}
 	return bSucceeded ? 0 : 1;
 }
 
@@ -71,6 +84,44 @@ namespace
 			FAssetRegistryModule::AssetCreated(Asset);
 		}
 		return Asset;
+	}
+
+	/** Lets data write a vector as [x, y, z]. A move has dozens of them, one per line would be unreadable. */
+	void ExpandVectors(FJsonObject& Object, const UStruct& Struct)
+	{
+		for (TFieldIterator<FProperty> It(&Struct); It; ++It)
+		{
+			const TSharedPtr<FJsonValue> Value = Object.TryGetField(It->GetName());
+			if (!Value)
+			{
+				continue;
+			}
+			if (const FStructProperty* Inner = CastField<FStructProperty>(*It))
+			{
+				if (Value->Type == EJson::Object)
+				{
+					ExpandVectors(*Value->AsObject(), *Inner->Struct);
+				}
+				else if (Value->Type == EJson::Array && Inner->Struct == TBaseStructure<FVector>::Get() && Value->AsArray().Num() == 3)
+				{
+					const TSharedRef<FJsonObject> Vector = MakeShared<FJsonObject>();
+					Vector->SetNumberField(TEXT("X"), Value->AsArray()[0]->AsNumber());
+					Vector->SetNumberField(TEXT("Y"), Value->AsArray()[1]->AsNumber());
+					Vector->SetNumberField(TEXT("Z"), Value->AsArray()[2]->AsNumber());
+					Object.SetObjectField(It->GetName(), Vector);
+				}
+			}
+			else if (const FArrayProperty* Array = CastField<FArrayProperty>(*It); Array && Value->Type == EJson::Array)
+			{
+				if (const FStructProperty* Element = CastField<FStructProperty>(Array->Inner))
+				{
+					for (const TSharedPtr<FJsonValue>& Entry : Value->AsArray())
+					{
+						if (Entry->Type == EJson::Object) { ExpandVectors(*Entry->AsObject(), *Element->Struct); }
+					}
+				}
+			}
+		}
 	}
 
 	/** JsonObjectConverter ignores fields it does not know, which would hide typos in hand-written data. */
@@ -167,6 +218,7 @@ namespace
 			Problems.Add(FString::Printf(TEXT("%s: %s"), *Name, *Reader->GetErrorMessage()));
 			return false;
 		}
+		ExpandVectors(*Object, *DataType::StaticStruct());
 		FindUnknownFields(*Object, *DataType::StaticStruct(), Name, Problems);
 		FText Failure;
 		if (!FJsonObjectConverter::JsonObjectToUStruct(Object.ToSharedRef(), &Out, 0, 0, false, &Failure))
@@ -197,6 +249,32 @@ namespace
 		}
 		Asset->Data = Data;
 		return SpectreContentPipeline::SaveAsset(*Asset);
+	}
+
+	/** Reads every file of a folder into a map by id. The id must match the file name. */
+	template <typename DataType>
+	void ReadFolder(const FString& Folder, const FString& Namespace, FName DataType::* Id, TMap<FName, DataType>& Out, TArray<FString>& Problems)
+	{
+		for (const FString& File : FindJson(Folder))
+		{
+			const FString Name = FPaths::GetBaseFilename(File);
+			DataType Data;
+			if (ReadJson(Folder / File, Namespace + TEXT(".") + Name, Data, Problems))
+			{
+				if (Data.*Id != FName(Name)) { Problems.Add(File + TEXT(": the id must match the file name.")); }
+				Out.Add(Data.*Id, MoveTemp(Data));
+			}
+		}
+	}
+
+	bool ReportProblems(const TCHAR* Step, const TArray<FString>& Problems)
+	{
+		for (const FString& Problem : Problems)
+		{
+			UE_LOG(LogSpectreContent, Error, TEXT("%s"), *Problem);
+		}
+		UE_CLOG(!Problems.IsEmpty(), LogSpectreContent, Error, TEXT("%s import stopped: %d problem(s), nothing was written."), Step, Problems.Num());
+		return Problems.IsEmpty();
 	}
 }
 
@@ -237,13 +315,8 @@ bool SpectreContentPipeline::ImportNarrative()
 	if (ReadJson(Root / TEXT("Lightsaber.json"), TEXT("Spectre.Lightsaber"), Catalogue, Problems)) { Problems.Append(FSpectreArmouryRules::Validate(Catalogue)); }
 	Problems.Append(SpectreNarrativeValidation::ValidateReferences(Quests, Dialogues, Cast, Economy));
 
-	if (!Problems.IsEmpty())
+	if (!ReportProblems(TEXT("Narrative"), Problems))
 	{
-		for (const FString& Problem : Problems)
-		{
-			UE_LOG(LogSpectreContent, Error, TEXT("%s"), *Problem);
-		}
-		UE_LOG(LogSpectreContent, Error, TEXT("Narrative import stopped: %d problem(s), nothing was written."), Problems.Num());
 		return false;
 	}
 
@@ -259,6 +332,36 @@ bool SpectreContentPipeline::ImportNarrative()
 		bSaved &= WriteAsset<USpectreDialogueAsset>(TEXT("/Game/Dialogue/D_") + Dialogue.DialogueId.ToString(), Dialogue);
 	}
 	UE_LOG(LogSpectreContent, Display, TEXT("Narrative: %d cast members, %d quests, %d dialogues."), Cast.Members.Num(), Quests.Num(), Dialogues.Num());
+	return bSaved;
+}
+
+// --- Combat ---
+
+bool SpectreContentPipeline::ImportCombat()
+{
+	const FString Root = FPaths::ProjectDir() / TEXT("Combat");
+	TArray<FString> Problems;
+	FSpectreCombatDatabase Database;
+	ReadJson(Root / TEXT("Tuning.json"), TEXT("Spectre.Combat"), Database.Tuning, Problems);
+	ReadFolder(Root / TEXT("Movesets"), TEXT("Spectre.Moveset"), &FSpectreMoveset::MovesetId, Database.Movesets, Problems);
+	ReadFolder(Root / TEXT("Combatants"), TEXT("Spectre.Combatant"), &FSpectreCombatantData::CombatantId, Database.Combatants, Problems);
+	ReadFolder(Root / TEXT("Abilities"), TEXT("Spectre.Ability"), &FSpectreAbilityData::AbilityId, Database.Abilities, Problems);
+	{
+		// The assets keep what the files say; borrowed moves are filled in when the game loads them.
+		FSpectreCombatDatabase Linked = Database;
+		Linked.Link();
+		Problems.Append(SpectreCombatValidation::Validate(Linked));
+	}
+	if (!ReportProblems(TEXT("Combat"), Problems))
+	{
+		return false;
+	}
+
+	bool bSaved = WriteAsset<USpectreCombatTuningAsset>(TEXT("/Game/Combat/DA_CombatTuning"), Database.Tuning);
+	for (const auto& Entry : Database.Movesets) { bSaved &= WriteAsset<USpectreMovesetAsset>(TEXT("/Game/Combat/Movesets/MS_") + Entry.Key.ToString(), Entry.Value); }
+	for (const auto& Entry : Database.Combatants) { bSaved &= WriteAsset<USpectreCombatantAsset>(TEXT("/Game/Combat/Combatants/CB_") + Entry.Key.ToString(), Entry.Value); }
+	for (const auto& Entry : Database.Abilities) { bSaved &= WriteAsset<USpectreAbilityAsset>(TEXT("/Game/Combat/Abilities/FA_") + Entry.Key.ToString(), Entry.Value); }
+	UE_LOG(LogSpectreContent, Display, TEXT("Combat: %d movesets, %d combatants, %d abilities."), Database.Movesets.Num(), Database.Combatants.Num(), Database.Abilities.Num());
 	return bSaved;
 }
 
@@ -320,6 +423,15 @@ bool SpectreContentPipeline::BuildInput(bool bRebuild)
 	Config->Interact = Build.Action(TEXT("IA_Interact"), EInputActionValueType::Boolean);
 	Config->OpenMenu = Build.Action(TEXT("IA_OpenMenu"), EInputActionValueType::Boolean);
 	Config->OpenJournal = Build.Action(TEXT("IA_OpenJournal"), EInputActionValueType::Boolean);
+	Config->DrawWeapon = Build.Action(TEXT("IA_DrawWeapon"), EInputActionValueType::Boolean);
+	Config->Attack = Build.Action(TEXT("IA_Attack"), EInputActionValueType::Boolean);
+	Config->HeavyAttack = Build.Action(TEXT("IA_HeavyAttack"), EInputActionValueType::Boolean);
+	Config->Guard = Build.Action(TEXT("IA_Guard"), EInputActionValueType::Boolean);
+	Config->Dodge = Build.Action(TEXT("IA_Dodge"), EInputActionValueType::Boolean);
+	Config->ForcePush = Build.Action(TEXT("IA_ForcePush"), EInputActionValueType::Boolean);
+	Config->ForcePull = Build.Action(TEXT("IA_ForcePull"), EInputActionValueType::Boolean);
+	Config->LockOn = Build.Action(TEXT("IA_LockOn"), EInputActionValueType::Boolean);
+	Config->SwitchTarget = Build.Action(TEXT("IA_SwitchTarget"), EInputActionValueType::Axis1D);
 	Config->DialogueAdvance = Build.Action(TEXT("IA_DialogueAdvance"), EInputActionValueType::Boolean);
 	Config->DialogueNavigate = Build.Action(TEXT("IA_DialogueNavigate"), EInputActionValueType::Axis1D);
 	Config->DialogueSelect = Build.Action(TEXT("IA_DialogueSelect"), EInputActionValueType::Axis1D);
@@ -364,6 +476,28 @@ bool SpectreContentPipeline::BuildInput(bool bRebuild)
 		}
 	}
 
+	// Combat lies on top of Exploration: what it does not mention - moving, looking, jumping, using things - stays as it is.
+	UInputMappingContext* Fight = Build.Context(TEXT("IMC_Combat"));
+	Config->CombatContext = Fight;
+	{
+		for (const FKey& Key : { EKeys::T, EKeys::LeftMouseButton, EKeys::Gamepad_DPad_Up }) { Explore->MapKey(Config->DrawWeapon, Key); }
+		for (const TPair<UInputAction*, FKey>& Key : TArray<TPair<UInputAction*, FKey>>{
+			{ Config->DrawWeapon, EKeys::T }, { Config->DrawWeapon, EKeys::Gamepad_DPad_Up },
+			{ Config->Attack, EKeys::LeftMouseButton }, { Config->Attack, EKeys::Gamepad_RightShoulder },
+			{ Config->HeavyAttack, EKeys::F }, { Config->HeavyAttack, EKeys::ThumbMouseButton2 }, { Config->HeavyAttack, EKeys::Gamepad_RightTrigger },
+			{ Config->Guard, EKeys::RightMouseButton }, { Config->Guard, EKeys::Gamepad_LeftShoulder },
+			// Not Alt: Alt+S would end up in the editor's own shortcuts while playing there.
+			{ Config->Dodge, EKeys::C }, { Config->Dodge, EKeys::ThumbMouseButton }, { Config->Dodge, EKeys::Gamepad_FaceButton_Right },
+			{ Config->ForcePush, EKeys::Q }, { Config->ForcePush, EKeys::Gamepad_LeftTrigger },
+			{ Config->ForcePull, EKeys::R }, { Config->ForcePull, EKeys::Gamepad_FaceButton_Top },
+			{ Config->LockOn, EKeys::Tab }, { Config->LockOn, EKeys::MiddleMouseButton }, { Config->LockOn, EKeys::Gamepad_RightThumbstick },
+			{ Config->SwitchTarget, EKeys::MouseWheelAxis }, { Config->SwitchTarget, EKeys::Gamepad_DPad_Right } })
+		{
+			Fight->MapKey(Key.Key, Key.Value);
+		}
+		FInputBuilder::Modifier<UInputModifierNegate>(*Fight, Fight->MapKey(Config->SwitchTarget, EKeys::Gamepad_DPad_Left));
+	}
+
 	UInputMappingContext* Talk = Build.Context(TEXT("IMC_Dialogue"));
 	Config->DialogueContext = Talk;
 	{
@@ -387,6 +521,7 @@ bool SpectreContentPipeline::BuildInput(bool bRebuild)
 	}
 
 	Build.bSaved &= SaveAsset(*Explore);
+	Build.bSaved &= SaveAsset(*Fight);
 	Build.bSaved &= SaveAsset(*Talk);
 	Build.bSaved &= SaveAsset(*Config);
 	return Build.bSaved;

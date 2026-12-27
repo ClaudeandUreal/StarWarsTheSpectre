@@ -126,16 +126,26 @@ namespace SpectreGreybox
 			return Actor;
 		}
 
-		void Foe(FName CharacterId, const FVector2D& Location, float Yaw, FLinearColor Colour, FName EncounterEvent, TArray<FSpectreCondition> PresentWhen)
+		static FSpectreSpawn At(FName CombatantId, float X, float Y, float Yaw)
 		{
-			ASpectreStandInFoe* Actor = Spawn<ASpectreStandInFoe>(TEXT("Foe_") + CharacterId.ToString(), FVector(Location, NpcHeight), FRotator(0.f, Yaw, 0.f));
-			Actor->CharacterId = CharacterId;
-			Actor->PlaceholderColour = Colour;
-			Actor->EncounterEvent = EncounterEvent;
-			Broaden(*Actor);
-			Actor->PresentWhen->Conditions = MoveTemp(PresentWhen);
+			FSpectreSpawn Fighter;
+			Fighter.CombatantId = CombatantId;
+			Fighter.Location = FVector(X, Y, 0.f);
+			Fighter.Yaw = Yaw;
+			return Fighter;
+		}
+
+		/** A fight, with allies or without, that lasts as long as its stage of a mission. The quests hear once that it is won. */
+		ASpectreEncounter* Fight(FName CompletedEvent, const FSpectreCondition& Stage, TArray<FSpectreSpawn> Fighters, TArray<FSpectreSpawn> Reinforcements = {})
+		{
+			ASpectreEncounter* Actor = Spawn<ASpectreEncounter>(TEXT("Encounter_") + CompletedEvent.ToString(), FVector::ZeroVector);
+			Actor->CompletedEvent = CompletedEvent;
+			Actor->ActiveWhen->Conditions = { Stage };
+			Actor->Waves = { FSpectreWave{ MoveTemp(Fighters) } };
+			if (!Reinforcements.IsEmpty()) { Actor->Waves.Add(FSpectreWave{ MoveTemp(Reinforcements) }); }
+			Actor->bRestorePlayer = true;
 			Actor->SetFolderPath(TEXT("Encounters"));
-			Actor->RerunConstructionScripts();
+			return Actor;
 		}
 
 		void Marker(FName EventId, const FVector2D& Location, float Yaw)

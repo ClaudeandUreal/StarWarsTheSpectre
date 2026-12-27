@@ -1,6 +1,7 @@
 // Star Wars: The Spectre - input contexts and the flow between playing, talking and menus.
 
 #include "Player/SpectrePlayerController.h"
+#include "Combat/SpectreCombatComponent.h"
 #include "Dialogue/SpectreDialogueSubsystem.h"
 #include "Engine/GameInstance.h"
 #include "Engine/LocalPlayer.h"
@@ -34,7 +35,8 @@ void ASpectrePlayerController::BeginPlay()
 	GetGameInstance()->GetSubsystem<USpectreStorySubsystem>()->OnPanelRequested.AddUObject(this, &ThisClass::OpenPanel);
 
 	const bool bPlaythroughBegun = !GetGameInstance()->GetSubsystem<USpectreStorySubsystem>()->GetState().PlayerName.IsEmpty();
-	if (bPlaythroughBegun)
+	const ASpectreGameMode* GameMode = GetWorld()->GetAuthGameMode<ASpectreGameMode>();
+	if (bPlaythroughBegun || (GameMode && !GameMode->bNeedsPlaythrough))
 	{
 		SetControlMode(ESpectreControlMode::Exploration);
 	}
@@ -98,34 +100,53 @@ void ASpectrePlayerController::BindPawnInput()
 	if (PlayerCharacter && Input && InputConfig && BoundPawn != PlayerCharacter)
 	{
 		PlayerCharacter->BindMovementInput(*Input, *InputConfig);
+		PlayerCharacter->BindCombatInput(*Input, *InputConfig);
+		PlayerCharacter->GetCombat()->OnArmedChanged.AddUObject(this, &ThisClass::RefreshContexts);
+		PlayerCharacter->GetCombat()->OnDied.AddUObject(this, &ThisClass::HandleDefeat);
+		RetryPoint = PlayerCharacter->GetActorTransform();
 		BoundPawn = PlayerCharacter;
 	}
 }
 
+void ASpectrePlayerController::RefreshContexts()
+{
+	UEnhancedInputLocalPlayerSubsystem* Input = GetLocalPlayer() ? GetLocalPlayer()->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>() : nullptr;
+	if (!Input || !InputConfig)
+	{
+		return;
+	}
+	const ASpectreCharacter* PlayerCharacter = Cast<ASpectreCharacter>(GetPawn());
+	const bool bExploring = Mode == ESpectreControlMode::Exploration && !bDefeated;
+	const bool bArmed = PlayerCharacter && PlayerCharacter->GetCombat()->GetState().bArmed;
+	auto Use = [Input](const UInputMappingContext* Context, bool bWanted, int32 Priority)
+	{
+		if (Context && Input->HasMappingContext(Context) != bWanted)
+		{
+			if (bWanted) { Input->AddMappingContext(Context, Priority); }
+			else { Input->RemoveMappingContext(Context); }
+		}
+	};
+	Use(InputConfig->ExplorationContext, bExploring, 0);
+	Use(InputConfig->CombatContext, bExploring && bArmed, 1);
+	Use(InputConfig->DialogueContext, Mode == ESpectreControlMode::Dialogue || Mode == ESpectreControlMode::Cinematic, 0);
+}
+
 void ASpectrePlayerController::SetControlMode(ESpectreControlMode NewMode)
 {
+	const ESpectreControlMode OldMode = Mode;
 	Mode = NewMode;
-
-	UEnhancedInputLocalPlayerSubsystem* Input = GetLocalPlayer() ? GetLocalPlayer()->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>() : nullptr;
-	if (Input && InputConfig)
-	{
-		Input->RemoveMappingContext(InputConfig->ExplorationContext);
-		Input->RemoveMappingContext(InputConfig->DialogueContext);
-		if (Mode == ESpectreControlMode::Exploration)
-		{
-			Input->AddMappingContext(InputConfig->ExplorationContext, 0);
-		}
-		else if (Mode == ESpectreControlMode::Dialogue || Mode == ESpectreControlMode::Cinematic)
-		{
-			Input->AddMappingContext(InputConfig->DialogueContext, 0);
-		}
-	}
-
 	if (ASpectreCharacter* PlayerCharacter = Cast<ASpectreCharacter>(GetPawn()); PlayerCharacter && Mode != ESpectreControlMode::Exploration)
 	{
-		PlayerCharacter->SetSprinting(false);
-		PlayerCharacter->StopJumping();
+		PlayerCharacter->ReleaseControls();
+		// Nobody talks to a lit blade, and nobody should hear it hum through a cinematic.
+		if (Mode != ESpectreControlMode::Menu) { PlayerCharacter->SetWeaponDrawn(false); }
 	}
+	else if (PlayerCharacter && (OldMode == ESpectreControlMode::Dialogue || OldMode == ESpectreControlMode::Cinematic))
+	{
+		const ASpectreGameMode* GameMode = GetWorld()->GetAuthGameMode<ASpectreGameMode>();
+		if (GameMode && GameMode->bStartsArmed) { PlayerCharacter->SetWeaponDrawn(true); }
+	}
+	RefreshContexts();
 
 	SetShowMouseCursor(Mode == ESpectreControlMode::Dialogue || Mode == ESpectreControlMode::Menu);
 	switch (Mode)
@@ -406,6 +427,36 @@ void ASpectrePlayerController::StartNewGame(const FString& PlayerName)
 	const FName OpeningQuest = GameMode ? GameMode->OpeningQuest : GetDefault<ASpectreGameMode>()->OpeningQuest;
 	GetGameInstance()->GetSubsystem<USpectreSaveSubsystem>()->StartNewGame(PlayerName, OpeningQuest);
 	CloseMenu();
+}
+
+// --- Defeat ---
+
+void ASpectrePlayerController::HandleDefeat()
+{
+	if (bDefeated)
+	{
+		return;
+	}
+	bDefeated = true;
+	if (ASpectreCharacter* PlayerCharacter = Cast<ASpectreCharacter>(GetPawn()))
+	{
+		PlayerCharacter->ReleaseControls();
+		PlayerCharacter->GetInteraction()->SetEnabled(false);
+	}
+	RefreshContexts();
+	GetWorldTimerManager().SetTimer(RetryTimer, this, &ThisClass::Retry, RetryDelay);
+}
+
+void ASpectrePlayerController::Retry()
+{
+	bDefeated = false;
+	if (ASpectreCharacter* PlayerCharacter = Cast<ASpectreCharacter>(GetPawn()))
+	{
+		PlayerCharacter->Revive(RetryPoint);
+		PlayerCharacter->GetInteraction()->SetEnabled(true);
+	}
+	RefreshContexts();
+	OnRetry.Broadcast();
 }
 
 USpectreDialogueSubsystem* ASpectrePlayerController::GetDialogue() const

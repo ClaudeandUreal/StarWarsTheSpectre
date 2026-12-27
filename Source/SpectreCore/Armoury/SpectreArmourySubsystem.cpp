@@ -109,6 +109,8 @@ bool USpectreArmourySubsystem::BuildLightsaber(const FSpectreLightsaber& Lightsa
 		{
 			State.Lightsaber = Lightsaber;
 			State.Flags.AddTag(SpectreTags::Lightsaber_Built);
+			// The one they took in the prison is gone for good. This one is on the belt.
+			State.Flags.RemoveTag(SpectreTags::Lightsaber_Confiscated);
 		}
 		return Result;
 	});

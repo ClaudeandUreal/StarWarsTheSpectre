@@ -1,12 +1,14 @@
 // Star Wars: The Spectre - training droids that shoot and have to be avoided (GDD 4.3).
 
 #include "World/SpectreTrainingRemotes.h"
+#include "Combat/SpectreCombatComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/GameInstance.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/Character.h"
+#include "Player/SpectreCharacterBase.h"
 #include "Player/SpectrePlayerController.h"
 #include "Quests/SpectreQuestSubsystem.h"
 #include "Story/SpectreStorySubsystem.h"
@@ -177,8 +179,15 @@ void ASpectreTrainingRemotes::MoveBolts(const ACharacter& Target, float DeltaSec
 			if (FVector::Dist2D(Nearest, Target.GetActorLocation()) < Radius + 8.f && FMath::Abs(Nearest.Z - Target.GetActorLocation().Z) < HalfHeight)
 			{
 				bSpent = true;
-				++Hits;
-				Say(FText::Format(LOCTEXT("Hit", "Hit. That is {0} of {1}."), Hits, HitsAllowed));
+				if (IsParried(Target, Bolt.Velocity))
+				{
+					++Parried;
+				}
+				else
+				{
+					++Hits;
+					Say(FText::Format(LOCTEXT("Hit", "Hit. That is {0} of {1}."), Hits, HitsAllowed));
+				}
 			}
 		}
 		if (bSpent)
@@ -187,6 +196,18 @@ void ASpectreTrainingRemotes::MoveBolts(const ACharacter& Target, float DeltaSec
 			Bolts.RemoveAt(Index);
 		}
 	}
+}
+
+bool ASpectreTrainingRemotes::IsParried(const ACharacter& Target, const FVector& BoltVelocity)
+{
+	const ASpectreCharacterBase* Fighter = Cast<ASpectreCharacterBase>(&Target);
+	const USpectreCombatComponent* Combat = Fighter ? Fighter->GetCombat() : nullptr;
+	if (!Combat || !(Combat->IsActing(ESpectreCombatAction::Blocking) || Combat->IsActing(ESpectreCombatAction::Parrying)))
+	{
+		return false;
+	}
+	const float Angle = FMath::FindDeltaAngleDegrees(Target.GetActorRotation().Yaw, (-BoltVelocity).Rotation().Yaw);
+	return FMath::Abs(Angle) <= 75.f;
 }
 
 void ASpectreTrainingRemotes::ClearBolts()

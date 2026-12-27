@@ -5,6 +5,8 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Armoury/SpectreArmourySubsystem.h"
+#include "Combat/SpectreCombatComponent.h"
+#include "Combat/SpectreWeaponComponent.h"
 #include "Story/SpectreCast.h"
 #include "Story/SpectreGameplayTags.h"
 
@@ -28,6 +30,7 @@ namespace SpectreHubJourneys
 		{
 			USpectreStorySubsystem& Story = P.Subsystem<USpectreStorySubsystem>();
 			Story.SetFlag(SpectreTags::Knows_Resolute_Plans);
+			Story.SetFlag(SpectreTags::Lightsaber_Confiscated);
 			Story.ResolveInterrogation(Method == ESpectreEscapeMethod::Cooperation);
 			Story.Escape(Method);
 		});
@@ -102,10 +105,22 @@ bool FSpectrePlayTrialsTest::RunTest(const FString&)
 		P.WalkTo(50.f, 180.f);
 		P.UseSwitch(TEXT("Workshop"));
 		P.CheckPanel(TEXT("Workshop"));
-		P.Click(TEXT(">"));
-		P.Click(TEXT("Build your lightsaber"));
+		P.ClickButton(TEXT(">"));
+		P.Check(TEXT("There is nothing on the belt yet"), [&P] { return P.Player().GetCombat()->GetFighter().Data->Weapon == ESpectreWeapon::BareHands; });
+		P.ClickButton(TEXT("Build your lightsaber"));
 		P.Check(TEXT("The lightsaber is built"), [&P] { return State(P).Lightsaber.IsBuilt(); });
+		P.Check(TEXT("and on the belt, in the colour of its crystal"), [&P]
+		{
+			return P.Player().GetCombat()->GetFighter().Data->Weapon == ESpectreWeapon::Lightsaber
+				&& P.Player().GetWeapon()->GetColour() == P.Subsystem<USpectreArmourySubsystem>().GetBladeColour();
+		});
 		P.LeavePanel();
+		P.Tap(EKeys::T);
+		P.Wait(0.8f);
+		P.Shot(TEXT("Workshop_NewBlade"));
+		P.Check(TEXT("It lights"), [&P] { return P.Player().GetCombat()->GetState().bArmed; });
+		P.Tap(EKeys::T);
+		P.Wait(0.5f);
 
 		P.WalkPath({ { 550.f, 0.f }, { 760.f, 0.f }, { 850.f, 290.f } });
 		P.Shot(TEXT("TrialHall"));
@@ -113,13 +128,13 @@ bool FSpectrePlayTrialsTest::RunTest(const FString&)
 		P.CheckStage(Trials, TEXT("Projections"));
 		P.WalkTo(1000.f, 100.f);
 		P.Shot(TEXT("Trial_Projections"));
-		P.Fight(TEXT("Encounter.Trials.Duelist"), 1);
-		P.Fight(TEXT("Encounter.Trials.Pair"), 2);
-		P.Fight(TEXT("Encounter.Trials.Marksman"), 1);
+		P.StrikeDown(TEXT("Encounter.Trials.Duelist"), 1);
+		P.StrikeDown(TEXT("Encounter.Trials.Pair"), 2);
+		P.StrikeDown(TEXT("Encounter.Trials.Marksman"), 1);
 		P.CheckStage(Trials, TEXT("Challenger"));
 		P.WalkPath({ { 1600.f, 200.f }, { 1180.f, 430.f } });
 		P.TalkTo(TEXT("Selan"), TEXT("SelanChallenge"));
-		P.Fight(TEXT("Encounter.Trials.Duel"), 1);
+		P.StrikeDown(TEXT("Encounter.Trials.Duel"), 1);
 		P.CheckStage(Trials, TEXT("Remotes"));
 		P.Shot(TEXT("Trial_Remotes"));
 		P.OutlastDroids(FVector2D(1550.f, 0.f), 300.f);
@@ -156,9 +171,9 @@ bool FSpectrePlayHubTest::RunTest(const FString&)
 		P.WalkPath({ { -600.f, 0.f }, { 0.f, 40.f }, { 360.f, 180.f } });
 		P.TalkTo(TEXT("Tovan"), TEXT("TovanHub"), { TEXT("Party") });
 		P.CheckPanel(TEXT("Companions"));
-		P.Click(TEXT("Come with me"));
+		P.ClickButton(TEXT("Come with me"));
 		P.Check(TEXT("Tovan comes along"), [&P] { return State(P).ActiveParty.Contains(SpectreCharacters::Tovan); });
-		P.Click(TEXT("Stay here"));
+		P.ClickButton(TEXT("Stay here"));
 		P.Check(TEXT("Tovan stays"), [&P] { return !State(P).ActiveParty.Contains(SpectreCharacters::Tovan); });
 		P.LeavePanel();
 		P.WalkPath({ { 360.f, 40.f }, { 900.f, 100.f }, { 1100.f, 420.f } });
@@ -175,7 +190,7 @@ bool FSpectrePlayHubTest::RunTest(const FString&)
 			if (Stall.Key == TEXT("SuppliesVendor"))
 			{
 				P.Do(TEXT("count the money"), [&P, Credits] { *Credits = State(P).Credits; });
-				P.Click(TEXT("Buy for"));
+				P.ClickButton(TEXT("Buy for"));
 				P.Check(TEXT("Something was bought"), [&P, Credits] { return State(P).Credits < *Credits; });
 				// The page has been built again, and a gamepad has to find its way all the same.
 				P.Do(TEXT("count the money"), [&P, Credits] { *Credits = State(P).Credits; });
@@ -215,6 +230,27 @@ bool FSpectrePlayDroidsTest::RunTest(const FString&)
 	});
 }
 
+SPECTRE_TEST(FSpectrePlayParryTest, "Play.DroidBoltsCanBeParried")
+bool FSpectrePlayParryTest::RunTest(const FString&)
+{
+	using namespace SpectreHubJourneys;
+	return LaunchJourney(*this, [](FSpectreAutopilot& P)
+	{
+		Settle(P, ESpectreEscapeMethod::Solo);
+		P.WalkPath({ { -600.f, 0.f }, { -500.f, -800.f }, { -430.f, -1060.f } });
+		P.UseProp(TEXT("TrainingCorner"), { TEXT("Try") });
+		// With a wall at the back, nearly everything comes from in front.
+		P.WalkTo(-500.f, -1720.f);
+		P.Tap(EKeys::T);
+		P.Do(TEXT("face the droids"), [&P] { P.Controller().SetControlRotation(FRotator(-5.0, 90.0, 0.0)); });
+		P.Hold(EKeys::RightMouseButton);
+		P.Add(TEXT("stand and parry"), [&P](float) { return !P.FindDroids()->IsRunning(); }, 60.f);
+		P.Release(EKeys::RightMouseButton);
+		P.Check(TEXT("Bolts were turned aside"), [&P] { return P.FindDroids()->GetParried() >= 5; });
+		P.Check(TEXT("and the round was won standing still"), [&P] { return P.FindDroids()->GetRestarts() == 0; });
+	});
+}
+
 SPECTRE_TEST(FSpectrePlayTarinTest, "Play.TarinVale")
 bool FSpectrePlayTarinTest::RunTest(const FString&)
 {
@@ -239,7 +275,7 @@ bool FSpectrePlayTarinTest::RunTest(const FString&)
 		P.Shot(TEXT("Crossroads_BerthTwo"));
 		P.TalkTo(TEXT("Tarin"), TEXT("TarinVale"), { TEXT("Name") });
 		P.CheckStage(TEXT("M5_5c_TarinVale"), TEXT("Launch"));
-		P.Fight(TEXT("Encounter.Bounty.TarinVale"), 3);
+		P.StrikeDown(TEXT("Encounter.Bounty.TarinVale"), 3);
 		P.WalkPath({ { 2060.f, 0.f }, { 2170.f, -200.f }, { 2200.f, -290.f } });
 		P.UseSwitch(TEXT("Bounty.ClampsLocked"));
 		P.CheckStage(TEXT("M5_5c_TarinVale"), TEXT("Fate"));
@@ -268,14 +304,14 @@ bool FSpectrePlaySithHouseTest::RunTest(const FString&)
 		P.Wait(0.8f);
 		P.WalkPath({ { 200.f, 0.f }, { 500.f, 0.f } });
 		P.Shot(TEXT("Sith_Floor"));
-		P.Fight(TEXT("Encounter.Sith.Initiates"), 3);
+		P.StrikeDown(TEXT("Encounter.Sith.Initiates"), 3);
 		P.CheckStage(Sith, TEXT("Droids"));
 		P.WalkPath({ { 1060.f, 400.f }, { 1060.f, 690.f } });
 		P.UseProp(TEXT("SithDroidConsole"), { TEXT("Cut") });
 		P.CheckStage(Sith, TEXT("Examiner"));
 		P.WalkPath({ { 1300.f, 200.f }, { 1710.f, 0.f } });
 		P.TalkTo(TEXT("SithExaminer"), TEXT("SithExaminer"), { TEXT("Wait") });
-		P.Fight(TEXT("Encounter.Sith.Examiner"), 1);
+		P.StrikeDown(TEXT("Encounter.Sith.Examiner"), 1);
 		P.CheckStage(Sith, TEXT("Rival"));
 		P.WalkTo(1290.f, 0.f);
 		P.TalkTo(TEXT("SithInitiate"), TEXT("SithRival"), { TEXT("Spare") });
@@ -335,7 +371,7 @@ bool FSpectrePlayFrontDoorTest::RunTest(const FString&)
 		P.Shot(TEXT("Lower_Street"));
 		P.WalkTo(1100.f, 0.f);
 		P.Shot(TEXT("Lower_Barricade"));
-		P.Fight(TEXT("Encounter.LowerLevels.Underlings"), 4);
+		P.StrikeDown(TEXT("Encounter.LowerLevels.Underlings"), 4);
 		P.Wait(1.f);
 		P.WalkTo(2150.f, 0.f);
 		MeetVorga(P, TEXT("Fought"));
@@ -405,14 +441,14 @@ bool FSpectrePlayBackWayTest::RunTest(const FString&)
 		P.Shot(TEXT("Lower_Pit"));
 		P.TalkTo(TEXT("PitMaster"), TEXT("PitMaster"), { TEXT("Fang"), TEXT("Me") });
 		P.WalkPath({ { 2760.f, -1120.f }, { 2800.f, -1310.f }, { 3050.f, -1310.f } });
-		P.Fight(TEXT("Encounter.Pit.Match"), 1);
+		P.StrikeDown(TEXT("Encounter.Pit.Match"), 1);
 		P.CheckStage(Prove, TEXT("Verdict"));
 
 		// The debt, the ugly way.
 		P.WalkPath({ { 2800.f, -1310.f }, { 2700.f, -1000.f }, { 2700.f, -200.f }, { 2100.f, 0.f }, { 0.f, 60.f }, { 0.f, 550.f }, { -110.f, 770.f } });
 		P.Shot(TEXT("Lower_Market"));
 		P.TalkTo(TEXT("NoodleSeller"), TEXT("NoodleStall"), { TEXT("Debt"), TEXT("Threaten") });
-		P.Fight(TEXT("Encounter.LowerLevels.StallGuard"), 1);
+		P.StrikeDown(TEXT("Encounter.LowerLevels.StallGuard"), 1);
 		P.WalkPath({ { 190.f, 790.f } });
 		P.TalkTo(TEXT("UndercityVendor"), TEXT("UndercityStall"), { TEXT("Shop") });
 		P.CheckPanel(TEXT("Shop"));
@@ -474,7 +510,7 @@ bool FSpectrePlayCommandTest::RunTest(const FString&)
 		P.Wait(0.8f);
 		P.WalkPath({ { 1050.f, 600.f }, { 1050.f, 850.f } });
 		P.Shot(TEXT("Command_Annexe"));
-		P.Fight(TEXT("Encounter.Command.Adjutant"), 1);
+		P.StrikeDown(TEXT("Encounter.Command.Adjutant"), 1);
 		P.WalkTo(1180.f, 960.f);
 		P.UseProp(TEXT("CommandKeyDrawer"), { TEXT("Take") });
 		P.CheckStage(Boots, TEXT("Intelligence"));
@@ -510,7 +546,7 @@ bool FSpectrePlayBountiesTest::RunTest(const FString&)
 		P.WalkPath({ { 925.f, 0.f }, { 1040.f, -420.f } });
 		P.Shot(TEXT("Yard_Hatch"));
 		P.UseProp(TEXT("VornKade"), { TEXT("Come") });
-		P.Fight(TEXT("Encounter.Bounty.VornKade"), 1);
+		P.StrikeDown(TEXT("Encounter.Bounty.VornKade"), 1);
 		P.CheckStage(Vorn, TEXT("Fate"));
 		P.TalkTo(TEXT("VornKade"), TEXT("VornFate"), { TEXT("Alive") });
 		P.Check(TEXT("Vorn Kade is brought in"), [&P, Vorn] { return P.Quests().GetStatus(Vorn) == ESpectreQuestStatus::Completed; });
@@ -530,7 +566,7 @@ bool FSpectrePlayBountiesTest::RunTest(const FString&)
 		P.TalkTo(TEXT("Dealer"), TEXT("DenDealer"), { TEXT("Losers"), TEXT("Out") });
 		P.CheckStage(Ghakko, TEXT("Fight"));
 		P.WalkPath({ { 1860.f, -500.f }, { 2060.f, -500.f }, { 2160.f, -660.f }, { 2160.f, -960.f } });
-		P.Fight(TEXT("Encounter.Bounty.Ghakko"), 3);
+		P.StrikeDown(TEXT("Encounter.Bounty.Ghakko"), 3);
 		P.CheckStage(Ghakko, TEXT("Fate"));
 		P.TalkTo(TEXT("Ghakko"), TEXT("GhakkoFate"), { TEXT("Losers"), TEXT("Alive") });
 		P.Check(TEXT("Ghakko is brought in"), [&P, Ghakko] { return P.Quests().GetStatus(Ghakko) == ESpectreQuestStatus::Completed; });

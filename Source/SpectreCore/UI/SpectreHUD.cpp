@@ -10,6 +10,7 @@
 #include "Quests/SpectreQuestSubsystem.h"
 #include "SaveGame/SpectreSaveSubsystem.h"
 #include "Story/SpectreStorySubsystem.h"
+#include "UI/SSpectreCombatHud.h"
 #include "UI/SSpectreMenu.h"
 #include "UI/SSpectreOverlay.h"
 #include "UI/SSpectrePanel.h"
@@ -19,6 +20,7 @@
 
 namespace
 {
+	constexpr int32 CombatOrder = -1;
 	constexpr int32 OverlayOrder = 0;
 	constexpr int32 MenuOrder = 10;
 }
@@ -50,10 +52,12 @@ void ASpectreHUD::EndPlay(const EEndPlayReason::Type Reason)
 	UGameViewportClient* Viewport = GetWorld()->GetGameViewport();
 	if (Viewport && OverlayRoot)
 	{
+		Viewport->RemoveViewportWidgetContent(CombatRoot.ToSharedRef());
 		Viewport->RemoveViewportWidgetContent(OverlayRoot.ToSharedRef());
 	}
 	Overlay.Reset();
 	OverlayRoot.Reset();
+	CombatRoot.Reset();
 	Super::EndPlay(Reason);
 }
 
@@ -64,6 +68,9 @@ void ASpectreHUD::EnsureOverlay()
 	{
 		return;
 	}
+	CombatRoot = Scaled(SNew(SSpectreCombatHud, CastChecked<ASpectrePlayerController>(GetOwningPlayerController())));
+	CombatRoot->SetVisibility(EVisibility::HitTestInvisible);
+	Viewport->AddViewportWidgetContent(CombatRoot.ToSharedRef(), CombatOrder);
 	OverlayRoot = Scaled(SAssignNew(Overlay, SSpectreOverlay, CastChecked<ASpectrePlayerController>(GetOwningPlayerController())));
 	OverlayRoot->SetVisibility(EVisibility::SelfHitTestInvisible);
 	Viewport->AddViewportWidgetContent(OverlayRoot.ToSharedRef(), OverlayOrder);

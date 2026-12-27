@@ -12,7 +12,7 @@ class UStaticMeshComponent;
 
 /**
  * Four floating droids that fire slow bolts at the player in turn. Whoever lasts the time wins; three hits start the round
- * again. Nobody is hurt, and nothing runs while the player is talking, in a menu or away from the floor.
+ * again. A raised guard stops what comes from in front. Nobody is hurt, and nothing runs while the player is talking, in a menu or away from the floor.
  */
 UCLASS()
 class SPECTRECORE_API ASpectreTrainingRemotes : public AActor
@@ -63,6 +63,8 @@ public:
 
 	bool IsRunning() const;
 	int32 GetHits() const { return Hits; }
+	/** Bolts turned aside with a raised guard, in all rounds. */
+	int32 GetParried() const { return Parried; }
 	int32 GetRestarts() const { return Restarts; }
 	float GetElapsed() const { return Elapsed; }
 
@@ -84,6 +86,8 @@ private:
 	void HandleWorldEvent(FName Event);
 	void Fire(const ACharacter& Target);
 	void MoveBolts(const ACharacter& Target, float DeltaSeconds);
+	/** Whether the player's guard is up and towards where this bolt comes from. */
+	static bool IsParried(const ACharacter& Target, const FVector& BoltVelocity);
 	void ClearBolts();
 	void Say(const FText& Notice) const;
 
@@ -92,6 +96,7 @@ private:
 	float UntilShot = 1.5f;
 	int32 Hits = 0;
 	int32 Restarts = 0;
+	int32 Parried = 0;
 	int32 NextRemote = 0;
 	bool bStarted = false;
 	bool bDone = false;
