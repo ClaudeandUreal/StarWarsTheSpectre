@@ -8,9 +8,11 @@
 
 #include "Camera/CameraActor.h"
 #include "EngineUtils.h"
+#include "Framework/Application/SlateApplication.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "InputKeyEventArgs.h"
 #include "Interaction/SpectreInteractionComponent.h"
+#include "Kismet/GameplayStatics.h"
 #include "Misc/App.h"
 #include "Misc/Paths.h"
 #include "Player/SpectreCharacter.h"
@@ -18,8 +20,12 @@
 #include "Player/SpectrePlayerController.h"
 #include "Tests/AutomationCommon.h"
 #include "UnrealClient.h"
+#include "Widgets/Input/SButton.h"
+#include "Widgets/SWindow.h"
+#include "Widgets/Text/STextBlock.h"
 #include "World/SpectreCinematic.h"
 #include "World/SpectreStageActors.h"
+#include "World/SpectreTrainingRemotes.h"
 #include "World/SpectreWorldActors.h"
 
 /** Runs a list of steps, one after the other, against whatever world is being played. A step that takes too long fails the test. */
@@ -209,12 +215,99 @@ public:
 		{
 			for (TActorIterator<ASpectreInteractableProp> It(&World()); It; ++It)
 			{
-				if (It->Actions.ContainsByPredicate([EventId](const FSpectreAction& Action) { return Action.Id == EventId; })) { *Prop = *It; }
+				const bool bMatches = It->CanInteract() && It->Actions.ContainsByPredicate([EventId](const FSpectreAction& Action) { return Action.Id == EventId; });
+				if (bMatches && (!Prop->IsValid() || DistanceTo(**It) < DistanceTo(**Prop))) { *Prop = *It; }
 			}
 			if (Prop->IsValid()) { Face((*Prop)->GetComponentsBoundingBox(true).GetCenter()); }
 			return Prop->IsValid() && Player().GetInteraction()->GetFocus() == Prop->Get();
 		});
 		Tap(EKeys::E);
+	}
+
+	/** Clicks a button on the screen by the beginning of its label. */
+	void Click(const FString& Label)
+	{
+		Add(TEXT("click ") + Label, [this, Label](float)
+		{
+			const TSharedPtr<SWindow> Window = World().GetGameViewport() ? World().GetGameViewport()->GetWindow() : nullptr;
+			const TSharedPtr<SButton> Button = Window ? FindButton(Window.ToSharedRef(), Label) : nullptr;
+			if (Button) { Button->SimulateClick(); }
+			return Button.IsValid();
+		});
+		Wait(0.2f);
+	}
+
+	void CheckPanel(FName PanelId)
+	{
+		Check(PanelId.ToString() + TEXT(" is open, and the game waits"), [this, PanelId]
+		{
+			return Controller().GetOpenPanel() == PanelId && Controller().GetControlMode() == ESpectreControlMode::Menu && World().IsPaused();
+		});
+		Shot(TEXT("Panel_") + PanelId.ToString());
+	}
+
+	/** A key for whatever has the keyboard focus on the screen. */
+	void PressOnPanel(FKey Key)
+	{
+		Do(TEXT("press ") + Key.ToString(), [Key]
+		{
+			const FKeyEvent Event(Key, FModifierKeysState(), 0, false, 0, 0);
+			FSlateApplication::Get().ProcessKeyDownEvent(Event);
+			FSlateApplication::Get().ProcessKeyUpEvent(Event);
+		});
+		Wait(0.2f);
+	}
+
+	/** With the button, or with a key that reaches the panel only if it has the keyboard focus. */
+	void LeavePanel(FKey Key = FKey())
+	{
+		if (Key.IsValid())
+		{
+			PressOnPanel(Key);
+		}
+		else
+		{
+			Click(TEXT("Leave"));
+		}
+		Check(TEXT("The panel closes and the player can move"), [this] { return Controller().GetOpenPanel().IsNone() && Controller().GetControlMode() == ESpectreControlMode::Exploration && !World().IsPaused(); });
+	}
+
+	/** Runs in a circle until the training droids fall silent. */
+	void OutlastDroids(const FVector2D& Centre, float Radius)
+	{
+		const TSharedRef<bool> Began = MakeShared<bool>(false);
+		Add(TEXT("outlast the droids"), [this, Centre, Radius, Began](float)
+		{
+			const ASpectreTrainingRemotes* Droids = nullptr;
+			for (TActorIterator<ASpectreTrainingRemotes> It(&World()); It; ++It) { Droids = *It; }
+			const bool bRunning = Droids && Droids->IsRunning();
+			*Began |= bRunning;
+			if (*Began && !bRunning)
+			{
+				Send(EKeys::W, IE_Released);
+				Test.AddInfo(FString::Printf(TEXT("Autopilot: the droids started again %d times"), Droids->GetRestarts()));
+				return true;
+			}
+			const FVector2D Out = FVector2D(Player().GetActorLocation()) - Centre;
+			const double Ahead = FMath::RadiansToDegrees(FMath::Atan2(Out.Y, Out.X)) + 35.0;
+			const FVector2D Next = Centre + FVector2D(FMath::Cos(FMath::DegreesToRadians(Ahead)), FMath::Sin(FMath::DegreesToRadians(Ahead))) * Radius;
+			Face(FVector(Next, Player().GetActorLocation().Z));
+			Send(EKeys::W, IE_Pressed);
+			return false;
+		}, 100.f);
+	}
+
+	ASpectreTrainingRemotes* FindDroids() const
+	{
+		TActorIterator<ASpectreTrainingRemotes> It(&World());
+		return It ? *It : nullptr;
+	}
+
+	/** Goes straight to another level, for journeys that begin there. */
+	void Jump(const FString& Name)
+	{
+		Do(TEXT("jump to ") + Name, [this, Name] { UGameplayStatics::OpenLevel(&World(), FName(TEXT("/Game/Levels/Coruscant/") + Name)); });
+		AwaitMap(Name);
 	}
 
 	/** Watches a cinematic to its end without touching anything, with pictures at the given times. */
@@ -290,7 +383,19 @@ public:
 		Release(EKeys::E);
 		Wait(0.1f);
 		Shot(DialogueId.ToString());
+		Answer(DialogueId, MoveTemp(Preferred));
+	}
 
+	/** Holds a conversation without walking up to anybody. For reaching the point in the story at which a journey begins. */
+	void Converse(FName DialogueId, TArray<FName> Preferred = {})
+	{
+		Do(TEXT("start ") + DialogueId.ToString(), [this, DialogueId] { Dialogue().StartDialogue(DialogueId); });
+		Answer(DialogueId, MoveTemp(Preferred));
+	}
+
+	/** Answers with the number keys until the conversation is over. */
+	void Answer(FName DialogueId, TArray<FName> Preferred)
+	{
 		TSharedRef<FKey> Held = MakeShared<FKey>();
 		TSharedRef<float> NextPress = MakeShared<float>(0.f);
 		Add(TEXT("conversation ") + DialogueId.ToString(), [this, Preferred, Held, NextPress](float Elapsed)
@@ -307,10 +412,11 @@ public:
 			}
 			else if (Elapsed >= *NextPress)
 			{
-				static const FKey Numbers[] = { EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five, EKeys::Six };
+				static const FKey Numbers[] = { EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five, EKeys::Six, EKeys::Seven, EKeys::Eight, EKeys::Nine };
 				const TArray<const FSpectreDialogueChoice*> Choices = Dialogue().GetAvailableChoices();
 				int32 Pick = Choices.IndexOfByPredicate([&Preferred](const FSpectreDialogueChoice* Choice) { return Preferred.Contains(Choice->ChoiceId); });
-				Pick = FMath::Max(Pick, 0);
+				// An irreversible choice asks once more, and the first answer is yes.
+				Pick = Controller().GetConfirmationText().IsEmpty() ? FMath::Max(Pick, 0) : 0;
 				*Held = Choices.IsEmpty() ? EKeys::E : Numbers[Pick];
 				Send(*Held, IE_Pressed);
 			}
@@ -319,7 +425,7 @@ public:
 		Wait(0.3f);
 		Check(DialogueId.ToString() + TEXT(" returns control to the player"), [this]
 		{
-			return !Dialogue().IsActive() && Controller().GetControlMode() == ESpectreControlMode::Exploration;
+			return !Dialogue().IsActive() && (Controller().GetControlMode() == ESpectreControlMode::Exploration || !Controller().GetOpenPanel().IsNone());
 		});
 	}
 
@@ -339,11 +445,12 @@ public:
 	{
 		Talk(DialogueId, [this, DialogueId]() -> AActor*
 		{
+			AActor* Nearest = nullptr;
 			for (TActorIterator<ASpectreInteractableProp> It(&World()); It; ++It)
 			{
-				if (It->DialogueId == DialogueId) { return *It; }
+				if (It->DialogueId == DialogueId && (!Nearest || DistanceTo(**It) < DistanceTo(*Nearest))) { Nearest = *It; }
 			}
-			return nullptr;
+			return Nearest;
 		}, Preferred);
 	}
 
@@ -497,6 +604,19 @@ private:
 		float Timeout;
 	};
 
+	static TSharedPtr<SButton> FindButton(const TSharedRef<SWidget>& Root, const FString& Label, TSharedPtr<SButton> Within = nullptr)
+	{
+		if (Root->GetVisibility() == EVisibility::Collapsed) { return nullptr; }
+		if (Root->GetType() == TEXT("SButton")) { Within = StaticCastSharedRef<SButton>(Root); }
+		if (Within && Within->IsEnabled() && Root->GetType() == TEXT("STextBlock") && StaticCastSharedRef<STextBlock>(Root)->GetText().ToString().StartsWith(Label)) { return Within; }
+		FChildren* Children = Root->GetAllChildren();
+		for (int32 Index = 0; Index < Children->Num(); ++Index)
+		{
+			if (const TSharedPtr<SButton> Found = FindButton(Children->GetChildAt(Index), Label, Within)) { return Found; }
+		}
+		return nullptr;
+	}
+
 	void Face(const FVector& Target) const
 	{
 		Controller().SetControlRotation(FRotator(-8.0, (Target - Player().GetActorLocation()).Rotation().Yaw, 0.0));
@@ -543,5 +663,20 @@ private:
 	int32 LastNoticed = 0;
 	FString PlayersPrefix;
 };
+
+/** Opens a level and plays a plan in it. Any level will do: every journey begins with a new game, which travels by itself. */
+inline bool LaunchJourney(FAutomationTestBase& Test, TFunctionRef<void(FSpectreAutopilot&)> Plan)
+{
+	if (!Test.TestTrue("The Temple opens", AutomationOpenMap(TEXT("/Game/Levels/Coruscant/L_JediTemple"))))
+	{
+		return false;
+	}
+	TSharedRef<FSpectreAutopilot> Pilot = MakeShared<FSpectreAutopilot>(Test);
+	Pilot->Wait(0.5f);
+	Plan(*Pilot);
+	Pilot->End();
+	FAutomationTestFramework::Get().EnqueueLatentCommand(Pilot);
+	return true;
+}
 
 #endif

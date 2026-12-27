@@ -74,11 +74,25 @@ ASpectreInteractableProp::ASpectreInteractableProp()
 
 bool ASpectreInteractableProp::CanInteract() const
 {
-	return UsableWhen->ArePassing();
+	return !bUsed && UsableWhen->ArePassing();
+}
+
+void ASpectreInteractableProp::PostInitializeComponents()
+{
+	Super::PostInitializeComponents();
+	if (bHiddenUnlessUsable)
+	{
+		UsableWhen->OnChanged.AddWeakLambda(this, [this](bool bPassing)
+		{
+			SetActorHiddenInGame(!bPassing);
+			SetActorEnableCollision(bPassing);
+		});
+	}
 }
 
 void ASpectreInteractableProp::Interact(APawn& User)
 {
+	bUsed = bOnce;
 	FSpectreAction::ExecuteAll(Actions, *GetGameInstance());
 	if (!DialogueId.IsNone())
 	{

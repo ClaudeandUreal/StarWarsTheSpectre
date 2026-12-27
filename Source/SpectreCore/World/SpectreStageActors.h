@@ -59,6 +59,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
 	FName EncounterEvent;
 
+	/** The event is sent once, by the last of a group to fall, as a real encounter does it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
+	bool bGroup = false;
+
 	bool IsDown() const { return bDown; }
 
 	virtual bool CanInteract() const override;

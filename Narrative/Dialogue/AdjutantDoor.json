@@ -18,6 +18,7 @@
 					"Text": "(Force the door.)",
 					"Actions": [
 						{ "Type": "SetFlag", "Flag": "Story.Command_DoorForced" },
+						{ "Type": "SetFlag", "Flag": "Story.Command_DoorOpen" },
 						{ "Type": "WorldEvent", "Id": "Encounter.Command.Adjutant" }
 					],
 					"NextNodeId": "Force"
@@ -37,6 +38,7 @@
 					"Text": "You do. (Force the door.)",
 					"Actions": [
 						{ "Type": "SetFlag", "Flag": "Story.Command_DoorForced" },
+						{ "Type": "SetFlag", "Flag": "Story.Command_DoorOpen" },
 						{ "Type": "WorldEvent", "Id": "Encounter.Command.Adjutant" }
 					],
 					"NextNodeId": "Force"
@@ -54,6 +56,7 @@
 					"Text": "(Force the door.)",
 					"Actions": [
 						{ "Type": "SetFlag", "Flag": "Story.Command_DoorForced" },
+						{ "Type": "SetFlag", "Flag": "Story.Command_DoorOpen" },
 						{ "Type": "WorldEvent", "Id": "Encounter.Command.Adjutant" }
 					],
 					"NextNodeId": "Force"
@@ -66,6 +69,7 @@
 			"Line": "Next to me? You mean it? It's open. It was open the whole time. I don't know how that works either.",
 			"OnEnter": [
 				{ "Type": "SetFlag", "Flag": "Story.Command_KeySurrendered" },
+				{ "Type": "SetFlag", "Flag": "Story.Command_DoorOpen" },
 				{ "Type": "GrantItem", "Id": "CommandKey" },
 				{ "Type": "QuestEvent", "Id": "Command.KeyRecovered" },
 				{ "Type": "ChangeReputation", "Faction": "RepublicStrategicCommand", "Value": 3 },

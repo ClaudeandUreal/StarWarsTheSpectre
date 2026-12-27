@@ -10,7 +10,7 @@
 				{
 					"ChoiceId": "Try",
 					"Text": "(Step on to the mat.)",
-					"Actions": [ { "Type": "WorldEvent", "Id": "Encounter.Crossroads.Training" } ]
+					"Actions": [ { "Type": "WorldEvent", "Id": "Crossroads.Training" } ]
 				},
 				{ "ChoiceId": "Leave", "Text": "(Leave it.)" }
 			]

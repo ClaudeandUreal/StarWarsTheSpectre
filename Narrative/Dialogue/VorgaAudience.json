@@ -41,6 +41,7 @@
 			"NodeId": "Offer",
 			"SpeakerId": "Vorga",
 			"Line": "Here is how it is with me. I pay well, and I forgive nothing. I've got a few little things that want doing. Do two of them, any two, and I'll know your name. Do more, and I might even pronounce it properly.",
+			"OnEnter": [ { "Type": "SetFlag", "Flag": "Story.Fang_Admitted" } ],
 			"Choices": [
 				{ "ChoiceId": "Accept", "Text": "Which little things?", "NextNodeId": "Accept" },
 				{ "ChoiceId": "Kill", "Text": "I won't kill for you.", "NextNodeId": "Kill" }

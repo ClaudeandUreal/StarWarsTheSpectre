@@ -21,6 +21,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
 	TArray<FSpectreCondition> Conditions;
 
+	/** Any one of these is enough by itself, for a door that opens to more than one kind of guest. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
+	TArray<FSpectreCondition> Alternatives;
+
 	bool ArePassing() const { return bPassing; }
 
 	/** Evaluates another list against the same story. */
@@ -35,6 +39,7 @@ protected:
 
 private:
 	void Refresh();
+	bool EvaluateOwn() const;
 	void HandleQuestUpdated(FName QuestId) { Refresh(); }
 
 	bool bPassing = false;

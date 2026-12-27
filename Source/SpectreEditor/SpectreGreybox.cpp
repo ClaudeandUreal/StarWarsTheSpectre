@@ -261,6 +261,13 @@ bool SpectreContentPipeline::BuildGreybox(bool bRebuild)
 	if (Wanted(TEXT("/Game/Levels/Keizar/L_SalvageShip"))) { bSaved &= SpectreGreybox::BuildSalvageShip(Palette); }
 	if (Wanted(TEXT("/Game/Levels/Keizar/L_KeizarVolvec"))) { bSaved &= SpectreGreybox::BuildKeizarVolvec(Palette); }
 	if (Wanted(TEXT("/Game/Levels/Coruscant/L_CouncilChamber"))) { bSaved &= SpectreGreybox::BuildCouncilChamber(Palette); }
+	if (Wanted(TEXT("/Game/Levels/Coruscant/L_TempleWorkshop"))) { bSaved &= SpectreGreybox::BuildTempleWorkshop(Palette); }
+	if (Wanted(TEXT("/Game/Levels/Coruscant/L_Crossroads"))) { bSaved &= SpectreGreybox::BuildCrossroads(Palette); }
+	if (Wanted(TEXT("/Game/Levels/Coruscant/L_SithHouse"))) { bSaved &= SpectreGreybox::BuildSithHouse(Palette); }
+	if (Wanted(TEXT("/Game/Levels/Coruscant/L_SenateOffices"))) { bSaved &= SpectreGreybox::BuildSenateOffices(Palette); }
+	if (Wanted(TEXT("/Game/Levels/Coruscant/L_StrategicCommand"))) { bSaved &= SpectreGreybox::BuildStrategicCommand(Palette); }
+	if (Wanted(TEXT("/Game/Levels/Coruscant/L_LowerLevels"))) { bSaved &= SpectreGreybox::BuildLowerLevels(Palette); }
+	if (Wanted(TEXT("/Game/Levels/Coruscant/L_TransportYard"))) { bSaved &= SpectreGreybox::BuildTransportYard(Palette); }
 	return bSaved;
 }
 

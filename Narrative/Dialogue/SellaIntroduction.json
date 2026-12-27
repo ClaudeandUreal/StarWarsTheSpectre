@@ -12,6 +12,6 @@
 			]
 		},
 		{ "NodeId": "Oven", "SpeakerId": "Sella", "Line": "See, that's just what someone would say who was about to get us both killed. Come on.", "NextNodeId": "Go" },
-		{ "NodeId": "Go", "SpeakerId": "Sella", "Line": "Evening, boys. It's only me. This one's with me. Yes, about the boat. No, I haven't. Yes, I'm going to tell her myself. There. See? Manners." }
+		{ "NodeId": "Go", "SpeakerId": "Sella", "Line": "Evening, boys. It's only me. This one's with me. Yes, about the boat. No, I haven't. Yes, I'm going to tell her myself. There. See? Manners.", "OnEnter": [ { "Type": "WorldEvent", "Id": "LowerLevels.ToCourt" } ] }
 	]
 }

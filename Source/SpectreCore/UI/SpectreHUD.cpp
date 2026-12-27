@@ -12,6 +12,7 @@
 #include "Story/SpectreStorySubsystem.h"
 #include "UI/SSpectreMenu.h"
 #include "UI/SSpectreOverlay.h"
+#include "UI/SSpectrePanel.h"
 #include "Widgets/Layout/SDPIScaler.h"
 
 #define LOCTEXT_NAMESPACE "SpectreHUD"
@@ -86,11 +87,27 @@ void ASpectreHUD::ShowMenuWidget(bool bTitleScreen, bool bOnJournal)
 	{
 		return;
 	}
-	MenuRoot = Scaled(SAssignNew(Menu, SSpectreMenu, CastChecked<ASpectrePlayerController>(GetOwningPlayerController()))
+	AddMenuRoot(SAssignNew(Menu, SSpectreMenu, CastChecked<ASpectrePlayerController>(GetOwningPlayerController()))
 		.TitleScreen(bTitleScreen)
 		.OpenOnJournal(bOnJournal));
-	Viewport->AddViewportWidgetContent(MenuRoot.ToSharedRef(), MenuOrder);
 	FSlateApplication::Get().SetAllUserFocus(Menu->GetInitialFocus(), EFocusCause::SetDirectly);
+}
+
+void ASpectreHUD::ShowPanel(FName PanelId, FName SubId)
+{
+	HideMenus();
+	if (GetWorld()->GetGameViewport())
+	{
+		const TSharedRef<SSpectrePanel> Panel = SNew(SSpectrePanel, CastChecked<ASpectrePlayerController>(GetOwningPlayerController())).PanelId(PanelId).SubId(SubId);
+		AddMenuRoot(Panel);
+		FSlateApplication::Get().SetAllUserFocus(Panel->GetInitialFocus(), EFocusCause::SetDirectly);
+	}
+}
+
+void ASpectreHUD::AddMenuRoot(TSharedRef<SWidget> Content)
+{
+	MenuRoot = Scaled(Content);
+	GetWorld()->GetGameViewport()->AddViewportWidgetContent(MenuRoot.ToSharedRef(), MenuOrder);
 }
 
 void ASpectreHUD::HideMenus()

@@ -269,4 +269,12 @@ namespace SpectreGreybox
 	bool BuildSalvageShip(const FPalette& Palette);
 	bool BuildKeizarVolvec(const FPalette& Palette);
 	bool BuildCouncilChamber(const FPalette& Palette);
+
+	bool BuildTempleWorkshop(const FPalette& Palette);
+	bool BuildCrossroads(const FPalette& Palette);
+	bool BuildSithHouse(const FPalette& Palette);
+	bool BuildSenateOffices(const FPalette& Palette);
+	bool BuildStrategicCommand(const FPalette& Palette);
+	bool BuildLowerLevels(const FPalette& Palette);
+	bool BuildTransportYard(const FPalette& Palette);
 }

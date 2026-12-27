@@ -8,6 +8,7 @@
 
 class SSpectreMenu;
 class SSpectreOverlay;
+class SSpectrePanel;
 class SWidget;
 struct FSpectreSaveMetadata;
 
@@ -23,6 +24,8 @@ class SPECTRECORE_API ASpectreHUD : public AHUD
 public:
 	void ShowTitleScreen();
 	void ShowMenu(bool bOnJournal);
+	/** A shop, the workshop or the choice of companions. */
+	void ShowPanel(FName PanelId, FName SubId);
 	void HideMenus();
 	void RefreshDialogue();
 	void ShowNotice(const FText& Notice);
@@ -41,6 +44,7 @@ protected:
 private:
 	void EnsureOverlay();
 	void ShowMenuWidget(bool bTitleScreen, bool bOnJournal);
+	void AddMenuRoot(TSharedRef<SWidget> Content);
 	/** Matches the DPI scaling that UMG applies on its own. */
 	TSharedRef<SWidget> Scaled(TSharedRef<SWidget> Content) const;
 

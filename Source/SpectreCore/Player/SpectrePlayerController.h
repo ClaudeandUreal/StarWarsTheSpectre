@@ -44,6 +44,10 @@ public:
 
 	void StartNewGame(const FString& PlayerName);
 	void OpenMenu(bool bOnJournal);
+	/** Shop, Workshop or Companions. Waits until the conversation is over. */
+	void OpenPanel(FName PanelId, FName SubId = NAME_None);
+	/** None while no panel is on screen. */
+	FName GetOpenPanel() const { return OpenPanelId; }
 	void CloseMenu();
 
 	// --- Cinematics ---
@@ -82,6 +86,12 @@ private:
 	TWeakObjectPtr<APawn> BoundPawn;
 	ESpectreControlMode Mode = ESpectreControlMode::Exploration;
 	int32 HighlightedOption = INDEX_NONE;
+	void ShowPanel(FName PanelId, FName SubId);
+
+	FName OpenPanelId;
+	/** Asked for during a conversation. */
+	FName PendingPanelId;
+	FName PendingPanelSubId;
 	/** The irreversible choice waiting for a yes. */
 	FName ChoiceToConfirm;
 

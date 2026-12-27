@@ -19,7 +19,7 @@ void USpectreConditionComponent::BeginPlay()
 		Game->GetSubsystem<USpectreStorySubsystem>()->OnStoryChanged.AddUObject(this, &ThisClass::Refresh);
 		Game->GetSubsystem<USpectreQuestSubsystem>()->OnQuestUpdated.AddUObject(this, &ThisClass::HandleQuestUpdated);
 	}
-	bPassing = Evaluate(Conditions);
+	bPassing = EvaluateOwn();
 	OnChanged.Broadcast(bPassing);
 }
 
@@ -45,9 +45,14 @@ bool USpectreConditionComponent::Evaluate(const TArray<FSpectreCondition>& Other
 	return Game && FSpectreCondition::EvaluateAll(Others, Game->GetSubsystem<USpectreStorySubsystem>()->GetState(), Game->GetSubsystem<USpectreQuestSubsystem>()->GetLog());
 }
 
+bool USpectreConditionComponent::EvaluateOwn() const
+{
+	return Evaluate(Conditions) || Alternatives.ContainsByPredicate([this](const FSpectreCondition& Condition) { return Evaluate({ Condition }); });
+}
+
 void USpectreConditionComponent::Refresh()
 {
-	const bool bNow = Evaluate(Conditions);
+	const bool bNow = EvaluateOwn();
 	if (bNow != bPassing)
 	{
 		bPassing = bNow;

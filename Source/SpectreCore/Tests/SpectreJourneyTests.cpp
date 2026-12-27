@@ -13,21 +13,6 @@ namespace
 {
 	using namespace SpectreTestQuests;
 
-	bool Launch(FAutomationTestBase& Test, TFunctionRef<void(FSpectreAutopilot&)> Plan)
-	{
-		// Any level will do: every journey begins with a new game, which travels by itself.
-		if (!Test.TestTrue("The Temple opens", AutomationOpenMap(TEXT("/Game/Levels/Coruscant/L_JediTemple"))))
-		{
-			return false;
-		}
-		TSharedRef<FSpectreAutopilot> Pilot = MakeShared<FSpectreAutopilot>(Test);
-		Pilot->Wait(0.5f);
-		Plan(*Pilot);
-		Pilot->End();
-		FAutomationTestFramework::Get().EnqueueLatentCommand(Pilot);
-		return true;
-	}
-
 	/** From the first cell to the return from Vorun. */
 	void PlayInterrogation(FSpectreAutopilot& P, TArray<FName> Answers)
 	{
@@ -56,7 +41,7 @@ namespace
 SPECTRE_TEST(FSpectrePlaySunlightTest, "Play.NoSunlightThroughTheWalls")
 bool FSpectrePlaySunlightTest::RunTest(const FString&)
 {
-	return Launch(*this, [this](FSpectreAutopilot& P)
+	return LaunchJourney(*this, [this](FSpectreAutopilot& P)
 	{
 		for (const TCHAR* Level : { TEXT("Meridian/L_Meridian"), TEXT("Keizar/L_SalvageShip"), TEXT("Keizar/L_KeizarVolvec") })
 		{
@@ -100,7 +85,7 @@ bool FSpectrePlaySunlightTest::RunTest(const FString&)
 SPECTRE_TEST(FSpectrePlayOpeningTest, "Play.Opening")
 bool FSpectrePlayOpeningTest::RunTest(const FString&)
 {
-	return Launch(*this, [](FSpectreAutopilot& P)
+	return LaunchJourney(*this, [](FSpectreAutopilot& P)
 	{
 		P.Begin(TEXT("M0_1_GhostShip"));
 		P.AwaitMap(TEXT("L_Harrower"));
@@ -113,7 +98,7 @@ bool FSpectrePlayOpeningTest::RunTest(const FString&)
 SPECTRE_TEST(FSpectrePlayMeridianTest, "Play.MeridianToThePrison")
 bool FSpectrePlayMeridianTest::RunTest(const FString&)
 {
-	return Launch(*this, [](FSpectreAutopilot& P)
+	return LaunchJourney(*this, [](FSpectreAutopilot& P)
 	{
 		P.Begin(SupplyRun);
 		P.AwaitMap(TEXT("L_Meridian"));
@@ -172,7 +157,7 @@ bool FSpectrePlayMeridianTest::RunTest(const FString&)
 SPECTRE_TEST(FSpectrePlayMeridianAloneTest, "Play.MeridianDoesNotWait")
 bool FSpectrePlayMeridianAloneTest::RunTest(const FString&)
 {
-	return Launch(*this, [](FSpectreAutopilot& P)
+	return LaunchJourney(*this, [](FSpectreAutopilot& P)
 	{
 		// The player speaks with nobody. The attack comes anyway, and the bulkhead has to be opened by hand.
 		P.Begin(SupplyRun);
@@ -211,7 +196,7 @@ bool FSpectrePlayMeridianAloneTest::RunTest(const FString&)
 SPECTRE_TEST(FSpectrePlayCooperationTest, "Play.EscapeByCooperation")
 bool FSpectrePlayCooperationTest::RunTest(const FString&)
 {
-	return Launch(*this, [](FSpectreAutopilot& P)
+	return LaunchJourney(*this, [](FSpectreAutopilot& P)
 	{
 		PlayInterrogation(P, { TEXT("Truth"), TEXT("TellAll") });
 		P.WalkTo(250.f, 480.f);
@@ -242,7 +227,7 @@ bool FSpectrePlayCooperationTest::RunTest(const FString&)
 SPECTRE_TEST(FSpectrePlaySoloTest, "Play.EscapeAlone")
 bool FSpectrePlaySoloTest::RunTest(const FString&)
 {
-	return Launch(*this, [](FSpectreAutopilot& P)
+	return LaunchJourney(*this, [](FSpectreAutopilot& P)
 	{
 		PlayInterrogation(P, { TEXT("Lie") });
 		P.Shot(TEXT("Keizar_Cell"));
@@ -292,7 +277,7 @@ bool FSpectrePlaySoloTest::RunTest(const FString&)
 SPECTRE_TEST(FSpectrePlayCaughtTest, "Play.BeingNoticedCostsGroundOnly")
 bool FSpectrePlayCaughtTest::RunTest(const FString&)
 {
-	return Launch(*this, [](FSpectreAutopilot& P)
+	return LaunchJourney(*this, [](FSpectreAutopilot& P)
 	{
 		PlayInterrogation(P, { TEXT("Withhold") });
 		P.WalkTo(330.f, 130.f);
@@ -317,7 +302,7 @@ bool FSpectrePlayCaughtTest::RunTest(const FString&)
 SPECTRE_TEST(FSpectrePlayTovanTest, "Play.EscapeWithTovan")
 bool FSpectrePlayTovanTest::RunTest(const FString&)
 {
-	return Launch(*this, [](FSpectreAutopilot& P)
+	return LaunchJourney(*this, [](FSpectreAutopilot& P)
 	{
 		PlayInterrogation(P, { TEXT("Lie") });
 		P.WalkTo(160.f, 250.f);
@@ -342,7 +327,7 @@ bool FSpectrePlayTovanTest::RunTest(const FString&)
 SPECTRE_TEST(FSpectrePlaySellaTest, "Play.EscapeWithSella")
 bool FSpectrePlaySellaTest::RunTest(const FString&)
 {
-	return Launch(*this, [](FSpectreAutopilot& P)
+	return LaunchJourney(*this, [](FSpectreAutopilot& P)
 	{
 		PlayInterrogation(P, { TEXT("Truth"), TEXT("Stop") });
 		P.WalkTo(340.f, 250.f);
@@ -375,7 +360,7 @@ bool FSpectrePlaySellaTest::RunTest(const FString&)
 SPECTRE_TEST(FSpectrePlaySoldiersTest, "Play.EscapeWithSoldiers")
 bool FSpectrePlaySoldiersTest::RunTest(const FString&)
 {
-	return Launch(*this, [](FSpectreAutopilot& P)
+	return LaunchJourney(*this, [](FSpectreAutopilot& P)
 	{
 		PlayInterrogation(P, { TEXT("Other") });
 		P.WalkTo(400.f, 360.f);

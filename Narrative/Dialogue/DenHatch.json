@@ -20,7 +20,15 @@
 				{ "ChoiceId": "Leave", "Text": "(Leave it.)" }
 			]
 		},
-		{ "NodeId": "Crawl", "SpeakerId": "Narrator", "Line": "You come out behind a rack of coats. Not one of them has been collected.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Bounty.DenEntered" } ] },
+		{
+			"NodeId": "Crawl",
+			"SpeakerId": "Narrator",
+			"Line": "You come out behind a rack of coats. Not one of them has been collected.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "Bounty.DenEntered" },
+				{ "Type": "WorldEvent", "Id": "Den.Inside" }
+			]
+		},
 		{ "NodeId": "Open", "SpeakerId": "Narrator", "Line": "The hatch is hanging open." },
 		{ "NodeId": "Bolted", "SpeakerId": "Narrator", "Line": "The hatch is bolted. The bolts are very new." }
 	]

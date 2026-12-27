@@ -8,6 +8,7 @@
 #include "Engine/GameInstance.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/Character.h"
 #include "Player/SpectrePlayerController.h"
 #include "Quests/SpectreQuestSubsystem.h"
@@ -113,6 +114,13 @@ void ASpectreStandInFoe::Interact(APawn& User)
 	}
 	bDown = true;
 	SetActorEnableCollision(false);
+	for (TActorIterator<ASpectreStandInFoe> It(GetWorld()); bGroup && It; ++It)
+	{
+		if (It->EncounterEvent == EncounterEvent && It->CanInteract())
+		{
+			return;
+		}
+	}
 	GetGameInstance()->GetSubsystem<USpectreQuestSubsystem>()->DispatchEvent(EncounterEvent);
 }
 

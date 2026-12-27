@@ -20,7 +20,10 @@
 				{
 					"ChoiceId": "Lower",
 					"Text": "The lower levels",
-					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_LowerLevels" } ]
+					"Actions": [
+						{ "Type": "OfferQuest", "Id": "M5_2_Underworld" },
+						{ "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_LowerLevels" }
+					]
 				},
 				{
 					"ChoiceId": "Laundry",

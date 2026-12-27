@@ -78,9 +78,23 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
 	TArray<FSpectreAction> Actions;
 
+	/** Can be used once in each visit to the level: one of several clues or crates that a quest counts. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
+	bool bOnce = false;
+
+	/** Something to pick up: gone from the level while it cannot be used. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
+	bool bHiddenUnlessUsable = false;
+
 	virtual bool CanInteract() const override;
 	virtual FText GetInteractionPrompt() const override { return Prompt; }
 	virtual void Interact(APawn& User) override;
+
+protected:
+	virtual void PostInitializeComponents() override;
+
+private:
+	bool bUsed = false;
 };
 
 /** Sends a quest event each time the player walks in. */

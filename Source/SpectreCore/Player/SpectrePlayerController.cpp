@@ -31,6 +31,7 @@ void ASpectrePlayerController::BeginPlay()
 
 	GetDialogue()->OnDialogueChanged.AddUObject(this, &ThisClass::HandleDialogueChanged);
 	GetDialogue()->OnDialogueEnded.AddUObject(this, &ThisClass::HandleDialogueEnded);
+	GetGameInstance()->GetSubsystem<USpectreStorySubsystem>()->OnPanelRequested.AddUObject(this, &ThisClass::OpenPanel);
 
 	const bool bPlaythroughBegun = !GetGameInstance()->GetSubsystem<USpectreStorySubsystem>()->GetState().PlayerName.IsEmpty();
 	if (bPlaythroughBegun)
@@ -55,6 +56,10 @@ void ASpectrePlayerController::EndPlay(const EEndPlayReason::Type Reason)
 		Dialogue->OnDialogueChanged.RemoveAll(this);
 		Dialogue->OnDialogueEnded.RemoveAll(this);
 		Dialogue->Abort();
+	}
+	if (USpectreStorySubsystem* Story = GetGameInstance() ? GetGameInstance()->GetSubsystem<USpectreStorySubsystem>() : nullptr)
+	{
+		Story->OnPanelRequested.RemoveAll(this);
 	}
 	Super::EndPlay(Reason);
 }
@@ -236,7 +241,15 @@ void ASpectrePlayerController::HandleDialogueEnded(FName DialogueId)
 	}
 	if (Mode == ESpectreControlMode::Dialogue)
 	{
-		SetControlMode(ESpectreControlMode::Exploration);
+		if (PendingPanelId.IsNone())
+		{
+			SetControlMode(ESpectreControlMode::Exploration);
+		}
+		else
+		{
+			// Not by way of exploration: giving the game the focus takes effect a moment later, and would take it from the panel.
+			ShowPanel(std::exchange(PendingPanelId, NAME_None), PendingPanelSubId);
+		}
 	}
 }
 
@@ -311,8 +324,32 @@ void ASpectrePlayerController::OpenMenu(bool bOnJournal)
 	}
 }
 
+void ASpectrePlayerController::OpenPanel(FName PanelId, FName SubId)
+{
+	if (Mode == ESpectreControlMode::Dialogue)
+	{
+		PendingPanelId = PanelId;
+		PendingPanelSubId = SubId;
+	}
+	else if (Mode == ESpectreControlMode::Exploration && !PanelId.IsNone())
+	{
+		ShowPanel(PanelId, SubId);
+	}
+}
+
+void ASpectrePlayerController::ShowPanel(FName PanelId, FName SubId)
+{
+	OpenPanelId = PanelId;
+	SetControlMode(ESpectreControlMode::Menu);
+	if (ASpectreHUD* HUD = GetSpectreHUD())
+	{
+		HUD->ShowPanel(PanelId, SubId);
+	}
+}
+
 void ASpectrePlayerController::CloseMenu()
 {
+	OpenPanelId = NAME_None;
 	if (ASpectreHUD* HUD = GetSpectreHUD())
 	{
 		HUD->HideMenus();

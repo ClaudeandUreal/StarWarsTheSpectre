@@ -88,6 +88,7 @@
 		{ "CharacterId": "Adjutant", "DisplayName": "Adjutant", "DesignRole": "Republic adjutant who took the command key in mission 5.4." },
 		{ "CharacterId": "Doorman", "DisplayName": "Doorman", "DesignRole": "On the door of Ghakko's gambling den." },
 		{ "CharacterId": "Dealer", "DisplayName": "Dealer", "DesignRole": "Deals cards in Ghakko's gambling den." },
-		{ "CharacterId": "HiredMuscle", "DisplayName": "Hired Muscle", "DesignRole": "Unnamed fighters paid by the bounty targets." }
+		{ "CharacterId": "HiredMuscle", "DisplayName": "Hired Muscle", "DesignRole": "Unnamed fighters paid by the bounty targets." },
+		{ "CharacterId": "TrainingDroid", "DisplayName": "Training Droid", "DesignRole": "Takes the blows in training halls." }
 	]
 }

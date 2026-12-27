@@ -379,7 +379,7 @@ bool SpectreContentPipeline::BuildInput(bool bRebuild)
 		{
 			FInputBuilder::Modifier<UInputModifierNegate>(*Talk, Talk->MapKey(Config->DialogueNavigate, Key));
 		}
-		const FKey Numbers[] = { EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five, EKeys::Six };
+		const FKey Numbers[] = { EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five, EKeys::Six, EKeys::Seven, EKeys::Eight, EKeys::Nine };
 		for (int32 Index = 0; Index < UE_ARRAY_COUNT(Numbers); ++Index)
 		{
 			FInputBuilder::Modifier<UInputModifierScalar>(*Talk, Talk->MapKey(Config->DialogueSelect, Numbers[Index]))->Scalar = FVector(Index + 1);
