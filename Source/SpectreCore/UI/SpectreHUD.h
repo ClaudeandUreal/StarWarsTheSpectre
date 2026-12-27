@@ -25,6 +25,7 @@ public:
 	void ShowMenu(bool bOnJournal);
 	void HideMenus();
 	void RefreshDialogue();
+	void ShowNotice(const FText& Notice);
 
 protected:
 	virtual void BeginPlay() override;
@@ -43,6 +44,7 @@ private:
 
 	TSharedPtr<SSpectreOverlay> Overlay;
 	TSharedPtr<SWidget> OverlayRoot;
+	TSharedPtr<SWidget> CombatRoot;
 	TSharedPtr<SSpectreMenu> Menu;
 	TSharedPtr<SWidget> MenuRoot;
 };

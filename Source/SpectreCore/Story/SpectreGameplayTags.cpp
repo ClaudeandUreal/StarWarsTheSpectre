@@ -4,6 +4,16 @@
 
 namespace SpectreTags
 {
+	UE_DEFINE_GAMEPLAY_TAG(State_Attacking, "State.Combat.Attacking");
+	UE_DEFINE_GAMEPLAY_TAG(State_Blocking, "State.Combat.Blocking");
+	UE_DEFINE_GAMEPLAY_TAG(State_Parrying, "State.Combat.Parrying");
+	UE_DEFINE_GAMEPLAY_TAG(State_Dodging, "State.Combat.Dodging");
+	UE_DEFINE_GAMEPLAY_TAG(State_UsingForce, "State.Combat.UsingForce");
+	UE_DEFINE_GAMEPLAY_TAG(State_Staggered, "State.Combat.Staggered");
+	UE_DEFINE_GAMEPLAY_TAG(State_GuardBroken, "State.Combat.GuardBroken");
+	UE_DEFINE_GAMEPLAY_TAG(State_Exposed, "State.Combat.Exposed");
+	UE_DEFINE_GAMEPLAY_TAG(State_Dead, "State.Combat.Dead");
+
 	UE_DEFINE_GAMEPLAY_TAG(Story, "Story");
 	UE_DEFINE_GAMEPLAY_TAG(Knows_Resolute_Plans, "Story.Knows_Resolute_Plans");
 	UE_DEFINE_GAMEPLAY_TAG(Gave_Resolute_Plans_To_Sith, "Story.Gave_Resolute_Plans_To_Sith");

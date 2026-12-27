@@ -4,6 +4,21 @@
 
 #include "NativeGameplayTags.h"
 
+/** What a fighter is doing right now (GDD 16.2). Derived from FSpectreCombatState, never stored. */
+namespace SpectreTags
+{
+	SPECTRECORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Attacking);
+	SPECTRECORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Blocking);
+	SPECTRECORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Parrying);
+	SPECTRECORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Dodging);
+	SPECTRECORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_UsingForce);
+	SPECTRECORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Staggered);
+	SPECTRECORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_GuardBroken);
+	/** Open to a finisher. */
+	SPECTRECORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Exposed);
+	SPECTRECORE_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Dead);
+}
+
 /**
  * Persistent story flags. The names match the canonical identifiers in GDD 15.1.
  * Values that can be derived from other state (for example JediTrials_Available) are deliberately

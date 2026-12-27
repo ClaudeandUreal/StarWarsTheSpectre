@@ -13,9 +13,10 @@ public class SpectreCore : ModuleRules
 
 		PublicDependencyModuleNames.AddRange(new string[]
 		{
-			"Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "GameplayTags"
+			"Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "GameplayTags",
+			"AIModule", "GameplayStateTreeModule", "StateTreeModule"
 		});
 
-		PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore" });
+		PrivateDependencyModuleNames.AddRange(new string[] { "NavigationSystem", "ProceduralMeshComponent", "Slate", "SlateCore" });
 	}
 }

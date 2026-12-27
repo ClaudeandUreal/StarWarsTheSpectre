@@ -56,7 +56,7 @@ void USpectreInteractionComponent::Refresh()
 AActor* USpectreInteractionComponent::FindBestTarget() const
 {
 	const APawn* User = Cast<APawn>(GetOwner());
-	if (!User)
+	if (!User || !bEnabled)
 	{
 		return nullptr;
 	}

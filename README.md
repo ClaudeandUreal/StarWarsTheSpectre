@@ -2,9 +2,12 @@
 
 A story-driven, third-person action RPG in Unreal Engine 5.9. A non-commercial fan project.
 
-The game is built in the order of the design document's production plan. **Phase 1, the technical foundation, is in place:**
-the story, quest, dialogue and save systems, a playable character, and a greybox Jedi Temple in which the three Chapter 1
-missions can be played from start to finish. Combat is next.
+The game is built in the order of the design document's production plan. Two phases are in place:
+
+- **Phase 1, the technical foundation:** the story, quest, dialogue and save systems, a playable character, and a greybox
+  Jedi Temple in which the three Chapter 1 missions can be played from start to finish.
+- **Phase 2, the combat slice:** single-lightsaber combat with combos, block, parry, dodge, stagger and finishers; Force Push
+  and Force Pull; a pirate droid with a vibroblade, a pirate gunner and an elite bodyguard droid; and an arena to fight them in.
 
 ## Running it
 
@@ -12,7 +15,8 @@ missions can be played from start to finish. Combat is next.
 2. Open `StarWarsTheSpectre.uproject` and let it build the C++ modules.
 3. Optional: replace the placeholder shapes with Epic's mannequins. They stay out of this repository because of their
    licence. With the editor closed, run `powershell -ExecutionPolicy Bypass -File Tools\AddMannequins.ps1`.
-4. Press Play in `Content/Levels/Coruscant/L_JediTemple`.
+4. Press Play in `Content/Levels/Coruscant/L_JediTemple` for Chapter 1, or in `Content/Levels/Testing/L_CombatArena` for the
+   combat slice. In the arena, the console next to the start sets up the fights and the difficulty.
 
 | | Keyboard and mouse | Gamepad |
 |---|---|---|
@@ -25,6 +29,23 @@ missions can be played from start to finish. Combat is next.
 | Answer in dialogue | 1-6, or W/S and E | D-pad and A / Cross |
 | Journal | J | View / Create |
 | Menu, save and load | P (or Esc outside the editor) | Menu / Options |
+| Light or put away the lightsaber | T; the left mouse button also lights it | D-pad up |
+
+With the lightsaber lit:
+
+| | Keyboard and mouse | Gamepad |
+|---|---|---|
+| Light attack, finisher | Left mouse button | RB / R1 |
+| Heavy attack | F or mouse button 5 | RT / R2 |
+| Block (hold), parry (press just before the hit) | Right mouse button | LB / L1 |
+| Dodge | C or mouse button 4, with a direction | B / Circle |
+| Force Push, Force Pull | Q, R | LT / L2, Y / Triangle |
+| Lock on, switch target | Tab or middle button, mouse wheel | Right stick click, D-pad left and right |
+| Crouch | Ctrl | |
+
+An attack announces itself above the opponent. White can be blocked, parried or dodged; an amber "guard breaker" goes through
+a block but can be parried; a red "unblockable" can only be dodged. A parry just in time also sends blaster bolts back. Broken
+posture leaves an opponent open to a finisher.
 
 ## How it fits together
 
@@ -34,13 +55,32 @@ missions can be played from start to finish. Combat is next.
 | `Source/SpectreCore/Quests`, `Dialogue` | Data-driven quests and conversations |
 | `Source/SpectreCore/Narrative` | The conditions and actions both share, and the checks that keep data from stranding the player |
 | `Source/SpectreCore/SaveGame` | Save slots and rotating autosaves |
+| `Source/SpectreCore/Combat` | The combat rules (`FSpectreCombatRules`) as plain functions, the component that runs them on a character, bolts, effects and sounds |
+| `Source/SpectreCore/AI` | What enemies perceive and do, and the encounters that place them |
 | `Source/SpectreCore/Player`, `Interaction`, `World`, `UI` | The character, interaction, level actors and the prototype interface |
 | `Source/SpectreEditor` | Builds assets from their sources |
 | `Narrative/` | The cast, quests and dialogue, as JSON |
+| `Combat/` | Moves, fighters, Force powers, tuning and difficulty, as JSON |
 
 A choice in dialogue or a trigger in a level sends an event or changes the story; quests react to it. Nothing polls. Rules
 that must hold whatever order content runs in, such as "commitment is permanent", live in `FSpectreStoryRules`, so no quest
 can bypass them.
+
+### Combat
+
+A move is a file entry with three phases - wind-up, strike, recovery - and poses at points in them. The same clock decides
+when it hits, when it can be parried and what the body looks like, so what is seen and what counts cannot drift apart. During
+a strike the blade that is drawn is also the blade that is tested for contact.
+
+- To change a fighter or a weapon, edit the files in `Combat/` and run `Spectre.ImportCombat` in the editor console. The
+  import refuses moves the arms cannot reach, attacks without a way to answer them, and names that do not exist.
+- What an enemy does is decided in the StateTree `Content/Combat/AI/ST_Enemy`, from facts that `FSpectreTactics` works out.
+  Values such as distances, pauses and favourite attacks are in the fighter's file.
+- To add a fight to a level, place an `ASpectreEncounter`, list its waves and give it the world event that starts it.
+- Attributes and states carry the names the design document plans for the Gameplay Ability System (`State.Combat.*` and so
+  on), but the prototype does not use that system: the rules are plain functions that tests can run without a level.
+- Sounds are computed by `FSpectreAudioSynth` and figures are built from simple shapes. `DA_CombatSounds` is where recorded
+  sounds take their place.
 
 ### Adding story content
 
@@ -52,10 +92,11 @@ JSON rather than the generated assets: the next import overwrites them. New stor
 The same steps from a command line, together with the input assets and greybox maps:
 
 ```
-UnrealEditor-Cmd.exe StarWarsTheSpectre.uproject -run=SpectreContent [-Narrative] [-Input] [-Greybox] [-Rebuild]
+UnrealEditor-Cmd.exe StarWarsTheSpectre.uproject -run=SpectreContent [-Narrative] [-Combat] [-Art] [-Input] [-Greybox] [-Rebuild] [-Only=L_CombatArena]
 ```
 
-Input assets and maps are only created if they are missing, so work done in the editor is kept. `-Rebuild` replaces them.
+Combat materials and sounds (`-Art`), input assets and maps are only created if they are missing, so work done in the editor
+is kept. `-Rebuild` replaces them, and `-Only` limits that to the maps named after it, separated by commas.
 
 ### Tests
 
@@ -64,3 +105,7 @@ Run the `Spectre` group in the editor's Session Frontend, or:
 ```
 UnrealEditor-Cmd.exe StarWarsTheSpectre.uproject -ExecCmds="Automation RunTests Spectre; Quit" -unattended -nullrhi
 ```
+
+`Spectre.Play` presses keys to play Chapter 1 and to win every kind of fight in the arena with three different tactics. Without
+a renderer, `-benchmark -UseFixedTimeStep -FPS=60` makes those much faster than real time. With one, `-SpectreMeasure` adds the
+arena's frame rate and `-SpectreScreenshots` saves pictures in `Saved/SpectreScreenshots`.

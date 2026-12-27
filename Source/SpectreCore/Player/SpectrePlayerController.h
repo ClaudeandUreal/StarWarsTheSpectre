@@ -11,6 +11,9 @@ class USpectreDialogueSubsystem;
 class USpectreInputConfig;
 struct FInputActionValue;
 
+/** The player fell. Encounters start over when they hear this. */
+DECLARE_MULTICAST_DELEGATE(FSpectrePlayerDefeated);
+
 UENUM()
 enum class ESpectreControlMode : uint8
 {
@@ -44,6 +47,18 @@ public:
 	void OpenMenu(bool bOnJournal);
 	void CloseMenu();
 
+	// --- Defeat ---
+
+	/** Where the player gets up again. Encounters move it to their entrance. */
+	void SetRetryPoint(const FTransform& Where) { RetryPoint = Where; }
+	bool IsDefeated() const { return bDefeated; }
+	/** After the player is back on their feet. */
+	FSpectrePlayerDefeated OnRetry;
+
+	/** Seconds between falling and trying again. */
+	UPROPERTY(EditDefaultsOnly, Category = "Spectre")
+	float RetryDelay = 2.6f;
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
@@ -53,6 +68,10 @@ protected:
 private:
 	void SetControlMode(ESpectreControlMode NewMode);
 	void BindPawnInput();
+	/** The mapping contexts follow from the mode and from the weapon in the player's hand. */
+	void RefreshContexts();
+	void HandleDefeat();
+	void Retry();
 	void HandleDialogueChanged();
 	void HandleDialogueEnded(FName DialogueId);
 	void HandleInteract();
@@ -76,4 +95,7 @@ private:
 	int32 HighlightedOption = INDEX_NONE;
 	/** The irreversible choice waiting for a yes. */
 	FName ChoiceToConfirm;
+	FTransform RetryPoint;
+	FTimerHandle RetryTimer;
+	bool bDefeated = false;
 };

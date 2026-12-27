@@ -1,0 +1,29 @@
+{
+	"DialogueId": "ArenaConsole",
+	"StartNodeId": "Menu",
+	"Nodes": [
+		{
+			"NodeId": "Menu",
+			"SpeakerId": "ArenaConsole",
+			"Line": "Select an exercise. Your health and focus are restored at the start.",
+			"Choices": [
+				{ "ChoiceId": "Blades", "Text": "Pirate droids with vibroblades", "Actions": [ { "Type": "WorldEvent", "Id": "Arena.Blades" } ] },
+				{ "ChoiceId": "Gunners", "Text": "Pirate gunners", "Actions": [ { "Type": "WorldEvent", "Id": "Arena.Gunners" } ] },
+				{ "ChoiceId": "Bodyguard", "Text": "Bodyguard droid", "Actions": [ { "Type": "WorldEvent", "Id": "Arena.Bodyguard" } ] },
+				{ "ChoiceId": "Squad", "Text": "A mixed squad, in two waves", "Actions": [ { "Type": "WorldEvent", "Id": "Arena.Squad" } ] },
+				{ "ChoiceId": "Difficulty", "Text": "Change the difficulty", "NextNodeId": "Difficulty" },
+				{ "ChoiceId": "Leave", "Text": "Leave" }
+			]
+		},
+		{
+			"NodeId": "Difficulty",
+			"SpeakerId": "ArenaConsole",
+			"Line": "Difficulty changes the damage you take, the time you have to parry, and how eagerly opponents attack.",
+			"Choices": [
+				{ "ChoiceId": "Story", "Text": "Story", "Actions": [ { "Type": "WorldEvent", "Id": "Arena.Difficulty.Story" } ], "NextNodeId": "Menu" },
+				{ "ChoiceId": "Normal", "Text": "Normal", "Actions": [ { "Type": "WorldEvent", "Id": "Arena.Difficulty.Normal" } ], "NextNodeId": "Menu" },
+				{ "ChoiceId": "Hard", "Text": "Hard", "Actions": [ { "Type": "WorldEvent", "Id": "Arena.Difficulty.Hard" } ], "NextNodeId": "Menu" }
+			]
+		}
+	]
+}

@@ -201,10 +201,11 @@ namespace SpectreGreybox
 	}
 }
 
-bool SpectreContentPipeline::BuildGreybox(bool bRebuild)
+bool SpectreContentPipeline::BuildGreybox(bool bRebuild, const TArray<FString>& Only)
 {
-	auto Wanted = [bRebuild](const TCHAR* PackageName)
+	auto Wanted = [bRebuild, &Only](const TCHAR* PackageName)
 	{
+		if (!Only.IsEmpty() && !Only.Contains(FPackageName::GetShortName(PackageName))) { return false; }
 		const bool bBuild = bRebuild || !FPackageName::DoesPackageExist(PackageName);
 		UE_CLOG(!bBuild, LogSpectreContent, Display, TEXT("Greybox: kept the existing %s."), PackageName);
 		return bBuild;

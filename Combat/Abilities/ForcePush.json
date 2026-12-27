@@ -1,0 +1,17 @@
+{
+	"AbilityId": "ForcePush",
+	"DisplayName": "Force Push",
+	"MoveId": "PushGesture",
+	"FocusCost": 30,
+	"Cooldown": 1.5,
+	"Range": 900,
+	"HalfAngle": 32,
+	"Impulse": 1300,
+	"Lift": 260,
+	"Damage": 6,
+	"GuardDamage": 40,
+	"PostureDamage": 30,
+	"Stagger": 60,
+	"bKnocksDown": true,
+	"bTurnsBolts": true
+}

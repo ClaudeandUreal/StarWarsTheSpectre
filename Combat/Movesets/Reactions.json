@@ -1,0 +1,85 @@
+{
+	"MovesetId": "Reactions",
+	"Moves": [
+		{
+			"MoveId": "ParryLeft", "Windup": 0.04, "Active": 0.12, "Recovery": 0.2,
+			"Keys": [
+				{ "At": 1, "Pose": { "Grip": [40, -10, 6], "Blade": [0.35, -0.4, 0.85], "TwoHanded": 1, "Twist": -18, "Crouch": 0.15 } },
+				{ "At": 2, "Pose": { "Grip": [42, -24, 12], "Blade": [0.5, -0.75, 0.5], "TwoHanded": 1, "Twist": -34, "Crouch": 0.15 } }
+			]
+		},
+		{
+			"MoveId": "ParryRight", "Windup": 0.04, "Active": 0.12, "Recovery": 0.2,
+			"Keys": [
+				{ "At": 1, "Pose": { "Grip": [40, 24, 6], "Blade": [0.35, 0.3, 0.9], "TwoHanded": 1, "Twist": 12, "Crouch": 0.15 } },
+				{ "At": 2, "Pose": { "Grip": [40, 38, 12], "Blade": [0.5, 0.75, 0.5], "TwoHanded": 0.6, "Twist": 32, "Crouch": 0.15 } }
+			]
+		},
+		{
+			"MoveId": "ParryHigh", "Windup": 0.04, "Active": 0.12, "Recovery": 0.2,
+			"Keys": [
+				{ "At": 1, "Pose": { "Grip": [36, 30, 56], "Blade": [0.25, -0.95, 0.15], "TwoHanded": 0.8, "Twist": 8, "Bend": -6, "Crouch": 0.25 } },
+				{ "At": 2, "Pose": { "Grip": [40, 34, 74], "Blade": [0.5, -0.75, 0.45], "TwoHanded": 0.8, "Twist": 16, "Bend": -10, "Crouch": 0.1 } }
+			]
+		},
+		{
+			"MoveId": "Flinch", "Windup": 0.06, "Active": 0.1, "Recovery": 0.24,
+			"Keys": [
+				{ "At": 1, "Pose": { "Grip": [18, 36, -6], "Blade": [0.5, 0.4, 0.55], "OffHand": [14, -36, 6], "Twist": 20, "Bend": -16, "Crouch": 0.25, "Tilt": -5 } },
+				{ "At": 2, "Pose": { "Grip": [20, 34, -8], "Blade": [0.55, 0.3, 0.5], "OffHand": [14, -34, 2], "Twist": 14, "Bend": -10, "Crouch": 0.25, "Tilt": -3 } }
+			]
+		},
+		{
+			"MoveId": "Recoil", "Windup": 0.1, "Active": 0.4, "Recovery": 0.35,
+			"Keys": [
+				{ "At": 1, "Pose": { "Grip": [4, 48, 48], "Blade": [-0.5, 0.6, 0.65], "OffHand": [10, -40, 12], "Twist": 34, "Bend": -18, "Crouch": 0.2, "Tilt": -7 } },
+				{ "At": 2, "Pose": { "Grip": [6, 46, 20], "Blade": [-0.1, 0.7, 0.5], "OffHand": [12, -38, 0], "Twist": 26, "Bend": -8, "Crouch": 0.35, "Tilt": -4 } }
+			]
+		},
+		{
+			"MoveId": "GuardBroken", "Windup": 0.12, "Active": 0.85, "Recovery": 0.35,
+			"Keys": [
+				{ "At": 1, "Pose": { "Grip": [-6, 52, 14], "Blade": [-0.4, 0.85, 0.1], "OffHand": [4, -48, 16], "Twist": 30, "Bend": -22, "Crouch": 0.15, "Tilt": -9 } },
+				{ "At": 1.35, "Pose": { "Grip": [12, 40, -22], "Blade": [0.35, 0.45, -0.75], "OffHand": [18, -26, -20], "Twist": 12, "Bend": 28, "Crouch": 0.65 } },
+				{ "At": 2, "Pose": { "Grip": [14, 38, -20], "Blade": [0.45, 0.4, -0.65], "OffHand": [18, -26, -20], "Twist": 10, "Bend": 24, "Crouch": 0.6 } }
+			]
+		},
+		{
+			"MoveId": "Broken", "Windup": 0.2, "Active": 0.6, "Recovery": 0.45,
+			"Keys": [
+				{ "At": 1, "Pose": { "Grip": [10, 40, -20], "Blade": [0.4, 0.5, -0.7], "OffHand": [16, -30, -24], "Twist": 14, "Bend": 34, "Crouch": 1 } },
+				{ "At": 1.5, "Pose": { "Grip": [12, 38, -20], "Blade": [0.4, 0.5, -0.7], "OffHand": [18, -28, -22], "Twist": 8, "Bend": 26, "Crouch": 0.95 } },
+				{ "At": 2, "Pose": { "Grip": [10, 40, -20], "Blade": [0.4, 0.5, -0.7], "OffHand": [16, -30, -24], "Twist": 14, "Bend": 34, "Crouch": 1 } }
+			]
+		},
+		{
+			"MoveId": "Airborne", "Windup": 0.12, "Active": 0.4, "Recovery": 0.1,
+			"Keys": [
+				{ "At": 1, "Pose": { "Grip": [22, 48, 36], "Blade": [0.6, 0.6, 0.5], "OffHand": [24, -46, 40], "Bend": 24, "Crouch": 0.35, "Tilt": -38 } },
+				{ "At": 2, "Pose": { "Grip": [18, 50, 40], "Blade": [0.5, 0.7, 0.5], "OffHand": [20, -48, 44], "Bend": 18, "Crouch": 0.3, "Tilt": -52 } }
+			]
+		},
+		{
+			"MoveId": "Down", "Windup": 0.14, "Active": 0.75, "Recovery": 0.6,
+			"Keys": [
+				{ "At": 1, "Pose": { "Grip": [6, 54, 20], "Blade": [0.1, 0.9, 0.3], "OffHand": [6, -54, 22], "Tilt": -86 } },
+				{ "At": 2, "Pose": { "Grip": [8, 50, 8], "Blade": [0.2, 0.9, 0.2], "OffHand": [8, -50, 8], "Tilt": -84, "Crouch": 0.1 } },
+				{ "At": 2.5, "Pose": { "Grip": [26, 36, -14], "Blade": [0.6, 0.5, -0.4], "OffHand": [26, -30, -24], "Bend": 40, "Crouch": 0.95, "Tilt": -14 } }
+			]
+		},
+		{
+			"MoveId": "Finished", "Windup": 0.2, "Active": 0.5, "Recovery": 0.3,
+			"Keys": [
+				{ "At": 1, "Pose": { "Grip": [8, 44, -16], "Blade": [0.3, 0.6, -0.6], "OffHand": [12, -36, -10], "Bend": -4, "Crouch": 0.75, "Tilt": -4 } },
+				{ "At": 2, "Pose": { "Grip": [8, 46, -14], "Blade": [0.3, 0.6, -0.6], "OffHand": [12, -38, -8], "Bend": -12, "Crouch": 0.7, "Tilt": -8 } }
+			]
+		},
+		{
+			"MoveId": "Death", "Windup": 0.35, "Active": 0.35, "Recovery": 0.1,
+			"Keys": [
+				{ "At": 1, "Pose": { "Grip": [6, 42, -22], "Blade": [0.3, 0.6, -0.7], "OffHand": [10, -40, -20], "Bend": -14, "Crouch": 1, "Tilt": -18 } },
+				{ "At": 2, "Pose": { "Grip": [0, 54, 10], "Blade": [0.1, 0.95, 0], "OffHand": [0, -54, 10], "Crouch": 0.15, "Tilt": -88 } }
+			]
+		}
+	]
+}
