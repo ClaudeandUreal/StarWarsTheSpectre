@@ -1,0 +1,31 @@
+{
+	"CombatantId": "QuarterLance",
+	"DisplayName": "Shock Lance",
+	"MovesetId": "Polearm",
+	"Attributes": {
+		"ForceResistance": 0.3,
+		"MaxGuard": 70,
+		"MaxHealth": 125,
+		"MaxPosture": 95,
+		"MeleeDamage": 12,
+		"StaggerResistance": 28
+	},
+	"Behaviour": {
+		"BlockChance": 0.4,
+		"MaxDistance": 460,
+		"MaxPause": 2.3,
+		"MinDistance": 280,
+		"MinPause": 1.2,
+		"RunSpeed": 400,
+		"SightRange": 2600,
+		"WalkSpeed": 180,
+		"Attacks": [
+			{ "MoveId": "Sweep", "MaxRange": 340, "Weight": 3 },
+			{ "MoveId": "Slam", "MaxRange": 360, "Weight": 1.2, "Cooldown": 6 },
+			{ "MoveId": "Charge", "MinRange": 320, "MaxRange": 850, "Weight": 1.6, "Cooldown": 11 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "Polearm",
+	"BodyColour": { "R": 0.18, "G": 0.2, "B": 0.26, "A": 1 }
+}

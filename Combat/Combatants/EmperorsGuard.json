@@ -1,0 +1,33 @@
+{
+	"CombatantId": "EmperorsGuard",
+	"DisplayName": "Emperor's Guard",
+	"MovesetId": "Polearm",
+	"Attributes": {
+		"ForceResistance": 0.3,
+		"MaxGuard": 90,
+		"MaxHealth": 175,
+		"MaxPosture": 110,
+		"MeleeDamage": 12,
+		"StaggerResistance": 28
+	},
+	"Behaviour": {
+		"BlockChance": 0.4,
+		"MaxDistance": 460,
+		"MaxPause": 2.3,
+		"MinDistance": 280,
+		"MinPause": 1.2,
+		"RunSpeed": 400,
+		"SightRange": 2600,
+		"WalkSpeed": 180,
+		"Attacks": [
+			{ "MoveId": "Sweep", "MaxRange": 340, "Weight": 3 },
+			{ "MoveId": "Slam", "MaxRange": 360, "Weight": 1.2, "Cooldown": 6 },
+			{ "MoveId": "Charge", "MinRange": 320, "MaxRange": 850, "Weight": 1.6, "Cooldown": 11 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "Polearm",
+	"Height": 192,
+	"WeaponColour": { "R": 1, "G": 0.03, "B": 0.02, "A": 1 },
+	"BodyColour": { "R": 0.3, "G": 0.02, "B": 0.03, "A": 1 }
+}

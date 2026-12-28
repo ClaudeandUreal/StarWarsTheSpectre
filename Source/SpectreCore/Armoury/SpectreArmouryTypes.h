@@ -138,6 +138,91 @@ struct SPECTRECORE_API FSpectreShopData
 	}
 };
 
+/** Something a path teaches its own (GDD 5.7). The New Order has by far the most of them, but needs the rooms and the mentors first (GDD 10.3). */
+USTRUCT(BlueprintType)
+struct SPECTRECORE_API FSpectreTeaching
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Teaching")
+	FName TeachingId;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Teaching")
+	FText DisplayName;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Teaching")
+	FText Description;
+
+	/** What it is listed under. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Teaching")
+	FText Branch;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Teaching")
+	TArray<ESpectrePath> Paths;
+
+	/** Has to be learned first. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Teaching")
+	FName After;
+
+	/** The room and the mentor. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Teaching")
+	TArray<FSpectreCondition> Conditions;
+
+	/** Shown while the conditions do not pass. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Teaching")
+	FText Needs;
+
+	// --- What it gives. Parts of the usual value, except for health, guard, focus and steadiness. ---
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Teaching")
+	float Health = 0.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Teaching")
+	float Defence = 0.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Teaching")
+	float Guard = 0.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Teaching")
+	float Focus = 0.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Teaching")
+	float Damage = 0.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Teaching")
+	float Shots = 0.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Teaching")
+	float Parry = 0.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Teaching")
+	float ParryHeal = 0.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Teaching")
+	float ForcePower = 0.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Teaching")
+	float ForceDamage = 0.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Teaching")
+	float Steadiness = 0.f;
+
+	bool GivesAnything() const { return Health > 0.f || Defence > 0.f || Guard > 0.f || Focus > 0.f || Damage > 0.f || Shots > 0.f || Parry > 0.f || ParryHeal > 0.f || ForcePower > 0.f || ForceDamage > 0.f || Steadiness > 0.f; }
+};
+
+/** Each one that passes is a teaching the player may take in. */
+USTRUCT(BlueprintType)
+struct SPECTRECORE_API FSpectreLesson
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lesson")
+	TArray<ESpectrePath> Paths;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lesson")
+	TArray<FSpectreCondition> Conditions;
+};
+
 USTRUCT(BlueprintType)
 struct SPECTRECORE_API FSpectreEconomyData
 {
@@ -149,6 +234,16 @@ struct SPECTRECORE_API FSpectreEconomyData
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Economy", meta = (TitleProperty = "ShopId"))
 	TArray<FSpectreShopData> Shops;
 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Economy", meta = (TitleProperty = "TeachingId"))
+	TArray<FSpectreTeaching> Teachings;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Economy")
+	TArray<FSpectreLesson> Lessons;
+
+	const FSpectreTeaching* FindTeaching(FName TeachingId) const
+	{
+		return Teachings.FindByPredicate([TeachingId](const FSpectreTeaching& Teaching) { return Teaching.TeachingId == TeachingId; });
+	}
 	const FSpectreItemData* FindItem(FName ItemId) const
 	{
 		return Items.FindByPredicate([ItemId](const FSpectreItemData& Item) { return Item.ItemId == ItemId; });

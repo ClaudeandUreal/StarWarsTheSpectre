@@ -92,6 +92,7 @@ public:
 	bool CommitPath(ESpectrePath Path);
 	bool JoinSenateAlliance();
 	bool ResolveKorribanCampaign();
+	bool ResolveTempleSiege();
 	bool ExpelFromFaction(ESpectreFaction Faction);
 
 	/** For rules that live outside FSpectreStoryRules. A refused change must leave the state alone. */

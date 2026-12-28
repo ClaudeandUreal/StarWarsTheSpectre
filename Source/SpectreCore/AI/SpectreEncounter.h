@@ -93,6 +93,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
 	FBox Ground = FBox(ForceInit);
 
+	/** If set, the fight only begins once the player is in here. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
+	FBox StartsIn = FBox(ForceInit);
+
 	/** The player begins with full health and focus. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
 	bool bRestorePlayer = false;

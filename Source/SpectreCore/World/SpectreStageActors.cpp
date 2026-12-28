@@ -167,7 +167,8 @@ void ASpectreCountdown::Tick(float DeltaSeconds)
 	if (GetRemaining() <= 0.f)
 	{
 		bSent = true;
-		GetGameInstance()->GetSubsystem<USpectreQuestSubsystem>()->DispatchEvent(EventId);
+		if (Flag.IsValid()) { GetGameInstance()->GetSubsystem<USpectreStorySubsystem>()->SetFlag(Flag); }
+		if (!EventId.IsNone()) { GetGameInstance()->GetSubsystem<USpectreQuestSubsystem>()->DispatchEvent(EventId); }
 	}
 }
 

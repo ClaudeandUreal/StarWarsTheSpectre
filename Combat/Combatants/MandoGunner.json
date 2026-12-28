@@ -1,0 +1,34 @@
+{
+	"CombatantId": "MandoGunner",
+	"DisplayName": "Clan Rifle",
+	"MovesetId": "Blaster",
+	"Throws": "Grenade",
+	"ThrowPause": 16,
+	"Attributes": {
+		"MaxHealth": 84,
+		"MaxPosture": 60,
+		"MeleeDamage": 6,
+		"RangedDamage": 7,
+		"StaggerResistance": 4
+	},
+	"Behaviour": {
+		"FlankChance": 0.3,
+		"MaxDistance": 950,
+		"MaxPause": 2.8,
+		"MinDistance": 500,
+		"MinPause": 1.4,
+		"RetreatDistance": 220,
+		"RunSpeed": 440,
+		"SightAngle": 100,
+		"SightRange": 2600,
+		"WalkSpeed": 220,
+		"Attacks": [
+			{ "MoveId": "Burst", "MinRange": 200, "MaxRange": 2300, "Weight": 3 },
+			{ "MoveId": "Shove", "MaxRange": 200, "Weight": 3, "Cooldown": 2.5 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "Blaster",
+	"WeaponColour": { "R": 1, "G": 0.45, "B": 0.05, "A": 1 },
+	"BodyColour": { "R": 0.2, "G": 0.25, "B": 0.28, "A": 1 }
+}

@@ -1,0 +1,31 @@
+{
+	"CombatantId": "MandoBlade",
+	"DisplayName": "Clan Blade",
+	"MovesetId": "Vibroblade",
+	"Attributes": {
+		"MaxGuard": 60,
+		"MaxHealth": 96,
+		"MaxPosture": 55,
+		"MeleeDamage": 11,
+		"StaggerResistance": 12
+	},
+	"Behaviour": {
+		"BlockChance": 0.35,
+		"FlankChance": 0.4,
+		"MaxDistance": 400,
+		"MaxPause": 2.4,
+		"MinDistance": 220,
+		"MinPause": 1.2,
+		"RunSpeed": 480,
+		"SightRange": 2600,
+		"WalkSpeed": 210,
+		"Attacks": [
+			{ "MoveId": "Slash", "MaxRange": 270, "Weight": 3 },
+			{ "MoveId": "Thrust", "MinRange": 200, "MaxRange": 445, "Weight": 1.4, "Cooldown": 5 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "Vibroblade",
+	"WeaponColour": { "R": 1, "G": 0.45, "B": 0.05, "A": 1 },
+	"BodyColour": { "R": 0.3, "G": 0.2, "B": 0.16, "A": 1 }
+}

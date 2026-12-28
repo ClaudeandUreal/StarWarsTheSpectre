@@ -1,0 +1,41 @@
+{
+	"CombatantId": "VorgaNesh",
+	"CharacterId": "Vorga",
+	"DisplayName": "Vorga Nesh",
+	"bElite": true,
+	"MovesetId": "JinxPistols",
+	"Throws": "Mine",
+	"ThrowPause": 22,
+	"Attributes": {
+		"FinisherDamage": 0.45,
+		"ForceResistance": 0.35,
+		"MaxGuard": 60,
+		"MaxHealth": 330,
+		"MaxPosture": 120,
+		"MeleeDamage": 9,
+		"RangedDamage": 6,
+		"StaggerResistance": 18
+	},
+	"Behaviour": {
+		"FlankChance": 0.2,
+		"MaxDistance": 980,
+		"MaxPause": 2.8,
+		"MinDistance": 520,
+		"MinPause": 1.5,
+		"RetreatDistance": 320,
+		"RunSpeed": 470,
+		"SightRange": 3200,
+		"WalkSpeed": 220,
+		"WoundedSpeed": 1.1,
+		"Attacks": [
+			{ "MoveId": "Fan", "MinRange": 200, "MaxRange": 2400, "Weight": 3 },
+			{ "MoveId": "Trick", "MinRange": 300, "MaxRange": 2400, "Weight": 1.4, "Cooldown": 6 },
+			{ "MoveId": "Shove", "MaxRange": 210, "Weight": 3, "Cooldown": 2.5 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "Pistol",
+	"Height": 182,
+	"WeaponColour": { "R": 1, "G": 0.45, "B": 0.05, "A": 1 },
+	"BodyColour": { "R": 0.45, "G": 0.16, "B": 0.3, "A": 1 }
+}

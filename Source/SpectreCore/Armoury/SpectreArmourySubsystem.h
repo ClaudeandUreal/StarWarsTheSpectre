@@ -45,6 +45,13 @@ public:
 	bool ChooseQuickItem(FName ItemId);
 	bool NextQuickItem();
 	bool UseItem(FName ItemId);
+
+	// --- Teachings ---
+
+	int32 GetLessonsLeft() const;
+	FSpectreRuleResult CanLearn(FName TeachingId) const;
+	bool Learn(FName TeachingId);
+
 	/** Whether the lightsaber can be taken apart in a fight. */
 	bool HasOtherShape() const;
 	FSpectreOutfit MakeOutfit() const;

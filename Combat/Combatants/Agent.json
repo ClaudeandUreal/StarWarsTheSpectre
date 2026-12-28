@@ -1,0 +1,31 @@
+{
+	"CombatantId": "Agent",
+	"DisplayName": "Plain-Clothes Agent",
+	"MovesetId": "Blaster",
+	"Attributes": {
+		"MaxHealth": 74,
+		"MaxPosture": 55,
+		"MeleeDamage": 6,
+		"RangedDamage": 6,
+		"StaggerResistance": 4
+	},
+	"Behaviour": {
+		"FlankChance": 0.3,
+		"MaxDistance": 950,
+		"MaxPause": 3.2,
+		"MinDistance": 500,
+		"MinPause": 1.7,
+		"RetreatDistance": 220,
+		"RunSpeed": 440,
+		"SightAngle": 100,
+		"SightRange": 2600,
+		"WalkSpeed": 220,
+		"Attacks": [
+			{ "MoveId": "Burst", "MinRange": 200, "MaxRange": 2300, "Weight": 3 },
+			{ "MoveId": "Shove", "MaxRange": 200, "Weight": 3, "Cooldown": 2.5 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "Blaster",
+	"BodyColour": { "R": 0.12, "G": 0.13, "B": 0.17, "A": 1 }
+}

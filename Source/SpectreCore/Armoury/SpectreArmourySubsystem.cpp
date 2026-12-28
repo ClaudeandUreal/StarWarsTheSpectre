@@ -18,6 +18,8 @@ void USpectreArmourySubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	{
 		Economy.Items.Append(Asset->Data.Items);
 		Economy.Shops.Append(Asset->Data.Shops);
+		Economy.Teachings.Append(Asset->Data.Teachings);
+		Economy.Lessons.Append(Asset->Data.Lessons);
 	}
 	for (const USpectreSaberAsset* Asset : SpectreNarrativeAssets::LoadAll<USpectreSaberAsset>())
 	{
@@ -147,6 +149,21 @@ bool USpectreArmourySubsystem::HasOtherShape() const
 {
 	const FSpectreSaberConfiguration* Shape = Catalogue.FindConfiguration(GetLightsaber().ConfigurationId);
 	return Shape && !Shape->OtherMovesetId.IsNone();
+}
+
+int32 USpectreArmourySubsystem::GetLessonsLeft() const
+{
+	return FSpectreArmouryRules::GetLessonsLeft(Economy, Story->GetState(), Quests->GetLog());
+}
+
+FSpectreRuleResult USpectreArmourySubsystem::CanLearn(FName TeachingId) const
+{
+	return FSpectreArmouryRules::CanLearn(Economy, TeachingId, Story->GetState(), Quests->GetLog());
+}
+
+bool USpectreArmourySubsystem::Learn(FName TeachingId)
+{
+	return Story->Change(TEXT("Learn"), [&](FSpectreStoryState& State) { return FSpectreArmouryRules::Learn(Economy, TeachingId, State, Quests->GetLog()); });
 }
 
 void USpectreArmourySubsystem::HandleStoryChanged()

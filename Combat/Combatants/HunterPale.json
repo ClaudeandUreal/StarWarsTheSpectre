@@ -1,0 +1,37 @@
+{
+	"CombatantId": "HunterPale",
+	"DisplayName": "The Pale Man",
+	"bElite": true,
+	"MovesetId": "Vibroblade",
+	"Attributes": {
+		"FinisherDamage": 0.45,
+		"ForceResistance": 0.35,
+		"MaxGuard": 110,
+		"MaxHealth": 230,
+		"MaxPosture": 130,
+		"MeleeDamage": 10,
+		"StaggerResistance": 24
+	},
+	"Behaviour": {
+		"BlockChance": 0.45,
+		"CounterAfterBlocks": 3,
+		"CounterMove": "BackSlash",
+		"FlankChance": 0.4,
+		"MaxDistance": 400,
+		"MaxPause": 1.8,
+		"MinDistance": 220,
+		"MinPause": 0.9,
+		"RunSpeed": 520,
+		"SightRange": 2800,
+		"WalkSpeed": 220,
+		"WoundedSpeed": 1.1,
+		"Attacks": [
+			{ "MoveId": "Slash", "MaxRange": 280, "Weight": 3 },
+			{ "MoveId": "Thrust", "MinRange": 180, "MaxRange": 445, "Weight": 2, "Cooldown": 4 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "Vibroblade",
+	"WeaponColour": { "R": 1, "G": 1, "B": 1, "A": 1 },
+	"BodyColour": { "R": 0.6, "G": 0.6, "B": 0.6, "A": 1 }
+}

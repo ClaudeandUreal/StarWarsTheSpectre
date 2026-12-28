@@ -1,0 +1,36 @@
+{
+	"CombatantId": "OdoRival",
+	"CharacterId": "Odo",
+	"DisplayName": "Tarsk Odo",
+	"bElite": true,
+	"bYields": true,
+	"MovesetId": "Brawl",
+	"Attributes": {
+		"FinisherDamage": 0.5,
+		"ForceResistance": 0.4,
+		"MaxGuard": 90,
+		"MaxHealth": 300,
+		"MaxPosture": 140,
+		"MeleeDamage": 10,
+		"StaggerResistance": 45
+	},
+	"Behaviour": {
+		"BlockChance": 0.35,
+		"MaxDistance": 380,
+		"MaxPause": 2.1,
+		"MinDistance": 210,
+		"MinPause": 1.1,
+		"RunSpeed": 420,
+		"SightRange": 2600,
+		"WalkSpeed": 180,
+		"Attacks": [
+			{ "MoveId": "Backhand", "MaxRange": 250, "Weight": 2 },
+			{ "MoveId": "Haymaker", "MaxRange": 260, "Weight": 2, "Cooldown": 5 },
+			{ "MoveId": "Rush", "MinRange": 260, "MaxRange": 750, "Weight": 1.6, "Cooldown": 8 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "BareHands",
+	"Height": 204,
+	"BodyColour": { "R": 0.26, "G": 0.2, "B": 0.14, "A": 1 }
+}

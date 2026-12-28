@@ -1,0 +1,29 @@
+{
+	"CombatantId": "QuarterFist",
+	"DisplayName": "Grounded Pilot",
+	"MovesetId": "Brawl",
+	"Attributes": {
+		"MaxGuard": 30,
+		"MaxHealth": 66,
+		"MaxPosture": 45,
+		"MeleeDamage": 8,
+		"StaggerResistance": 8
+	},
+	"Behaviour": {
+		"BlockChance": 0.1,
+		"MaxDistance": 380,
+		"MaxPause": 3,
+		"MinDistance": 200,
+		"MinPause": 1.6,
+		"RunSpeed": 420,
+		"SightRange": 2200,
+		"WalkSpeed": 180,
+		"Attacks": [
+			{ "MoveId": "Jab", "MaxRange": 230, "Weight": 3 },
+			{ "MoveId": "Haymaker", "MaxRange": 240, "Weight": 1, "Cooldown": 6 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "BareHands",
+	"BodyColour": { "R": 0.3, "G": 0.24, "B": 0.18, "A": 1 }
+}

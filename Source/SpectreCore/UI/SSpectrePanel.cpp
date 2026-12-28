@@ -85,6 +85,7 @@ void SSpectrePanel::Refresh()
 	else if (PanelId == TEXT("Companions")) { ShowCompanions(); }
 	else if (PanelId == TEXT("Loadout")) { ShowLoadout(); }
 	else if (PanelId == TEXT("Paths")) { ShowPaths(); }
+	else if (PanelId == TEXT("Teachings")) { ShowTeachings(); }
 	else { ShowShop(); }
 	if (!Notice.IsEmpty())
 	{
@@ -484,6 +485,45 @@ void SSpectrePanel::ShowLoadout()
 	if (!bBlasters && !bItems && Worn.IsEmpty())
 	{
 		AddParagraph(LOCTEXT("EmptyPockets", "Two pockets and nothing in either. The Crossroads has shops."), true);
+	}
+}
+
+// --- Teachings ---
+
+void SSpectrePanel::ShowTeachings()
+{
+	const FSpectreStoryState& State = Story->GetState();
+	const FSpectreEconomyData& Economy = Armoury->GetEconomy();
+	const int32 Left = Armoury->GetLessonsLeft();
+	SetHeading(LOCTEXT("Teachings", "What you have been taught"), Left > 0
+		? FText::Format(LOCTEXT("LessonsLeft", "There is time for {0} more {0}|plural(one=lesson,other=lessons)."), Left)
+		: LOCTEXT("NoLessonsLeft", "There is no lesson left for now."));
+	FString Section;
+	bool bAny = false;
+	for (const FSpectreTeaching& Teaching : Economy.Teachings)
+	{
+		if (!Teaching.Paths.Contains(State.CommittedPath)) { continue; }
+		bAny = true;
+		if (Teaching.Branch.ToString() != Section)
+		{
+			Section = Teaching.Branch.ToString();
+			AddSection(Teaching.Branch);
+		}
+		const bool bKnown = State.Teachings.Contains(Teaching.TeachingId);
+		const bool bReady = Armoury->CanLearn(Teaching.TeachingId).bAllowed;
+		const FSpectreTeaching* First = Economy.FindTeaching(Teaching.After);
+		const bool bLaterOn = First && !State.Teachings.Contains(First->TeachingId);
+		const FText Label = bKnown ? LOCTEXT("Known", "You know this") : bReady ? LOCTEXT("Learn", "Learn it") : LOCTEXT("LearnLater", "Not yet");
+		// What is missing stands with the description, because a button is too narrow for it.
+		const FText Missing = bKnown || bReady ? FText::GetEmpty()
+			: bLaterOn ? FText::Format(LOCTEXT("First", "First: {0}"), First->DisplayName)
+			: Teaching.Needs;
+		const FText Description = Missing.IsEmpty() ? Teaching.Description : FText::Format(LOCTEXT("Missing", "{0} ({1})"), Teaching.Description, Missing);
+		AddEntry(Teaching.DisplayName, Description, Label, [this, Id = Teaching.TeachingId] { Armoury->Learn(Id); Update(); }, bReady);
+	}
+	if (!bAny)
+	{
+		AddParagraph(State.CommittedPath == ESpectrePath::BountyHunter ? LOCTEXT("Nobody", "Nobody teaches you anything. What you need, you buy.") : LOCTEXT("NotYet", "Teachers come with a path, and you haven't chosen one."), true);
 	}
 }
 

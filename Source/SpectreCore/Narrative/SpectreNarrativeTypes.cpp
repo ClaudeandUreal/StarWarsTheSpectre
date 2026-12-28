@@ -47,7 +47,7 @@ bool FSpectreCondition::Evaluate(const FSpectreStoryState& Story, const FSpectre
 	case ESpectreConditionType::CanTakeBountyContracts:	bPassed = FSpectreStoryRules::CanTakeBountyContracts(Story).bAllowed; break;
 	case ESpectreConditionType::CanConvinceKadr:		bPassed = FSpectreStoryRules::CanConvinceKadr(Story).bAllowed; break;
 	case ESpectreConditionType::CanInitiate:			bPassed = FSpectreStoryRules::CanInitiate(Story, Faction).bAllowed; break;
-	case ESpectreConditionType::CanRecruit:				bPassed = Story.CommittedPath != ESpectrePath::BountyHunter && Story.IsAlive(Id) && !Story.HasCompanion(Id); break;
+	case ESpectreConditionType::CanRecruit:				bPassed = Story.CommittedPath != ESpectrePath::BountyHunter && Story.IsAlive(Id) && !Story.HasCompanion(Id) && (Id != SpectreCharacters::Kadr || FSpectreStoryRules::CanConvinceKadr(Story).bAllowed); break;
 	case ESpectreConditionType::HasSenateIntroduction:	bPassed = FSpectreStoryRules::HasSenateIntroduction(Story); break;
 	case ESpectreConditionType::BaseWorld:				bPassed = Story.NewOrder.BaseWorld == World; break;
 	case ESpectreConditionType::NewOrderTerm:
@@ -64,6 +64,7 @@ bool FSpectreCondition::Evaluate(const FSpectreStoryState& Story, const FSpectre
 	case ESpectreConditionType::EvidenceWentTo:			bPassed = Story.EvidenceRecipient == Recipient; break;
 	case ESpectreConditionType::CanHandInEvidence:		bPassed = FSpectreStoryRules::CanHandInEvidence(Story).bAllowed; break;
 	case ESpectreConditionType::CanJoinSenateAlliance:	bPassed = FSpectreStoryRules::CanJoinSenateAlliance(Story).bAllowed; break;
+	case ESpectreConditionType::RevengePending:			bPassed = Id.IsNone() ? !Story.PendingRevengeTargets.IsEmpty() : Story.PendingRevengeTargets.Contains(Id); break;
 	}
 	return bPassed != bNot;
 }
@@ -105,6 +106,7 @@ void FSpectreAction::Execute(UGameInstance& GameInstance) const
 	case ESpectreActionType::HandInEvidence:		Story->HandInEvidence(Recipient); break;
 	case ESpectreActionType::JoinSenateAlliance:	Story->JoinSenateAlliance(); break;
 	case ESpectreActionType::ResolveKorribanCampaign:	Story->ResolveKorribanCampaign(); break;
+	case ESpectreActionType::ResolveTempleSiege:	Story->ResolveTempleSiege(); break;
 	case ESpectreActionType::Expel:					Story->ExpelFromFaction(Faction); break;
 	case ESpectreActionType::QuestEvent:			Quests->DispatchEvent(Id, Value); break;
 	case ESpectreActionType::ChangeReputation:		Story->ChangeReputation(Faction, Value); break;

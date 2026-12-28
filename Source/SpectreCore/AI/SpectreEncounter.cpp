@@ -93,7 +93,8 @@ void ASpectreEncounter::StartWhenReady()
 	// Conversations and cinematics are finished first, and after loading a level the player has to arrive.
 	const ASpectreCharacter* Player = GetPlayer(*GetWorld());
 	const ASpectrePlayerController* Controller = Player ? Cast<ASpectrePlayerController>(Player->GetController()) : nullptr;
-	if (Controller && Controller->GetControlMode() == ESpectreControlMode::Exploration && Player->GetCombat()->IsAlive())
+	const bool bThere = !StartsIn.IsValid || (Player && StartsIn.IsInsideOrOn(Player->GetActorLocation()));
+	if (Controller && bThere && Controller->GetControlMode() == ESpectreControlMode::Exploration && Player->GetCombat()->IsAlive())
 	{
 		GetWorldTimerManager().ClearTimer(StartTimer);
 		Start();

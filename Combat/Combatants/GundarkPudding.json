@@ -1,0 +1,35 @@
+{
+	"CombatantId": "GundarkPudding",
+	"DisplayName": "Pudding",
+	"bElite": true,
+	"MovesetId": "GundarkFists",
+	"Attributes": {
+		"FinisherDamage": 0.5,
+		"ForceResistance": 0.7,
+		"MaxHealth": 250,
+		"MaxPosture": 150,
+		"MeleeDamage": 9,
+		"StaggerResistance": 55
+	},
+	"Behaviour": {
+		"FlankChance": 0.2,
+		"MaxDistance": 420,
+		"MaxPause": 2,
+		"MinDistance": 240,
+		"MinPause": 1,
+		"RunSpeed": 520,
+		"SightAngle": 130,
+		"SightRange": 3000,
+		"WalkSpeed": 210,
+		"WoundedSpeed": 1.12,
+		"Attacks": [
+			{ "MoveId": "Swipe", "MaxRange": 290, "Weight": 3 },
+			{ "MoveId": "Hammer", "MaxRange": 320, "Weight": 1.6, "Cooldown": 5 },
+			{ "MoveId": "Trample", "MinRange": 330, "MaxRange": 950, "Weight": 1.8, "Cooldown": 9 }
+		]
+	},
+	"Figure": "Gundark",
+	"Weapon": "BareHands",
+	"Height": 232,
+	"BodyColour": { "R": 0.24, "G": 0.2, "B": 0.16, "A": 1 }
+}

@@ -73,7 +73,9 @@ enum class ESpectreConditionType : uint8
 	/** Recipient = who got the corruption findings. None: the player still has them, or never found them */
 	EvidenceWentTo,
 	CanHandInEvidence,
-	CanJoinSenateAlliance
+	CanJoinSenateAlliance,
+	/** Id = character, or None for anybody: somebody who still has to be avenged (GDD 10.5) */
+	RevengePending
 };
 
 /** One test against the story. Which fields matter depends on Type; see ESpectreConditionType. */
@@ -184,6 +186,7 @@ enum class ESpectreActionType : uint8
 	JoinSenateAlliance,
 	/** Ends the Jedi campaign on Korriban, and decides whether Rhyne survives it */
 	ResolveKorribanCampaign,
+	ResolveTempleSiege,
 	/** Faction */
 	Expel
 };

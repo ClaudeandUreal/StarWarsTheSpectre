@@ -193,6 +193,10 @@ struct SPECTRECORE_API FSpectreStoryState
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Player")
 	FName QuickItemId;
 
+	/** Teachings the player has taken in (GDD 5.7, 10.3). Change it through USpectreArmourySubsystem. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Player")
+	TArray<FName> Teachings;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Player")
 	int32 Credits = 0;
 

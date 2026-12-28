@@ -218,7 +218,69 @@ FSpectreOutfit FSpectreArmouryRules::MakeOutfit(const FSpectreEconomyData& Econo
 		Outfit.Defence += Piece->Defence;
 		Outfit.Health += Piece->Health;
 	}
+	for (const FSpectreTeaching& Teaching : Economy.Teachings)
+	{
+		if (!State.Teachings.Contains(Teaching.TeachingId) || !Teaching.Paths.Contains(State.CommittedPath)) { continue; }
+		Outfit.Health += Teaching.Health;
+		Outfit.Defence += Teaching.Defence;
+		Outfit.Guard += Teaching.Guard;
+		Outfit.Focus += Teaching.Focus;
+		Outfit.Damage += Teaching.Damage;
+		Outfit.Shots += Teaching.Shots;
+		Outfit.Parry += Teaching.Parry;
+		Outfit.ParryHeal += Teaching.ParryHeal;
+		Outfit.ForcePower += Teaching.ForcePower;
+		Outfit.ForceDamage += Teaching.ForceDamage;
+		Outfit.Steadiness += Teaching.Steadiness;
+	}
 	return Outfit;
+}
+
+int32 FSpectreArmouryRules::GetLessonsLeft(const FSpectreEconomyData& Economy, const FSpectreStoryState& State, const FSpectreQuestLog& Quests)
+{
+	int32 Lessons = 0;
+	for (const FSpectreLesson& Lesson : Economy.Lessons)
+	{
+		Lessons += Lesson.Paths.Contains(State.CommittedPath) && FSpectreCondition::EvaluateAll(Lesson.Conditions, State, Quests) ? 1 : 0;
+	}
+	return FMath::Max(Lessons - State.Teachings.Num(), 0);
+}
+
+FSpectreRuleResult FSpectreArmouryRules::CanLearn(const FSpectreEconomyData& Economy, FName TeachingId, const FSpectreStoryState& State, const FSpectreQuestLog& Quests)
+{
+	const FSpectreTeaching* Teaching = Economy.FindTeaching(TeachingId);
+	if (!Teaching)
+	{
+		return FSpectreRuleResult::Refuse(FString::Printf(TEXT("Nobody teaches %s."), *TeachingId.ToString()));
+	}
+	if (State.CommittedPath == ESpectrePath::BountyHunter)
+	{
+		return FSpectreRuleResult::Refuse(TEXT("A Bounty Hunter learns nothing for free."));
+	}
+	if (!Teaching->Paths.Contains(State.CommittedPath))
+	{
+		return FSpectreRuleResult::Refuse(TEXT("It is not taught on this path."));
+	}
+	if (State.Teachings.Contains(TeachingId))
+	{
+		return FSpectreRuleResult::Refuse(TEXT("It is already known."));
+	}
+	if (!Teaching->After.IsNone() && !State.Teachings.Contains(Teaching->After))
+	{
+		return FSpectreRuleResult::Refuse(FString::Printf(TEXT("%s comes first."), *Teaching->After.ToString()));
+	}
+	if (!FSpectreCondition::EvaluateAll(Teaching->Conditions, State, Quests))
+	{
+		return FSpectreRuleResult::Refuse(TEXT("The room or the mentor for it is missing."));
+	}
+	return GetLessonsLeft(Economy, State, Quests) > 0 ? FSpectreRuleResult::Allow() : FSpectreRuleResult::Refuse(TEXT("There is no lesson left."));
+}
+
+FSpectreRuleResult FSpectreArmouryRules::Learn(const FSpectreEconomyData& Economy, FName TeachingId, FSpectreStoryState& State, const FSpectreQuestLog& Quests)
+{
+	const FSpectreRuleResult Allowed = CanLearn(Economy, TeachingId, State, Quests);
+	if (Allowed) { State.Teachings.Add(TeachingId); }
+	return Allowed;
 }
 
 FSpectreOutfit FSpectreArmouryRules::MakeSaberOutfit(const FSpectreEconomyData& Economy, const FSpectreSaberCatalogue& Catalogue, const FSpectreStoryState& State, bool bOtherShape)
@@ -257,7 +319,7 @@ FSpectreOutfit FSpectreArmouryRules::MakeBlasterOutfit(const FSpectreEconomyData
 	if (const FSpectreItemData* Blaster = GetBlaster(Economy, State))
 	{
 		Outfit.MovesetId = Blaster->MovesetId;
-		Outfit.RangedDamage = Blaster->RangedDamage;
+		Outfit.RangedDamage = Blaster->RangedDamage * (1.f + Outfit.Shots);
 		Outfit.WeaponColour = Blaster->BoltColour;
 		Outfit.Weapon = Blaster->Kind == ESpectreItemKind::Pistol ? ESpectreWeapon::Pistol : ESpectreWeapon::Blaster;
 	}
@@ -281,6 +343,19 @@ TArray<FString> FSpectreArmouryRules::Validate(const FSpectreEconomyData& Econom
 		if (Item.IsBlaster() && (Item.MovesetId.IsNone() || Item.RangedDamage <= 0.f)) { Problems.Add(Name + TEXT(": a blaster needs a MovesetId and RangedDamage.")); }
 		if (Item.Kind == ESpectreItemKind::Armour && (Item.WornOn.IsNone() || Item.Defence <= 0.f)) { Problems.Add(Name + TEXT(": armour needs WornOn and Defence.")); }
 		if (Item.Kind == ESpectreItemKind::Healing && !Item.IsUsable()) { Problems.Add(Name + TEXT(": does nothing when it is used.")); }
+	}
+	for (const FSpectreTeaching& Teaching : Economy.Teachings)
+	{
+		bool bDuplicate = false;
+		Ids.Add(Teaching.TeachingId, &bDuplicate);
+		const FString Name = Teaching.TeachingId.ToString();
+		if (Teaching.TeachingId.IsNone() || bDuplicate) { Problems.Add(Name + TEXT(": the TeachingId is empty or repeated.")); }
+		if (Teaching.DisplayName.IsEmpty() || Teaching.Description.IsEmpty() || Teaching.Branch.IsEmpty()) { Problems.Add(Name + TEXT(": a teaching needs a DisplayName, a Description and a Branch.")); }
+		if (Teaching.Paths.IsEmpty() || Teaching.Paths.Contains(ESpectrePath::BountyHunter) || Teaching.Paths.Contains(ESpectrePath::None)) { Problems.Add(Name + TEXT(": a teaching belongs to a path, and never to the Bounty Hunter (GDD 5.7).")); }
+		if (!Teaching.GivesAnything()) { Problems.Add(Name + TEXT(": gives nothing.")); }
+		if (!Teaching.Conditions.IsEmpty() && Teaching.Needs.IsEmpty()) { Problems.Add(Name + TEXT(": has conditions, so it must say what it needs.")); }
+		const FSpectreTeaching* First = Economy.FindTeaching(Teaching.After);
+		if (!Teaching.After.IsNone() && (!First || First->After == Teaching.TeachingId)) { Problems.Add(Name + TEXT(": comes after something that nobody teaches.")); }
 	}
 	for (const FSpectreShopData& Shop : Economy.Shops)
 	{

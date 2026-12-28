@@ -174,6 +174,32 @@ void USpectreFigureComponent::Build(ESpectreFigure InFigure, const FLinearColor&
 		}
 		break;
 	}
+	case ESpectreFigure::Gundark:
+	{
+		const FLinearColor Claw(0.5f, 0.44f, 0.34f);
+		Add(EPart::Chest, Sphere, FVector(46.f, 66.f, 60.f), Colour, 0.f, 0.9f);
+		Add(EPart::Pelvis, Sphere, FVector(36.f, 44.f, 34.f), Dark, 0.f, 0.9f);
+		Add(EPart::Head, Sphere, FVector(30.f, 28.f, 26.f), Colour, 0.f, 0.85f);
+		// The ears, which are the part that people talk about.
+		Add(EPart::Hair, Sphere, FVector(5.f, 74.f, 24.f), Dark, 0.f, 0.9f);
+		Add(EPart::HairBack, Cube, FVector(8.f, 18.f, 9.f), Claw, 0.f, 0.5f);
+		Add(EPart::EyeLeft, Sphere, FVector(4.f), FLinearColor(7.f, 5.f, 0.6f), 0.f, 1.f, true);
+		Add(EPart::EyeRight, Sphere, FVector(4.f), FLinearColor(7.f, 5.f, 0.6f), 0.f, 1.f, true);
+		Both(EPart::ShoulderLeft, EPart::ShoulderRight, Sphere, FVector(26.f), Colour, 0.f, 0.9f);
+		Both(EPart::UpperArmLeft, EPart::UpperArmRight, Cylinder, FVector(18.f, 18.f, 0.f), Colour, 0.f, 0.9f);
+		Both(EPart::ForearmLeft, EPart::ForearmRight, Cylinder, FVector(19.f, 19.f, 0.f), Dark, 0.f, 0.9f);
+		Both(EPart::HandLeft, EPart::HandRight, Sphere, FVector(24.f, 20.f, 18.f), Claw, 0.f, 0.7f);
+		Both(EPart::ThighLeft, EPart::ThighRight, Cylinder, FVector(22.f, 22.f, 0.f), Dark, 0.f, 0.9f);
+		Both(EPart::ShinLeft, EPart::ShinRight, Cylinder, FVector(16.f, 16.f, 0.f), Colour, 0.f, 0.9f);
+		Both(EPart::FootLeft, EPart::FootRight, Cube, FVector(32.f, 18.f, 9.f), Claw, 0.f, 0.7f);
+		// The second pair of arms: upper arm, forearm and hand on each side.
+		for (int32 Piece = 0; Piece < 6; ++Piece)
+		{
+			const bool bHand = Piece % 3 == 2;
+			Add(static_cast<EPart>(static_cast<int32>(EPart::LegFirst) + Piece), bHand ? Sphere : Cylinder, bHand ? FVector(16.f, 13.f, 12.f) : FVector(12.f, 12.f, 0.f), bHand ? Claw : Dark, 0.f, 0.9f);
+		}
+		break;
+	}
 	case ESpectreFigure::BodyguardDroid:
 	{
 		const FLinearColor Joint(0.09f, 0.09f, 0.1f);
@@ -345,7 +371,24 @@ void USpectreFigureComponent::Animate(const FTransform& Space, const FSpectrePos
 	Place(EPart::FootRight, RightFoot + FVector(6.f, 0.f, -2.f), FQuat(FVector::UpVector, 0.18f));
 	Place(EPart::FootLeft, LeftFoot + FVector(6.f, 0.f, -2.f), FQuat(FVector::UpVector, -0.18f));
 
-	if (Figure == ESpectreFigure::Person)
+	if (Figure == ESpectreFigure::Gundark)
+	{
+		Place(EPart::Hair, Skull + Gaze.RotateVector(FVector(-4.f, 0.f, 8.f)), Gaze);
+		Place(EPart::HairBack, Skull + Gaze.RotateVector(FVector(12.f, 0.f, -9.f)), Gaze);
+		// The lower hands do what the upper ones do, a little later and closer to the body.
+		for (int32 Index = 0; Index < 2; ++Index)
+		{
+			const float Side = Index ? 1.f : -1.f;
+			const FVector Joint = Chest + Upper.RotateVector(FVector(6.f, Side * 24.f, -30.f));
+			FVector Hand = FMath::Lerp(Joint + Upper.RotateVector(FVector(26.f, Side * 10.f, -14.f)), (Index ? RightHand : LeftHand) - FVector(0.f, 0.f, 26.f), 0.55f);
+			const FVector Elbow = SolveJoint(Joint, Hand, 24.f, 24.f, Upper.RotateVector(FVector(-0.4f, Side, -0.5f)));
+			const int32 First = static_cast<int32>(EPart::LegFirst) + Index * 3;
+			PlaceBone(static_cast<EPart>(First), Joint, Elbow, Forward);
+			PlaceBone(static_cast<EPart>(First + 1), Elbow, Hand, Forward);
+			Place(static_cast<EPart>(First + 2), Hand, FRotationMatrix::MakeFromX(Hand - Elbow).ToQuat());
+		}
+	}
+	else if (Figure == ESpectreFigure::Person)
 	{
 		// The robe hangs from the belt between the knees.
 		const FVector Hem = (RightKnee + LeftKnee) * 0.5 - FVector(0.f, 0.f, 8.f);

@@ -259,6 +259,14 @@ struct SPECTRECORE_API FSpectreAttributes
 	/** Part of MaxHealth that a finisher removes. 1 always kills. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Attributes")
 	float FinisherDamage = 1.f;
+
+	/** Health given back by a parry. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Attributes")
+	float ParryHeal = 0.f;
+
+	/** Whoever is caught by a Force ability also loses this much health. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Attributes")
+	float ForceDamage = 0.f;
 };
 
 /** An attack an enemy may choose, and when. */
@@ -368,7 +376,9 @@ enum class ESpectreFigure : uint8
 	PirateDroid,
 	BodyguardDroid,
 	/** Low, on six legs. */
-	SpiderDroid
+	SpiderDroid,
+	/** Broad, bent, and with four arms. */
+	Gundark
 };
 
 UENUM(BlueprintType)
@@ -497,6 +507,13 @@ struct FSpectreOutfit
 	/** Parts of the usual value. */
 	float Damage = 0.f;
 	float Parry = 0.f;
+	float ForcePower = 0.f;
+	/** Already counted in RangedDamage. */
+	float Shots = 0.f;
+	// Added again.
+	float ParryHeal = 0.f;
+	float ForceDamage = 0.f;
+	float Steadiness = 0.f;
 
 	bool operator==(const FSpectreOutfit& Other) const = default;
 };

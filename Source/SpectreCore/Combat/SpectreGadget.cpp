@@ -20,11 +20,14 @@ namespace SpectreGadgets
 	/** The player gets time to step out of the ring, and nothing goes off in their face. */
 	constexpr float HostileFuseSeconds = 2.2f;
 	const FName HostileBlast(TEXT("HostileBlast"));
+	const FName HostileMine(TEXT("HostileMine"));
 	/** Close enough to go off before the fuse has burnt down. */
 	constexpr float GrenadeReach = 170.f;
 	constexpr float ArmSeconds = 1.f;
 	constexpr float MineReach = 170.f;
 	constexpr float MineClick = 0.25f;
+	/** Long enough to step back out of the ring. */
+	constexpr float HostileMineClick = 0.7f;
 	constexpr float MineSeconds = 90.f;
 	constexpr float UnfoldSeconds = 2.f;
 	constexpr float TurretSeconds = 22.f;
@@ -90,20 +93,21 @@ void ASpectreGadget::Build()
 	Head = NewObject<USceneComponent>(this, NAME_None, RF_Transient);
 	Head->SetupAttachment(RootComponent);
 	Head->RegisterComponent();
+	if (IsHostile() && Kind != ESpectreGadgetKind::Turret)
+	{
+		const USpectreCombatLibrary* Library = GetGameInstance()->GetSubsystem<USpectreCombatLibrary>();
+		const FSpectreAbilityData* Blast = Library ? Library->GetDatabase().Abilities.Find(Kind == ESpectreGadgetKind::Mine ? SpectreGadgets::HostileMine : SpectreGadgets::HostileBlast) : nullptr;
+		const float Width = Blast ? Blast->Range / 50.f : 5.f;
+		Warning = AddPart(*RootComponent, EShape::Cylinder, ELook::Halo, FLinearColor(1.f, 0.12f, 0.03f));
+		Warning->SetRelativeLocation(FVector(0.f, 0.f, -4.f));
+		Warning->SetRelativeScale3D(FVector(Width, Width, 0.012f));
+		Warning->SetVisibility(false);
+	}
 	switch (Kind)
 	{
 	case ESpectreGadgetKind::Grenade:
 		Add(*Head, EShape::Sphere, FVector::ZeroVector, FVector(13.f), Metal, false);
 		Add(*Head, EShape::Cylinder, FVector::ZeroVector, FVector(14.f, 14.f, 2.f), Signal, true);
-		if (IsHostile())
-		{
-			const USpectreCombatLibrary* Library = GetGameInstance()->GetSubsystem<USpectreCombatLibrary>();
-			const FSpectreAbilityData* Blast = Library ? Library->GetDatabase().Abilities.Find(SpectreGadgets::HostileBlast) : nullptr;
-			Warning = AddPart(*RootComponent, EShape::Cylinder, ELook::Halo, FLinearColor(1.f, 0.12f, 0.03f));
-			Warning->SetRelativeLocation(FVector(0.f, 0.f, -4.f));
-			Warning->SetRelativeScale3D(FVector(Blast ? Blast->Range / 50.f : 5.f, Blast ? Blast->Range / 50.f : 5.f, 0.012f));
-			Warning->SetVisibility(false);
-		}
 		break;
 	case ESpectreGadgetKind::Mine:
 		Add(*Head, EShape::Cylinder, FVector(0.f, 0.f, 3.f), FVector(42.f, 42.f, 6.f), Metal, false);
@@ -187,10 +191,11 @@ void ASpectreGadget::Tick(float DeltaSeconds)
 		else if (!IsHostile() && Age >= ThrowSeconds * 0.7f && FindNearestEnemy(GetActorLocation(), GrenadeReach)) { GoOff(TEXT("FragBlast")); }
 		break;
 	case ESpectreGadgetKind::Mine:
+		if (Warning) { Warning->SetVisibility(Age >= ArmSeconds); }
 		if (Triggered >= 0.f)
 		{
 			Triggered += DeltaSeconds;
-			if (Triggered >= MineClick) { GoOff(TEXT("MineBlast")); }
+			if (Triggered >= (IsHostile() ? HostileMineClick : MineClick)) { GoOff(IsHostile() ? HostileMine : FName(TEXT("MineBlast"))); }
 		}
 		else if (Age >= MineSeconds) { Destroy(); }
 		else if (Age >= ArmSeconds) { WatchForFeet(); }

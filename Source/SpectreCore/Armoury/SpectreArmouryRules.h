@@ -54,6 +54,13 @@ struct SPECTRECORE_API FSpectreArmouryRules
 	/** The best piece for each part of the body. */
 	static TArray<const FSpectreItemData*> GetWorn(const FSpectreEconomyData& Economy, const FSpectreStoryState& State);
 
+	// --- Teachings (GDD 5.7, 10.3) ---
+
+	/** How many more the player may take in. */
+	static int32 GetLessonsLeft(const FSpectreEconomyData& Economy, const FSpectreStoryState& State, const FSpectreQuestLog& Quests);
+	static FSpectreRuleResult CanLearn(const FSpectreEconomyData& Economy, FName TeachingId, const FSpectreStoryState& State, const FSpectreQuestLog& Quests);
+	static FSpectreRuleResult Learn(const FSpectreEconomyData& Economy, FName TeachingId, FSpectreStoryState& State, const FSpectreQuestLog& Quests);
+
 	/** Armour alone, for bare hands. */
 	static FSpectreOutfit MakeOutfit(const FSpectreEconomyData& Economy, const FSpectreStoryState& State);
 	static FSpectreOutfit MakeSaberOutfit(const FSpectreEconomyData& Economy, const FSpectreSaberCatalogue& Catalogue, const FSpectreStoryState& State, bool bOtherShape);

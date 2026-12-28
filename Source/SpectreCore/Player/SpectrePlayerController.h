@@ -53,6 +53,7 @@ public:
 	void OpenLoadout();
 	/** Which paths are open, and why the others are not. */
 	void OpenPaths();
+	void OpenTeachings();
 	/** Set while a choice that commits the player waits for its confirmation. None otherwise. */
 	ESpectrePath GetPathToConfirm() const;
 	/** On the title screen the camera looks the player's character in the face. */

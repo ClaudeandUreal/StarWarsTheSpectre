@@ -1,0 +1,46 @@
+{
+	"CombatantId": "KadrRival",
+	"CharacterId": "Kadr",
+	"DisplayName": "Kadr Vhett",
+	"bElite": true,
+	"bYields": true,
+	"MovesetId": "MandoKit",
+	"Throws": "Grenade",
+	"ThrowPause": 11,
+	"Attributes": {
+		"FinisherDamage": 0.4,
+		"ForceResistance": 0.45,
+		"MaxGuard": 120,
+		"MaxHealth": 468,
+		"MaxPosture": 165,
+		"MeleeDamage": 13,
+		"RangedDamage": 8,
+		"StaggerResistance": 30
+	},
+	"Behaviour": {
+		"BlockChance": 0.4,
+		"CounterAfterBlocks": 3,
+		"CounterMove": "Butt",
+		"FlankChance": 0.3,
+		"MaxDistance": 760,
+		"MaxPause": 1.6,
+		"MinDistance": 300,
+		"MinPause": 0.8,
+		"RetreatDistance": 200,
+		"RunSpeed": 520,
+		"SightRange": 3200,
+		"WalkSpeed": 230,
+		"WoundedSpeed": 1.12,
+		"Attacks": [
+			{ "MoveId": "Burst", "MinRange": 260, "MaxRange": 2600, "Weight": 2 },
+			{ "MoveId": "Butt", "MaxRange": 250, "Weight": 3 },
+			{ "MoveId": "Elbow", "MaxRange": 260, "Weight": 2, "Cooldown": 3 },
+			{ "MoveId": "JetRam", "MinRange": 280, "MaxRange": 900, "Weight": 2.4, "Cooldown": 7 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "Blaster",
+	"Height": 186,
+	"WeaponColour": { "R": 1, "G": 0.45, "B": 0.05, "A": 1 },
+	"BodyColour": { "R": 0.16, "G": 0.2, "B": 0.24, "A": 1 }
+}

@@ -1,0 +1,15 @@
+{
+	"AbilityId": "HostileMine",
+	"DisplayName": "Mine",
+	"MoveId": "PushGesture",
+	"Cooldown": 0,
+	"Damage": 26,
+	"FocusCost": 0,
+	"GuardDamage": 50,
+	"HalfAngle": 180,
+	"Impulse": 520,
+	"Lift": 180,
+	"PostureDamage": 26,
+	"Range": 270,
+	"Stagger": 50
+}

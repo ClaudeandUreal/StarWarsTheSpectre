@@ -221,6 +221,11 @@ bool USpectreStorySubsystem::ResolveKorribanCampaign()
 	return Report(TEXT("Resolve the Korriban campaign"), FSpectreStoryRules::ResolveKorribanCampaign(State));
 }
 
+bool USpectreStorySubsystem::ResolveTempleSiege()
+{
+	return Report(TEXT("Resolve the Temple siege"), FSpectreStoryRules::ResolveTempleSiege(State));
+}
+
 bool USpectreStorySubsystem::ExpelFromFaction(ESpectreFaction Faction)
 {
 	return Report(TEXT("Expel from a faction"), FSpectreStoryRules::Expel(State, Faction));

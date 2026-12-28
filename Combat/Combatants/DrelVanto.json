@@ -1,0 +1,41 @@
+{
+	"CombatantId": "DrelVanto",
+	"CharacterId": "Drel",
+	"DisplayName": "Drel Vanto",
+	"bElite": true,
+	"bYields": true,
+	"MovesetId": "Vibroblade",
+	"Throws": "Mine",
+	"ThrowPause": 15,
+	"Attributes": {
+		"FinisherDamage": 0.45,
+		"ForceResistance": 0.35,
+		"MaxGuard": 110,
+		"MaxHealth": 460,
+		"MaxPosture": 130,
+		"MeleeDamage": 13,
+		"StaggerResistance": 24
+	},
+	"Behaviour": {
+		"BlockChance": 0.45,
+		"CounterAfterBlocks": 3,
+		"CounterMove": "BackSlash",
+		"FlankChance": 0.4,
+		"MaxDistance": 400,
+		"MaxPause": 1.8,
+		"MinDistance": 220,
+		"MinPause": 0.9,
+		"RunSpeed": 520,
+		"SightRange": 2800,
+		"WalkSpeed": 220,
+		"WoundedSpeed": 1.1,
+		"Attacks": [
+			{ "MoveId": "Slash", "MaxRange": 280, "Weight": 3 },
+			{ "MoveId": "Thrust", "MinRange": 180, "MaxRange": 445, "Weight": 2, "Cooldown": 4 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "Vibroblade",
+	"WeaponColour": { "R": 0.8, "G": 1, "B": 0.8, "A": 1 },
+	"BodyColour": { "R": 0.3, "G": 0.3, "B": 0.32, "A": 1 }
+}

@@ -66,6 +66,10 @@ void FSpectreFighter::Wear(const FSpectreOutfit& Outfit, const TMap<FName, FSpec
 	Own.MaxFocus += Outfit.Focus;
 	Own.MeleeDamage *= 1.f + Outfit.Damage;
 	Own.ParrySkill *= 1.f + Outfit.Parry;
+	Own.ForcePower *= 1.f + Outfit.ForcePower;
+	Own.ParryHeal += Outfit.ParryHeal;
+	Own.ForceDamage += Outfit.ForceDamage;
+	Own.StaggerResistance += Outfit.Steadiness;
 	if (Outfit.RangedDamage > 0.f) { Own.RangedDamage = Outfit.RangedDamage; }
 	if (const FSpectreMoveset* Chosen = Movesets.Find(Outfit.MovesetId))
 	{
@@ -646,6 +650,7 @@ FSpectreHitResult FSpectreCombatRules::ResolveStrike(FSpectreCombatState* Attack
 		Defender.ParryLockout = 0.f;
 		Defender.bParryArmed = false;
 		Defender.RiposteTime = Tuning.RiposteWindow;
+		Defender.Health = FMath::Min(Defender.Health + Attributes.ParryHeal, Attributes.MaxHealth);
 		Defender.Focus = FMath::Min(Defender.Focus + Tuning.ParryFocus, Attributes.MaxFocus);
 		if (Attacker && AttackerFighter)
 		{
@@ -725,7 +730,7 @@ FSpectreForceResult FSpectreCombatRules::ResolveAbility(const FSpectreFighter& U
 	const FSpectreAttributes& Attributes = TargetFighter.Attributes();
 	Result.bAffected = true;
 	Result.Throw = FMath::Clamp(1.f - Attributes.ForceResistance, 0.f, 1.f);
-	Result.Damage = FMath::Min(Ability.Damage * Power, Target.Health);
+	Result.Damage = FMath::Min((Ability.Damage + User.Attributes().ForceDamage) * Power, Target.Health);
 	Target.Health -= Result.Damage;
 	if (Target.Health <= 0.f)
 	{

@@ -369,6 +369,11 @@ void ASpectrePlayerController::OpenPaths()
 	OpenPanel(TEXT("Paths"));
 }
 
+void ASpectrePlayerController::OpenTeachings()
+{
+	OpenPanel(TEXT("Teachings"));
+}
+
 void ASpectrePlayerController::OpenMenu(bool bOnJournal)
 {
 	if (Mode == ESpectreControlMode::Exploration)

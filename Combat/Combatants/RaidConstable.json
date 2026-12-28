@@ -1,0 +1,32 @@
+{
+	"CombatantId": "RaidConstable",
+	"DisplayName": "Constable",
+	"MovesetId": "Blaster",
+	"Attributes": {
+		"MaxHealth": 76,
+		"MaxPosture": 55,
+		"MeleeDamage": 6,
+		"RangedDamage": 6,
+		"StaggerResistance": 4
+	},
+	"Behaviour": {
+		"FlankChance": 0.3,
+		"MaxDistance": 950,
+		"MaxPause": 3.1,
+		"MinDistance": 500,
+		"MinPause": 1.6,
+		"RetreatDistance": 220,
+		"RunSpeed": 440,
+		"SightAngle": 100,
+		"SightRange": 2600,
+		"WalkSpeed": 220,
+		"Attacks": [
+			{ "MoveId": "Burst", "MinRange": 200, "MaxRange": 2300, "Weight": 3 },
+			{ "MoveId": "Shove", "MaxRange": 200, "Weight": 3, "Cooldown": 2.5 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "Blaster",
+	"WeaponColour": { "R": 0.3, "G": 0.6, "B": 1, "A": 1 },
+	"BodyColour": { "R": 0.1, "G": 0.14, "B": 0.24, "A": 1 }
+}

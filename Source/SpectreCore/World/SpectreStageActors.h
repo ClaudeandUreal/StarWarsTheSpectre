@@ -102,6 +102,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
 	FName EventId;
 
+	/** Set when the time is up. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre", meta = (Categories = "Story"))
+	FGameplayTag Flag;
+
 	/** Shown when this much time is left. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
 	float WarningSeconds = 45.f;
