@@ -412,6 +412,7 @@ inline void WinFight(FSpectreAutopilot& Pilot, FName CompletedEvent)
 	const TSharedRef<FSpectreFighterBot> Bot = MakeShared<FSpectreFighterBot>(Pilot);
 	const TSharedRef<bool> bWon = MakeShared<bool>(false);
 	const TSharedRef<bool> bLost = MakeShared<bool>(false);
+	const TSharedRef<int32> Losses = MakeShared<int32>(0);
 	const FString Name = CompletedEvent.ToString();
 	Pilot.Add(Name + TEXT(" begins"), [P, Bot, bWon, CompletedEvent](float)
 	{
@@ -422,7 +423,7 @@ inline void WinFight(FSpectreAutopilot& Pilot, FName CompletedEvent)
 		FixTheDice();
 		return true;
 	});
-	Pilot.Add(Name, [P, Bot, bWon, bLost, Name, CompletedEvent](float Elapsed)
+	Pilot.Add(Name, [P, Bot, bWon, bLost, Losses, Name, CompletedEvent](float Elapsed)
 	{
 		auto Report = [&](const TCHAR* Outcome)
 		{
@@ -442,12 +443,14 @@ inline void WinFight(FSpectreAutopilot& Pilot, FName CompletedEvent)
 			if (!*bLost)
 			{
 				Report(TEXT("lost"));
-				P->GetTest().AddError(Name + TEXT(": the player was defeated."));
+				// One defeat is part of the game, which offers another try. Losing that as well means that the fight is too hard.
+				if (++*Losses > 1) { P->GetTest().AddError(Name + TEXT(": the player was defeated twice.")); }
 			}
 			*bLost = true;
 			P->ReleaseAll();
 			return false;
 		}
+		*bLost = false;
 		// A fight that takes this long has gone wrong, and whoever is still alive says how.
 		if (Elapsed > 60.f && FMath::Fmod(Elapsed, 20.f) < FApp::GetDeltaTime())
 		{

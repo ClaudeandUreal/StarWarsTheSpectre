@@ -366,7 +366,7 @@ public:
 	/** Looks at someone or something, uses it, and answers with the number keys until the conversation is over. */
 	void Talk(FName DialogueId, TFunction<AActor*()> FindTarget, TArray<FName> Preferred = {})
 	{
-		Add(TEXT("focus for ") + DialogueId.ToString(), [this, FindTarget](float)
+		Add(TEXT("focus for ") + DialogueId.ToString(), [this, FindTarget](float Elapsed)
 		{
 			AActor* Target = FindTarget();
 			if (!Target)
@@ -375,7 +375,15 @@ public:
 			}
 			const FVector Offset = Target->GetActorLocation() - Player().GetActorLocation();
 			Controller().SetControlRotation(FRotator(-8.0, Offset.Rotation().Yaw, 0.0));
-			return Player().GetInteraction()->GetFocus() == Target;
+			const AActor* Focus = Player().GetInteraction()->GetFocus();
+			// Says what is in the way, if this step gets stuck.
+			if (Focus != Target && Elapsed > 1.f && Elapsed - FApp::GetDeltaTime() <= 1.f)
+			{
+				FHitResult Hit;
+				World().LineTraceSingleByChannel(Hit, Player().GetPawnViewLocation(), Target->GetComponentsBoundingBox().GetCenter(), ECC_Visibility, FCollisionQueryParams(NAME_None, false, &Player()));
+				UE_LOG(LogTemp, Display, TEXT("[SPECTRE] %s is at %s, focus is on %s, and the way there hits %s of %s"), *Target->GetName(), *Target->GetActorLocation().ToCompactString(), *GetNameSafe(Focus), *GetNameSafe(Hit.GetComponent()), *GetNameSafe(Hit.GetActor()));
+			}
+			return Focus == Target;
 		});
 		Hold(EKeys::E);
 		Wait(0.25f);

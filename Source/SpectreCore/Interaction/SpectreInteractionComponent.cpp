@@ -86,10 +86,14 @@ AActor* USpectreInteractionComponent::FindBestTarget() const
 			continue;
 		}
 
-		const FVector Centre = Candidate->GetComponentsBoundingBox().GetCenter();
+		const FBox Bounds = Candidate->GetComponentsBoundingBox();
+		const FVector Centre = Bounds.GetCenter();
 		FCollisionQueryParams Sight(NAME_None, false, User);
 		Sight.AddIgnoredActor(Candidate);
-		if (GetWorld()->LineTraceTestByChannel(Eyes, Centre, ECC_Visibility, Sight))
+		// Nobody else stands between two people who want to talk, and seeing a head is enough.
+		for (const FOverlapResult& Other : Overlaps) { if (Cast<APawn>(Other.GetActor())) { Sight.AddIgnoredActor(Other.GetActor()); } }
+		const FVector Top(Centre.X, Centre.Y, FMath::Lerp(Centre.Z, Bounds.Max.Z, 0.8));
+		if (GetWorld()->LineTraceTestByChannel(Eyes, Centre, ECC_Visibility, Sight) && GetWorld()->LineTraceTestByChannel(Eyes, Top, ECC_Visibility, Sight))
 		{
 			continue;
 		}
