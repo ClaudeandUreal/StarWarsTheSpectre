@@ -19,16 +19,20 @@ The game is built in the order of the design document's production plan. In plac
 - **Phase 6, the commitment:** who gets the evidence, the choice of one path that cannot be taken back, and the mission
   behind each: the attack on Korriban, its defence, the first siege of the New Order's temple, the theft of the holocrons,
   and the hunter's own arrest.
+- **Phase 7, Mandalore and what each path makes of it:** the Mandalorian compound with its three ways in, Kadr Vhett and the
+  one hand behind the war; the stories of all ten companions; and the mission that ends each path's own story: the dam at
+  Orval, or the siege of the Jedi Temple for whoever made a pact with the Senate; the Sith succession; the New Order's
+  founding and the night it is attacked; the takeover of the Gilded Fang; and the hunter's five names.
 
-Everything can be played from a new game until one of the five paths has been chosen and its mission is over, in greybox
-levels with real fights. What the shops sell counts
+Everything can be played from a new game to the end of chapter 10 on each of the five paths, in greybox levels with real
+fights. The finale on Dathomir and the endings are the next phase. What the shops sell counts
 in them: eight blasters that overheat, armour, medpacs and stims, grenades, mines and a turret, and lightsaber parts. The
 lightsaber comes in five shapes with moves of their own. Active companions come along, fight and get up again. People of the
 story who are beaten kneel, and the story decides what becomes of them.
 
 Still rough: the cinematics are blocked out with placeholder figures, only combat has sound, and with Epic's mannequins
 installed only the build and the colour of the robe show, because the mannequins have neither skin nor hair. Lightsaber forms
-and Force powers beyond Push and Pull are not in yet, and neither are Mira, Brakk and Elo as companions.
+and Force powers beyond Push and Pull are not in yet.
 
 ## Running it
 
@@ -120,7 +124,8 @@ a strike the blade that is drawn is also the blade that is tested for contact.
 - `bYields` also marks opponents the story still needs. When the encounter is won, the character with the same `CharacterId`
   takes the fighter's place, right there, and can be spoken to.
 - `bEscapes`, together with `bYields`, is for opponents who get away: they leave the level when they are beaten. `Throws`
-  gives a fighter grenades; a red ring on the floor shows how far to step back.
+  gives a fighter grenades or mines; a red ring on the floor shows how far to step back.
+- `StartsIn` on an encounter is the place where the player has to be for it to begin, so nobody shoots across half a level.
 - `Overhead` in a wave hangs a fighter from the ceiling until the fight begins. `Banter` on the encounter is a conversation
   whose lines are called out during the fight, and `Protects` something the opponents try to break: if it does, the fight
   starts over.
@@ -162,6 +167,14 @@ a strike the blade that is drawn is also the blade that is tested for contact.
 | `Korriban/L_KorribanDefence` | The Sith path: the wall, the shield, the beacon and Selan |
 | `NewOrder/L_TempleBothawui`, `L_TempleRyloth`, `L_TempleOrdMantell` | The New Order's path, on the world that was chosen: four visitors, the works, two courts and the gun on the roof |
 | `Coruscant/L_HolocronVault` | The Gilded Fang's path: three ways in, the vault and Meral |
+| `Mandalore/L_Mandalore` | The compound: the front, the bridge or the way under it, the ring, and the map table |
+| `Coruscant/L_OldQuarter` | The companions' stories, and the flat they meet in |
+| `Republic/L_OrvalDam` | The Jedi path: the shore, the levers and the gallery |
+| `Coruscant/L_TempleHalls` | The siege of the Jedi Temple |
+| `Korriban/L_DarkCourt` | The Sith path: the rivals, the trial and the chair |
+| `NewOrder/L_SecondPage` | The New Order's ship and its one gun |
+| `Coruscant/L_FangHouse` | The Gilded Fang's path: the house on the canal, the raid and the gundarks |
+| `Hunter/L_ListeningPost`, `L_Scrapyard`, `L_ServiceLevels`, `L_AntiquitiesMarket` | The hunter's names |
 | `Testing/L_CombatArena` | None: a place to fight |
 
 `ASpectreScene` is a conversation that begins by itself, anywhere in a level or in one place of it. `ASpectreTracker` is
@@ -181,6 +194,14 @@ skipped with two presses of E, apart from Talia's death, which cannot be skipped
 name the paths they belong to, and close when another is chosen. `FSpectreCommitment` works out beforehand what a choice
 would cost, for the warning in the conversation and for the page "Paths" in the menu. `ValidateAndRepair` checks a loaded
 save against the same rules.
+
+### What chapter 10 depends on
+
+- Kadr Vhett comes along only if the evidence and the conversation with him allow it (`CanConvinceKadr`).
+- Grandmaster Rhyne can die in the war or in the siege, never in both: each of the two missions is closed by the other.
+- The siege needs `Story.SenateAlliance_Active`, which only the early pact with Senator Thorne sets.
+- The New Order's works, mentors and rules of the house are flags; the mentors' `Teachings` in `Narrative/Economy.json` are
+  what the player can learn from them. The other paths have a few of their own.
 
 ### Adding story content
 
@@ -207,7 +228,7 @@ UnrealEditor-Cmd.exe StarWarsTheSpectre.uproject -ExecCmds="Automation RunTests 
 ```
 
 `Spectre.Rules`, `Spectre.Systems`, `Spectre.Armoury`, `Spectre.ChapterOne`, `Spectre.Prologue`, `Spectre.Coruscant`,
-`Spectre.Investigation`, `Spectre.Corruption` and `Spectre.Commitment` check the story without a level, `Spectre.Combat` and `Spectre.AI` the rules of a fight. `Spectre.Play` presses keys to play the story, one journey per test,
+`Spectre.Investigation`, `Spectre.Corruption`, `Spectre.Commitment` and `Spectre.Alignment` check the story without a level, `Spectre.Combat` and `Spectre.AI` the rules of a fight. `Spectre.Play` presses keys to play the story, one journey per test,
 and to win every kind of fight in the arena with three different tactics; the journeys need `-game`. Without
 a renderer, `-benchmark -UseFixedTimeStep -FPS=60` makes those much faster than real time; `-FPS=30` shows that a slow machine
 plays by the same rules, and `-SpectreSeed=2` makes the enemies decide differently. With a renderer and in real time,
