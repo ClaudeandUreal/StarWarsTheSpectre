@@ -182,8 +182,14 @@ void ASpectreEncounter::SpawnWave()
 		return;
 	}
 	ASpectreCharacter* Player = GetPlayer(*GetWorld());
+	if (Wave > 0 && Player && Player->GetCombat()->IsAlive() && !TendedWhen.IsEmpty() && ActiveWhen->Evaluate(TendedWhen))
+	{
+		Player->GetCombat()->Restore();
+		if (ASpectreHUD* Screen = GetScreen(*GetWorld())) { Screen->ShowNotice(LOCTEXT("Tended", "Somebody ties a bandage round your arm, and pushes you back into it.")); }
+	}
 	for (const FSpectreSpawn& Spawn : Waves[Wave].Spawns)
 	{
+		if (!ActiveWhen->Evaluate(Spawn.When)) { continue; }
 		const FTransform Where(FRotator(0.f, Spawn.Yaw, 0.f), GetActorTransform().TransformPosition(Spawn.Location) + FVector(0.f, 0.f, Spawn.Overhead > 0.f ? Spawn.Overhead - 70.f : 94.f));
 		ASpectreEnemyCharacter* Enemy = GetWorld()->SpawnActorDeferred<ASpectreEnemyCharacter>(ASpectreEnemyCharacter::StaticClass(), Where, this, nullptr, ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn);
 		Enemy->CombatantId = Spawn.CombatantId;
@@ -211,6 +217,8 @@ void ASpectreEncounter::SpawnWave()
 		if (Spawn.Overhead > 0.f) { Enemy->Hang(); }
 	}
 	if (Ground.IsValid && Wave == 0) { GetWorldTimerManager().SetTimer(GroundTimer, this, &ThisClass::WatchGround, 0.1f, true); }
+	// A wave of which nobody had a reason to come is over at once.
+	if (CountAlive() == 0) { HandleEnemyDied(); }
 }
 
 void ASpectreEncounter::CallOut()

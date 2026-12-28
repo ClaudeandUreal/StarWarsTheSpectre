@@ -51,6 +51,7 @@
 			]
 		}
 	],
+	"FailWhenAny": [ { "Type": "FactionHostile", "Faction": "RepublicStrategicCommand" } ],
 	"Rewards": [ { "Type": "QuestEvent", "Id": "Senate.Introduced" } ],
 	"CompanionReactions": [ { "CompanionId": "Sella", "LoyaltyDelta": -2 } ]
 }

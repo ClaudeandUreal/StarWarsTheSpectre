@@ -271,6 +271,12 @@ bool SpectreContentPipeline::BuildGreybox(bool bRebuild, const TArray<FString>& 
 	if (Wanted(TEXT("/Game/Levels/DeadDrop/L_DeadDrop"))) { bSaved &= SpectreGreybox::BuildDeadDrop(Palette); }
 	if (Wanted(TEXT("/Game/Levels/Coruscant/L_TempleArchive"))) { bSaved &= SpectreGreybox::BuildTempleArchive(Palette); }
 	if (Wanted(TEXT("/Game/Levels/Korriban/L_Korriban"))) { bSaved &= SpectreGreybox::BuildKorriban(Palette); }
+	if (Wanted(TEXT("/Game/Levels/Korriban/L_KorribanWar"))) { bSaved &= SpectreGreybox::BuildKorribanValley(Palette, false); }
+	if (Wanted(TEXT("/Game/Levels/Korriban/L_KorribanDefence"))) { bSaved &= SpectreGreybox::BuildKorribanValley(Palette, true); }
+	if (Wanted(TEXT("/Game/Levels/NewOrder/L_TempleBothawui"))) { bSaved &= SpectreGreybox::BuildNewOrderTemple(Palette, ESpectreBaseWorld::Bothawui); }
+	if (Wanted(TEXT("/Game/Levels/NewOrder/L_TempleRyloth"))) { bSaved &= SpectreGreybox::BuildNewOrderTemple(Palette, ESpectreBaseWorld::Ryloth); }
+	if (Wanted(TEXT("/Game/Levels/NewOrder/L_TempleOrdMantell"))) { bSaved &= SpectreGreybox::BuildNewOrderTemple(Palette, ESpectreBaseWorld::OrdMantell); }
+	if (Wanted(TEXT("/Game/Levels/Coruscant/L_HolocronVault"))) { bSaved &= SpectreGreybox::BuildHolocronVault(Palette); }
 	return bSaved;
 }
 

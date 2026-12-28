@@ -1,0 +1,97 @@
+{
+	"QuestId": "M8_3a_RedValley",
+	"DisplayName": "The Red Valley",
+	"ShortDescription": "Attack Korriban with the Republic and the Jedi Order.",
+	"LongDescription": "Forty ships, nine hundred soldiers, sixty Jedi. The valley has one road in it. Grandmaster Rhyne has asked to be put down at the front.",
+	"ChapterId": "Chapter8",
+	"bMainStory": true,
+	"StartConditions": [ { "Type": "CommittedPath", "Path": "Jedi" } ],
+	"CompatiblePaths": [ "Jedi" ],
+	"Stages": [
+		{
+			"StageId": "Muster",
+			"JournalText": "The transports leave from the military line at the Crossroads. Nobody on it is talking.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Land", "Description": "Travel to Korriban with the fleet", "EventId": "War.Landed" }
+			],
+			"OnEnter": [ { "Type": "SetChapter", "Id": "Chapter8", "SubId": "Korriban" } ]
+		},
+		{
+			"StageId": "Landing",
+			"JournalText": "We came down short. There's sand in everything, and they've dug in along the wreck of the first transport.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Beach", "Description": "Take the landing field with the soldiers", "EventId": "Encounter.War.Landing" }
+			]
+		},
+		{
+			"StageId": "Guns",
+			"JournalText": "Two guns, on two ridges. As long as they can see the sky, nobody else can land.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Crew", "Description": "Clear the crew of the northern gun", "EventId": "Encounter.War.Gun" },
+				{ "ObjectiveId": "Charges", "Description": "Put charges on both guns", "EventId": "War.GunCharged", "RequiredCount": 2 }
+			]
+		},
+		{
+			"StageId": "Gate",
+			"JournalText": "The academy has a gate the height of a ship, and one engineer who says that he can open it, if somebody will keep the Sith off him.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Hold", "Description": "Protect the engineer's charge at the gate", "EventId": "Encounter.War.Gate" }
+			],
+			"OnComplete": [ { "Type": "SetFlag", "Flag": "Story.War_GateBreached" } ]
+		},
+		{
+			"StageId": "Court",
+			"JournalText": "He's standing in the middle of the court with his hands behind his back, as if we were late for something.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Vorun", "Description": "Defeat Darth Vorun Kess", "EventId": "Encounter.War.Vorun" }
+			],
+			"OnComplete": [
+				{ "Type": "SetFlag", "Flag": "Story.War_VorunBeaten" },
+				{ "Type": "RecordDecision", "Text": "You drove Darth Vorun Kess from the court of Korriban." }
+			]
+		},
+		{
+			"StageId": "Wounded",
+			"JournalText": "They've let us in so that they can shut the valley behind us. The Emperor's own guard is coming down from the tombs. Rhyne says to get the wounded out first, and he said it as if he were going for a walk.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Carry", "Description": "Get the wounded on to the transport", "EventId": "War.WoundedOut", "RequiredCount": 3 },
+				{ "ObjectiveId": "Rear", "Description": "Hold the rear guard's flank", "EventId": "Encounter.War.Rear" }
+			]
+		},
+		{
+			"StageId": "LastStand",
+			"JournalText": "The pass is quiet. That isn't a good sign.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Reach", "Description": "Reach Grandmaster Rhyne in the pass", "EventId": "War.RhyneReached" }
+			]
+		},
+		{
+			"StageId": "Return",
+			"JournalText": "The fleet has what it came for: there will be no more ships from Korriban this year. I don't know how to say the rest of it.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Report", "Description": "Report to the Council in its chamber", "EventId": "War.Reported" }
+			],
+			"Branches": [
+				{ "Conditions": [ { "Type": "CharacterAlive", "Id": "Rhyne" } ], "OutcomeId": "RhyneLives" },
+				{ "OutcomeId": "RhyneFell" }
+			]
+		}
+	],
+	"Rewards": [
+		{ "Type": "ChangeReputation", "Faction": "Jedi", "Value": 15 },
+		{ "Type": "GrantCredits", "Value": 2500 },
+		{ "Type": "Autosave" }
+	],
+	"CompanionReactions": [
+		{ "CompanionId": "Tovan", "LoyaltyDelta": 8 },
+		{ "CompanionId": "Mira", "LoyaltyDelta": 5 }
+	]
+}

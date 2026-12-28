@@ -6,14 +6,14 @@
 		{ "CharacterId": "Talia", "DisplayName": "Master Talia Renn", "DesignRole": "The player's master and mentor. Dies in mission 2.2." },
 		{ "CharacterId": "Jorad", "DisplayName": "Master Jorad Venn", "DesignRole": "Disillusioned Jedi, founder of the New Order movement." },
 		{ "CharacterId": "Rhyne", "DisplayName": "Grandmaster Kessian Rhyne", "DesignRole": "Leader of the Jedi Order." },
-		{ "CharacterId": "Tovan", "DisplayName": "Tovan Aris", "DesignRole": "Jedi Knight. Defensive lightsaber companion.", "bCompanion": true, "CombatantId": "TovanAlly", "bMorallyOpposesVeyr": true },
-		{ "CharacterId": "Mira", "DisplayName": "Mira Tal", "DesignRole": "Jedi healer. Support companion.", "bCompanion": true, "CombatantId": "MiraAlly", "bMorallyOpposesVeyr": true },
+		{ "CharacterId": "Tovan", "DisplayName": "Tovan Aris", "DesignRole": "Jedi Knight. Defensive lightsaber companion.", "bCompanion": true, "CombatantId": "TovanAlly", "bMorallyOpposesVeyr": true, "RefusesPaths": [ "Sith" ] },
+		{ "CharacterId": "Mira", "DisplayName": "Mira Tal", "DesignRole": "Jedi healer. Support companion.", "bCompanion": true, "CombatantId": "MiraAlly", "bMorallyOpposesVeyr": true, "RefusesPaths": [ "Sith" ] },
 		{ "CharacterId": "Vorun", "DisplayName": "Darth Vorun Kess", "DesignRole": "Sith Master aboard the Keizar-Volvec." },
-		{ "CharacterId": "Nira", "DisplayName": "Nira Voss", "DesignRole": "Sith apprentice. Aggressive lightsaber companion.", "bCompanion": true, "CombatantId": "NiraAlly" },
+		{ "CharacterId": "Nira", "DisplayName": "Nira Voss", "DesignRole": "Sith apprentice. Aggressive lightsaber companion.", "bCompanion": true, "CombatantId": "NiraAlly", "RefusesPaths": [ "Jedi" ] },
 		{ "CharacterId": "Shyrra", "DisplayName": "Darth Shyrra Kain", "DesignRole": "Rival for the Imperial succession." },
 		{ "CharacterId": "Malivar", "DisplayName": "Emperor Darth Malivar", "DesignRole": "Current Sith Emperor." },
 		{ "CharacterId": "Rusk", "DisplayName": "General Rusk Talven", "DesignRole": "Commander of Vanguard Station." },
-		{ "CharacterId": "Aren", "DisplayName": "Commander Aren Sol", "DesignRole": "Republic Strategic Command intelligence officer. Marksman companion.", "bCompanion": true, "CombatantId": "ArenAlly", "bMorallyOpposesVeyr": true },
+		{ "CharacterId": "Aren", "DisplayName": "Commander Aren Sol", "DesignRole": "Republic Strategic Command intelligence officer. Marksman companion.", "bCompanion": true, "CombatantId": "ArenAlly", "bMorallyOpposesVeyr": true, "RefusesPaths": [ "Sith", "Criminal" ] },
 		{ "CharacterId": "Elira", "DisplayName": "Senator Elira Thorne", "DesignRole": "Pro-Republic senator who wants civilian government restored." },
 		{ "CharacterId": "Orlin", "DisplayName": "Senator Cael Orlin", "DesignRole": "Senator of Chandrila and convener of the neutral delegation." },
 		{ "CharacterId": "Veyr", "DisplayName": "Senator Varnak Veyr", "DesignRole": "Senator of Dathomir. See GDD 3.4 before writing him: his first scenes must not hint at more." },
@@ -99,6 +99,11 @@
 		{ "CharacterId": "IlanDace", "DisplayName": "Ilan Dace", "DesignRole": "Secretary of a Senate committee. Sold its letters (M8.1b)." },
 		{ "CharacterId": "JassOrlo", "DisplayName": "Jass Orlo", "DesignRole": "Broker in the lower levels. Calls himself a bridge (M8.1c)." },
 		{ "CharacterId": "Vethric", "DisplayName": "Overseer Vethric", "DesignRole": "Stamps the fleet's orders on Korriban, and sold them (M8.1d)." },
-		{ "CharacterId": "NeutralCourier", "DisplayName": "Courier", "DesignRole": "Flies pumps to Korriban, and now and then a letter (M8.1e)." }
+		{ "CharacterId": "NeutralCourier", "DisplayName": "Courier", "DesignRole": "Flies pumps to Korriban, and now and then a letter (M8.1e)." },
+		{ "CharacterId": "VillageHealer", "DisplayName": "Village Healer", "DesignRole": "Unnamed healer with the gift who joins the New Order." },
+		{ "CharacterId": "OldGunner", "DisplayName": "Retired Gunner", "DesignRole": "Unnamed gunner who joins the New Order's staff." },
+		{ "CharacterId": "JediCaptain", "DisplayName": "Jedi Captain", "DesignRole": "Unnamed Knight who leads the Council's attack on the New Order." },
+		{ "CharacterId": "SithCaptain", "DisplayName": "Sith Captain", "DesignRole": "Unnamed warrior who leads the Sith attack on the New Order." },
+		{ "CharacterId": "TempleGuard", "DisplayName": "Temple Guard", "DesignRole": "Unnamed night watch of the Jedi Temple." }
 	]
 }

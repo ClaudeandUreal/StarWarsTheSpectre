@@ -40,6 +40,7 @@ private:
 	void ShowWorkshop();
 	void ShowCompanions();
 	void ShowLoadout();
+	void ShowPaths();
 	/** A line with a name, what it does and a button. */
 	void AddEntry(const FText& Name, const FText& Description, const FText& Label, TFunction<void()> OnClick, bool bEnabled);
 	void AddSection(const FText& Name);

@@ -1,0 +1,39 @@
+{
+	"DialogueId": "RhyneFalls",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Rhyne",
+			"Line": "Ah. You're out of breath. Did you get them all?",
+			"Choices": [
+				{ "ChoiceId": "All", "Text": "All three. They're in the air.", "NextNodeId": "All" },
+				{ "ChoiceId": "Quiet", "Text": "Don't talk. I'll carry you.", "NextNodeId": "Carry" }
+			]
+		},
+		{ "NodeId": "Carry", "SpeakerId": "Rhyne", "Line": "You could. You'd get as far as the statue. Sit down instead. My back's against something warm, and I'd like the company.", "NextNodeId": "All" },
+		{
+			"NodeId": "All",
+			"SpeakerId": "Rhyne",
+			"Line": "Three. That's a good number for one afternoon. I've known whole campaigns that did worse.",
+			"Choices": [
+				{ "ChoiceId": "Sorry", "Text": "I should have been here.", "NextNodeId": "Sorry" },
+				{ "ChoiceId": "Council", "Text": "What do I tell the Council?", "NextNodeId": "Council" }
+			]
+		},
+		{ "NodeId": "Sorry", "SpeakerId": "Rhyne", "Line": "Then there would be three fewer, and I'd be just as old. No. I've been wrong about a great many things. I sent you to a war when I ought to have sent you to school. I don't think that I was wrong about this.", "NextNodeId": "Last" },
+		{ "NodeId": "Council", "SpeakerId": "Rhyne", "Line": "Tell them to open a window in there. And tell them that they are allowed to say no to an admiral. I never once did, not properly. I put it in the minutes.", "NextNodeId": "Last" },
+		{ "NodeId": "Last", "SpeakerId": "Rhyne", "Line": "Talia used to say that I would die in a meeting. I shall be so pleased to tell her. Look at that. It's really quite a good colour, the sky here. One wouldn't have", "NextNodeId": "End" },
+		{
+			"NodeId": "End",
+			"SpeakerId": "Narrator",
+			"Line": "He doesn't finish it. His hand is still on yours, and it's warm, because the stone is warm. After a while the transport comes back for you both.",
+			"OnEnter": [
+				{ "Type": "ResolveKorribanCampaign" },
+				{ "Type": "QuestEvent", "Id": "War.RhyneReached" },
+				{ "Type": "RecordDecision", "Text": "Grandmaster Kessian Rhyne died in the pass of Korriban, so that the wounded could be carried out." }
+			]
+		}
+	]
+}

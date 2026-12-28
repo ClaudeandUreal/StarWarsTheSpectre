@@ -49,7 +49,7 @@ bool USpectreQuestSubsystem::CanStartQuest(FName QuestId, FString* OutReason) co
 	{
 		return Refuse(TEXT("it was already started"));
 	}
-	if (IsClosedByPath(*Quest))
+	if (IsClosedByPath(*Quest, Story->GetState()))
 	{
 		return Refuse(TEXT("the committed path closed it"));
 	}
@@ -132,6 +132,15 @@ TArray<FName> USpectreQuestSubsystem::GetActiveQuests() const
 	return Active;
 }
 
+TArray<FName> USpectreQuestSubsystem::GetQuestsEndedBy(const FSpectreStoryState& Imagined) const
+{
+	return GetActiveQuests().FilterByPredicate([this, &Imagined](FName QuestId)
+	{
+		const FSpectreQuestData& Quest = Definitions[QuestId];
+		return IsClosedByPath(Quest, Imagined) || Quest.FailWhenAny.ContainsByPredicate([this, &Imagined](const FSpectreCondition& Condition) { return Condition.Evaluate(Imagined, Log); });
+	});
+}
+
 void USpectreQuestSubsystem::ResetForNewGame()
 {
 	Log = FSpectreQuestLog();
@@ -152,7 +161,7 @@ void USpectreQuestSubsystem::RestoreLog(const FSpectreQuestLog& Loaded)
 		{
 			continue;
 		}
-		if (IsClosedByPath(*Quest))
+		if (IsClosedByPath(*Quest, Story->GetState()))
 		{
 			UE_LOG(LogSpectre, Warning, TEXT("Loaded quest %s is closed by the committed path."), *Pair.Key.ToString());
 			Progress.Status = ESpectreQuestStatus::Failed;
@@ -186,7 +195,9 @@ void USpectreQuestSubsystem::ContinueMainStory()
 		}
 		for (const FSpectreAction& Reward : Quest->Rewards)
 		{
-			const FSpectreQuestData* Next = Reward.Type == ESpectreActionType::StartQuest ? Definitions.Find(Reward.Id) : nullptr;
+			// A mission that only some players are offered counts for those who can take it: the one of their committed path.
+			const bool bLeadsOn = Reward.Type == ESpectreActionType::StartQuest || Reward.Type == ESpectreActionType::OfferQuest;
+			const FSpectreQuestData* Next = bLeadsOn ? Definitions.Find(Reward.Id) : nullptr;
 			if (Next && Next->bMainStory && CanStartQuest(Reward.Id))
 			{
 				Missing.Add(Reward.Id);
@@ -286,7 +297,7 @@ bool USpectreQuestSubsystem::EvaluateQuest(FName QuestId)
 	}
 	const FSpectreQuestData& Quest = Definitions[QuestId];
 
-	const bool bFailed = IsClosedByPath(Quest) || Quest.FailWhenAny.ContainsByPredicate([this](const FSpectreCondition& Condition)
+	const bool bFailed = IsClosedByPath(Quest, Story->GetState()) || Quest.FailWhenAny.ContainsByPredicate([this](const FSpectreCondition& Condition)
 	{
 		return Condition.Evaluate(Story->GetState(), Log);
 	});
@@ -419,9 +430,9 @@ void USpectreQuestSubsystem::FinishQuest(FName QuestId, ESpectreQuestStatus Stat
 	OnQuestUpdated.Broadcast(QuestId);
 }
 
-bool USpectreQuestSubsystem::IsClosedByPath(const FSpectreQuestData& Quest) const
+bool USpectreQuestSubsystem::IsClosedByPath(const FSpectreQuestData& Quest, const FSpectreStoryState& State)
 {
-	const ESpectrePath Path = Story->GetState().CommittedPath;
+	const ESpectrePath Path = State.CommittedPath;
 	return Path != ESpectrePath::None && !Quest.CompatiblePaths.IsEmpty() && !Quest.CompatiblePaths.Contains(Path);
 }
 

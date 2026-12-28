@@ -68,7 +68,7 @@
 			]
 		}
 	],
-	"FailWhenAny": [ { "Type": "CommittedPath", "Path": "Sith" } ],
+	"FailWhenAny": [ { "Type": "FactionHostile", "Faction": "Jedi" } ],
 	"Rewards": [
 		{ "Type": "QuestEvent", "Id": "Corruption.CaseClosed" },
 		{ "Type": "Autosave" }

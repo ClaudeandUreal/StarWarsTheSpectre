@@ -95,6 +95,8 @@ struct SPECTRECORE_API FSpectreCombatState
 	bool bWantsGuard = false;
 	/** This raising of the guard can still parry. It stays up for that even if the button was only tapped. */
 	bool bParryArmed = false;
+	/** In a conversation or a cinematic: whatever was already on its way goes past. */
+	bool bSheltered = false;
 	float GuardPressedAgo = MAX_flt;
 	float ParryLockout = 0.f;
 	float ParryGrace = 0.f;

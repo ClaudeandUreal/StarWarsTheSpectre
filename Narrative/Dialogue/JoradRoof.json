@@ -1,0 +1,80 @@
+{
+	"DialogueId": "JoradRoof",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Jorad",
+			"Line": "I've counted the beds again. It's a silly thing to do. It never comes out any different.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestAtStage", "Id": "M8_3c_Roof", "SubId": "Build" } ], "NodeId": "Build" },
+				{ "Conditions": [ { "Type": "QuestAtStage", "Id": "M8_3c_Roof", "SubId": "After" } ], "NodeId": "After" },
+				{ "Conditions": [ { "Type": "QuestCompleted", "Id": "M8_3c_Roof" } ], "NodeId": "Done" },
+				{ "Conditions": [ { "Type": "QuestAtStage", "Id": "M8_3c_Roof", "SubId": "Recruit" } ], "NodeId": "Recruit" }
+			],
+			"NextNodeId": "Siege"
+		},
+		{ "NodeId": "Recruit", "SpeakerId": "Jorad", "Line": "They're along the wall there. Ask them why they came. It's the only question that I ever found much use for." },
+		{
+			"NodeId": "Build",
+			"SpeakerId": "Jorad",
+			"Line": "The list is on the table. Whatever we don't buy, we'll wish that we had. That's what a budget is, I believe.",
+			"Choices": [
+				{
+					"ChoiceId": "Ready",
+					"Text": "We're as ready as we'll be.",
+					"Conditions": [ { "Type": "ObjectiveCompleted", "Id": "M8_3c_Roof", "SubId": "Works" } ],
+					"NextNodeId": "Ready"
+				},
+				{ "ChoiceId": "More", "Text": "I'm still choosing." }
+			]
+		},
+		{ "NodeId": "Ready", "SpeakerId": "Jorad", "Line": "Then I shall ring the bell. We've got a bell, did I tell you? It's a pan.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Roof.Ready" } ] },
+		{ "NodeId": "Siege", "SpeakerId": "Jorad", "Line": "Go on, go on! I'm all right here. I've got the pan!" },
+		{
+			"NodeId": "After",
+			"SpeakerId": "Jorad",
+			"Line": "Did we do that? All of us? I sat down for a moment, and now I can't seem to get up. They want to know what we'll do with the prisoners. I said that you'd know.",
+			"Interjections": [
+				{ "CompanionId": "Elo", "Line": "There's a rule for it, in the old books. I'm not going to tell you what it is. I didn't care for it.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Elo" } ] }
+			],
+			"Choices": [
+				{
+					"ChoiceId": "Free",
+					"Text": "Give them soup, and send them home. All of them.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Siege_PrisonersFreed" },
+						{ "Type": "RecordDecision", "Text": "You sent the prisoners of the first siege home." },
+						{ "Type": "QuestEvent", "Id": "Roof.PrisonersDecided" }
+					],
+					"NextNodeId": "Free"
+				},
+				{
+					"ChoiceId": "Trade",
+					"Text": "Both sides can have them back when they've signed a truce.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Siege_PrisonersTraded" },
+						{ "Type": "RecordDecision", "Text": "You traded the prisoners of the first siege for a truce." },
+						{ "Type": "QuestEvent", "Id": "Roof.PrisonersDecided" }
+					],
+					"NextNodeId": "Trade"
+				},
+				{
+					"ChoiceId": "Invite",
+					"Text": "Ask them if they'd like to stay.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Siege_PrisonersInvited" },
+						{ "Type": "RecordDecision", "Text": "You offered the prisoners of the first siege a place in the New Order." },
+						{ "Type": "QuestEvent", "Id": "Roof.PrisonersDecided" }
+					],
+					"NextNodeId": "Invite"
+				}
+			]
+		},
+		{ "NodeId": "Free", "SpeakerId": "Jorad", "Line": "With soup. Yes. They'll have to tell somebody about the soup. I don't think that there's a counter to that, in either of their manuals." },
+		{ "NodeId": "Trade", "SpeakerId": "Jorad", "Line": "They'll sign. They'll hate it, and they'll keep it for just as long as it suits them. But it'll have our name on it, next to theirs. In ink." },
+		{ "NodeId": "Invite", "SpeakerId": "Jorad", "Line": "Do you think that any of them ... Four, I should say. Four of them have been looking at the drawings on the wall. I'll put the chair out." },
+		{ "NodeId": "Done", "SpeakerId": "Jorad", "Line": "We're still here. I say it every morning. The gunner says it back." }
+	]
+}

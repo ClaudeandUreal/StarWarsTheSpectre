@@ -1,0 +1,27 @@
+{
+	"DialogueId": "WarRhyneOrders",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Rhyne",
+			"Line": "I count forty of them, and I dare say that there are more behind. Good. Here is what we'll do. There are three of ours by the statues who can't walk. You'll carry them to the transport.",
+			"Choices": [
+				{ "ChoiceId": "You", "Text": "And what will you do?", "NextNodeId": "You" },
+				{ "ChoiceId": "No", "Text": "I'm not leaving you here.", "NextNodeId": "No" }
+			]
+		},
+		{ "NodeId": "You", "SpeakerId": "Rhyne", "Line": "I shall stand in that pass, and be old at them. It's quite narrow. I think that I can be about as wide as it is.", "NextNodeId": "Go" },
+		{
+			"NodeId": "No",
+			"SpeakerId": "Rhyne",
+			"Line": "You are not leaving me. You're carrying them. It only looks the same from here. What is the door for?",
+			"Choices": [
+				{ "ChoiceId": "People", "Text": "For getting people out.", "NextNodeId": "Go" },
+				{ "ChoiceId": "Dont", "Text": "Don't make me say it.", "NextNodeId": "Go" }
+			]
+		},
+		{ "NodeId": "Go", "SpeakerId": "Rhyne", "Line": "There. I knew that I'd passed the right one. Off you go. And don't run with the tall one, he has a bad back.", "OnEnter": [ { "Type": "SetFlag", "Flag": "Story.War_Ordered" } ] }
+	]
+}

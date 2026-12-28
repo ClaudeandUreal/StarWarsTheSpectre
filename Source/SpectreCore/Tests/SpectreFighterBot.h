@@ -8,6 +8,7 @@
 
 #include "AI/SpectreEncounter.h"
 #include "AI/SpectreEnemyCharacter.h"
+#include "AI/SpectreEnemyController.h"
 #include "Combat/SpectreCombatComponent.h"
 #include "Combat/SpectreCombatSubsystem.h"
 #include "Combat/SpectreGadget.h"
@@ -186,8 +187,20 @@ public:
 			Stand();
 			return true;
 		}
+		// Whoever pushes against a corner takes a step to the side, as anybody would.
+		Stuck = FVector::Dist2D(Here, LastSeen) < 60.0 * DeltaTime ? Stuck + DeltaTime : 0.f;
+		LastSeen = Here;
+		if (Stuck > 0.6f)
+		{
+			Stuck = 0.f;
+			SideStep = 0.45f;
+			bStepLeft = !bStepLeft;
+		}
+		SideStep -= DeltaTime;
+		Pilot.SetHeld(EKeys::A, SideStep > 0.f && bStepLeft);
+		Pilot.SetHeld(EKeys::D, SideStep > 0.f && !bStepLeft);
 		Turn(NextStep(FVector(Goal, Here.Z), DeltaTime));
-		Pilot.SetHeld(EKeys::W, true);
+		Pilot.SetHeld(EKeys::W, SideStep <= 0.f);
 		return false;
 	}
 
@@ -217,6 +230,11 @@ public:
 	float Pause = 0.f;
 
 private:
+	FVector LastSeen = FVector::ZeroVector;
+	float Stuck = 0.f;
+	float SideStep = 0.f;
+	bool bStepLeft = false;
+
 	void Turn(const FVector& Towards) const
 	{
 		Pilot.Controller().SetControlRotation(FRotator(-8.0, (Towards - Pilot.Player().GetActorLocation()).Rotation().Yaw, 0.0));
@@ -429,6 +447,24 @@ inline void WinFight(FSpectreAutopilot& Pilot, FName CompletedEvent)
 			*bLost = true;
 			P->ReleaseAll();
 			return false;
+		}
+		// A fight that takes this long has gone wrong, and whoever is still alive says how.
+		if (Elapsed > 60.f && FMath::Fmod(Elapsed, 20.f) < FApp::GetDeltaTime())
+		{
+			if (const ASpectreEncounter* Encounter = FindStoryFight(*P, CompletedEvent))
+			{
+				for (const ASpectreEnemyCharacter* Enemy : Encounter->GetEnemies())
+				{
+					if (!Enemy || !Enemy->GetCombat()->IsAlive()) { continue; }
+					const USpectreCombatComponent& Foe = *Enemy->GetCombat();
+					const ASpectreEnemyController* Mind = Cast<ASpectreEnemyController>(Enemy->GetController());
+					const FVector Way = Enemy->GetActorLocation() - P->Player().GetActorLocation();
+					P->GetTest().AddInfo(FString::Printf(TEXT("[SPECTRE] %s after %.0f s: %s stands at %s, %.0f from the player at %s, action %d, tactic %d, facts %x, %s, %s, health %.0f, posture %.0f; the player's action %d, health %.0f, armed %d, looks %.0f past it"), *Name, Elapsed,
+						*Enemy->GetName(), *Enemy->GetActorLocation().ToCompactString(), Way.Size2D(), *P->Player().GetActorLocation().ToCompactString(), static_cast<int32>(Foe.GetState().Action), Mind ? static_cast<int32>(Mind->GetTactic()) : -1, Mind ? Mind->GetFacts() : 0,
+						Mind && Mind->IsEngaged() ? TEXT("engaged") : TEXT("not engaged"), Foe.GetTarget() == &Bot->Me() ? TEXT("after the player") : TEXT("after nobody"), Foe.GetState().Health, Foe.GetState().Posture,
+						static_cast<int32>(Bot->Me().GetState().Action), Bot->Me().GetState().Health, Bot->Me().GetState().bArmed, (Way.Rotation() - P->Controller().GetControlRotation()).GetNormalized().Yaw));
+				}
+			}
 		}
 		if (!Bot->Me().GetState().bArmed)
 		{

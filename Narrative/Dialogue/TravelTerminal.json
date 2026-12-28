@@ -10,13 +10,13 @@
 				{
 					"ChoiceId": "Temple",
 					"Text": "The Jedi Temple workshop",
-					"Conditions": [ { "Type": "HasFlag", "bNot": true, "Flag": "Story.Archive_Open" } ],
+					"Conditions": [ { "Type": "HasFlag", "bNot": true, "Flag": "Story.Archive_Open" }, { "Type": "FactionHostile", "bNot": true, "Faction": "Jedi" } ],
 					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_TempleWorkshop" } ]
 				},
 				{
 					"ChoiceId": "TempleAgain",
 					"Text": "The Jedi Temple",
-					"Conditions": [ { "Type": "HasFlag", "Flag": "Story.Archive_Open" } ],
+					"Conditions": [ { "Type": "HasFlag", "Flag": "Story.Archive_Open" }, { "Type": "FactionHostile", "bNot": true, "Faction": "Jedi" } ],
 					"NextNodeId": "TempleWhere"
 				},
 				{
@@ -46,6 +46,12 @@
 					]
 				},
 				{
+					"ChoiceId": "War",
+					"Text": "The military line",
+					"Conditions": [ { "Type": "CommittedPath", "Path": "Jedi" } ],
+					"NextNodeId": "Military"
+				},
+				{
 					"ChoiceId": "Laundry",
 					"Text": "\"Laundry\"",
 					"Conditions": [ { "Type": "QuestActive", "Id": "M4_4_SithInitiation" } ],
@@ -54,7 +60,7 @@
 				{
 					"ChoiceId": "LaundryAgain",
 					"Text": "\"Laundry\"",
-					"Conditions": [ { "Type": "FactionInitiated", "Faction": "Sith" } ],
+					"Conditions": [ { "Type": "FactionInitiated", "Faction": "Sith" }, { "Type": "FactionHostile", "bNot": true, "Faction": "Sith" } ],
 					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_SithHouse" } ]
 				},
 				{
@@ -66,13 +72,19 @@
 				{
 					"ChoiceId": "CommandAgain",
 					"Text": "Strategic Command, staff entrance",
-					"Conditions": [ { "Type": "FactionAffiliated", "Faction": "RepublicStrategicCommand" } ],
+					"Conditions": [ { "Type": "FactionAffiliated", "Faction": "RepublicStrategicCommand" }, { "Type": "FactionHostile", "bNot": true, "Faction": "RepublicStrategicCommand" } ],
 					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_StrategicCommand" } ]
 				},
 				{
 					"ChoiceId": "Yard",
 					"Text": "Transport yard 9 (closed)",
 					"Conditions": [ { "Type": "QuestActive", "Id": "M5_5a_VornKade" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_TransportYard" } ]
+				},
+				{
+					"ChoiceId": "YardAgain",
+					"Text": "Transport yard 9 (closed)",
+					"Conditions": [ { "Type": "QuestStageCompleted", "Id": "M8_3e_Arrest", "SubId": "Board" } ],
 					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_TransportYard" } ]
 				},
 				{ "ChoiceId": "Stay", "Text": "(Stay here.)" }
@@ -89,9 +101,29 @@
 					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_TempleWorkshop" } ]
 				},
 				{
+					"ChoiceId": "Council",
+					"Text": "The Council chamber",
+					"Conditions": [ { "Type": "QuestCompleted", "Id": "M8_1_ReturnToCoruscant" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_CouncilChamber" } ]
+				},
+				{
 					"ChoiceId": "Archive",
 					"Text": "The archive",
 					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_TempleArchive" } ]
+				},
+				{ "ChoiceId": "Back", "Text": "(Go back.)", "NextNodeId": "Start" }
+			]
+		},
+		{
+			"NodeId": "Military",
+			"SpeakerId": "Narrator",
+			"Line": "The military line. Nobody on the platform is talking.",
+			"Choices": [
+				{
+					"ChoiceId": "Korriban",
+					"Text": "Korriban, with the fleet",
+					"Conditions": [ { "Type": "QuestActive", "Id": "M8_3a_RedValley" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Korriban/L_KorribanWar" } ]
 				},
 				{ "ChoiceId": "Back", "Text": "(Go back.)", "NextNodeId": "Start" }
 			]
@@ -127,7 +159,7 @@
 				{
 					"ChoiceId": "Vanguard",
 					"Text": "Vanguard Station: military traffic",
-					"Conditions": [ { "Type": "QuestStageCompleted", "Id": "M7_2_CatchTheSignal", "SubId": "Away" } ],
+					"Conditions": [ { "Type": "QuestStageCompleted", "Id": "M7_2_CatchTheSignal", "SubId": "Away" }, { "Type": "FactionHostile", "bNot": true, "Faction": "RepublicStrategicCommand" } ],
 					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Vanguard/L_VanguardStation" } ]
 				},
 				{
@@ -145,8 +177,32 @@
 				{
 					"ChoiceId": "KorribanAgain",
 					"Text": "Korriban: a ship without a name",
-					"Conditions": [ { "Type": "QuestCompleted", "Id": "M8_1d_Korriban" } ],
+					"Conditions": [ { "Type": "QuestCompleted", "Id": "M8_1d_Korriban" }, { "Type": "FactionHostile", "bNot": true, "Faction": "Sith" }, { "Type": "CommittedPath", "bNot": true, "Path": "Sith" } ],
 					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Korriban/L_Korriban" } ]
+				},
+				{
+					"ChoiceId": "Defence",
+					"Text": "Korriban: a ship without a name",
+					"Conditions": [ { "Type": "CommittedPath", "Path": "Sith" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Korriban/L_KorribanDefence" } ]
+				},
+				{
+					"ChoiceId": "Bothawui",
+					"Text": "The New Order's Temple, on Bothawui",
+					"Conditions": [ { "Type": "CommittedPath", "Path": "NewOrder" }, { "Type": "BaseWorld", "World": "Bothawui" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/NewOrder/L_TempleBothawui" } ]
+				},
+				{
+					"ChoiceId": "Ryloth",
+					"Text": "The New Order's Temple, on Ryloth",
+					"Conditions": [ { "Type": "CommittedPath", "Path": "NewOrder" }, { "Type": "BaseWorld", "World": "Ryloth" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/NewOrder/L_TempleRyloth" } ]
+				},
+				{
+					"ChoiceId": "OrdMantell",
+					"Text": "The New Order's Temple, on Ord Mantell",
+					"Conditions": [ { "Type": "CommittedPath", "Path": "NewOrder" }, { "Type": "BaseWorld", "World": "OrdMantell" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/NewOrder/L_TempleOrdMantell" } ]
 				},
 				{ "ChoiceId": "Back", "Text": "(Go back.)", "NextNodeId": "Start" }
 			]

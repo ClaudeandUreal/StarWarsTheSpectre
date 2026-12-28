@@ -1,0 +1,16 @@
+{
+	"DialogueId": "WarVorunLeaves",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Vorun",
+			"Line": "That was very good. That was hers, wasn't it, the turn at the end? Talia Renn's? I only met her once.",
+			"Choices": [
+				{ "ChoiceId": "Yield", "Text": "Yield.", "NextNodeId": "Yield" }
+			]
+		},
+		{ "NodeId": "Yield", "SpeakerId": "Vorun", "Line": "No, I don't think I will. Look up there, on the tombs. You see all those red cloaks? They've been told to close the valley. I'm afraid that you've won your way into a bag. Do give Kessian my regards. He'll have noticed it already.", "OnEnter": [ { "Type": "SetFlag", "Flag": "Story.War_VorunGone" } ] }
+	]
+}

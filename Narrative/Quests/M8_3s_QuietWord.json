@@ -1,0 +1,24 @@
+{
+	"QuestId": "M8_3s_QuietWord",
+	"DisplayName": "A Quiet Word",
+	"ShortDescription": "Hear what Senator Elira Thorne has to say before the fleet leaves.",
+	"LongDescription": "Senator Thorne would like a word, before I go to war, and away from the others. She has never yet wanted a word that was only one word.",
+	"ChapterId": "Chapter8",
+	"bMainStory": false,
+	"StartConditions": [
+		{ "Type": "CommittedPath", "Path": "Jedi" },
+		{ "Type": "CanJoinSenateAlliance" }
+	],
+	"CompatiblePaths": [ "Jedi" ],
+	"Stages": [
+		{
+			"StageId": "Hear",
+			"JournalText": "She's in the delegation hall. It has to be before I land on Korriban.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Listen", "Description": "Speak with Senator Elira Thorne in the delegation hall", "EventId": "Thorne.PlanAnswered" }
+			]
+		}
+	],
+	"FailWhenAny": [ { "Type": "QuestStageCompleted", "Id": "M8_3a_RedValley", "SubId": "Muster" } ]
+}

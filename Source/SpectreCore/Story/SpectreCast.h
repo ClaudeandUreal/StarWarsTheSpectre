@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
+#include "Story/SpectreTypes.h"
 #include "SpectreCast.generated.h"
 
 /** Ids of characters the story rules refer to directly. Everyone else exists only in the cast asset. */
@@ -53,6 +54,10 @@ struct SPECTRECORE_API FSpectreCastMember
 	/** Preferred executioner when Veyr is spared (GDD 11.4). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cast")
 	bool bMorallyOpposesVeyr = false;
+
+	/** Paths this companion will not walk with the player (GDD 6.3), unless they have come to trust them a great deal. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cast")
+	TArray<ESpectrePath> RefusesPaths;
 };
 
 USTRUCT(BlueprintType)

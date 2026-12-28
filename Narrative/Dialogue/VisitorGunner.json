@@ -1,0 +1,51 @@
+{
+	"DialogueId": "VisitorGunner",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "OldGunner",
+			"Line": "Thirty years on the big guns, Republic navy. I haven't got any gift. I've got a bad knee, and a certificate.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Joined_Engineer" } ], "NodeId": "In" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Turned_Engineer" } ], "NodeId": "Late" },
+				{ "Conditions": [ { "Type": "ObjectiveCompleted", "Id": "M8_3c_Roof", "SubId": "Visitors" } ], "NodeId": "Late" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Why", "Text": "Why us?", "NextNodeId": "Why" }
+			]
+		},
+		{
+			"NodeId": "Why",
+			"SpeakerId": "OldGunner",
+			"Line": "They pensioned me off on a Tuesday, and on the Wednesday they rang up to ask how to unjam it. You've got a gun on that roof that nobody has ever oiled. It's been upsetting me since I landed.",
+			"Choices": [
+				{
+					"ChoiceId": "Join",
+					"Text": "Would you oil it for us?",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Joined_Engineer" },
+						{ "Type": "QuestEvent", "Id": "Roof.VisitorHeard" },
+						{ "Type": "RecordDecision", "Text": "You took a retired gunner on to the New Order's staff." }
+					],
+					"NextNodeId": "Join"
+				},
+				{
+					"ChoiceId": "Refuse",
+					"Text": "We're trying not to be a navy.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Turned_Engineer" },
+						{ "Type": "QuestEvent", "Id": "Roof.VisitorHeard" },
+						{ "Type": "RecordDecision", "Text": "You turned a retired gunner away." }
+					],
+					"NextNodeId": "Refuse"
+				}
+			]
+		},
+		{ "NodeId": "Join", "SpeakerId": "OldGunner", "Line": "Would I? I've got my own can." },
+		{ "NodeId": "Refuse", "SpeakerId": "OldGunner", "Line": "Fair enough. Then you'd better hope that nobody comes at you from upstairs." },
+		{ "NodeId": "In", "SpeakerId": "OldGunner", "Line": "She's running sweet. Short bursts, mind. If she goes red, let go of her, and count to three." },
+		{ "NodeId": "Late", "SpeakerId": "OldGunner", "Line": "Don't mind me. I'm just listening to it squeak." }
+	]
+}

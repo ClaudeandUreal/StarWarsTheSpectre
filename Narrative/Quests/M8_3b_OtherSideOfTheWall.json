@@ -1,0 +1,76 @@
+{
+	"QuestId": "M8_3b_OtherSideOfTheWall",
+	"DisplayName": "The Other Side of the Wall",
+	"ShortDescription": "Defend Korriban against the Republic and the Jedi.",
+	"LongDescription": "I know how they'll come. I've sat in on the briefings. I know the songs that they'll be singing on the transports. Darth Shyrra Kain has the command, and she's asked for me by name.",
+	"ChapterId": "Chapter8",
+	"bMainStory": true,
+	"StartConditions": [ { "Type": "CommittedPath", "Path": "Sith" } ],
+	"CompatiblePaths": [ "Sith" ],
+	"Stages": [
+		{
+			"StageId": "Summons",
+			"JournalText": "There's a ship without a name at the Crossroads, and it leaves whenever I get on.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Arrive", "Description": "Travel to Korriban, and report to Darth Shyrra Kain", "EventId": "Defence.PlanChosen" }
+			],
+			"OnEnter": [ { "Type": "SetChapter", "Id": "Chapter8", "SubId": "Korriban" } ]
+		},
+		{
+			"StageId": "Wall",
+			"JournalText": "They'll go for the shield first. It's what I would do. It's what I was taught to do.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Generator", "Description": "Hold the wall, and keep the Republic away from the shield generator", "EventId": "Encounter.Defence.Wall" }
+			]
+		},
+		{
+			"StageId": "Power",
+			"JournalText": "The generator stands, but the shield doesn't. Somebody has cut it off from its cells, very neatly, from the inside.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Cells", "Description": "Reset the three power cells below the academy", "EventId": "Defence.CellReset", "RequiredCount": 3 }
+			],
+			"OnComplete": [ { "Type": "SetFlag", "Flag": "Story.Defence_ShieldUp" } ]
+		},
+		{
+			"StageId": "Beacon",
+			"JournalText": "Nothing new can come down through the shield. But they still have a beacon out on the field, calling the ones who are already here.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Guard", "Description": "Break through to the landing beacon", "EventId": "Encounter.Defence.Field" },
+				{ "ObjectiveId": "Beacon", "Description": "Destroy the landing beacon", "EventId": "Defence.BeaconDown" }
+			]
+		},
+		{
+			"StageId": "Knight",
+			"JournalText": "Somebody is walking up the road with his lightsaber lit, and all the others have stopped to let him through. I know that walk. He tried to have me thrown out of the trials.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Selan", "Description": "Defeat Knight Selan Rusk", "EventId": "Encounter.Defence.Selan" }
+			]
+		},
+		{
+			"StageId": "Prisoner",
+			"JournalText": "He's on his knees in the sand, and everybody on the wall is looking at me.",
+			"Objectives": [
+				{ "ObjectiveId": "Fate", "Description": "Decide what happens to Selan Rusk", "EventId": "Defence.SelanDecided" }
+			]
+		},
+		{
+			"StageId": "Holo",
+			"JournalText": "They're pulling back. The Emperor wishes to speak to whoever is responsible.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Malivar", "Description": "Answer Emperor Darth Malivar in the court", "EventId": "Defence.Credited" }
+			]
+		}
+	],
+	"Rewards": [
+		{ "Type": "ChangeReputation", "Faction": "Sith", "Value": 15 },
+		{ "Type": "GrantCredits", "Value": 2500 },
+		{ "Type": "Autosave" }
+	],
+	"CompanionReactions": [ { "CompanionId": "Nira", "LoyaltyDelta": 8 } ]
+}

@@ -177,8 +177,13 @@ bool SpectreGreybox::BuildLowerLevels(const FPalette& Base)
 		const float Angle = FMath::DegreesToRadians(-80.f + 20.f * Cushion);
 		Map.Column(TEXT("Cushion"), FVector2D(4050.f + 150.f * FMath::Cos(Angle), 160.f * FMath::Sin(Angle)), 80.f, 12.f, 34.f + 6.f * (Cushion % 3), Cushion % 2 ? P.Cloth : P.Hazard);
 	}
-	Map.Talker(TEXT("Vorga"), FVector2D(3920.f, 0.f), 180.f, FLinearColor(0.5f, 0.2f, 0.36f), TEXT("VorgaAudience"));
-	Map.Talker(TEXT("Raxen"), FVector2D(3650.f, 590.f), -100.f, FLinearColor(0.24f, 0.34f, 0.2f), TEXT("RaxenJobs"));
+	const FName Heist(TEXT("M8_3d_Holocrons"));
+	const FSpectreCondition Belongs = [] { FSpectreCondition Result; Result.Type = ESpectreConditionType::FactionInitiated; Result.Faction = ESpectreFaction::GildedFang; return Result; }();
+	Map.Npc(TEXT("Vorga"), FVector2D(3920.f, 0.f), 180.f, FLinearColor(0.5f, 0.2f, 0.36f), {}, {
+		{ { AtStage(Heist, TEXT("Return")) }, TEXT("VorgaHolocrons") },
+		{ { Belongs, Finished(TEXT("M8_1_ReturnToCoruscant")) }, TEXT("VorgaChoice") },
+		{ {}, TEXT("VorgaAudience") } });
+	Map.Npc(TEXT("Raxen"), FVector2D(3650.f, 590.f), -100.f, FLinearColor(0.24f, 0.34f, 0.2f), {}, { { { AtStage(Heist, TEXT("Plan")) }, TEXT("RaxenHeist") }, { { Finished(Heist) }, TEXT("RaxenHeist") }, { {}, TEXT("RaxenJobs") } });
 	Map.Crowd(TEXT("Underling"), { FVector(3150.f, -330.f, 20.f), FVector(3150.f, 330.f, -20.f), FVector(3800.f, -480.f, 90.f), FVector(3950.f, -460.f, 110.f) }, Thug);
 
 	// --- The dock of the Black Tide: three crates in three corners ---
@@ -271,6 +276,16 @@ bool SpectreGreybox::BuildTransportYard(const FPalette& Base)
 	Map.Box(TEXT("Scrap"), FVector(-150.f, 250.f, 0.f), FVector(120.f, 480.f, 140.f), P.Rust);
 	Map.Box(TEXT("Scrap"), FVector(100.f, -420.f, 0.f), FVector(260.f, -200.f, 95.f), P.Metal);
 	Map.Box(TEXT("Scrap"), FVector(-1200.f, 300.f, 0.f), FVector(-1050.f, 520.f, 110.f), P.Metal);
+
+	// Much later, somebody camps here who would like to be found.
+	const FName Arrest(TEXT("M8_3e_Arrest"));
+	const TArray<FSpectreCondition> OnHisTrail = { AtStage(Arrest, TEXT("Trail")) };
+	Map.Scenery(TEXT("Camp_Blanket"), FVector(-560.f, 330.f, 0.f), FVector(-470.f, 420.f, 12.f), P.Cloth, { Active(Arrest) });
+	Map.Prop(TEXT("Prop_Camp"), FVector(-430.f, 350.f, 0.f), FVector(-390.f, 390.f, 45.f), P.Metal, LOCTEXT("Camp", "Look at the little stove"), TEXT("ArrestCamp"), OnHisTrail)->bHiddenUnlessUsable = true;
+	Map.Prop(TEXT("Prop_Letter"), FVector(150.f, -330.f, 95.f), FVector(200.f, -290.f, 101.f), P.GlowWhite, LOCTEXT("Letter", "Read the unfinished letter"), TEXT("ArrestLetter"), OnHisTrail)->bHiddenUnlessUsable = true;
+	Map.Scenery(TEXT("Camp_Crate"), FVector(400.f, -30.f, 0.f), FVector(480.f, 50.f, 50.f), P.Bronze, { AtStage(Arrest, TEXT("Meet")) });
+	Map.Talker(TEXT("PellDamar"), FVector2D(360.f, 10.f), 180.f, FLinearColor(0.38f, 0.4f, 0.36f), TEXT("PellMeeting"), { AtStage(Arrest, TEXT("Meet")) });
+	Map.Fight(TEXT("Encounter.Arrest.Pell"), AtStage(Arrest, TEXT("Fight")), { Map.At(TEXT("PellDamar"), 360.f, 10.f, 180.f) });
 
 	const TArray<FSpectreCondition> Searching = { AtStage(Dry, TEXT("Yard")) };
 	Map.Clue(TEXT("Clue_Sealant"), FVector(-40.f, 225.f, 0.f), FVector(10.f, 249.f, 40.f), P.GlowWhite, LOCTEXT("Sealant", "Look at the sealant tin: it was opened this week"), TEXT("Bounty.VornSign"), Searching);

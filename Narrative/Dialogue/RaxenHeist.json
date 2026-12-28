@@ -1,0 +1,83 @@
+{
+	"DialogueId": "RaxenHeist",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Raxen",
+			"Line": "I've drawn it from memory, only it's not my memory, it's three other people's, and one of them was drunk. That's the front. Or it's the soup.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M8_3d_Holocrons", "SubId": "Plan" } ], "NodeId": "Idle" } ],
+			"Choices": [
+				{
+					"ChoiceId": "Pass",
+					"Text": "There's a Knight who owes me his good name. He'll lend me his pass.",
+					"Conditions": [ { "Type": "HasFlag", "Flag": "Story.Archive_Leverage" } ],
+					"NextNodeId": "Pass"
+				},
+				{ "ChoiceId": "Laundry", "Text": "How does the laundry get in?", "NextNodeId": "Laundry" },
+				{ "ChoiceId": "Drains", "Text": "What's underneath?", "NextNodeId": "Drains" }
+			]
+		},
+		{
+			"NodeId": "Pass",
+			"SpeakerId": "Raxen",
+			"Line": "A real pass? With a real Knight on it? That's not a heist, that's a visit! You'd be inside the first door before anybody even had to be brave.",
+			"Choices": [
+				{
+					"ChoiceId": "Go",
+					"Text": "Then that's the way. (Go now.)",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Heist_ByPass" },
+						{ "Type": "QuestEvent", "Id": "Heist.WayChosen" }
+					],
+					"NextNodeId": "Go"
+				},
+				{ "ChoiceId": "Back", "Text": "What else is there?", "NextNodeId": "Start" }
+			]
+		},
+		{
+			"NodeId": "Laundry",
+			"SpeakerId": "Raxen",
+			"Line": "In a cart, twice a week, through the kitchen yard. It's robes, mostly. There's room for one person, if they don't mind robes. You'd come out in the middle, but there's a guard on the linen.",
+			"Choices": [
+				{
+					"ChoiceId": "Go",
+					"Text": "I don't mind robes. (Go now.)",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Heist_ByLaundry" },
+						{ "Type": "QuestEvent", "Id": "Heist.WayChosen" }
+					],
+					"NextNodeId": "Go"
+				},
+				{ "ChoiceId": "Back", "Text": "What else is there?", "NextNodeId": "Start" }
+			]
+		},
+		{
+			"NodeId": "Drains",
+			"SpeakerId": "Raxen",
+			"Line": "The old cistern. It's cold, and it's dark, and it comes up right behind the cameras. Nobody watches it, because, I mean, why would you?",
+			"Choices": [
+				{
+					"ChoiceId": "Go",
+					"Text": "Cold and dark. Fine. (Go now.)",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Heist_ByDrains" },
+						{ "Type": "QuestEvent", "Id": "Heist.WayChosen" }
+					],
+					"NextNodeId": "Go"
+				},
+				{ "ChoiceId": "Back", "Text": "What else is there?", "NextNodeId": "Start" }
+			]
+		},
+		{
+			"NodeId": "Go",
+			"SpeakerId": "Raxen",
+			"Line": "Right. I'll be on the pad with the speeder. I'll have it running. I'll be fine. If I'm sick, it's nothing to do with you.",
+			"Interjections": [
+				{ "CompanionId": "Sella", "Line": "He's always sick. It's how I know that it's going well.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Sella" } ] }
+			]
+		},
+		{ "NodeId": "Idle", "SpeakerId": "Raxen", "Line": "I'm not doing anything. I'm allowed to not do anything, she said so.", "Redirects": [ { "Conditions": [ { "Type": "QuestCompleted", "Id": "M8_3d_Holocrons" } ], "NodeId": "Done" } ] },
+		{ "NodeId": "Done", "SpeakerId": "Raxen", "Line": "I didn't get sick! I mean, I did, but it was after!" }
+	]
+}

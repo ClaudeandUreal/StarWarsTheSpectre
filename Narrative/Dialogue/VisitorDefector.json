@@ -1,0 +1,51 @@
+{
+	"DialogueId": "VisitorDefector",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "SithInitiate",
+			"Line": "I walked out of the academy with a tray in my hands. Nobody stops you if you're carrying a tray. I've still got it.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Joined_Defector" } ], "NodeId": "In" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Turned_Defector" } ], "NodeId": "Late" },
+				{ "Conditions": [ { "Type": "ObjectiveCompleted", "Id": "M8_3c_Roof", "SubId": "Visitors" } ], "NodeId": "Late" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Why", "Text": "Why did you leave?", "NextNodeId": "Why" }
+			]
+		},
+		{
+			"NodeId": "Why",
+			"SpeakerId": "SithInitiate",
+			"Line": "They matched me with my friend. For the last test. We'd shared a room. I put the tray down in front of him, and I picked it up again, and I went on walking.",
+			"Choices": [
+				{
+					"ChoiceId": "Join",
+					"Text": "There's a room here. You needn't share it.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Joined_Defector" },
+						{ "Type": "QuestEvent", "Id": "Roof.VisitorHeard" },
+						{ "Type": "RecordDecision", "Text": "You took a Sith defector into the New Order." }
+					],
+					"NextNodeId": "Join"
+				},
+				{
+					"ChoiceId": "Refuse",
+					"Text": "I can't be sure of you. I'm sorry.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Turned_Defector" },
+						{ "Type": "QuestEvent", "Id": "Roof.VisitorHeard" },
+						{ "Type": "RecordDecision", "Text": "You turned a Sith defector away." }
+					],
+					"NextNodeId": "Refuse"
+				}
+			]
+		},
+		{ "NodeId": "Join", "SpeakerId": "SithInitiate", "Line": "I'd like to share it, if that's all right. I don't sleep well when it's quiet." },
+		{ "NodeId": "Refuse", "SpeakerId": "SithInitiate", "Line": "No. I wouldn't be, either. May I leave the tray?" },
+		{ "NodeId": "In", "SpeakerId": "SithInitiate", "Line": "They asked me what I was good at. I said, \"Leaving.\" They laughed, but it was a nice sort of laugh." },
+		{ "NodeId": "Late", "SpeakerId": "SithInitiate", "Line": "I'm going. I'm only getting warm." }
+	]
+}

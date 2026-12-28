@@ -61,6 +61,9 @@ bool FSpectreCondition::Evaluate(const FSpectreStoryState& Story, const FSpectre
 	}
 	case ESpectreConditionType::FoundingTermsComplete:	bPassed = FSpectreStoryRules::GetOpenFoundingTopics(Story).IsEmpty(); break;
 	case ESpectreConditionType::NewOrderFundAtLeast:	bPassed = Story.NewOrder.Fund >= Value; break;
+	case ESpectreConditionType::EvidenceWentTo:			bPassed = Story.EvidenceRecipient == Recipient; break;
+	case ESpectreConditionType::CanHandInEvidence:		bPassed = FSpectreStoryRules::CanHandInEvidence(Story).bAllowed; break;
+	case ESpectreConditionType::CanJoinSenateAlliance:	bPassed = FSpectreStoryRules::CanJoinSenateAlliance(Story).bAllowed; break;
 	}
 	return bPassed != bNot;
 }
@@ -99,6 +102,10 @@ void FSpectreAction::Execute(UGameInstance& GameInstance) const
 	case ESpectreActionType::OfferQuest:			if (Quests->CanStartQuest(Id)) { Quests->StartQuest(Id); } break;
 	case ESpectreActionType::FailQuest:				Quests->FailQuest(Id); break;
 	case ESpectreActionType::ResolveHarrower:		Story->ResolveHarrowerConflict(Id == SpectreCharacters::Tovan); break;
+	case ESpectreActionType::HandInEvidence:		Story->HandInEvidence(Recipient); break;
+	case ESpectreActionType::JoinSenateAlliance:	Story->JoinSenateAlliance(); break;
+	case ESpectreActionType::ResolveKorribanCampaign:	Story->ResolveKorribanCampaign(); break;
+	case ESpectreActionType::Expel:					Story->ExpelFromFaction(Faction); break;
 	case ESpectreActionType::QuestEvent:			Quests->DispatchEvent(Id, Value); break;
 	case ESpectreActionType::ChangeReputation:		Story->ChangeReputation(Faction, Value); break;
 	case ESpectreActionType::Initiate:				Story->Initiate(Faction); break;

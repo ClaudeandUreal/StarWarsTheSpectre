@@ -1,0 +1,26 @@
+{
+	"DialogueId": "WarLanding",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "RepublicSergeant",
+			"Line": "Out! Out! Get away from the ship! They've ranged it!",
+			"Choices": [
+				{ "ChoiceId": "Where", "Text": "Where are the others?", "NextNodeId": "Where" }
+			]
+		},
+		{
+			"NodeId": "Where",
+			"SpeakerId": "RepublicSergeant",
+			"Line": "There are two more behind us, and they can't come down till those guns are off the ridges! The old man's gone ahead! He just walked! There were people shooting at him, and he walked!",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.SenateAlliance_Active" } ], "NodeId": "Reserve" } ],
+			"OnEnter": [ { "Type": "SetFlag", "Flag": "Story.War_Briefed" } ],
+			"Interjections": [
+				{ "CompanionId": "Aren", "Line": "Keep low, and count the shots. They'll have to change their packs all at once, they've been drilled to.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Aren" } ] }
+			]
+		},
+		{ "NodeId": "Reserve", "SpeakerId": "RepublicSergeant", "Line": "And there's a fellow in a grey coat who says that he's yours, and that he isn't here. I didn't ask." }
+	]
+}

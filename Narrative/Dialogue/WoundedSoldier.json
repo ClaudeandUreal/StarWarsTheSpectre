@@ -1,0 +1,8 @@
+{
+	"DialogueId": "WoundedSoldier",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "RepublicSergeant", "Line": "I'm all right. Take him first. No? Well then, I'm not all right." }
+	]
+}

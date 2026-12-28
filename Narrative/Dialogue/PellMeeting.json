@@ -1,0 +1,70 @@
+{
+	"DialogueId": "PellMeeting",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "PellDamar",
+			"Line": "Hello. I'm Pell. You take the end with the crust, if you like. I should say straight away that I'm here to arrest you, so that it isn't hanging over us.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M8_3e_Arrest", "SubId": "Meet" } ], "NodeId": "Idle" } ],
+			"Choices": [
+				{ "ChoiceId": "Contract", "Text": "I'm here to kill you, so that's both of us.", "NextNodeId": "Contract" },
+				{
+					"ChoiceId": "Letter",
+					"Text": "I read your letter.",
+					"Conditions": [ { "Type": "HasFlag", "Flag": "Story.Arrest_LetterRead" } ],
+					"NextNodeId": "Letter"
+				}
+			]
+		},
+		{
+			"NodeId": "Contract",
+			"SpeakerId": "PellDamar",
+			"Line": "Yes, I saw the poster. It's rather a good likeness. Are you going to?",
+			"Choices": [
+				{ "ChoiceId": "Paid", "Text": "I've been paid.", "NextNodeId": "Ask" },
+				{ "ChoiceId": "Dont", "Text": "I don't know.", "NextNodeId": "Ask" }
+			]
+		},
+		{ "NodeId": "Letter", "SpeakerId": "PellDamar", "Line": "Oh. I hadn't finished it. I couldn't find the end of the sentence.", "NextNodeId": "Ask" },
+		{
+			"NodeId": "Ask",
+			"SpeakerId": "PellDamar",
+			"Line": "Then I'll ask you properly. Come home. There'll be a hearing, and it'll be horrible, and I'll sit next to you. You haven't done anything yet that somebody couldn't stand up and explain.",
+			"Choices": [
+				{ "ChoiceId": "Three", "Text": "I've killed for money.", "NextNodeId": "Second" },
+				{ "ChoiceId": "Home", "Text": "That isn't home.", "NextNodeId": "Second" }
+			]
+		},
+		{
+			"NodeId": "Second",
+			"SpeakerId": "PellDamar",
+			"Line": "I know. I'm asking all the same. That's twice.",
+			"Choices": [
+				{ "ChoiceId": "Leave", "Text": "Walk away, Pell. Say that you never found me.", "NextNodeId": "Leave" },
+				{ "ChoiceId": "Silent", "Text": "(Say nothing.)", "NextNodeId": "Third" }
+			]
+		},
+		{ "NodeId": "Leave", "SpeakerId": "PellDamar", "Line": "I can't do that. You see, I did find you. If I say that I didn't, then nobody ever looked for you at all.", "NextNodeId": "Third" },
+		{
+			"NodeId": "Third",
+			"SpeakerId": "PellDamar",
+			"Line": "Come home. Please. That's three. I promised myself that I'd stop at three, or I'd sit here until it was dark.",
+			"Choices": [
+				{
+					"ChoiceId": "Refuse",
+					"Text": "No. (Draw your weapon.)",
+					"bIrreversible": true,
+					"ConfirmText": "Pell Damar will die here, and the Jedi Order will expel you for it.",
+					"Actions": [ { "Type": "QuestEvent", "Id": "Arrest.Refused" } ],
+					"NextNodeId": "Refuse"
+				},
+				{ "ChoiceId": "Wait", "Text": "(Not yet.)", "NextNodeId": "Wait" }
+			]
+		},
+		{ "NodeId": "Refuse", "SpeakerId": "PellDamar", "Line": "No. All right. I'm going to try very hard not to hurt you. I'd be grateful if you'd remember it." },
+		{ "NodeId": "Wait", "SpeakerId": "PellDamar", "Line": "Take your time. They're only sandwiches." },
+		{ "NodeId": "Idle", "SpeakerId": "PellDamar", "Line": "Lovely evening, for a scrapyard." }
+	]
+}

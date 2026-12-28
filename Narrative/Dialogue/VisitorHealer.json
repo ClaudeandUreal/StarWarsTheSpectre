@@ -1,0 +1,51 @@
+{
+	"DialogueId": "VisitorHealer",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "VillageHealer",
+			"Line": "I've got it as well, what you've got. I never told anybody. I set bones. They go in straighter than they ought to, that's all.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Joined_Healer" } ], "NodeId": "In" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Turned_Healer" } ], "NodeId": "Late" },
+				{ "Conditions": [ { "Type": "ObjectiveCompleted", "Id": "M8_3c_Roof", "SubId": "Visitors" } ], "NodeId": "Late" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Never", "Text": "You were never tested?", "NextNodeId": "Never" }
+			]
+		},
+		{
+			"NodeId": "Never",
+			"SpeakerId": "VillageHealer",
+			"Line": "They came once, when I was four, and my mother hid me in the flour. I'm fifty-three. I'm not going to wear a robe.",
+			"Choices": [
+				{
+					"ChoiceId": "Join",
+					"Text": "Nobody has to wear a robe.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Joined_Healer" },
+						{ "Type": "QuestEvent", "Id": "Roof.VisitorHeard" },
+						{ "Type": "RecordDecision", "Text": "You took a village healer into the New Order." }
+					],
+					"NextNodeId": "Join"
+				},
+				{
+					"ChoiceId": "Refuse",
+					"Text": "It's going to be dangerous here. Go home.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Turned_Healer" },
+						{ "Type": "QuestEvent", "Id": "Roof.VisitorHeard" },
+						{ "Type": "RecordDecision", "Text": "You sent a village healer home." }
+					],
+					"NextNodeId": "Refuse"
+				}
+			]
+		},
+		{ "NodeId": "Join", "SpeakerId": "VillageHealer", "Line": "Good. Where do you keep your bandages? You haven't got any, have you? I knew it when I saw the gutters." },
+		{ "NodeId": "Refuse", "SpeakerId": "VillageHealer", "Line": "It's dangerous there too, dear. It's just nobody writes it down." },
+		{ "NodeId": "In", "SpeakerId": "VillageHealer", "Line": "I've boiled everything. I've boiled some things that you'll be wanting back." },
+		{ "NodeId": "Late", "SpeakerId": "VillageHealer", "Line": "I'll catch the evening ship. Mind that step, somebody will break an ankle." }
+	]
+}

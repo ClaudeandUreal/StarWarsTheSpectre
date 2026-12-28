@@ -1,0 +1,66 @@
+{
+	"DialogueId": "RoofWorks",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "Jorad's list of works. \"Roof\" has been crossed out, and so has \"spoons\". Everything here is paid for from the founding fund, and the observer from Malastare has sharpened her pencil.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M8_3c_Roof", "SubId": "Build" } ], "NodeId": "Closed" } ],
+			"Choices": [
+				{
+					"ChoiceId": "Shield",
+					"Text": "A sturdier shield emitter (2,000 from the founding fund)",
+					"Conditions": [ { "Type": "HasFlag", "bNot": true, "Flag": "Story.Built_Shield" }, { "Type": "NewOrderFundAtLeast", "Value": 2000 } ],
+					"Actions": [
+						{ "Type": "SpendNewOrderFund", "Value": 2000 },
+						{ "Type": "SetFlag", "Flag": "Story.Built_Shield" },
+						{ "Type": "QuestEvent", "Id": "Roof.WorkPaid" },
+						{ "Type": "RecordDecision", "Text": "The New Order bought a sturdier shield emitter." }
+					],
+					"NextNodeId": "Paid"
+				},
+				{
+					"ChoiceId": "Sentries",
+					"Text": "Two sentry droids for the courts (2,000 from the founding fund)",
+					"Conditions": [ { "Type": "HasFlag", "bNot": true, "Flag": "Story.Built_Sentries" }, { "Type": "NewOrderFundAtLeast", "Value": 2000 } ],
+					"Actions": [
+						{ "Type": "SpendNewOrderFund", "Value": 2000 },
+						{ "Type": "SetFlag", "Flag": "Story.Built_Sentries" },
+						{ "Type": "QuestEvent", "Id": "Roof.WorkPaid" },
+						{ "Type": "RecordDecision", "Text": "The New Order bought sentry droids." }
+					],
+					"NextNodeId": "Paid"
+				},
+				{
+					"ChoiceId": "Infirmary",
+					"Text": "An infirmary (2,000 from the founding fund)",
+					"Conditions": [ { "Type": "HasFlag", "bNot": true, "Flag": "Story.Built_Infirmary" }, { "Type": "NewOrderFundAtLeast", "Value": 2000 } ],
+					"Actions": [
+						{ "Type": "SpendNewOrderFund", "Value": 2000 },
+						{ "Type": "SetFlag", "Flag": "Story.Built_Infirmary" },
+						{ "Type": "QuestEvent", "Id": "Roof.WorkPaid" },
+						{ "Type": "RecordDecision", "Text": "The New Order built an infirmary." }
+					],
+					"NextNodeId": "Paid"
+				},
+				{
+					"ChoiceId": "Workshop",
+					"Text": "A workshop, and a cooler for the gun on the roof (2,000 from the founding fund)",
+					"Conditions": [ { "Type": "HasFlag", "bNot": true, "Flag": "Story.Built_Workshop" }, { "Type": "NewOrderFundAtLeast", "Value": 2000 } ],
+					"Actions": [
+						{ "Type": "SpendNewOrderFund", "Value": 2000 },
+						{ "Type": "SetFlag", "Flag": "Story.Built_Workshop" },
+						{ "Type": "QuestEvent", "Id": "Roof.WorkPaid" },
+						{ "Type": "RecordDecision", "Text": "The New Order built a workshop." }
+					],
+					"NextNodeId": "Paid"
+				},
+				{ "ChoiceId": "Leave", "Text": "(Leave the list.)" }
+			]
+		},
+		{ "NodeId": "Paid", "SpeakerId": "Narrator", "Line": "You sign for it. Somewhere on Malastare a pencil makes a small, approving sound.", "NextNodeId": "Start" },
+		{ "NodeId": "Closed", "SpeakerId": "Narrator", "Line": "The list has been taken down, and there's a pan standing where it was, because of the leak." }
+	]
+}

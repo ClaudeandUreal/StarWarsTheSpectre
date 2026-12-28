@@ -1,0 +1,62 @@
+{
+	"DialogueId": "ShyrraWar",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Shyrra",
+			"Line": "You were trained by them. So you will tell me how they think, and I will tell you what it is worth.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M8_3b_OtherSideOfTheWall", "SubId": "Summons" } ], "NodeId": "After" } ],
+			"Choices": [
+				{ "ChoiceId": "Shield", "Text": "They'll go for the generator, and they'll come up the road to do it.", "NextNodeId": "Plan" },
+				{ "ChoiceId": "Doubt", "Text": "They think that they're the good ones. It makes them quick.", "NextNodeId": "Doubt" }
+			]
+		},
+		{ "NodeId": "Doubt", "SpeakerId": "Shyrra", "Line": "Everybody thinks so. I've noticed that it doesn't stop a blade.", "NextNodeId": "Plan" },
+		{
+			"NodeId": "Plan",
+			"SpeakerId": "Shyrra",
+			"Line": "Then we hold the wall. I have forty warriors, and sixty initiates who are not yet anything. If the initiates stand in front, the Jedi will hesitate. They always do, with the young ones. It would be worth ten minutes to me.",
+			"Interjections": [
+				{ "CompanionId": "Nira", "Line": "I was one of those. I stood on that wall for a drill, and I was twelve. I'm only mentioning it.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Nira" } ] }
+			],
+			"Choices": [
+				{
+					"ChoiceId": "Spare",
+					"Text": "No. Get the initiates below, and give me the warriors.",
+					"Actions": [ { "Type": "SetFlag", "Flag": "Story.Defence_InitiatesSpared" } ],
+					"NextNodeId": "Spare"
+				},
+				{
+					"ChoiceId": "Spend",
+					"Text": "Ten minutes is a lot. Put them on the wall.",
+					"Actions": [ { "Type": "SetFlag", "Flag": "Story.Defence_InitiatesSpent" } ],
+					"NextNodeId": "Spend"
+				}
+			]
+		},
+		{
+			"NodeId": "Spare",
+			"SpeakerId": "Shyrra",
+			"Line": "How sentimental. No, I don't mind. If it works, I shall say that it was discipline. If it doesn't, I shall say whose idea it was.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "Defence.PlanChosen" },
+				{ "Type": "RecordDecision", "Text": "You kept the youngest initiates away from the wall of Korriban." },
+				{ "Type": "ChangeReputation", "Faction": "Sith", "Value": -3 }
+			]
+		},
+		{
+			"NodeId": "Spend",
+			"SpeakerId": "Shyrra",
+			"Line": "There it is. I'd wondered whether they had left you any of that. Go and stand behind them. They fight better if somebody is looking.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "Defence.PlanChosen" },
+				{ "Type": "RecordDecision", "Text": "You had the initiates hold the wall of Korriban." },
+				{ "Type": "ChangeReputation", "Faction": "Sith", "Value": 5 }
+			]
+		},
+		{ "NodeId": "After", "SpeakerId": "Shyrra", "Line": "The wall, if you please. We can admire each other afterwards.", "Redirects": [ { "Conditions": [ { "Type": "QuestCompleted", "Id": "M8_3b_OtherSideOfTheWall" } ], "NodeId": "Done" } ] },
+		{ "NodeId": "Done", "SpeakerId": "Shyrra", "Line": "You did rather well. I've written it down, in the place where I write such things. It's quite a short list, and nobody on it has retired." }
+	]
+}

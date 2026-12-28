@@ -1,0 +1,41 @@
+{
+	"CombatantId": "SithCaptain",
+	"CharacterId": "SithCaptain",
+	"DisplayName": "Sith Captain",
+	"bElite": true,
+	"MovesetId": "DuelSaber",
+	"Attributes": {
+		"FinisherDamage": 0.45,
+		"MaxGuard": 70,
+		"MaxHealth": 210,
+		"MaxPosture": 100,
+		"MeleeDamage": 12,
+		"ParrySkill": 0.5,
+		"StaggerResistance": 28
+	},
+	"Behaviour": {
+		"BlockChance": 0.3,
+		"CounterAfterBlocks": 3,
+		"CounterMove": "ReturnCut",
+		"FlankChance": 0.2,
+		"MaxDistance": 400,
+		"MaxPause": 2.4,
+		"MinDistance": 240,
+		"MinPause": 1.2,
+		"RunSpeed": 470,
+		"SightRange": 2600,
+		"WalkSpeed": 200,
+		"WoundedSpeed": 1.1,
+		"Attacks": [
+			{ "MoveId": "Cut", "MaxRange": 280, "Weight": 3 },
+			{ "MoveId": "Whirl", "MaxRange": 310, "Weight": 1.4, "Cooldown": 5 },
+			{ "MoveId": "Overhead", "MaxRange": 330, "Weight": 1.2, "Cooldown": 6 },
+			{ "MoveId": "Leap", "MinRange": 280, "MaxRange": 560, "Weight": 1.6, "Cooldown": 7 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "Lightsaber",
+	"Height": 190,
+	"WeaponColour": { "R": 1, "G": 0.03, "B": 0.02, "A": 1 },
+	"BodyColour": { "R": 0.1, "G": 0.03, "B": 0.04, "A": 1 }
+}

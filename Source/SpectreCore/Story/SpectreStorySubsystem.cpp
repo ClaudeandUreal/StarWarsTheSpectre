@@ -45,6 +45,7 @@ void USpectreStorySubsystem::RestoreState(const FSpectreStoryState& Loaded)
 	{
 		UE_LOG(LogSpectre, Warning, TEXT("Loaded story state: %s"), *Issue);
 	}
+	FSpectreStoryRules::UpdateWillingness(State, Cast);
 	OnStoryChanged.Broadcast();
 }
 
@@ -114,6 +115,7 @@ bool USpectreStorySubsystem::Change(const TCHAR* What, TFunctionRef<FSpectreRule
 void USpectreStorySubsystem::ChangeLoyalty(FName CharacterId, int32 Delta)
 {
 	State.Companions.FindOrAdd(CharacterId).Loyalty += Delta;
+	FSpectreStoryRules::UpdateWillingness(State, Cast);
 	OnStoryChanged.Broadcast();
 }
 
@@ -204,7 +206,24 @@ bool USpectreStorySubsystem::HandInEvidence(ESpectreEvidenceRecipient Recipient)
 
 bool USpectreStorySubsystem::CommitPath(ESpectrePath Path)
 {
-	return Report(TEXT("Commit path"), FSpectreStoryRules::Commit(State, Path));
+	const FSpectreRuleResult Result = FSpectreStoryRules::Commit(State, Path);
+	if (Result) { FSpectreStoryRules::UpdateWillingness(State, Cast); }
+	return Report(TEXT("Commit path"), Result);
+}
+
+bool USpectreStorySubsystem::JoinSenateAlliance()
+{
+	return Report(TEXT("Join the Senate alliance"), FSpectreStoryRules::ActivateSenateAlliance(State));
+}
+
+bool USpectreStorySubsystem::ResolveKorribanCampaign()
+{
+	return Report(TEXT("Resolve the Korriban campaign"), FSpectreStoryRules::ResolveKorribanCampaign(State));
+}
+
+bool USpectreStorySubsystem::ExpelFromFaction(ESpectreFaction Faction)
+{
+	return Report(TEXT("Expel from a faction"), FSpectreStoryRules::Expel(State, Faction));
 }
 
 void USpectreStorySubsystem::RecordStatement(FName DialogueId, FName TopicId, ESpectreStatementKind Kind)

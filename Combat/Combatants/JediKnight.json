@@ -1,0 +1,35 @@
+{
+	"CombatantId": "JediKnight",
+	"DisplayName": "Jedi Knight",
+	"MovesetId": "DuelSaber",
+	"Attributes": {
+		"MaxGuard": 70,
+		"MaxHealth": 105,
+		"MaxPosture": 70,
+		"MeleeDamage": 11,
+		"ParrySkill": 0.2,
+		"StaggerResistance": 16
+	},
+	"Behaviour": {
+		"BlockChance": 0.45,
+		"CounterAfterBlocks": 4,
+		"CounterMove": "ReturnCut",
+		"FlankChance": 0.3,
+		"MaxDistance": 420,
+		"MaxPause": 2.1,
+		"MinDistance": 240,
+		"MinPause": 1.1,
+		"RunSpeed": 460,
+		"SightRange": 2600,
+		"WalkSpeed": 200,
+		"Attacks": [
+			{ "MoveId": "Cut", "MaxRange": 280, "Weight": 3 },
+			{ "MoveId": "Leap", "MinRange": 260, "MaxRange": 560, "Weight": 1.4, "Cooldown": 6 },
+			{ "MoveId": "Overhead", "MaxRange": 330, "Weight": 1, "Cooldown": 7 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "Lightsaber",
+	"WeaponColour": { "R": 0.05, "G": 0.3, "B": 1, "A": 1 },
+	"BodyColour": { "R": 0.4, "G": 0.33, "B": 0.24, "A": 1 }
+}

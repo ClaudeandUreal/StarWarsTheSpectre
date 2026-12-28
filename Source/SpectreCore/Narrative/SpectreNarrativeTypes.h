@@ -69,7 +69,11 @@ enum class ESpectreConditionType : uint8
 	/** Every topic of the founding agreement is settled */
 	FoundingTermsComplete,
 	/** Value = minimum in the earmarked New Order fund, which is not the player's money */
-	NewOrderFundAtLeast
+	NewOrderFundAtLeast,
+	/** Recipient = who got the corruption findings. None: the player still has them, or never found them */
+	EvidenceWentTo,
+	CanHandInEvidence,
+	CanJoinSenateAlliance
 };
 
 /** One test against the story. Which fields matter depends on Type; see ESpectreConditionType. */
@@ -108,6 +112,9 @@ struct SPECTRECORE_API FSpectreCondition
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Condition")
 	ESpectreBaseWorld World = ESpectreBaseWorld::None;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Condition")
+	ESpectreEvidenceRecipient Recipient = ESpectreEvidenceRecipient::None;
 
 	bool Evaluate(const FSpectreStoryState& Story, const FSpectreQuestLog& Quests) const;
 
@@ -171,7 +178,14 @@ enum class ESpectreActionType : uint8
 	/** Id = quest. Starts it if it can start, and says nothing if it cannot: for work that not every player is eligible for. */
 	OfferQuest,
 	/** Id = Tovan or Nira: whom the player stood by when the two of them fought aboard the Harrower. The other one is dead. */
-	ResolveHarrower
+	ResolveHarrower,
+	/** Recipient */
+	HandInEvidence,
+	JoinSenateAlliance,
+	/** Ends the Jedi campaign on Korriban, and decides whether Rhyne survives it */
+	ResolveKorribanCampaign,
+	/** Faction */
+	Expel
 };
 
 /** One change to the story. Which fields matter depends on Type; see ESpectreActionType. */
@@ -206,6 +220,9 @@ struct SPECTRECORE_API FSpectreAction
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Action")
 	ESpectreBaseWorld World = ESpectreBaseWorld::None;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Action")
+	ESpectreEvidenceRecipient Recipient = ESpectreEvidenceRecipient::None;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Action")
 	FText Text;

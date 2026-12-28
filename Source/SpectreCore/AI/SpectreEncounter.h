@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "Narrative/SpectreNarrativeTypes.h"
 #include "SpectreEncounter.generated.h"
 
 class ASpectreEnemyCharacter;
@@ -29,6 +30,10 @@ struct SPECTRECORE_API FSpectreSpawn
 	/** Hangs from a ceiling at this height and drops on the player. 0 stands on the floor. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spawn")
 	float Overhead = 0.f;
+
+	/** Only comes if these hold when its wave does: for friends the player has made, and enemies they have not. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spawn")
+	TArray<FSpectreCondition> When;
 };
 
 USTRUCT(BlueprintType)
@@ -91,6 +96,10 @@ public:
 	/** The player begins with full health and focus. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
 	bool bRestorePlayer = false;
+
+	/** If set, and if these hold, somebody sees to the player's wounds between two waves. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
+	TArray<FSpectreCondition> TendedWhen;
 
 	/** Lists the combat controls on screen while it runs. For the first fights. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")

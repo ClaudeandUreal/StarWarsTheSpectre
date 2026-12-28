@@ -1,0 +1,70 @@
+{
+	"DialogueId": "MalivarHolo",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Malivar",
+			"Line": "Korriban stands. I am told so by four different people, and each of them did it alone. Which of them are you?",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M8_3b_OtherSideOfTheWall", "SubId": "Holo" } ], "NodeId": "After" } ],
+			"Choices": [
+				{ "ChoiceId": "Self", "Text": "The one who did it.", "NextNodeId": "Self" },
+				{ "ChoiceId": "Shyrra", "Text": "Darth Shyrra commanded, my lord. I held what she told me to hold.", "NextNodeId": "Shyrra" },
+				{
+					"ChoiceId": "Initiates",
+					"Text": "It was your initiates.",
+					"Conditions": [ { "Type": "HasFlag", "Flag": "Story.Defence_InitiatesSpent" } ],
+					"NextNodeId": "Initiates"
+				},
+				{ "ChoiceId": "Wall", "Text": "It was the wall. It's a good wall.", "NextNodeId": "Wall" }
+			]
+		},
+		{
+			"NodeId": "Self",
+			"SpeakerId": "Malivar",
+			"Line": "Ah. That is either true, or it is ambitious, and I have a use for both. Shyrra, you are smiling. Do stop.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Defence_CreditSelf" },
+				{ "Type": "QuestEvent", "Id": "Defence.Credited" },
+				{ "Type": "RecordDecision", "Text": "You took the credit for the defence of Korriban before Emperor Malivar." }
+			],
+			"NextNodeId": "End"
+		},
+		{
+			"NodeId": "Shyrra",
+			"SpeakerId": "Malivar",
+			"Line": "How modest. I have been Emperor for thirty-one years, and I've never known a modest person who didn't want something. I shall look forward to finding out what it is.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Defence_CreditShyrra" },
+				{ "Type": "QuestEvent", "Id": "Defence.Credited" },
+				{ "Type": "RecordDecision", "Text": "You gave Darth Shyrra Kain the credit for the defence of Korriban." }
+			],
+			"NextNodeId": "End"
+		},
+		{
+			"NodeId": "Initiates",
+			"SpeakerId": "Malivar",
+			"Line": "Children. Nineteen of whom are now under it. You remind me of that in front of their teachers. That was either very stupid, or it was the first brave thing I have heard this year.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Defence_CreditInitiates" },
+				{ "Type": "QuestEvent", "Id": "Defence.Credited" },
+				{ "Type": "RecordDecision", "Text": "You told Emperor Malivar that his initiates had paid for Korriban." }
+			],
+			"NextNodeId": "End"
+		},
+		{
+			"NodeId": "Wall",
+			"SpeakerId": "Malivar",
+			"Line": "It is. I had it built. You have wit. I had a brother who had wit.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Defence_CreditShyrra" },
+				{ "Type": "QuestEvent", "Id": "Defence.Credited" },
+				{ "Type": "RecordDecision", "Text": "You left the credit for the defence of Korriban to Darth Shyrra Kain." }
+			],
+			"NextNodeId": "End"
+		},
+		{ "NodeId": "End", "SpeakerId": "Malivar", "Line": "You will be sent for. It is not a promise. Learn to hear the difference." },
+		{ "NodeId": "After", "SpeakerId": "Narrator", "Line": "The holocomm hums. Nobody is on the other end of it, or else somebody is, and they aren't saying." }
+	]
+}

@@ -80,6 +80,7 @@ struct SPECTRECORE_API FSpectreStoryRules
 	// --- Investigation (GDD 8.2, 9.2) ---
 
 	static FSpectreRuleResult HandInEvidence(FSpectreStoryState& State, ESpectreEvidenceRecipient Recipient);
+	static FSpectreRuleResult CanHandInEvidence(const FSpectreStoryState& State);
 	static FSpectreRuleResult CanConvinceKadr(const FSpectreStoryState& State);
 
 	// --- Commitment (GDD 5.5, 8.3) ---
@@ -87,7 +88,16 @@ struct SPECTRECORE_API FSpectreStoryRules
 	/** The bounty board is open only to a solo escapee with no organisation and no companion history. */
 	static FSpectreRuleResult CanTakeBountyContracts(const FSpectreStoryState& State);
 	static FSpectreRuleResult CanCommit(const FSpectreStoryState& State, ESpectrePath Path);
+	/** Who becomes an enemy of whoever walks this path. */
+	static TArray<ESpectreFaction> GetEnemies(ESpectrePath Path);
 	static FSpectreRuleResult Commit(FSpectreStoryState& State, ESpectrePath Path);
+	/** Formal removal from an organisation. The Jedi can expel a Padawan who never took the trials (GDD 5.5). */
+	static FSpectreRuleResult Expel(FSpectreStoryState& State, ESpectreFaction Faction);
+
+	/** Loyalty at which a companion follows the player anywhere. */
+	static constexpr int32 FollowsAnywhere = 25;
+	/** Decides which companions still follow the committed path, and takes the others out of the party. Returns who refuses. */
+	static TArray<FName> UpdateWillingness(FSpectreStoryState& State, const FSpectreCastData& Cast);
 
 	// --- Jedi / Senator split (GDD 10.1) ---
 
@@ -95,6 +105,7 @@ struct SPECTRECORE_API FSpectreStoryRules
 	 * Joining Elira Thorne's plan. Must happen before the Korriban campaign, because it decides whether Rhyne survives it.
 	 * Once active, the Temple siege is the only way this playthrough ends, so nobody is left without an ending.
 	 */
+	static FSpectreRuleResult CanJoinSenateAlliance(const FSpectreStoryState& State);
 	static FSpectreRuleResult ActivateSenateAlliance(FSpectreStoryState& State);
 	static FSpectreRuleResult ResolveKorribanCampaign(FSpectreStoryState& State);
 	static FSpectreRuleResult ResolveTempleSiege(FSpectreStoryState& State);

@@ -1,0 +1,41 @@
+{
+	"CombatantId": "ShyrraAlly",
+	"CharacterId": "Shyrra",
+	"DisplayName": "Darth Shyrra Kain",
+	"bAlly": true,
+	"bElite": true,
+	"MovesetId": "DuelSaber",
+	"Attributes": {
+		"FinisherDamage": 0.45,
+		"MaxGuard": 180,
+		"MaxHealth": 480,
+		"MaxPosture": 120,
+		"MeleeDamage": 14,
+		"ParrySkill": 0.5,
+		"StaggerResistance": 28
+	},
+	"Behaviour": {
+		"BlockChance": 0.5,
+		"CounterAfterBlocks": 3,
+		"CounterMove": "ReturnCut",
+		"FlankChance": 0.2,
+		"MaxDistance": 400,
+		"MaxPause": 1.8,
+		"MinDistance": 240,
+		"MinPause": 0.9,
+		"RunSpeed": 470,
+		"SightRange": 2600,
+		"WalkSpeed": 200,
+		"WoundedSpeed": 1.1,
+		"Attacks": [
+			{ "MoveId": "Cut", "MaxRange": 280, "Weight": 3 },
+			{ "MoveId": "Whirl", "MaxRange": 310, "Weight": 1.4, "Cooldown": 5 },
+			{ "MoveId": "Overhead", "MaxRange": 330, "Weight": 1.2, "Cooldown": 6 },
+			{ "MoveId": "Leap", "MinRange": 280, "MaxRange": 560, "Weight": 1.6, "Cooldown": 7 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "Lightsaber",
+	"WeaponColour": { "R": 1, "G": 0.03, "B": 0.02, "A": 1 },
+	"BodyColour": { "R": 0.2, "G": 0.04, "B": 0.16, "A": 1 }
+}

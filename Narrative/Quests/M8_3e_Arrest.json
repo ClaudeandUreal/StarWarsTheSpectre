@@ -1,0 +1,61 @@
+{
+	"QuestId": "M8_3e_Arrest",
+	"DisplayName": "Alive, If Possible",
+	"ShortDescription": "Take the contract on Jedi Knight Pell Damar.",
+	"LongDescription": "Everybody else is choosing a side. Nobody has asked me. There's a new poster on the board, though, and it was put up by somebody who knows my name.",
+	"ChapterId": "Chapter8",
+	"bMainStory": true,
+	"StartConditions": [ { "Type": "CommittedPath", "Path": "BountyHunter" } ],
+	"CompatiblePaths": [ "BountyHunter" ],
+	"Stages": [
+		{
+			"StageId": "Board",
+			"JournalText": "The other posters are printed. This one was written by hand.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Read", "Description": "Read the new contract on the bounty board", "EventId": "Arrest.ContractTaken" }
+			]
+		},
+		{
+			"StageId": "Trail",
+			"JournalText": "Pell Damar. A Jedi Knight. He has been asking for me at the Crossroads, politely, and he's left his address each time.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Traces", "Description": "Find out what Pell Damar wants from you: his camp is in transport yard 9", "EventId": "Arrest.TraceFound", "RequiredCount": 2 }
+			]
+		},
+		{
+			"StageId": "Meet",
+			"JournalText": "He's sitting on a crate in the middle of the yard, with his hands where I can see them. He's brought sandwiches.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Talk", "Description": "Speak with Pell Damar", "EventId": "Arrest.Refused" }
+			]
+		},
+		{
+			"StageId": "Fight",
+			"JournalText": "He asked me three times. I'll give him that.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Kill", "Description": "Defeat Pell Damar", "EventId": "Encounter.Arrest.Pell" }
+			],
+			"OnComplete": [
+				{ "Type": "KillCharacter", "Id": "PellDamar", "SubId": "ArrestContract" },
+				{ "Type": "Expel", "Faction": "Jedi" },
+				{ "Type": "RecordDecision", "Text": "You killed the Jedi Knight Pell Damar, who had come to arrest you. The Jedi Order has expelled you." }
+			]
+		},
+		{
+			"StageId": "Collect",
+			"JournalText": "He's still got the warrant in his coat. It says \"alive\", and it's underlined.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Pay", "Description": "Collect the bounty at the board in the Crossroads", "EventId": "Arrest.Collected" }
+			]
+		}
+	],
+	"Rewards": [
+		{ "Type": "GrantCredits", "Value": 3000 },
+		{ "Type": "Autosave" }
+	]
+}

@@ -1,0 +1,32 @@
+{
+	"CombatantId": "RepublicTrooper",
+	"DisplayName": "Republic Trooper",
+	"MovesetId": "Blaster",
+	"Attributes": {
+		"MaxHealth": 66,
+		"MaxPosture": 45,
+		"MeleeDamage": 6,
+		"RangedDamage": 7,
+		"StaggerResistance": 4
+	},
+	"Behaviour": {
+		"FlankChance": 0.3,
+		"MaxDistance": 950,
+		"MaxPause": 2.8,
+		"MinDistance": 500,
+		"MinPause": 1.4,
+		"RetreatDistance": 220,
+		"RunSpeed": 440,
+		"SightAngle": 100,
+		"SightRange": 2600,
+		"WalkSpeed": 220,
+		"Attacks": [
+			{ "MoveId": "Burst", "MinRange": 200, "MaxRange": 2300, "Weight": 3 },
+			{ "MoveId": "Shove", "MaxRange": 200, "Weight": 3, "Cooldown": 2.5 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "Blaster",
+	"WeaponColour": { "R": 0.1, "G": 0.45, "B": 1, "A": 1 },
+	"BodyColour": { "R": 0.42, "G": 0.42, "B": 0.36, "A": 1 }
+}

@@ -1,0 +1,23 @@
+{
+	"QuestId": "M8_2_EvidenceDecision",
+	"DisplayName": "Whose Truth",
+	"ShortDescription": "Decide who gets the evidence, or keep it.",
+	"LongDescription": "It proves that one hand has been buying both sides of the war. Everybody I know would like to have it, and every one of them would read it differently.",
+	"ChapterId": "Chapter8",
+	"bMainStory": true,
+	"StartConditions": [ { "Type": "QuestCompleted", "Id": "M8_1_ReturnToCoruscant" } ],
+	"Stages": [
+		{
+			"StageId": "Decide",
+			"JournalText": "The Council, the Sith, Jorad's people, Vorga, the Senate. Or my own pocket. Whoever gets it first decides what it means.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Place", "Description": "Hand the evidence to the Jedi Council, the Sith, the New Order, the Gilded Fang or the Senate, or tell Senator Orlin that you are keeping it", "EventId": "Evidence.Decided", "SatisfiedWhen": [ { "Type": "EvidenceWentTo", "bNot": true, "Recipient": "None" } ] }
+			]
+		}
+	],
+	"Rewards": [
+		{ "Type": "StartQuest", "Id": "M8_3_WhereYouStand" },
+		{ "Type": "Autosave" }
+	]
+}

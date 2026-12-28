@@ -1,0 +1,90 @@
+{
+	"DialogueId": "VorunChoice",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Vorun",
+			"Line": "You look well. You look like somebody who has read everyone's letters. Do sit, I've had the chair turned so that you can see the door.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "CommittedPath", "Path": "Sith" } ], "NodeId": "Sworn" },
+				{ "Conditions": [ { "Type": "QuestActive", "Id": "M8_3_WhereYouStand" } ], "NodeId": "Ask" }
+			],
+			"NextNodeId": "Evidence"
+		},
+		{
+			"NodeId": "Evidence",
+			"SpeakerId": "Vorun",
+			"Line": "I believe you have something with my empire's name in it. And somebody else's name, which is the part that I'd enjoy.",
+			"Redirects": [ { "Conditions": [ { "Type": "CanHandInEvidence", "bNot": true } ], "NodeId": "Nothing" } ],
+			"Choices": [
+				{ "ChoiceId": "Give", "Text": "You should see this.", "NextNodeId": "Give" },
+				{ "ChoiceId": "Leave", "Text": "Another time." }
+			]
+		},
+		{
+			"NodeId": "Give",
+			"SpeakerId": "Vorun",
+			"Line": "I could have it taken from you. I mention it only so that you'll know I would rather be given it. It has been years since anybody gave me anything.",
+			"Choices": [
+				{
+					"ChoiceId": "Hand",
+					"Text": "Then here. (Hand the evidence to the Sith.)",
+					"bIrreversible": true,
+					"ConfirmText": "The Sith will have the evidence. You can't give it to anybody else afterwards.",
+					"Actions": [
+						{ "Type": "HandInEvidence", "Recipient": "SithLeadership" },
+						{ "Type": "RecordDecision", "Text": "You handed the evidence of the corruption to the Sith." },
+						{ "Type": "ChangeReputation", "Faction": "Sith", "Value": 10 },
+						{ "Type": "QuestEvent", "Id": "Evidence.Decided" }
+					],
+					"NextNodeId": "Given"
+				},
+				{ "ChoiceId": "Back", "Text": "On second thoughts, no." }
+			]
+		},
+		{ "NodeId": "Given", "SpeakerId": "Vorun", "Line": "How careful they were. Look at this, always rounding down. I shall read it in the bath. By the end of the week there'll be four people on Korriban who are very sorry, and one of them will be the right one.", "Redirects": [ { "Conditions": [ { "Type": "QuestActive", "Id": "M8_3_WhereYouStand" } ], "NodeId": "Ask" } ] },
+		{ "NodeId": "Nothing", "SpeakerId": "Vorun", "Line": "It's gone to somebody else? Well. I hope that they said thank you." },
+		{
+			"NodeId": "Ask",
+			"SpeakerId": "Vorun",
+			"Line": "The Republic is coming to Korriban. The Jedi are coming with them, in the front, with their eyes shut. Everyone is shouting, just as I told you. So here we are.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "CanCommitPath", "Path": "Sith" } ], "NodeId": "Offer" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Harrower_SidedWithTovan" } ], "NodeId": "Nira" }
+			],
+			"NextNodeId": "Shut"
+		},
+		{
+			"NodeId": "Offer",
+			"SpeakerId": "Vorun",
+			"Line": "I won't tell you that it's right. I'd only like you to notice who has told you the truth. I kept you in a cell, and I said that it was a cell. Has anybody in the Temple ever been as polite?",
+			"Interjections": [
+				{ "CompanionId": "Nira", "Line": "Say yes. Or say no. But do it before he starts being charming.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Nira" } ] },
+				{ "CompanionId": "Tovan", "Line": "If you say yes to him, I'm going to walk out of that door, and I won't look round. I'd like you to know that it'll be the hardest thing I've done all year.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Tovan" } ] }
+			],
+			"Choices": [
+				{
+					"ChoiceId": "Commit",
+					"Text": "I'll stand on your side of the wall.",
+					"bIrreversible": true,
+					"ConfirmText": "This is for good. You will stand with the Sith to the end, and no other path will be open to you again.",
+					"Actions": [
+						{ "Type": "CommitPath", "Path": "Sith" },
+						{ "Type": "RecordDecision", "Text": "You committed yourself to the Sith, and to the defence of Korriban." },
+						{ "Type": "QuestEvent", "Id": "Path.Committed" }
+					],
+					"NextNodeId": "Commit"
+				},
+				{ "ChoiceId": "Wait", "Text": "Not yet.", "NextNodeId": "Wait" }
+			]
+		},
+		{ "NodeId": "Commit", "SpeakerId": "Vorun", "Line": "There. Did you hear it? Neither did I. One always expects a noise. There's a ship at the Crossroads that hasn't got a name. Shyrra is in command. Do be careful of her. She'll thank you, and that's when you want to count your fingers." },
+		{ "NodeId": "Wait", "SpeakerId": "Vorun", "Line": "Of course. I've waited for better people, and they were later." },
+		{ "NodeId": "Nira", "SpeakerId": "Vorun", "Line": "You stood over Nira, in the end. I taught her for eleven years. I'm not angry. I've simply run out of chairs." },
+		{ "NodeId": "Shut", "SpeakerId": "Vorun", "Line": "I should have liked it, you know. But there are doors that one has to come in by, and you never did." },
+		{ "NodeId": "Sworn", "SpeakerId": "Vorun", "Line": "You're still here? They'll start without you. The Republic is so punctual.", "Redirects": [ { "Conditions": [ { "Type": "QuestStageCompleted", "Id": "M8_3b_OtherSideOfTheWall", "SubId": "Holo" } ], "NodeId": "SwornBack" } ] },
+		{ "NodeId": "SwornBack", "SpeakerId": "Vorun", "Line": "He said your name. In front of witnesses. I've known people to live for years on less than that, and I've known them to die of it by the weekend." }
+	]
+}

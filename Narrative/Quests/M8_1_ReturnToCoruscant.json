@@ -45,6 +45,10 @@
 			]
 		}
 	],
+	"Rewards": [
+		{ "Type": "StartQuest", "Id": "M8_2_EvidenceDecision" },
+		{ "Type": "Autosave" }
+	],
 	"CompanionReactions": [
 		{ "CompanionId": "Aren", "LoyaltyDelta": 5 },
 		{ "CompanionId": "Sella", "LoyaltyDelta": 3 },

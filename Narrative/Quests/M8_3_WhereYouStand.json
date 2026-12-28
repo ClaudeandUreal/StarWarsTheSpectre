@@ -1,0 +1,28 @@
+{
+	"QuestId": "M8_3_WhereYouStand",
+	"DisplayName": "Where You Stand",
+	"ShortDescription": "Commit to one of the paths that are open to you.",
+	"LongDescription": "I've been a guest in a great many rooms. The war is about to come through the wall of every one of them, and people have begun to ask whose side of the table I'm on.",
+	"ChapterId": "Chapter8",
+	"bMainStory": true,
+	"StartConditions": [ { "Type": "QuestCompleted", "Id": "M8_2_EvidenceDecision" } ],
+	"Stages": [
+		{
+			"StageId": "Choose",
+			"JournalText": "It can only be one of them. (The menu's Paths page shows which are open, and what is missing for the others.)",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Commit", "Description": "Commit yourself: to Grandmaster Rhyne in the Council chamber, to Darth Vorun, to Jorad Venn or to Vorga Nesh", "EventId": "Path.Committed", "SatisfiedWhen": [ { "Type": "CommittedPath", "bNot": true, "Path": "None" } ] }
+			]
+		}
+	],
+	"Rewards": [
+		{ "Type": "OfferQuest", "Id": "M8_3a_RedValley" },
+		{ "Type": "OfferQuest", "Id": "M8_3b_OtherSideOfTheWall" },
+		{ "Type": "OfferQuest", "Id": "M8_3c_Roof" },
+		{ "Type": "OfferQuest", "Id": "M8_3d_Holocrons" },
+		{ "Type": "OfferQuest", "Id": "M8_3e_Arrest" },
+		{ "Type": "OfferQuest", "Id": "M8_3s_QuietWord" },
+		{ "Type": "Autosave" }
+	]
+}

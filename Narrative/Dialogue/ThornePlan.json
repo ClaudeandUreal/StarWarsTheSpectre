@@ -1,0 +1,65 @@
+{
+	"DialogueId": "ThornePlan",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Elira",
+			"Line": "You're leaving with the fleet. Walk with me, and look as if I'm boring you.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M8_3s_QuietWord", "SubId": "Hear" } ], "NodeId": "After" } ],
+			"Choices": [
+				{ "ChoiceId": "Listen", "Text": "I'm listening.", "NextNodeId": "Reserve" }
+			]
+		},
+		{
+			"NodeId": "Reserve",
+			"SpeakerId": "Elira",
+			"Line": "There's a reserve. Two transports and forty officers of the law. They answer to the Senate, and not to the Temple. The Council hasn't been told, because the Council would have forbidden it. That's rather my point.",
+			"Choices": [
+				{ "ChoiceId": "Point", "Text": "What is your point?", "NextNodeId": "Point" }
+			]
+		},
+		{
+			"NodeId": "Point",
+			"SpeakerId": "Elira",
+			"Line": "Nine people whom nobody elected are taking a Republic fleet to war. If they win, they'll be thanked, and then nobody will ever be able to ask them for anything again. After Korriban somebody will have to knock on the Temple's door with a warrant. I'd like it to be somebody whom they once trusted.",
+			"Choices": [
+				{ "ChoiceId": "Rhyne", "Text": "And Rhyne?", "NextNodeId": "Rhyne" },
+				{ "ChoiceId": "Betrayal", "Text": "You want me to betray them.", "NextNodeId": "Betrayal" }
+			]
+		},
+		{ "NodeId": "Rhyne", "SpeakerId": "Elira", "Line": "He's the best of them, and he'll try to die in that valley. I've read his letters. My forty have orders to carry him out, whatever he says. I want him alive. He's the only one of them who could say yes to us.", "NextNodeId": "Offer" },
+		{ "NodeId": "Betrayal", "SpeakerId": "Elira", "Line": "I want you to be the one who can say afterwards that it was the law. Call it what you like in the evenings. I do.", "NextNodeId": "Offer" },
+		{
+			"NodeId": "Offer",
+			"SpeakerId": "Elira",
+			"Line": "If you're with me, my people will find you down there, and you'll have a friend who can open doors. And one day, you will be standing in front of one that's shut.",
+			"Choices": [
+				{
+					"ChoiceId": "Join",
+					"Text": "I'm with you.",
+					"bIrreversible": true,
+					"ConfirmText": "You will stay a Jedi, but you will stand against the Council in the end. There will be no way back to the Council's trust.",
+					"Actions": [
+						{ "Type": "JoinSenateAlliance" },
+						{ "Type": "RecordDecision", "Text": "You joined Senator Elira Thorne's plan to put the Jedi Council under the law." },
+						{ "Type": "QuestEvent", "Id": "Thorne.PlanAnswered" }
+					],
+					"NextNodeId": "Join"
+				},
+				{
+					"ChoiceId": "Refuse",
+					"Text": "No. I'm a Jedi, and I won't do it behind their backs.",
+					"Actions": [
+						{ "Type": "RecordDecision", "Text": "You refused to join Senator Thorne's plan against the Jedi Council." },
+						{ "Type": "QuestEvent", "Id": "Thorne.PlanAnswered" }
+					],
+					"NextNodeId": "Refuse"
+				}
+			]
+		},
+		{ "NodeId": "Join", "SpeakerId": "Elira", "Line": "Good. We've never had this conversation. If anybody asks, I was boring you about freight." },
+		{ "NodeId": "Refuse", "SpeakerId": "Elira", "Line": "Then I'll respect it, and I'll keep my reserve at home. It would be difficult to explain without you. Do come back alive. I'd hate to have been so honest with somebody for nothing." },
+		{ "NodeId": "After", "SpeakerId": "Elira", "Line": "Do be careful of the furniture in here. It's older than the Republic, and it's got better manners." }
+	]
+}

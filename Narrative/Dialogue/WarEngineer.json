@@ -1,0 +1,16 @@
+{
+	"DialogueId": "WarEngineer",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "RepublicSergeant",
+			"Line": "This is Corporal Finn. He's going to open that gate, and he'd like it known that he has never done one so big.",
+			"Choices": [
+				{ "ChoiceId": "Ready", "Text": "How long?", "NextNodeId": "Long" }
+			]
+		},
+		{ "NodeId": "Long", "SpeakerId": "RepublicSergeant", "Line": "He says two minutes. He said two minutes about the last one, and that was eleven. Keep them off that charge!", "OnEnter": [ { "Type": "SetFlag", "Flag": "Story.War_EngineerReady" } ] }
+	]
+}

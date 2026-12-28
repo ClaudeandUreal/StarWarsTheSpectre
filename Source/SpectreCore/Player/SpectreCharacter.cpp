@@ -214,6 +214,7 @@ void ASpectreCharacter::UpdateLoadout()
 
 void ASpectreCharacter::SwapWeapon()
 {
+	if (Occupation.IsValid()) { return; }
 	const TArray<EStance> Stances = GetStances();
 	if (Stances.Num() < 2)
 	{
@@ -232,6 +233,7 @@ bool ASpectreCharacter::IsShooting() const
 
 void ASpectreCharacter::UseItem()
 {
+	if (Occupation.IsValid()) { return; }
 	USpectreArmourySubsystem* Armoury = GetGameInstance() ? GetGameInstance()->GetSubsystem<USpectreArmourySubsystem>() : nullptr;
 	const FSpectreItemData* Item = Armoury ? Armoury->GetQuickItem() : nullptr;
 	if (!Item || !Combat->IsAlive() || FSpectreCombatRules::IsHelpless(Combat->GetState()))
@@ -409,7 +411,7 @@ void ASpectreCharacter::BindCombatInput(UEnhancedInputComponent& Input, const US
 void ASpectreCharacter::ApplyMove(FVector2D Direction)
 {
 	MoveInput = Direction;
-	if (Combat->GetMoveScale() <= 0.f || IsMantling())
+	if (Combat->GetMoveScale() <= 0.f || IsMantling() || (Occupation.IsValid() && OccupiedPace <= 0.f))
 	{
 		// The move being played decides where the body goes.
 		return;
@@ -422,7 +424,7 @@ void ASpectreCharacter::ApplyMove(FVector2D Direction)
 
 void ASpectreCharacter::SetSprinting(bool bInSprinting)
 {
-	bSprinting = bInSprinting;
+	bSprinting = bInSprinting && !Occupation.IsValid();
 	if (bSprinting)
 	{
 		bWalking = false;
@@ -439,6 +441,7 @@ void ASpectreCharacter::ToggleWalk()
 
 void ASpectreCharacter::ToggleCrouch()
 {
+	if (Occupation.IsValid()) { return; }
 	if (bIsCrouched)
 	{
 		UnCrouch();
@@ -474,6 +477,7 @@ void ASpectreCharacter::HandleLook(const FInputActionValue& Value)
 
 void ASpectreCharacter::HandleJump()
 {
+	if (Occupation.IsValid()) { return; }
 	if (Combat->GetState().Action != EAction::Ready)
 	{
 		return;
@@ -506,7 +510,7 @@ void ASpectreCharacter::UpdateSpeed()
 {
 	UCharacterMovementComponent* Movement = GetCharacterMovement();
 	const float Jog = Combat->GetState().bArmed && Combat->bFaceTarget ? ArmedSpeed : JogSpeed;
-	Movement->MaxWalkSpeed = (bSprinting ? SprintSpeed : bWalking ? WalkSpeed : Jog) * Combat->GetMoveScale();
+	Movement->MaxWalkSpeed = (bSprinting ? SprintSpeed : bWalking ? WalkSpeed : Jog) * Combat->GetMoveScale() * (Occupation.IsValid() ? OccupiedPace : 1.f);
 	Movement->MaxWalkSpeedCrouched = CrouchSpeed;
 }
 
@@ -532,6 +536,7 @@ void ASpectreCharacter::SetWeaponDrawn(bool bDrawn)
 
 void ASpectreCharacter::Attack(bool bHeavy)
 {
+	if (Occupation.IsValid()) { return; }
 	if (bIsCrouched) { UnCrouch(); }
 	if (Combat->TryFinisher())
 	{
@@ -547,18 +552,21 @@ void ASpectreCharacter::Attack(bool bHeavy)
 
 void ASpectreCharacter::Guard(bool bRaised)
 {
+	if (bRaised && Occupation.IsValid()) { return; }
 	if (bRaised && bIsCrouched) { UnCrouch(); }
 	Combat->SetGuard(bRaised && Combat->GetState().bArmed);
 }
 
 void ASpectreCharacter::Dodge()
 {
+	if (Occupation.IsValid()) { return; }
 	if (bIsCrouched) { UnCrouch(); }
 	Combat->RequestDodge(GetSteering());
 }
 
 void ASpectreCharacter::UseForce(FName AbilityId)
 {
+	if (Occupation.IsValid()) { return; }
 	const FSpectreAbilityData* Ability = Combat->IsReady() ? Combat->GetFighter().FindAbility(AbilityId) : nullptr;
 	const USpectreCombatSubsystem* Fights = USpectreCombatSubsystem::Get(this);
 	if (!Ability || !Fights)
@@ -586,6 +594,21 @@ void ASpectreCharacter::ReleaseControls()
 	Targeting->Lock(nullptr);
 }
 
+void ASpectreCharacter::Occupy(AActor* Thing, float Pace)
+{
+	if (Thing)
+	{
+		if (bIsCrouched) { UnCrouch(); }
+		SetWeaponDrawn(false);
+		if (Pace <= 0.f) { GetCharacterMovement()->StopMovementImmediately(); }
+	}
+	Occupation = Thing;
+	OccupiedPace = Pace;
+	bFiring = false;
+	UpdateSpeed();
+	Combat->OnArmedChanged.Broadcast();
+}
+
 void ASpectreCharacter::Revive(const FTransform& Where)
 {
 	ReleaseControls();
@@ -607,6 +630,7 @@ void ASpectreCharacter::HandleGuardEnded()
 
 void ASpectreCharacter::HandleDraw()
 {
+	if (Occupation.IsValid()) { return; }
 	SetWeaponDrawn(!bWantsWeapon);
 }
 
@@ -622,6 +646,7 @@ void ASpectreCharacter::HandlePull()
 
 void ASpectreCharacter::HandleLockOn()
 {
+	if (Occupation.IsValid()) { return; }
 	Targeting->ToggleLock();
 }
 

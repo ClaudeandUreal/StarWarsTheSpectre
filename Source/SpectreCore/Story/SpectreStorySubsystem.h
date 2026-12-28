@@ -90,6 +90,9 @@ public:
 	bool ResolveHarrowerConflict(bool bSideWithTovan);
 	bool HandInEvidence(ESpectreEvidenceRecipient Recipient);
 	bool CommitPath(ESpectrePath Path);
+	bool JoinSenateAlliance();
+	bool ResolveKorribanCampaign();
+	bool ExpelFromFaction(ESpectreFaction Faction);
 
 	/** For rules that live outside FSpectreStoryRules. A refused change must leave the state alone. */
 	bool Change(const TCHAR* What, TFunctionRef<FSpectreRuleResult(FSpectreStoryState&)> Rule);

@@ -1,0 +1,39 @@
+{
+	"DialogueId": "MeralCaught",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Meral",
+			"Line": "I heard the wall. I have heard it nine times in thirty years. I thought, that's somebody who listens. How nice. I'll make tea.",
+			"Choices": [
+				{ "ChoiceId": "Sorry", "Text": "I'm sorry, Meral.", "NextNodeId": "Sorry" },
+				{ "ChoiceId": "Aside", "Text": "Stand aside, please.", "NextNodeId": "Aside" }
+			]
+		},
+		{
+			"NodeId": "Sorry",
+			"SpeakerId": "Meral",
+			"Line": "Those are the first lessons. They aren't secrets, you know. They're a woman who died nine hundred years ago, explaining to children how to breathe. She's very patient. Who wants them?",
+			"Choices": [
+				{ "ChoiceId": "Vorga", "Text": "Somebody who was never let in.", "NextNodeId": "Vorga" },
+				{ "ChoiceId": "Money", "Text": "Somebody who can pay.", "NextNodeId": "Money" }
+			]
+		},
+		{ "NodeId": "Aside", "SpeakerId": "Meral", "Line": "I'm not in the way. I'm never in the way. I've been told so at every review.", "NextNodeId": "Money" },
+		{
+			"NodeId": "Vorga",
+			"SpeakerId": "Meral",
+			"Line": "Oh. Oh, dear. That's almost a reason. I ought to ring the bell. It's on the other side of the room, and I'm very slow, with my knees.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Meral_Persuaded" },
+				{ "Type": "QuestEvent", "Id": "Heist.MeralFaced" },
+				{ "Type": "RecordDecision", "Text": "Archivist Meral Osk gave you a head start." }
+			],
+			"NextNodeId": "Order"
+		},
+		{ "NodeId": "Money", "SpeakerId": "Meral", "Line": "Then I have to ring the bell. I'm so sorry. I do hope that it doesn't hurt anybody.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Heist.MeralFaced" } ], "NextNodeId": "Order" },
+		{ "NodeId": "Order", "SpeakerId": "Meral", "Line": "Only, please, would you keep them in the right order? She gets so confused if one starts with the third." }
+	]
+}

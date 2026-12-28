@@ -1,0 +1,81 @@
+{
+	"QuestId": "M8_3d_Holocrons",
+	"DisplayName": "Overdue",
+	"ShortDescription": "Steal the holocrons from the Jedi Temple.",
+	"LongDescription": "Vorga has wanted something out of the Temple for eleven years. It isn't the money. She once paid to have a look round, and somebody was rude to her.",
+	"ChapterId": "Chapter8",
+	"bMainStory": true,
+	"StartConditions": [ { "Type": "CommittedPath", "Path": "Criminal" } ],
+	"CompatiblePaths": [ "Criminal" ],
+	"Stages": [
+		{
+			"StageId": "Plan",
+			"JournalText": "Three holocrons, on the lowest shelf in the safest room in the city. Raxen has made a drawing, and apologised for it.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Way", "Description": "Choose a way in with Raxen Noll in the lower levels", "EventId": "Heist.WayChosen" }
+			]
+		},
+		{
+			"StageId": "Inside",
+			"JournalText": "It smells of floor polish. It smells of being eleven years old.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Corridor", "Description": "Get past the night watch to the vault's anteroom, unseen", "EventId": "Heist.Anteroom" }
+			],
+			"OnEnter": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_HolocronVault" } ]
+		},
+		{
+			"StageId": "Seals",
+			"JournalText": "There isn't a lock. There are three stones, and a verse on the wall, and a feeling that somebody is disappointed in you.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Open", "Description": "Work out the order of the three stones, and open the vault", "EventId": "Heist.VaultOpen", "SatisfiedWhen": [ { "Type": "HasFlag", "Flag": "Story.Vault_Open" } ] }
+			]
+		},
+		{
+			"StageId": "Take",
+			"JournalText": "They're smaller than I remembered. They're warm.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Holocrons", "Description": "Take the three holocrons", "EventId": "Heist.HolocronTaken", "RequiredCount": 3 }
+			]
+		},
+		{
+			"StageId": "Caught",
+			"JournalText": "There's a light on in the anteroom, and I didn't leave one.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Meral", "Description": "Face the archivist", "EventId": "Heist.MeralFaced" }
+			]
+		},
+		{
+			"StageId": "Out",
+			"JournalText": "That's the bell. I've heard it twice in my life, and both times I was on the other side of it.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Guards", "Description": "Get past the Temple guard", "EventId": "Encounter.Heist.Guard" },
+				{ "ObjectiveId": "Leave", "Description": "Reach the speeder on the loading pad", "EventId": "Heist.Away" }
+			],
+			"OnComplete": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_LowerLevels" } ]
+		},
+		{
+			"StageId": "Return",
+			"JournalText": "Nobody followed us. I kept looking.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Deliver", "Description": "Bring the holocrons to Vorga Nesh", "EventId": "Heist.Delivered" }
+			]
+		}
+	],
+	"Rewards": [
+		{ "Type": "ChangeReputation", "Faction": "GildedFang", "Value": 15 },
+		{ "Type": "Autosave" }
+	],
+	"CompanionReactions": [
+		{ "CompanionId": "Sella", "LoyaltyDelta": 8 },
+		{ "CompanionId": "Raxen", "LoyaltyDelta": 6 },
+		{ "CompanionId": "Tovan", "LoyaltyDelta": -10 },
+		{ "CompanionId": "Mira", "LoyaltyDelta": -10 }
+	]
+}

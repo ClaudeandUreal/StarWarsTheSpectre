@@ -1,0 +1,8 @@
+{
+	"DialogueId": "VaultPlaque",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "Narrator", "Line": "A brass plate, for the novices. \"The open hand is the question. The closed eye is the silence. The flame is what is left.\" Somebody has written underneath, very small: \"It is NOT in the order on the wall, I tried.\" And under that: \"Yes it is. Meral.\"" }
+	]
+}

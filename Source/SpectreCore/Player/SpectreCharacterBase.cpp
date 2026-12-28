@@ -10,11 +10,14 @@
 #include "Misc/PackageName.h"
 #include "Player/SpectreBodyMeshComponent.h"
 #include "Player/SpectreFigureComponent.h"
+#include "SpectreCore.h"
 
 namespace
 {
 	constexpr float StandingHalfHeight = 92.f;
 	constexpr float CrouchedHalfHeight = 56.f;
+	/** How far below the last footing somebody may be before it is asked whether there is any ground at all. */
+	constexpr float DeepFall = 600.f;
 }
 
 ASpectreCharacterBase::ASpectreCharacterBase(const FObjectInitializer& ObjectInitializer)
@@ -119,6 +122,30 @@ void ASpectreCharacterBase::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	Figure->SetComponentTickEnabled(Figure->IsBuilt() && !IsHidden());
+	KeepInWorld(DeltaSeconds);
+}
+
+void ASpectreCharacterBase::KeepInWorld(float DeltaSeconds)
+{
+	UCharacterMovementComponent* Movement = GetCharacterMovement();
+	const FVector Here = GetActorLocation();
+	if (Movement->IsMovingOnGround())
+	{
+		FootingTimer -= DeltaSeconds;
+		if (FootingTimer > 0.f) { return; }
+		FootingTimer = 0.5f;
+		Footing[0] = Footings > 0 ? Footing[1] : Here;
+		Footing[1] = Here;
+		Footings = FMath::Min(Footings + 1, 2);
+		return;
+	}
+	if (Footings == 0 || !Movement->IsFalling() || Here.Z > Footing[0].Z - DeepFall || (Combat && Combat->IsReady() && !Combat->IsAlive())) { return; }
+	// A long way down is fine, as long as there is something at the end of it.
+	FHitResult Below;
+	if (GetWorld()->LineTraceSingleByObjectType(Below, Here, Here - FVector(0.f, 0.f, 20000.f), FCollisionObjectQueryParams(ECC_WorldStatic))) { return; }
+	UE_LOG(LogSpectre, Warning, TEXT("%s fell out of the world near %s, and is put back."), *GetName(), *Footing[1].ToCompactString());
+	Movement->StopMovementImmediately();
+	TeleportTo(Footing[0], GetActorRotation());
 }
 
 void ASpectreCharacterBase::MoveBlockedBy(const FHitResult& Impact)

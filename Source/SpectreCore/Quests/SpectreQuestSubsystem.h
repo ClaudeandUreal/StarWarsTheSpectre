@@ -9,6 +9,7 @@
 #include "SpectreQuestSubsystem.generated.h"
 
 class USpectreStorySubsystem;
+struct FSpectreStoryState;
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FSpectreQuestUpdated, FName /*QuestId*/);
 DECLARE_MULTICAST_DELEGATE_TwoParams(FSpectreObjectiveCompleted, FName /*QuestId*/, FName /*ObjectiveId*/);
@@ -52,6 +53,9 @@ public:
 	/** Active quests, main story first. */
 	TArray<FName> GetActiveQuests() const;
 
+	/** The active quests that would fail if the story were like this. */
+	TArray<FName> GetQuestsEndedBy(const FSpectreStoryState& Imagined) const;
+
 	void ResetForNewGame();
 	/** Restores a saved log, closing quests the committed path no longer allows and recovering from removed stages. */
 	void RestoreLog(const FSpectreQuestLog& Loaded);
@@ -78,7 +82,7 @@ private:
 	void EnterStage(FName QuestId, FName StageId);
 	void CompleteStage(FName QuestId, FName StageId);
 	void FinishQuest(FName QuestId, ESpectreQuestStatus Status, FName OutcomeId);
-	bool IsClosedByPath(const FSpectreQuestData& Quest) const;
+	static bool IsClosedByPath(const FSpectreQuestData& Quest, const FSpectreStoryState& State);
 	bool Passes(const TArray<FSpectreCondition>& Conditions) const;
 
 	UPROPERTY()

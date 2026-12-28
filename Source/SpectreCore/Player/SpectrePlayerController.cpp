@@ -12,6 +12,7 @@
 #include "EnhancedInputSubsystems.h"
 #include "Interaction/SpectreInteractionComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "Interaction/SpectreInteractable.h"
 #include "Player/SpectreCharacter.h"
 #include "Player/SpectreGameMode.h"
 #include "Player/SpectreInputConfig.h"
@@ -20,6 +21,7 @@
 #include "Story/SpectreStorySubsystem.h"
 #include "UI/SpectreHUD.h"
 #include "World/SpectreCinematic.h"
+#include "World/SpectreWarActors.h"
 
 #define LOCTEXT_NAMESPACE "SpectreController"
 
@@ -122,7 +124,8 @@ void ASpectrePlayerController::RefreshContexts()
 	}
 	const ASpectreCharacter* PlayerCharacter = Cast<ASpectreCharacter>(GetPawn());
 	const bool bExploring = Mode == ESpectreControlMode::Exploration && !bDefeated;
-	const bool bArmed = PlayerCharacter && PlayerCharacter->GetCombat()->GetState().bArmed;
+	// A gun on a roof is a weapon too, although both hands are empty.
+	const bool bArmed = PlayerCharacter && (PlayerCharacter->GetCombat()->GetState().bArmed || Cast<ASpectreSkyGun>(PlayerCharacter->GetOccupation()));
 	auto Use = [Input](const UInputMappingContext* Context, bool bWanted, int32 Priority)
 	{
 		if (Context && Input->HasMappingContext(Context) != bWanted)
@@ -140,6 +143,7 @@ void ASpectrePlayerController::SetControlMode(ESpectreControlMode NewMode)
 {
 	const ESpectreControlMode OldMode = Mode;
 	Mode = NewMode;
+	if (const ASpectreCharacter* Body = Cast<ASpectreCharacter>(GetPawn())) { Body->GetCombat()->EditState().bSheltered = Mode == ESpectreControlMode::Dialogue || Mode == ESpectreControlMode::Cinematic; }
 	if (ASpectreCharacter* PlayerCharacter = Cast<ASpectreCharacter>(GetPawn()); PlayerCharacter && Mode != ESpectreControlMode::Exploration)
 	{
 		PlayerCharacter->ReleaseControls();
@@ -202,6 +206,16 @@ FText ASpectrePlayerController::GetConfirmationText() const
 		}
 	}
 	return FText::GetEmpty();
+}
+
+ESpectrePath ASpectrePlayerController::GetPathToConfirm() const
+{
+	for (const FSpectreDialogueChoice* Choice : GetDialogue()->GetAvailableChoices())
+	{
+		const FSpectreAction* Commitment = Choice->ChoiceId == ChoiceToConfirm ? Choice->Actions.FindByPredicate([](const FSpectreAction& Action) { return Action.Type == ESpectreActionType::CommitPath; }) : nullptr;
+		if (Commitment) { return Commitment->Path; }
+	}
+	return ESpectrePath::None;
 }
 
 void ASpectrePlayerController::SelectDialogueOption(int32 Index)
@@ -322,9 +336,15 @@ void ASpectrePlayerController::HandleDialogueSelect(const FInputActionValue& Val
 
 void ASpectrePlayerController::HandleInteract()
 {
-	const ASpectreCharacter* PlayerCharacter = Cast<ASpectreCharacter>(GetPawn());
+	ASpectreCharacter* PlayerCharacter = Cast<ASpectreCharacter>(GetPawn());
 	if (PlayerCharacter && Mode == ESpectreControlMode::Exploration)
 	{
+		// Whatever the hands are full of comes first, and lets go of them.
+		if (ISpectreInteractable* Held = Cast<ISpectreInteractable>(PlayerCharacter->GetOccupation()))
+		{
+			Held->Interact(*PlayerCharacter);
+			return;
+		}
 		PlayerCharacter->GetInteraction()->TryInteract();
 	}
 }
@@ -342,6 +362,11 @@ void ASpectrePlayerController::HandleOpenJournal()
 void ASpectrePlayerController::OpenLoadout()
 {
 	OpenPanel(TEXT("Loadout"));
+}
+
+void ASpectrePlayerController::OpenPaths()
+{
+	OpenPanel(TEXT("Paths"));
 }
 
 void ASpectrePlayerController::OpenMenu(bool bOnJournal)

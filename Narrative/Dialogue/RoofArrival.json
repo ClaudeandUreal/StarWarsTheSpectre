@@ -1,0 +1,21 @@
+{
+	"DialogueId": "RoofArrival",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Jorad",
+			"Line": "There. I wanted you to see it with the light on it. It isn't finished. I don't think that they ever are.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "BaseWorld", "World": "Bothawui" } ], "NodeId": "Bothawui" },
+				{ "Conditions": [ { "Type": "BaseWorld", "World": "Ryloth" } ], "NodeId": "Ryloth" }
+			],
+			"NextNodeId": "OrdMantell"
+		},
+		{ "NodeId": "Bothawui", "SpeakerId": "Jorad", "Line": "There are eleven people on the hill opposite, with glasses. I waved. Nine of them waved back.", "NextNodeId": "Queue" },
+		{ "NodeId": "Ryloth", "SpeakerId": "Jorad", "Line": "The village turned up with ladders. I told them what might be coming. They said, \"Yes, well, but the gutters.\"", "NextNodeId": "Queue" },
+		{ "NodeId": "OrdMantell", "SpeakerId": "Jorad", "Line": "It leaks, and it hums, and there's a crane that nobody can turn off. The walls are two metres thick. I've grown very fond of it.", "NextNodeId": "Queue" },
+		{ "NodeId": "Queue", "SpeakerId": "Jorad", "Line": "And there's a queue. I've put a chair out. I thought that I'd leave the asking to you, because I'd only say yes to everybody." }
+	]
+}

@@ -87,6 +87,7 @@ void SSpectreMenu::Construct(const FArguments& Args, ASpectrePlayerController* I
 		AddItem(LOCTEXT("Loadout", "Equipment"), [this] { if (Controller.IsValid()) { Controller->CloseMenu(); Controller->OpenLoadout(); } });
 		AddItem(LOCTEXT("Journal", "Journal"), [this] { ShowJournalPage(); });
 		AddItem(LOCTEXT("Ledger", "Decisions"), [this] { ShowLedgerPage(); });
+		AddItem(LOCTEXT("Paths", "Paths"), [this] { if (Controller.IsValid()) { Controller->CloseMenu(); Controller->OpenPaths(); } });
 		// A test level runs without a playthrough: a save from there would be empty, and could replace a real one.
 		if (!Controller->GetGameInstance()->GetSubsystem<USpectreStorySubsystem>()->GetState().PlayerName.IsEmpty())
 		{

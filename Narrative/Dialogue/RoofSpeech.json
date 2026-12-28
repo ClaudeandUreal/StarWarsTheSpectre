@@ -1,0 +1,26 @@
+{
+	"DialogueId": "RoofSpeech",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Jorad",
+			"Line": "It's the two of them. Oh, look. They've each brought somebody to say it to us properly.",
+			"Choices": [
+				{ "ChoiceId": "Hear", "Text": "(Let them say it.)", "NextNodeId": "Jedi" }
+			]
+		},
+		{ "NodeId": "Jedi", "SpeakerId": "JediCaptain", "Line": "By order of the Council this house is closed. You were a Jedi. You know that there can only be one Order.", "NextNodeId": "Sith" },
+		{
+			"NodeId": "Sith",
+			"SpeakerId": "SithCaptain",
+			"Line": "By order of the Emperor this house is his. You have the gift, and so you have a master. There is no third thing.",
+			"Choices": [
+				{ "ChoiceId": "Third", "Text": "You're standing in it.", "NextNodeId": "Third" },
+				{ "ChoiceId": "Spoons", "Text": "Did either of you wipe your feet?", "NextNodeId": "Third" }
+			]
+		},
+		{ "NodeId": "Third", "SpeakerId": "Jorad", "Line": "I'd planned to say something. I think that I'll just hold the pan.", "OnEnter": [ { "Type": "SetFlag", "Flag": "Story.Roof_CaptainsMet" } ] }
+	]
+}

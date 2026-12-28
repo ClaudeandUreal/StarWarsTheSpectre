@@ -4,6 +4,18 @@
 
 #define LOCTEXT_NAMESPACE "SpectreGreyboxCoruscant"
 
+namespace
+{
+	/** Once the New Order is founded and the traitors are known, he has something to ask instead of something to found. */
+	TArray<FSpectreConditionalDialogue> JoradSpeaks()
+	{
+		FSpectreCondition Founded;
+		Founded.Type = ESpectreConditionType::FactionInitiated;
+		Founded.Faction = ESpectreFaction::NewOrder;
+		return { { { Founded, SpectreGreybox::Finished(TEXT("M8_1_ReturnToCoruscant")) }, TEXT("JoradChoice") }, { {}, TEXT("JoradNewOrder") } };
+	}
+}
+
 /** The Temple workshop, the trial hall behind it, and the small court where Jorad takes his walks (GDD 4.2, 4.3). */
 bool SpectreGreybox::BuildTempleWorkshop(const FPalette& P)
 {
@@ -36,7 +48,7 @@ bool SpectreGreybox::BuildTempleWorkshop(const FPalette& P)
 		const float X = -4200.f + Tower * 1000.f;
 		Map.Box(TEXT("Skyline"), FVector(X, -6500.f - 600.f * (Tower % 3), -2000.f), FVector(X + 520.f, -5900.f - 600.f * (Tower % 3), 900.f + 420.f * ((Tower * 5) % 4)), P.Hull);
 	}
-	Map.Talker(TEXT("Jorad"), FVector2D(-60.f, -820.f), 80.f, FLinearColor(0.5f, 0.44f, 0.32f), TEXT("JoradNewOrder"), { IsFlagged(TEXT("Jorad_Heard_JediTooPolitical")) })
+	Map.Npc(TEXT("Jorad"), FVector2D(-60.f, -820.f), 80.f, FLinearColor(0.5f, 0.44f, 0.32f), { IsFlagged(TEXT("Jorad_Heard_JediTooPolitical")) }, JoradSpeaks())
 		->PresentWhen->Alternatives = { IsFlagged(TEXT("Jorad_Heard_AskedForAlternative")) };
 
 	// --- Trial hall ---
@@ -113,7 +125,8 @@ bool SpectreGreybox::BuildCrossroads(const FPalette& Base)
 	}
 
 	// The south side: the board, the tea stall, the noodles.
-	Map.Prop(TEXT("Prop_BountyBoard"), FVector(-60.f, -900.f, 80.f), FVector(260.f, -880.f, 240.f), P.Black, LOCTEXT("Board", "Read the bounty board"), TEXT("BountyBoard"), {});
+	Map.Prop(TEXT("Prop_BountyBoard"), FVector(-60.f, -900.f, 80.f), FVector(260.f, -880.f, 240.f), P.Black, LOCTEXT("Board", "Read the bounty board"), TEXT("BountyBoard"), { Active(TEXT("M8_3e_Arrest"), true) });
+	Map.Prop(TEXT("Prop_ArrestNotice"), FVector(205.f, -880.f, 100.f), FVector(255.f, -876.f, 170.f), P.GlowWhite, LOCTEXT("Handwritten", "Read the handwritten notice"), TEXT("ArrestBoard"), { Active(TEXT("M8_3e_Arrest")) })->bHiddenUnlessUsable = true;
 	for (int32 Notice = 0; Notice < 3; ++Notice) { Map.Decor(TEXT("Board_Notice"), FVector(-35.f + 95.f * Notice, -880.f, 110.f), FVector(40.f + 95.f * Notice, -877.f, 215.f), P.GlowOrange); }
 	Map.Sign(TEXT("CONTRACTS"), FVector(100.f, -872.f, 275.f), 90.f, 40.f);
 	Map.Box(TEXT("Tea_Counter"), FVector(-900.f, -760.f, 0.f), FVector(-840.f, -480.f, 100.f), P.Bronze);
@@ -132,7 +145,7 @@ bool SpectreGreybox::BuildCrossroads(const FPalette& Base)
 	Map.Column(TEXT("Table"), FVector2D(1230.f, -690.f), 110.f, 0.f, 76.f, P.Bronze);
 	Map.Talker(TEXT("NeutralCourier"), FVector2D(1320.f, -620.f), 170.f, FLinearColor(0.3f, 0.24f, 0.14f), TEXT("CourierMeeting"), { Active(TEXT("M8_1e_NeutralHands")) });
 	Map.Talker(TEXT("Aren"), FVector2D(480.f, -620.f), 120.f, FLinearColor(0.2f, 0.24f, 0.36f), TEXT("ArenCrossroads"));
-	Map.Npc(TEXT("Jorad"), FVector2D(-740.f, -600.f), 40.f, FLinearColor(0.5f, 0.44f, 0.32f), { IsFlagged(TEXT("Jorad_Heard_JediTooPolitical"), true), IsFlagged(TEXT("Jorad_Heard_AskedForAlternative"), true) }, { { {}, TEXT("JoradNewOrder") } });
+	Map.Npc(TEXT("Jorad"), FVector2D(-740.f, -600.f), 40.f, FLinearColor(0.5f, 0.44f, 0.32f), { IsFlagged(TEXT("Jorad_Heard_JediTooPolitical"), true), IsFlagged(TEXT("Jorad_Heard_AskedForAlternative"), true) }, JoradSpeaks());
 	Map.Column(TEXT("Table"), FVector2D(620.f, 260.f), 150.f, 0.f, 76.f, P.Bronze);
 	Map.Talker(TEXT("Tovan"), FVector2D(500.f, 200.f), 150.f, FLinearColor(0.45f, 0.36f, 0.24f), TEXT("TovanHub"), { Joined(TEXT("Tovan")) });
 	Map.Talker(TEXT("Sella"), FVector2D(720.f, 160.f), -120.f, FLinearColor(0.16f, 0.3f, 0.34f), TEXT("SellaHub"), { Joined(TEXT("Sella")) });
@@ -242,6 +255,9 @@ bool SpectreGreybox::BuildSithHouse(const FPalette& Base)
 	Map.Column(TEXT("Holocomm"), FVector2D(1850.f, -480.f), 130.f, 0.f, 6.f, P.Glow);
 	Map.LampWhen(FVector(1850.f, -480.f, 220.f), FLinearColor(0.3f, 0.6f, 1.f), 18.f, 500.f, { AtStage(Door, TEXT("Welcome")) });
 	Map.Talker(TEXT("Vorun"), FVector2D(1850.f, -480.f), 150.f, FLinearColor(0.1f, 0.4f, 0.9f), TEXT("VorunWelcome"), { AtStage(Door, TEXT("Welcome")) });
+	// Later he comes in person, and brings his own chair.
+	Map.Talker(TEXT("Vorun"), FVector2D(1850.f, 420.f), -140.f, FLinearColor(0.12f, 0.04f, 0.05f), TEXT("VorunChoice"), { Finished(TEXT("M8_1_ReturnToCoruscant")) });
+	Map.Box(TEXT("Vorun_Chair"), FVector(1900.f, 470.f, 0.f), FVector(1960.f, 530.f, 48.f), P.Cloth);
 	return Map.Save();
 }
 

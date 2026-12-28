@@ -6,6 +6,7 @@
 #include "Framework/Application/SlateApplication.h"
 #include "Player/SpectrePlayerController.h"
 #include "Story/SpectreCast.h"
+#include "Story/SpectreCommitment.h"
 #include "Story/SpectreStorySubsystem.h"
 #include "UI/SpectreStyle.h"
 #include "Widgets/Input/SButton.h"
@@ -83,6 +84,7 @@ void SSpectrePanel::Refresh()
 	if (PanelId == TEXT("Workshop")) { ShowWorkshop(); }
 	else if (PanelId == TEXT("Companions")) { ShowCompanions(); }
 	else if (PanelId == TEXT("Loadout")) { ShowLoadout(); }
+	else if (PanelId == TEXT("Paths")) { ShowPaths(); }
 	else { ShowShop(); }
 	if (!Notice.IsEmpty())
 	{
@@ -351,7 +353,8 @@ void SSpectrePanel::ShowCompanions()
 		bAnyone = true;
 		const bool bActive = State.ActiveParty.Contains(Member.CharacterId);
 		const int32 Loyalty = State.Companions.FindRef(Member.CharacterId).Loyalty;
-		const FText Feeling = Loyalty >= 10 ? LOCTEXT("Trusts", "Trusts you.") : Loyalty >= 0 ? LOCTEXT("Willing", "Willing, for now.") : LOCTEXT("Doubts", "Has doubts about you.");
+		const bool bWilling = State.Companions.FindRef(Member.CharacterId).bWillingToFollow;
+		const FText Feeling = !bWilling ? LOCTEXT("Refuses", "Will not follow you down this path.") : Loyalty >= 10 ? LOCTEXT("Trusts", "Trusts you.") : Loyalty >= 0 ? LOCTEXT("Willing", "Willing, for now.") : LOCTEXT("Doubts", "Has doubts about you.");
 		Page->AddSlot().AutoHeight().Padding(0.f, 6.f)
 		[
 			SNew(SHorizontalBox)
@@ -371,7 +374,7 @@ void SSpectrePanel::ShowCompanions()
 						if (bActive) { Party.Remove(Id); } else { Party.AddUnique(Id); }
 						Story->SetActiveParty(Party);
 						Update();
-					}, bActive || State.ActiveParty.Num() < FSpectreStoryRules::MaxActiveParty)
+					}, bActive || (bWilling && State.ActiveParty.Num() < FSpectreStoryRules::MaxActiveParty))
 				]
 			]
 		];
@@ -379,6 +382,37 @@ void SSpectrePanel::ShowCompanions()
 	if (!bAnyone)
 	{
 		AddParagraph(LOCTEXT("Nobody", "There is nobody to ask."), true);
+	}
+}
+
+// --- Paths ---
+
+void SSpectrePanel::ShowPaths()
+{
+	const FSpectreStoryState& State = Story->GetState();
+	SetHeading(LOCTEXT("Paths", "Where you stand"), State.CommittedPath == ESpectrePath::None
+		? LOCTEXT("PathsOpen", "You can be known in many places, but you can only stand in one. Choosing it is for good, and you will be asked twice.")
+		: LOCTEXT("PathsChosen", "You have chosen."));
+	for (const ESpectrePath Path : FSpectreCommitment::GetPaths())
+	{
+		const FSpectrePathStanding Standing = FSpectreCommitment::GetStanding(State, Path);
+		const bool bGone = Standing.Outlook == ESpectrePathOutlook::Closed;
+		const FText Mark = bGone ? LOCTEXT("PathClosed", "CLOSED") : Standing.Outlook == ESpectrePathOutlook::Open ? LOCTEXT("PathOpen", "OPEN")
+			: Standing.Outlook == ESpectrePathOutlook::Committed ? LOCTEXT("PathYours", "YOURS") : LOCTEXT("PathNotYet", "NOT YET");
+		Page->AddSlot().AutoHeight().Padding(0.f, 9.f)
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth()
+			[
+				SNew(SBox).WidthOverride(120.f)[SNew(STextBlock).Font(SpectreStyle::Bold(13)).ColorAndOpacity(bGone ? SpectreStyle::Muted : SpectreStyle::Accent).Text(Mark)]
+			]
+			+ SHorizontalBox::Slot().FillWidth(1.f)
+			[
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Font(SpectreStyle::Bold(17)).ColorAndOpacity(bGone ? SpectreStyle::Muted : SpectreStyle::Text).Text(FSpectreCommitment::GetName(Path))]
+				+ SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Font(SpectreStyle::Body(14)).AutoWrapText(true).ColorAndOpacity(SpectreStyle::Muted).Text(Standing.Reason)]
+			]
+		];
 	}
 }
 

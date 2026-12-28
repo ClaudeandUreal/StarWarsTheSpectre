@@ -1,0 +1,42 @@
+{
+	"CombatantId": "Vorun",
+	"CharacterId": "Vorun",
+	"DisplayName": "Darth Vorun Kess",
+	"bElite": true,
+	"bYields": true,
+	"MovesetId": "DuelSaber",
+	"Attributes": {
+		"FinisherDamage": 0.45,
+		"MaxGuard": 190,
+		"MaxHealth": 470,
+		"MaxPosture": 185,
+		"MeleeDamage": 14,
+		"ParrySkill": 0.5,
+		"StaggerResistance": 28
+	},
+	"Behaviour": {
+		"BlockChance": 0.6,
+		"CounterAfterBlocks": 3,
+		"CounterMove": "ReturnCut",
+		"FlankChance": 0.2,
+		"MaxDistance": 400,
+		"MaxPause": 1.6,
+		"MinDistance": 240,
+		"MinPause": 0.8,
+		"RunSpeed": 470,
+		"SightRange": 2600,
+		"WalkSpeed": 200,
+		"WoundedSpeed": 1.1,
+		"Attacks": [
+			{ "MoveId": "Cut", "MaxRange": 280, "Weight": 3 },
+			{ "MoveId": "Whirl", "MaxRange": 310, "Weight": 1.4, "Cooldown": 5 },
+			{ "MoveId": "Overhead", "MaxRange": 330, "Weight": 1.2, "Cooldown": 6 },
+			{ "MoveId": "Leap", "MinRange": 280, "MaxRange": 560, "Weight": 1.6, "Cooldown": 7 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "Lightsaber",
+	"Height": 190,
+	"WeaponColour": { "R": 1, "G": 0.03, "B": 0.02, "A": 1 },
+	"BodyColour": { "R": 0.12, "G": 0.04, "B": 0.05, "A": 1 }
+}

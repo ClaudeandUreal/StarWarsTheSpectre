@@ -195,7 +195,7 @@ bool FSpectreCombatRules::IsParryOpen(const FSpectreCombatState& State, const FS
 
 bool FSpectreCombatRules::IsInvulnerable(const FSpectreCombatState& State, const FSpectreFighter& Fighter)
 {
-	return State.Action == EAction::Finishing || State.Action == EAction::Finished || State.Action == EAction::Dead
+	return State.bSheltered || State.Action == EAction::Finishing || State.Action == EAction::Finished || State.Action == EAction::Dead
 		|| (State.Action == EAction::Dodging && State.Time < Fighter.Tuning->DodgeInvulnerability);
 }
 

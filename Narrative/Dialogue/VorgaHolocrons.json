@@ -1,0 +1,86 @@
+{
+	"DialogueId": "VorgaHolocrons",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Vorga",
+			"Line": "Eleven years. Put them down gently. No, let me. Oh, they're warm. Nobody told me that they'd be warm.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M8_3d_Holocrons", "SubId": "Return" } ], "NodeId": "After" } ],
+			"Choices": [
+				{
+					"ChoiceId": "All",
+					"Text": "All of them. In the right order.",
+					"Conditions": [ { "Type": "HasFlag", "bNot": true, "Flag": "Story.Vault_FourthTaken" } ],
+					"NextNodeId": "All"
+				},
+				{
+					"ChoiceId": "Four",
+					"Text": "Three, and one that they'd hidden from themselves.",
+					"Conditions": [ { "Type": "HasFlag", "Flag": "Story.Vault_FourthTaken" } ],
+					"Actions": [ { "Type": "ClearFlag", "Flag": "Story.Vault_FourthTaken" } ],
+					"NextNodeId": "Four"
+				},
+				{
+					"ChoiceId": "Three",
+					"Text": "Here are your three. (Keep the fourth one, and don't mention it.)",
+					"Conditions": [ { "Type": "HasFlag", "Flag": "Story.Vault_FourthTaken" } ],
+					"Actions": [ { "Type": "SetFlag", "Flag": "Story.Holocron_KeptBack" } ],
+					"NextNodeId": "Three"
+				},
+				{
+					"ChoiceId": "Two",
+					"Text": "They only had two. (Keep one back.)",
+					"Actions": [ { "Type": "SetFlag", "Flag": "Story.Holocron_KeptBack" } ],
+					"NextNodeId": "Two"
+				}
+			]
+		},
+		{
+			"NodeId": "All",
+			"SpeakerId": "Vorga",
+			"Line": "There's an order? There would be. Somebody count out six thousand. No, eight. I'm in a mood.",
+			"OnEnter": [
+				{ "Type": "GrantCredits", "Value": 8000 },
+				{ "Type": "QuestEvent", "Id": "Heist.Delivered" },
+				{ "Type": "RecordDecision", "Text": "You brought Vorga Nesh the holocrons of the Jedi Temple." }
+			],
+			"NextNodeId": "Chair"
+		},
+		{
+			"NodeId": "Four",
+			"SpeakerId": "Vorga",
+			"Line": "Ugh. That one's like holding a dead fish. Put it in the ice room, and lock the ice room. Ten thousand, and I don't want to hear it at night.",
+			"OnEnter": [
+				{ "Type": "GrantCredits", "Value": 10000 },
+				{ "Type": "QuestEvent", "Id": "Heist.Delivered" },
+				{ "Type": "RecordDecision", "Text": "You brought Vorga Nesh the holocrons of the Jedi Temple, and one that nobody had catalogued." }
+			],
+			"NextNodeId": "Chair"
+		},
+		{
+			"NodeId": "Three",
+			"SpeakerId": "Vorga",
+			"Line": "Three. That's what I asked for, and that's what I've got. People so seldom do that. Eight thousand.",
+			"OnEnter": [
+				{ "Type": "GrantCredits", "Value": 8000 },
+				{ "Type": "QuestEvent", "Id": "Heist.Delivered" },
+				{ "Type": "RecordDecision", "Text": "You brought Vorga Nesh three holocrons, and kept quiet about the fourth." }
+			],
+			"NextNodeId": "Chair"
+		},
+		{
+			"NodeId": "Two",
+			"SpeakerId": "Vorga",
+			"Line": "Two? Well. One doesn't count another woman's shelves. Five thousand, darling. It's still the best evening I've had since the flood.",
+			"OnEnter": [
+				{ "Type": "GrantCredits", "Value": 5000 },
+				{ "Type": "QuestEvent", "Id": "Heist.Delivered" },
+				{ "Type": "RecordDecision", "Text": "You told Vorga Nesh that there had only been two holocrons, and kept one." }
+			],
+			"NextNodeId": "Chair"
+		},
+		{ "NodeId": "Chair", "SpeakerId": "Vorga", "Line": "You see that other chair? The one next to mine, with nobody in it? I'm not saying anything. I'm only letting you look at it." },
+		{ "NodeId": "After", "SpeakerId": "Vorga", "Line": "I play the first one at breakfast. I still can't do the breathing." }
+	]
+}

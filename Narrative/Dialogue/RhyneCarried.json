@@ -1,0 +1,29 @@
+{
+	"DialogueId": "RhyneCarried",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Rhyne",
+			"Line": "Put me down! I gave no such order! I was perfectly comfortable!",
+			"Choices": [
+				{ "ChoiceId": "Alive", "Text": "You're alive.", "NextNodeId": "Alive" },
+				{ "ChoiceId": "Orders", "Text": "They aren't your soldiers.", "NextNodeId": "Orders" }
+			]
+		},
+		{ "NodeId": "Alive", "SpeakerId": "Rhyne", "Line": "I'm furious. It isn't the same thing. I had made my peace with it, I'd found a good stone to lean on, and then six young men in grey coats picked me up like a carpet.", "NextNodeId": "Whose" },
+		{ "NodeId": "Orders", "SpeakerId": "Rhyne", "Line": "No. I noticed. They saluted me, and they didn't stop.", "NextNodeId": "Whose" },
+		{
+			"NodeId": "Whose",
+			"SpeakerId": "Rhyne",
+			"Line": "Whose are they? Never mind. You've gone quite pale. I have known you since you were eleven, and you never could do that on purpose. We'll talk about it at home.",
+			"OnEnter": [
+				{ "Type": "ResolveKorribanCampaign" },
+				{ "Type": "SetFlag", "Flag": "Story.War_ReserveCame" },
+				{ "Type": "QuestEvent", "Id": "War.RhyneReached" },
+				{ "Type": "RecordDecision", "Text": "The Senate's reserve carried Grandmaster Kessian Rhyne out of the pass of Korriban, against his will." }
+			]
+		}
+	]
+}

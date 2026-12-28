@@ -1,0 +1,88 @@
+{
+	"DialogueId": "JoradChoice",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Jorad",
+			"Line": "Sit down, sit down. Mind the plans. That one's the kitchen. It has been the kitchen for three weeks.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "CommittedPath", "Path": "NewOrder" } ], "NodeId": "Sworn" },
+				{ "Conditions": [ { "Type": "FactionInitiated", "bNot": true, "Faction": "NewOrder" } ], "NodeId": "Unfounded" },
+				{ "Conditions": [ { "Type": "QuestActive", "Id": "M8_3_WhereYouStand" } ], "NodeId": "Ask" }
+			],
+			"NextNodeId": "Evidence"
+		},
+		{
+			"NodeId": "Unfounded",
+			"SpeakerId": "Jorad",
+			"Line": "There isn't a New Order to choose, not yet. There's an idea, and there's me. Shall we do something about that?",
+			"Choices": [
+				{ "ChoiceId": "Talk", "Text": "Let's talk about it.", "NextNodeId": "Unfounded2" },
+				{ "ChoiceId": "Leave", "Text": "Another time." }
+			]
+		},
+		{ "NodeId": "Unfounded2", "SpeakerId": "Jorad", "Line": "Then ask me about the money first. Everybody does, in the end.", "OnEnter": [ { "Type": "OfferQuest", "Id": "M4_5_NewOrderFirstSteps" } ] },
+		{
+			"NodeId": "Evidence",
+			"SpeakerId": "Jorad",
+			"Line": "You've got your thinking face on. She used to say that you could hear it from the next room.",
+			"Redirects": [ { "Conditions": [ { "Type": "CanHandInEvidence", "bNot": true } ], "NodeId": "Nothing" } ],
+			"Choices": [
+				{ "ChoiceId": "Give", "Text": "I'd like us to have this. The New Order.", "NextNodeId": "Give" },
+				{ "ChoiceId": "Leave", "Text": "It's nothing." }
+			]
+		},
+		{
+			"NodeId": "Give",
+			"SpeakerId": "Jorad",
+			"Line": "Us. Oh. I see. I read the first page over your shoulder, forgive me. If we hold this, both of them will be afraid of us, and I started this because I was tired of people being afraid. But you wouldn't be wrong.",
+			"Choices": [
+				{
+					"ChoiceId": "Hand",
+					"Text": "We'd know what to do with it. (Hand the evidence to the New Order.)",
+					"bIrreversible": true,
+					"ConfirmText": "The New Order will have the evidence. You can't give it to anybody else afterwards.",
+					"Actions": [
+						{ "Type": "HandInEvidence", "Recipient": "NewOrderCouncil" },
+						{ "Type": "RecordDecision", "Text": "You handed the evidence of the corruption to the New Order." },
+						{ "Type": "ChangeReputation", "Faction": "NewOrder", "Value": 10 },
+						{ "Type": "QuestEvent", "Id": "Evidence.Decided" }
+					],
+					"NextNodeId": "Given"
+				},
+				{ "ChoiceId": "Back", "Text": "Maybe it's too heavy for us." }
+			]
+		},
+		{ "NodeId": "Given", "SpeakerId": "Jorad", "Line": "Then it goes into the first cabinet that we ever bought. It hasn't got a lock. I'll sit in front of it until it has.", "Redirects": [ { "Conditions": [ { "Type": "QuestActive", "Id": "M8_3_WhereYouStand" } ], "NodeId": "Ask" } ] },
+		{ "NodeId": "Nothing", "SpeakerId": "Jorad", "Line": "No? You'd tell me, though. You needn't tell me what. Only that there was something." },
+		{ "NodeId": "Ask", "SpeakerId": "Jorad", "Line": "They've both written to me. The Council says that we're a schism, and the Sith say that we're a recruiting office. They've each given us until the end of the month. It's the first thing that they've agreed on in twenty years.", "Redirects": [ { "Conditions": [ { "Type": "CanCommitPath", "Path": "NewOrder" } ], "NodeId": "Offer" } ], "NextNodeId": "Unfounded" },
+		{
+			"NodeId": "Offer",
+			"SpeakerId": "Jorad",
+			"Line": "So I'd like to answer them. One page. \"We are here.\" It has to have a name under it, and mine has been struck off so many lists. If you sign, they'll strike yours as well.",
+			"Interjections": [
+				{ "CompanionId": "Elo", "Line": "I kept a copy of the Order's rule about leaving. There's only one line. It says, \"Close the door quietly.\"", "Conditions": [ { "Type": "CompanionInParty", "Id": "Elo" } ] },
+				{ "CompanionId": "Raxen", "Line": "Is there going to be, like, a room? With a door? I've never had a room with a door.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Raxen" } ] }
+			],
+			"Choices": [
+				{
+					"ChoiceId": "Commit",
+					"Text": "Give me the pen. We're here.",
+					"bIrreversible": true,
+					"ConfirmText": "This is for good. You will be a founder of the New Order, the Jedi and the Sith will both come for it, and no other path will be open to you again.",
+					"Actions": [
+						{ "Type": "CommitPath", "Path": "NewOrder" },
+						{ "Type": "RecordDecision", "Text": "You declared the New Order independent of the Jedi and the Sith." },
+						{ "Type": "QuestEvent", "Id": "Path.Committed" }
+					],
+					"NextNodeId": "Commit"
+				},
+				{ "ChoiceId": "Wait", "Text": "Let me sleep on it.", "NextNodeId": "Wait" }
+			]
+		},
+		{ "NodeId": "Commit", "SpeakerId": "Jorad", "Line": "It's a nice signature. It's a bit shaky. So is mine. There's a ship for us at the Crossroads, and there are people waiting at the other end, and I'm told that the roof is nearly on. Bring a coat." },
+		{ "NodeId": "Wait", "SpeakerId": "Jorad", "Line": "Yes. Do. I've had thirty years to be sure, and I was sick twice this morning." },
+		{ "NodeId": "Sworn", "SpeakerId": "Jorad", "Line": "I'm coming, I'm coming. I can't find the plan of the kitchen." }
+	]
+}

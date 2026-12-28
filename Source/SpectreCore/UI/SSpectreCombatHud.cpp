@@ -16,6 +16,7 @@
 #include "Rendering/DrawElements.h"
 #include "Story/SpectreStorySubsystem.h"
 #include "UI/SpectreStyle.h"
+#include "World/SpectreWarActors.h"
 
 #define LOCTEXT_NAMESPACE "SpectreCombatHud"
 
@@ -113,6 +114,11 @@ int32 SSpectreCombatHud::OnPaint(const FPaintArgs& Args, const FGeometry& Geomet
 	const FVector2f Size(Geometry.GetLocalSize());
 	FCanvas Canvas{ Geometry, Out, Layer + 1, Size, FVector2f(Size.X / FMath::Max(Width, 1), Size.Y / FMath::Max(Height, 1)), *Controller };
 
+	if (const ASpectreSkyGun* Gun = Cast<ASpectreSkyGun>(Hero->GetOccupation()))
+	{
+		PaintGun(Canvas, *Gun);
+		return Layer + 2;
+	}
 	const FSpectreCombatState& State = Combat->GetState();
 	const USpectreCombatSubsystem* Fights = USpectreCombatSubsystem::Get(Hero);
 	if (Fights)
@@ -132,6 +138,35 @@ int32 SSpectreCombatHud::OnPaint(const FPaintArgs& Args, const FGeometry& Geomet
 		Canvas.Text(FVector2f(Size.X * 0.5f, Size.Y * 0.4f), LOCTEXT("Defeated", "DEFEATED"), SpectreStyle::Bold(44), FLinearColor(0.85f, 0.16f, 0.12f), 0.5f);
 	}
 	return Layer + 2;
+}
+
+void SSpectreCombatHud::PaintGun(FCanvas& Canvas, const ASpectreSkyGun& Gun) const
+{
+	const FVector2f Centre = Canvas.Size * 0.5f;
+	const FLinearColor Sight = Gun.IsJammed() ? WarnUnblockable : WarnNormal;
+	Canvas.Polygon(Centre, 26.f, 32, 0.f, Sight, 2.f);
+	Canvas.Lines({ Centre - FVector2f(44.f, 0.f), Centre - FVector2f(14.f, 0.f) }, Sight, 2.f);
+	Canvas.Lines({ Centre + FVector2f(14.f, 0.f), Centre + FVector2f(44.f, 0.f) }, Sight, 2.f);
+	Canvas.Lines({ Centre + FVector2f(0.f, 14.f), Centre + FVector2f(0.f, 44.f) }, Sight, 2.f);
+
+	for (const ASpectreSkyGun::FBomber& Bomber : Gun.GetBombers())
+	{
+		FVector2f At;
+		FVector2f Ahead;
+		if (Bomber.bDropped || !Canvas.Project(Bomber.GetLocation(), At)) { continue; }
+		// Closer than two seconds is urgent.
+		const FLinearColor Colour = Bomber.Way > 0.72f ? WarnUnblockable : WarnHeavy;
+		Canvas.Polygon(At, 24.f, 4, UE_HALF_PI * 0.5f, Colour, 2.f);
+		if (Canvas.Project(Gun.GetLead(Bomber), Ahead)) { Canvas.Polygon(Ahead, 7.f, 12, 0.f, Colour, 2.5f); }
+	}
+
+	const FVector2f At(Centre.X - 150.f, Canvas.Size.Y - 96.f);
+	const FSlateFontInfo Small = SpectreStyle::Bold(11);
+	Canvas.Text(At + FVector2f(-12.f, -5.f), LOCTEXT("GunHeat", "HEAT"), Small, WarnNormal, 1.f);
+	Canvas.Bar(At, FVector2f(300.f, 9.f), Gun.GetHeat(), Gun.IsJammed() ? WarnUnblockable : FMath::Lerp(FocusColour, WarnHeavy, Gun.GetHeat()));
+	Canvas.Text(At + FVector2f(-12.f, 19.f), LOCTEXT("GunShield", "SHIELD"), Small, WarnNormal, 1.f);
+	Canvas.Bar(At + FVector2f(0.f, 24.f), FVector2f(300.f, 9.f), Gun.GetShield(), GuardColour);
+	Canvas.Text(FVector2f(Centre.X, At.Y - 34.f), FText::Format(LOCTEXT("GunLeft", "Bombers left: {0}"), Gun.GetLeft()), SpectreStyle::Bold(15), WarnNormal, 0.5f);
 }
 
 void SSpectreCombatHud::PaintPlayer(FCanvas& Canvas, const ASpectreCharacter& Hero) const

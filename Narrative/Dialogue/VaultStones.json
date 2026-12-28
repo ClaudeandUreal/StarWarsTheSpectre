@@ -1,0 +1,71 @@
+{
+	"DialogueId": "VaultStones",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "Three stones: a flame, a closed eye, and an open hand. They give a little under your palm.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Vault_Open" } ], "NodeId": "Open" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Vault_SealSecond" } ], "NodeId": "Third" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Vault_SealFirst" } ], "NodeId": "Second" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Flame", "Text": "(Press the flame.)", "NextNodeId": "Wrong" },
+				{ "ChoiceId": "Eye", "Text": "(Press the closed eye.)", "NextNodeId": "Wrong" },
+				{
+					"ChoiceId": "Hand",
+					"Text": "(Press the open hand.)",
+					"Actions": [ { "Type": "SetFlag", "Flag": "Story.Vault_SealFirst" } ],
+					"NextNodeId": "HandSet"
+				},
+				{ "ChoiceId": "Leave", "Text": "(Leave them.)" }
+			]
+		},
+		{ "NodeId": "HandSet", "SpeakerId": "Narrator", "Line": "The open hand stays down. Something behind the wall breathes in.", "NextNodeId": "Second" },
+		{
+			"NodeId": "Second",
+			"SpeakerId": "Narrator",
+			"Line": "The open hand is down. The flame and the closed eye are waiting.",
+			"Choices": [
+				{
+					"ChoiceId": "Flame",
+					"Text": "(Press the flame.)",
+					"Actions": [ { "Type": "ClearFlag", "Flag": "Story.Vault_SealFirst" } ],
+					"NextNodeId": "Reset"
+				},
+				{
+					"ChoiceId": "Eye",
+					"Text": "(Press the closed eye.)",
+					"Actions": [ { "Type": "SetFlag", "Flag": "Story.Vault_SealSecond" } ],
+					"NextNodeId": "EyeSet"
+				},
+				{ "ChoiceId": "Leave", "Text": "(Leave them.)" }
+			]
+		},
+		{ "NodeId": "EyeSet", "SpeakerId": "Narrator", "Line": "The closed eye stays down as well. It's very quiet.", "NextNodeId": "Third" },
+		{
+			"NodeId": "Third",
+			"SpeakerId": "Narrator",
+			"Line": "Only the flame is left. It's warm.",
+			"Choices": [
+				{
+					"ChoiceId": "Flame",
+					"Text": "(Press the flame.)",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Vault_Open" },
+						{ "Type": "QuestEvent", "Id": "Heist.VaultOpen" }
+					],
+					"NextNodeId": "Opened"
+				},
+				{ "ChoiceId": "Leave", "Text": "(Leave it.)" }
+			]
+		},
+		{ "NodeId": "Opened", "SpeakerId": "Narrator", "Line": "The wall folds itself away without a sound. It was never meant to keep out thieves. It was meant to keep out people who don't listen." },
+		{ "NodeId": "Wrong", "SpeakerId": "Narrator", "Line": "The stone comes back up. You have the clear impression of a sigh." },
+		{ "NodeId": "Reset", "SpeakerId": "Narrator", "Line": "All three stones come back up. You have the clear impression of a longer sigh." },
+		{ "NodeId": "Open", "SpeakerId": "Narrator", "Line": "The three stones are down. The vault is open." }
+	]
+}

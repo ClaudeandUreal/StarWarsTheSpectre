@@ -129,6 +129,18 @@ namespace
 		{
 			Problems.Add(Where + TEXT(": a ResolveHarrower action names Tovan or Nira."));
 		}
+		if (Action.Type == ESpectreActionType::HandInEvidence && Action.Recipient == ESpectreEvidenceRecipient::None)
+		{
+			Problems.Add(Where + TEXT(": a HandInEvidence action has no recipient."));
+		}
+		if (Action.Type == ESpectreActionType::Expel && Action.Faction == ESpectreFaction::None)
+		{
+			Problems.Add(Where + TEXT(": an Expel action has no faction."));
+		}
+		if (Action.Type == ESpectreActionType::CommitPath && Action.Path == ESpectrePath::None)
+		{
+			Problems.Add(Where + TEXT(": a CommitPath action has no path."));
+		}
 	}
 }
 

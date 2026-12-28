@@ -1,0 +1,19 @@
+{
+	"DialogueId": "DefenceSelan",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Selan",
+			"Line": "I told them. I stood up in front of the whole Council, and I told them exactly what you were. Do you know what Rhyne said? He said, \"Give it time.\"",
+			"Choices": [
+				{ "ChoiceId": "Right", "Text": "You were right. Go home, Selan.", "NextNodeId": "Right" },
+				{ "ChoiceId": "Wrong", "Text": "You only wanted to be right.", "NextNodeId": "Wrong" }
+			]
+		},
+		{ "NodeId": "Right", "SpeakerId": "Selan", "Line": "I would have given anything not to be.", "NextNodeId": "Fight" },
+		{ "NodeId": "Wrong", "SpeakerId": "Selan", "Line": "I wanted to be wrong! I lay awake wanting it!", "NextNodeId": "Fight" },
+		{ "NodeId": "Fight", "SpeakerId": "Selan", "Line": "Draw it. I won't have it said that I killed somebody who was standing still.", "OnEnter": [ { "Type": "SetFlag", "Flag": "Story.Defence_SelanMet" } ] }
+	]
+}

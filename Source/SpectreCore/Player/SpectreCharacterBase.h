@@ -67,6 +67,14 @@ protected:
 	TObjectPtr<USpectreCombatComponent> Combat;
 
 private:
+	/** Whoever has fallen out of the world is put back where they last stood. Otherwise a fight could never end. */
+	void KeepInWorld(float DeltaSeconds);
+
 	UPROPERTY(VisibleAnywhere, Category = "Spectre|Body")
 	TObjectPtr<USpectreFigureComponent> Figure;
+
+	/** Two of them, because the last one may be the very edge. The first is the older one. */
+	FVector Footing[2] = { FVector::ZeroVector, FVector::ZeroVector };
+	int32 Footings = 0;
+	float FootingTimer = 0.f;
 };

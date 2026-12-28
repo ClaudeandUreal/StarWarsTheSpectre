@@ -7,6 +7,7 @@
 #include "Player/SpectreCharacter.h"
 #include "Player/SpectrePlayerController.h"
 #include "Quests/SpectreQuestSubsystem.h"
+#include "Story/SpectreCommitment.h"
 #include "Story/SpectreStorySubsystem.h"
 #include "UI/SpectreStyle.h"
 #include "Widgets/Input/SButton.h"
@@ -169,6 +170,17 @@ void SSpectreOverlay::RefreshDialogue()
 		SNew(STextBlock).Font(SpectreStyle::Body(18)).ColorAndOpacity(SpectreStyle::Text).AutoWrapText(true)
 		.Text(Confirmation.IsEmpty() ? Talk->GetCurrentLine() : Confirmation)
 	];
+	// Before a commitment: what it costs, from the missions and companions this player really has (GDD 15.4).
+	if (const ESpectrePath Path = Controller->GetPathToConfirm(); Path != ESpectrePath::None)
+	{
+		for (const FText& Loss : FSpectreCommitment::Preview(*Controller->GetGameInstance(), Path).Describe())
+		{
+			Dialogue->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)
+			[
+				SNew(STextBlock).Font(SpectreStyle::Body(15)).ColorAndOpacity(SpectreStyle::Accent).AutoWrapText(true).Text(Loss)
+			];
+		}
+	}
 	if (Confirmation.IsEmpty())
 	{
 		for (const FSpectreInterjection* Remark : Talk->GetInterjections())

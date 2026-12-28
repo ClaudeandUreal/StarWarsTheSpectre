@@ -24,6 +24,9 @@ namespace
 	const TCHAR* const TreePackage = TEXT("/Game/Combat/AI/ST_Enemy");
 	constexpr float SenseInterval = 0.1f;
 	/** Seconds an enemy keeps fighting without seeing its opponent. */
+	/** Longer than any pause between two attacks. */
+	constexpr float StandstillSeconds = 8.f;
+	constexpr float StandstillRange = 700.f;
 	constexpr float MemorySeconds = 5.f;
 	/** It decides to block this long before a strike arrives. */
 	constexpr float ReactionBeforeStrike = 0.26f;
@@ -303,6 +306,35 @@ void ASpectreEnemyController::Tick(float DeltaSeconds)
 	Facts = FSpectreTactics::Assess(Situation, GetBehaviour(), Facts);
 
 	Combat->bFaceTarget = bEngaged || Current == ESpectreTactic::Watch;
+	WatchForStandstill(DeltaSeconds);
+}
+
+void ASpectreEnemyController::StopThinking()
+{
+	Brain->StopLogic(TEXT("Test"));
+}
+
+void ASpectreEnemyController::WatchForStandstill(float DeltaTime)
+{
+	const uint8 Doing = static_cast<uint8>(Combat->GetState().Action);
+	const bool bMayStand = !Combat->IsAlive() || !bEngaged || HoldsBack() || bWaits || IsOnErrand() || Body->IsHanging() || GetDistance() > StandstillRange;
+	if (bMayStand || Doing != StoodDoing || FVector::Dist2D(GetLocation(), StoodAt) > 15.0)
+	{
+		StoodAt = GetLocation();
+		StoodDoing = Doing;
+		StoodFor = 0.f;
+		return;
+	}
+	StoodFor += DeltaTime;
+	if (StoodFor < StandstillSeconds) { return; }
+	StoodFor = 0.f;
+	++Wakings;
+	UE_LOG(LogSpectre, Warning, TEXT("%s (%s) stood still in front of its opponent and is shaken awake: at %s, distance %.0f, action %d for %.1f s, tactic %d for %.1f s, sees %d, turn %d, started %d, countering %d, pause %.2f, guard %.2f, facts %x, tree %d, ticking %d, moving %d."),
+		*Body->GetName(), *Combat->GetFighter().Data->DisplayName.ToString(), *GetLocation().ToCompactString(), GetDistance(), Doing, Combat->GetState().Time, static_cast<int32>(Current), TacticTime, bSees, Chosen != nullptr, bAttackStarted, bCountering,
+		Pause, GuardFor, Facts, static_cast<int32>(Brain->GetStateTreeRunStatus()), Brain->IsComponentTickEnabled(), static_cast<int32>(Body->GetCharacterMovement()->MovementMode));
+	GuardFor = 0.f;
+	EndTurn(0.25f);
+	Brain->RestartLogic();
 }
 
 void ASpectreEnemyController::UpdateGuard(float DeltaTime)
@@ -674,7 +706,28 @@ bool ASpectreEnemyController::WalkTo(const FVector& Goal, float Speed, float Tol
 		}
 	}
 	while (Path.Num() > 1 && FVector::Dist2D(From, Path[0]) < 60.0) { Path.RemoveAt(0); }
-	Steer((Path.IsEmpty() ? Goal : Path[0]) - From, Speed);
+	FVector Direction = ((Path.IsEmpty() ? Goal : Path[0]) - From).GetSafeNormal2D();
+	if (bEngaged)
+	{
+		// People are not on any map. Round them, a little further every time, and to the other side.
+		SinceDetour += DeltaTime;
+		if (SinceDetour > 3.f) { Detours = 0; }
+		if (IsStuck())
+		{
+			Detours = FMath::Min(Detours + 1, 4);
+			DetourFor = 0.45f * Detours;
+			DetourSide = -DetourSide;
+			SinceDetour = 0.f;
+			StuckFor = 0.f;
+		}
+		if (DetourFor > 0.f)
+		{
+			DetourFor -= DeltaTime;
+			SinceDetour = 0.f;
+			Direction = FRotator(0.f, 80.f * DetourSide, 0.f).RotateVector(Direction);
+		}
+	}
+	Steer(Direction, Speed);
 	return false;
 }
 

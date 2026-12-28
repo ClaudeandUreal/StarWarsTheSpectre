@@ -1,0 +1,51 @@
+{
+	"DialogueId": "VisitorPadawan",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "DoubtingPadawan",
+			"Line": "You won't remember me. I was on the bench outside the hall, the day that you got your mission. I said that I didn't know what we were for.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Joined_Padawan" } ], "NodeId": "In" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Turned_Padawan" } ], "NodeId": "Late" },
+				{ "Conditions": [ { "Type": "ObjectiveCompleted", "Id": "M8_3c_Roof", "SubId": "Visitors" } ], "NodeId": "Late" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Remember", "Text": "I remember. Have you found out?", "NextNodeId": "Remember" }
+			]
+		},
+		{
+			"NodeId": "Remember",
+			"SpeakerId": "DoubtingPadawan",
+			"Line": "No. But I left a note, and I closed the door quietly. I'm quite good with a blade. I'm terrible at being told.",
+			"Choices": [
+				{
+					"ChoiceId": "Join",
+					"Text": "Then you'll fit in. Come in.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Joined_Padawan" },
+						{ "Type": "QuestEvent", "Id": "Roof.VisitorHeard" },
+						{ "Type": "RecordDecision", "Text": "You took the restless Padawan into the New Order." }
+					],
+					"NextNodeId": "Join"
+				},
+				{
+					"ChoiceId": "Home",
+					"Text": "Go home. It isn't too late for you.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Turned_Padawan" },
+						{ "Type": "QuestEvent", "Id": "Roof.VisitorHeard" },
+						{ "Type": "RecordDecision", "Text": "You sent the restless Padawan back to the Temple." }
+					],
+					"NextNodeId": "Home"
+				}
+			]
+		},
+		{ "NodeId": "Join", "SpeakerId": "DoubtingPadawan", "Line": "Is that all? There isn't a test? Oh, that's awful. I'd prepared." },
+		{ "NodeId": "Home", "SpeakerId": "DoubtingPadawan", "Line": "It is, you know. But thank you for thinking that it wasn't." },
+		{ "NodeId": "In", "SpeakerId": "DoubtingPadawan", "Line": "I've been given a cupboard. It's my cupboard. I've put my other shirt in it." },
+		{ "NodeId": "Late", "SpeakerId": "DoubtingPadawan", "Line": "I'm only waiting for the next ship." }
+	]
+}

@@ -44,6 +44,10 @@ public:
 	bool bWaits = false;
 	/** Something it would rather get to than fight: the player has to come close, or hit it, to be noticed. */
 	TWeakObjectPtr<AActor> Errand;
+	/** How often this one had to be shaken awake. Never, one hopes. */
+	int32 GetWakings() const { return Wakings; }
+	/** Tests only: what happens if the tree that moves the legs stops. */
+	void StopThinking();
 	/** Standing at its errand with nobody bothering it. */
 	bool IsAtErrand() const;
 
@@ -52,6 +56,13 @@ protected:
 	virtual void OnUnPossess() override;
 
 private:
+	/** Nobody stands in front of an opponent for ever: a fight that waits for this one could not end. */
+	void WatchForStandstill(float DeltaTime);
+	FVector StoodAt = FVector::ZeroVector;
+	uint8 StoodDoing = 0;
+	float StoodFor = 0.f;
+	int32 Wakings = 0;
+
 	void Sense(float DeltaTime);
 	USpectreCombatComponent* FindOpponent() const;
 	/** The player, for allies. */
@@ -141,6 +152,11 @@ private:
 	int32 PatrolIndex = 0;
 	FVector PatrolGoal = FVector::ZeroVector;
 	float StuckFor = 0.f;
+	/** Steps to the side while something that no path knows of is in the way. */
+	float DetourFor = 0.f;
+	float DetourSide = 1.f;
+	int32 Detours = 0;
+	float SinceDetour = 0.f;
 	float PathTimer = 0.f;
 	bool bDirect = true;
 	TArray<FVector> Path;

@@ -1,0 +1,28 @@
+{
+	"DialogueId": "FourthHolocron",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "A fourth one, in a lead box, on the floor behind the shelf. The label says \"DO NOT CATALOGUE\", in a hand that isn't Meral's. It's cold. It's the only thing in here that is.",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Vault_FourthTaken" } ], "NodeId": "Gone" } ],
+			"Choices": [
+				{
+					"ChoiceId": "Take",
+					"Text": "(Take it as well.)",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Vault_FourthTaken" },
+						{ "Type": "RecordDecision", "Text": "You took a holocron that the Jedi had hidden even from their own archive." }
+					],
+					"NextNodeId": "Take"
+				},
+				{ "ChoiceId": "Leave", "Text": "(Leave it where it is.)", "NextNodeId": "Leave" }
+			]
+		},
+		{ "NodeId": "Take", "SpeakerId": "Narrator", "Line": "It's heavier than the other three together. For a moment you are sure that somebody has said your name." },
+		{ "NodeId": "Leave", "SpeakerId": "Narrator", "Line": "You put the lid back. You feel better at once, and you'd rather not think about why." },
+		{ "NodeId": "Gone", "SpeakerId": "Narrator", "Line": "An empty lead box." }
+	]
+}

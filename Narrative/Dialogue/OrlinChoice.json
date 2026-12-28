@@ -1,0 +1,107 @@
+{
+	"DialogueId": "OrlinChoice",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Orlin",
+			"Line": "I keep opening the drawer to see if it's still there. It is. I'm not sure whether that's a comfort.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "CanHandInEvidence", "bNot": true } ], "NodeId": "Gone" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Evidence_Kept" } ], "NodeId": "Kept" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Senate", "Text": "The Senate should have it.", "NextNodeId": "Senate" },
+				{
+					"ChoiceId": "Keep",
+					"Text": "I'm going to keep it for a while.",
+					"Conditions": [ { "Type": "QuestAtStage", "Id": "M8_2_EvidenceDecision", "SubId": "Decide" } ],
+					"NextNodeId": "Keep"
+				},
+				{ "ChoiceId": "Think", "Text": "I'm still thinking.", "NextNodeId": "Think" }
+			]
+		},
+		{
+			"NodeId": "Senate",
+			"SpeakerId": "Orlin",
+			"Line": "You would trust us with it? Four hundred of us, and I could name you thirty who'd sell the paper it's written on. But it would be read aloud. With the doors open. I'd see to that myself.",
+			"Choices": [
+				{
+					"ChoiceId": "Give",
+					"Text": "Then read it aloud. (Hand the evidence to the Senate.)",
+					"bIrreversible": true,
+					"ConfirmText": "The Senate will have the evidence. You can't give it to anybody else afterwards.",
+					"Actions": [
+						{ "Type": "HandInEvidence", "Recipient": "RepublicSenate" },
+						{ "Type": "RecordDecision", "Text": "You handed the evidence of the corruption to the Republic Senate." },
+						{ "Type": "ChangeReputation", "Faction": "RepublicStrategicCommand", "Value": 5 },
+						{ "Type": "QuestEvent", "Id": "Evidence.Decided" }
+					],
+					"NextNodeId": "Given"
+				},
+				{ "ChoiceId": "Back", "Text": "Let me think about it again.", "NextNodeId": "Think" }
+			]
+		},
+		{ "NodeId": "Given", "SpeakerId": "Orlin", "Line": "Thank you. I shall be extremely unpopular by Thursday. Do you know, I'm rather looking forward to it.", "Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.SenateHearing_WithThorne" } ], "NodeId": "GivenThorne" } ], "NextNodeId": "Stand" },
+		{ "NodeId": "GivenThorne", "SpeakerId": "Orlin", "Line": "Elira will want to stand next to me while I read. She'll say it's for my safety. She does have a plan, that woman. She always has the kind that one hears about on the day.", "NextNodeId": "Stand" },
+		{
+			"NodeId": "Keep",
+			"SpeakerId": "Orlin",
+			"Line": "Nobody ever keeps it. How refreshing. You do see that you'll be the only person in the galaxy whom everyone has a reason to search?",
+			"Choices": [
+				{
+					"ChoiceId": "Keep",
+					"Text": "I know. (Keep the evidence.)",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Evidence_Kept" },
+						{ "Type": "SetFlag", "Flag": "Story.Evidence_ToldOrlin" },
+						{ "Type": "RecordDecision", "Text": "You kept the evidence of the corruption for yourself." },
+						{ "Type": "QuestEvent", "Id": "Evidence.Decided" }
+					],
+					"NextNodeId": "KeptNow"
+				},
+				{ "ChoiceId": "Back", "Text": "Then perhaps not.", "NextNodeId": "Think" }
+			]
+		},
+		{ "NodeId": "KeptNow", "SpeakerId": "Orlin", "Line": "Then I never saw it. If you should change your mind, I'm here, and so are all the others. It won't go stale. That's the dreadful thing about it.", "NextNodeId": "Stand" },
+		{
+			"NodeId": "Stand",
+			"SpeakerId": "Orlin",
+			"Line": "There's one more thing, and I'm sorry to be the one who says it. You've been everyone's friend. It has been useful, and I think it has been kind. It's about to stop being possible.",
+			"Choices": [
+				{ "ChoiceId": "Why", "Text": "Why now?", "NextNodeId": "Why" },
+				{ "ChoiceId": "Know", "Text": "I know.", "NextNodeId": "Know" }
+			]
+		},
+		{ "NodeId": "Why", "SpeakerId": "Orlin", "Line": "Because the fleets are moving. I'm not supposed to know that. In a week they'll all ask you the same question, and \"I'm a guest\" won't be an answer." },
+		{ "NodeId": "Know", "SpeakerId": "Orlin", "Line": "Yes. I thought you did. Whichever it is, eat something first." },
+		{ "NodeId": "Think", "SpeakerId": "Orlin", "Line": "Do. I'd sooner have it late and right. I say that about most things. I'm not much use in an emergency." },
+		{
+			"NodeId": "Kept",
+			"SpeakerId": "Orlin",
+			"Line": "You still have it. I can tell, you keep touching your coat.",
+			"Choices": [
+				{ "ChoiceId": "Senate", "Text": "I've changed my mind. The Senate should have it.", "NextNodeId": "Senate" },
+				{ "ChoiceId": "Leave", "Text": "I only came to say hello." }
+			]
+		},
+		{
+			"NodeId": "Gone",
+			"SpeakerId": "Orlin",
+			"Line": "It's out of our hands. I sleep better. I don't sleep well.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "CommittedPath", "Path": "Jedi" } ], "NodeId": "GoneJedi" },
+				{ "Conditions": [ { "Type": "CommittedPath", "Path": "Sith" } ], "NodeId": "GoneSith" },
+				{ "Conditions": [ { "Type": "CommittedPath", "Path": "NewOrder" } ], "NodeId": "GoneOrder" },
+				{ "Conditions": [ { "Type": "CommittedPath", "Path": "Criminal" } ], "NodeId": "GoneFang" },
+				{ "Conditions": [ { "Type": "CommittedPath", "Path": "BountyHunter" } ], "NodeId": "GoneHunter" }
+			]
+		},
+		{ "NodeId": "GoneJedi", "SpeakerId": "Orlin", "Line": "They tell me that you're with the fleet. Come back, will you? I've got used to being interrupted." },
+		{ "NodeId": "GoneSith", "SpeakerId": "Orlin", "Line": "I heard. I told them that they must have mixed you up with somebody. I'd be obliged if you didn't correct me." },
+		{ "NodeId": "GoneOrder", "SpeakerId": "Orlin", "Line": "A third side. Everyone in this building is furious, and I've had to hide my face in my soup." },
+		{ "NodeId": "GoneFang", "SpeakerId": "Orlin", "Line": "I'm told that you've gone into trade. I shan't ask which. My spoons are counted, by the way. It's nothing personal." },
+		{ "NodeId": "GoneHunter", "SpeakerId": "Orlin", "Line": "You never did join anything. I used to think that was wise. Now I look at you, and I think that it must be very quiet." }
+	]
+}

@@ -1,0 +1,75 @@
+{
+	"DialogueId": "CouncilAfterWar",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "CouncilMaster",
+			"Line": "We heard. The whole Temple heard. Somebody has put a lamp in the window at the top, and nobody will say who it was.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M8_3a_RedValley", "SubId": "Return" } ], "NodeId": "After" },
+				{ "Conditions": [ { "Type": "CharacterAlive", "Id": "Rhyne" } ], "NodeId": "Alive" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Tell", "Text": "(Tell them how he died.)", "NextNodeId": "Tell" }
+			]
+		},
+		{ "NodeId": "Tell", "SpeakerId": "CouncilMaster", "Line": "\"What the door is for.\" Yes. That would be what he said. He said it to me when I was nine.", "NextNodeId": "Chair" },
+		{
+			"NodeId": "Chair",
+			"SpeakerId": "CouncilMaster",
+			"Line": "There is an empty chair, and there's a war, and the law says that the Council must be ten. We have voted. It isn't his seat. Nobody could stand to look at that. But we would like you to sit in this room, and to ask us things, until there is a proper answer.",
+			"Choices": [
+				{ "ChoiceId": "Sit", "Text": "I'll sit. I won't promise to be quiet.", "NextNodeId": "Sit" },
+				{ "ChoiceId": "Unready", "Text": "I'm not ready for that.", "NextNodeId": "Unready" }
+			]
+		},
+		{
+			"NodeId": "Sit",
+			"SpeakerId": "CouncilMaster",
+			"Line": "He told us that you'd say so. He had left a note about it. It's dated the day before you passed your trials.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "War.Reported" },
+				{ "Type": "RecordDecision", "Text": "The Council gave you a seat in its chamber after Kessian Rhyne's death." }
+			]
+		},
+		{
+			"NodeId": "Unready",
+			"SpeakerId": "CouncilMaster",
+			"Line": "No. Nor was he, and he said so every year on the same day. It is rather the qualification.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "War.Reported" },
+				{ "Type": "RecordDecision", "Text": "The Council gave you a seat in its chamber after Kessian Rhyne's death." }
+			]
+		},
+		{
+			"NodeId": "Alive",
+			"SpeakerId": "CouncilMaster",
+			"Line": "He's in the healers' wing, and he is being extremely difficult about it. He wants to know who gave the order to pull him out. So do we. It was not one of ours.",
+			"Choices": [
+				{ "ChoiceId": "Truth", "Text": "It was the Senate's reserve.", "NextNodeId": "Truth" },
+				{ "ChoiceId": "Quiet", "Text": "He was carried out. Does it matter by whom?", "NextNodeId": "Quiet" }
+			]
+		},
+		{
+			"NodeId": "Truth",
+			"SpeakerId": "CouncilMaster",
+			"Line": "The Senate has a reserve? With its own transports? Nobody told us that. I wonder what else nobody has told us.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "War.Reported" },
+				{ "Type": "RecordDecision", "Text": "You told the Council whose soldiers saved Kessian Rhyne." }
+			]
+		},
+		{
+			"NodeId": "Quiet",
+			"SpeakerId": "CouncilMaster",
+			"Line": "Perhaps not today. We'll ask again on a day when we are less grateful.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "War.Reported" },
+				{ "Type": "RecordDecision", "Text": "You did not tell the Council whose soldiers saved Kessian Rhyne." }
+			]
+		},
+		{ "NodeId": "After", "SpeakerId": "CouncilMaster", "Line": "There's always a light on in here now. We take it in turns." }
+	]
+}

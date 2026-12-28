@@ -1,0 +1,91 @@
+{
+	"DialogueId": "VorgaChoice",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Vorga",
+			"Line": "Here's my favourite chair, and my favourite person in it. I say that to everybody, but with you I've started to listen to myself.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "CommittedPath", "Path": "Criminal" } ], "NodeId": "Sworn" },
+				{ "Conditions": [ { "Type": "QuestActive", "Id": "M8_3_WhereYouStand" } ], "NodeId": "Ask" }
+			],
+			"NextNodeId": "Evidence"
+		},
+		{
+			"NodeId": "Evidence",
+			"SpeakerId": "Vorga",
+			"Line": "Somebody told me that you've got a piece of paper that could set fire to the Senate. I'm not asking. I'm only saying it out loud, slowly.",
+			"Redirects": [ { "Conditions": [ { "Type": "CanHandInEvidence", "bNot": true } ], "NodeId": "Nothing" } ],
+			"Choices": [
+				{ "ChoiceId": "Give", "Text": "What would you do with it?", "NextNodeId": "Give" },
+				{ "ChoiceId": "Leave", "Text": "It's just paper." }
+			]
+		},
+		{
+			"NodeId": "Give",
+			"SpeakerId": "Vorga",
+			"Line": "Do with it? Nothing, darling. I'd own it. It's like a good knife: you hang it on the wall, and dinner goes so much more smoothly.",
+			"Choices": [
+				{
+					"ChoiceId": "Hand",
+					"Text": "Then hang it on the wall. (Hand the evidence to the Gilded Fang.)",
+					"bIrreversible": true,
+					"ConfirmText": "The Gilded Fang will have the evidence. You can't give it to anybody else afterwards.",
+					"Actions": [
+						{ "Type": "HandInEvidence", "Recipient": "GildedFang" },
+						{ "Type": "GrantCredits", "Value": 4000 },
+						{ "Type": "RecordDecision", "Text": "You handed the evidence of the corruption to the Gilded Fang." },
+						{ "Type": "ChangeReputation", "Faction": "GildedFang", "Value": 10 },
+						{ "Type": "QuestEvent", "Id": "Evidence.Decided" }
+					],
+					"NextNodeId": "Given"
+				},
+				{ "ChoiceId": "Back", "Text": "I think I'll keep it out of the kitchen." }
+			]
+		},
+		{ "NodeId": "Given", "SpeakerId": "Vorga", "Line": "Four thousand, and don't thank me, it's a bargain. I'm going to have such polite inspectors.", "Redirects": [ { "Conditions": [ { "Type": "QuestActive", "Id": "M8_3_WhereYouStand" } ], "NodeId": "Ask" } ] },
+		{ "NodeId": "Nothing", "SpeakerId": "Vorga", "Line": "Gone already? And not to me? I'm not hurt. I'm only going to remember it for ever." },
+		{ "NodeId": "Ask", "SpeakerId": "Vorga", "Line": "They're all picking sides upstairs. It's like watching people choose which end of a sinking boat to sit at. I don't pick sides. I pick people.", "Redirects": [ { "Conditions": [ { "Type": "CanCommitPath", "Path": "Criminal" } ], "NodeId": "Offer" } ], "NextNodeId": "Shut" },
+		{
+			"NodeId": "Offer",
+			"SpeakerId": "Vorga",
+			"Line": "I've got something big. I've had it in my head for eleven years, and I never had anybody who knew the building. But it isn't work for a guest. After this one you're mine, and the Temple will spit when they hear your name.",
+			"Interjections": [
+				{ "CompanionId": "Sella", "Line": "It's the Temple. It's always been the Temple. She's got a drawing of it over her bed.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Sella" } ] },
+				{ "CompanionId": "Aren", "Line": "I didn't hear any of this. And I'm not going to be here when I do.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Aren" } ] }
+			],
+			"Choices": [
+				{
+					"ChoiceId": "Commit",
+					"Text": "I'm in. What's the building?",
+					"bIrreversible": true,
+					"ConfirmText": "This is for good. You will rise or fall with the Gilded Fang, and no other path will be open to you again.",
+					"Actions": [
+						{ "Type": "CommitPath", "Path": "Criminal" },
+						{ "Type": "RecordDecision", "Text": "You committed yourself to the Gilded Fang." },
+						{ "Type": "QuestEvent", "Id": "Path.Committed" }
+					],
+					"NextNodeId": "Commit"
+				},
+				{ "ChoiceId": "Wait", "Text": "I'll have to think.", "NextNodeId": "Wait" }
+			]
+		},
+		{ "NodeId": "Commit", "SpeakerId": "Vorga", "Line": "The Temple, darling. What else is there? Now sit down again, and I'll tell you about my eleven years.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Fang.PlanReady" } ] },
+		{ "NodeId": "Wait", "SpeakerId": "Vorga", "Line": "Think, then. But think quickly. It's a big idea, and I've told it to nobody, and it's starting to itch." },
+		{ "NodeId": "Shut", "SpeakerId": "Vorga", "Line": "You've never sat in the chair, though, have you? Not properly. Come and see me when you've done one or two of my little things." },
+		{
+			"NodeId": "Sworn",
+			"SpeakerId": "Vorga",
+			"Line": "Raxen has the drawings. I have the wine. One of us is going to have a good evening.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestAtStage", "Id": "M8_3d_Holocrons", "SubId": "Plan" } ], "NodeId": "SwornPlan" },
+				{ "Conditions": [ { "Type": "QuestAtStage", "Id": "M8_3d_Holocrons", "SubId": "Return" } ], "NodeId": "SwornBack" },
+				{ "Conditions": [ { "Type": "QuestCompleted", "Id": "M8_3d_Holocrons" } ], "NodeId": "Done" }
+			]
+		},
+		{ "NodeId": "SwornPlan", "SpeakerId": "Vorga", "Line": "Ask Raxen how you're getting in. I like to be surprised." },
+		{ "NodeId": "SwornBack", "SpeakerId": "Vorga", "Line": "Well? Don't stand there glowing. Put them on the table." },
+		{ "NodeId": "Done", "SpeakerId": "Vorga", "Line": "I keep them by my bed. They don't do anything. I just like to know that somebody upstairs can't sleep." }
+	]
+}

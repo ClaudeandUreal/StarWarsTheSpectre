@@ -1,0 +1,94 @@
+{
+	"QuestId": "M8_3c_Roof",
+	"DisplayName": "A Door of One's Own",
+	"ShortDescription": "Build the New Order's Temple, and hold it.",
+	"LongDescription": "One page, two signatures. The Jedi have struck out my name, and the Sith have written it down. We've got a roof, most of a wall, and until the end of the month.",
+	"ChapterId": "Chapter8",
+	"bMainStory": true,
+	"StartConditions": [ { "Type": "CommittedPath", "Path": "NewOrder" } ],
+	"CompatiblePaths": [ "NewOrder" ],
+	"Stages": [
+		{
+			"StageId": "Journey",
+			"JournalText": "There's a ship at the Crossroads with our name on the side. Somebody has painted it by hand, and run out of room.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Arrive", "Description": "Travel to the New Order's Temple", "EventId": "Roof.Arrived" }
+			],
+			"OnEnter": [ { "Type": "SetChapter", "Id": "Chapter8", "SubId": "NewOrder" } ]
+		},
+		{
+			"StageId": "Recruit",
+			"JournalText": "There's a queue at the door. I hadn't expected a queue.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Visitors", "Description": "Speak with the four people who have come to the door", "EventId": "Roof.VisitorHeard", "RequiredCount": 4 }
+			]
+		},
+		{
+			"StageId": "Build",
+			"JournalText": "It isn't my money. It's the founding's, and Senator Keln's observer reads the ledger with her breakfast. It will stretch to two good things, or to more if we were careful.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Works", "Description": "Pay for two or more works from the founding fund", "EventId": "Roof.WorkPaid", "RequiredCount": 2 },
+				{ "ObjectiveId": "Ready", "Description": "Tell Jorad that the Temple is ready", "EventId": "Roof.Ready" }
+			]
+		},
+		{
+			"StageId": "Ground",
+			"JournalText": "They've come. The Jedi came first, on foot, with a flag of truce. They read out a page of their own, and then they folded up the flag.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "West", "Description": "Hold the west court, and protect the shield generator", "EventId": "Encounter.Roof.West" }
+			],
+			"OnEnter": [ { "Type": "WorldEvent", "Id": "Roof.AlarmWest" } ]
+		},
+		{
+			"StageId": "Sky",
+			"JournalText": "The generator is still humming. Now there's another noise over the top of it.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Bombers", "Description": "Take the gun on the roof, and shoot down the Sith bombers", "EventId": "Roof.SkyClear" }
+			]
+		},
+		{
+			"StageId": "Breach",
+			"JournalText": "One of them got a troop pod down through the dormitory. There are Sith in the corridor where the children's drawings are.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "East", "Description": "Drive the Sith out of the east wing", "EventId": "Encounter.Roof.East" },
+				{ "ObjectiveId": "Seal", "Description": "Close the two breached doors", "EventId": "Roof.DoorSealed", "RequiredCount": 2 }
+			]
+		},
+		{
+			"StageId": "Hall",
+			"JournalText": "It's quiet, apart from two people walking. One of them is coming from the west, and the other one from the east. They'll meet in our hall.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Both", "Description": "Defeat the Jedi captain and the Sith captain", "EventId": "Encounter.Roof.Captains" }
+			]
+		},
+		{
+			"StageId": "After",
+			"JournalText": "Thirty-one prisoners. Half of them won't sit next to the other half.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Prisoners", "Description": "Decide with Jorad what happens to the prisoners", "EventId": "Roof.PrisonersDecided" }
+			],
+			"OnComplete": [
+				{ "Type": "SetFlag", "Flag": "Story.NewOrder_FirstSiegeHeld" },
+				{ "Type": "RecordDecision", "Text": "The New Order held its Temple against the Jedi and the Sith on the same day." }
+			]
+		}
+	],
+	"Rewards": [
+		{ "Type": "ChangeReputation", "Faction": "NewOrder", "Value": 15 },
+		{ "Type": "GrantCredits", "Value": 1500 },
+		{ "Type": "Autosave" }
+	],
+	"CompanionReactions": [
+		{ "CompanionId": "Elo", "LoyaltyDelta": 8 },
+		{ "CompanionId": "Mira", "LoyaltyDelta": 6 },
+		{ "CompanionId": "Raxen", "LoyaltyDelta": 4 }
+	]
+}

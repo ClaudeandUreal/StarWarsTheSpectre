@@ -106,10 +106,9 @@ namespace SpectreInvestigationTests
 		Talk(Game, TEXT("ColumnKeys"));
 	}
 
-	/** Back on Coruscant with the pirates' data, and every investigation on offer. */
-	inline void ReachTraitors(FSpectreTestGame& Game, bool bSith = false, const TArray<FName>& ToThorne = { TEXT("Jedi"), TEXT("Agree") }, const TArray<FName>& ToNalia = { TEXT("Accept") })
+	/** From the Senate's door to the pirates' data. */
+	inline void Investigate(FSpectreTestGame& Game, const TArray<FName>& ToThorne = { TEXT("Jedi"), TEXT("Agree") }, const TArray<FName>& ToNalia = { TEXT("Accept") })
 	{
-		ReachSenate(Game, bSith);
 		HearDelegation(Game, ToThorne, ToNalia);
 		Talk(Game, TEXT("JunoPassage"), { TEXT("Fly"), TEXT("Wreck"), TEXT("Know"), TEXT("Go") });
 		SearchWreck(Game);
@@ -119,6 +118,13 @@ namespace SpectreInvestigationTests
 		HoldVanguard(Game);
 		TakeDeadDrop(Game);
 		Talk(Game, TEXT("OrlinEvidence"));
+	}
+
+	/** Back on Coruscant with the pirates' data, and every investigation on offer. */
+	inline void ReachTraitors(FSpectreTestGame& Game, bool bSith = false, const TArray<FName>& ToThorne = { TEXT("Jedi"), TEXT("Agree") }, const TArray<FName>& ToNalia = { TEXT("Accept") })
+	{
+		ReachSenate(Game, bSith);
+		Investigate(Game, ToThorne, ToNalia);
 	}
 
 	inline void SolveTemple(FSpectreTestGame& Game, FName Answer)

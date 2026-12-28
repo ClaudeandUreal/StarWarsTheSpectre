@@ -31,6 +31,8 @@ private:
 	void PaintGear(FCanvas& Canvas, const ASpectreCharacter& Hero, const FVector2f& At) const;
 	void PaintOpponent(FCanvas& Canvas, const ASpectreCharacter& Hero, const USpectreCombatComponent& Opponent) const;
 	void PaintWarning(FCanvas& Canvas, const FVector2f& Centre, const USpectreCombatComponent& Opponent) const;
+	/** What the gunner sees: sight, heat, shield and where to shoot. */
+	void PaintGun(FCanvas& Canvas, const class ASpectreSkyGun& Gun) const;
 	void PaintControls(FCanvas& Canvas, bool bSaber) const;
 
 	TWeakObjectPtr<ASpectrePlayerController> Controller;

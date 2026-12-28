@@ -1,0 +1,22 @@
+{
+	"DialogueId": "WarVorun",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Vorun",
+			"Line": "You came by the front. I did wonder. I had the small door left open for you, in case you'd rather not have walked past all that.",
+			"Interjections": [
+				{ "CompanionId": "Tovan", "Line": "Nineteen days. I counted them again, on the way down.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Tovan" } ] }
+			],
+			"Choices": [
+				{ "ChoiceId": "Stop", "Text": "Call them off. It's over.", "NextNodeId": "Over" },
+				{ "ChoiceId": "Cell", "Text": "I've been hoping to see you outside a cell.", "NextNodeId": "Cell" }
+			]
+		},
+		{ "NodeId": "Over", "SpeakerId": "Vorun", "Line": "Oh, long ago. But one has to stay until the end, or people say that one left early.", "NextNodeId": "Fight" },
+		{ "NodeId": "Cell", "SpeakerId": "Vorun", "Line": "It was a clean one. I hope that you'll say so, if you ever write about it.", "NextNodeId": "Fight" },
+		{ "NodeId": "Fight", "SpeakerId": "Vorun", "Line": "I let you live, on the Keizar-Volvec, because I was curious. I still am. Do try to be worth it.", "OnEnter": [ { "Type": "SetFlag", "Flag": "Story.War_VorunMet" } ] }
+	]
+}

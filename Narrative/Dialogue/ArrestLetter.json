@@ -1,0 +1,16 @@
+{
+	"DialogueId": "ArrestLetter",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "A letter to the Council, not finished. \"I have now spoken with eleven people who have met them, and I do not think that we have understood this. They were in a cell, and we asked them for a report. I should like permission to offer them a meal before anything else. If they will not come, I will not\"",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Arrest_LetterRead" },
+				{ "Type": "QuestEvent", "Id": "Arrest.TraceFound" }
+			]
+		}
+	]
+}

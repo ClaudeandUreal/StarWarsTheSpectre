@@ -1,0 +1,44 @@
+{
+	"DialogueId": "HeistArrival",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The third bell. The Temple is asleep, apart from the people whose job it is not to be.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Heist_ByPass" } ], "NodeId": "Pass" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Heist_ByLaundry" } ], "NodeId": "Laundry" }
+			],
+			"NextNodeId": "Drains"
+		},
+		{
+			"NodeId": "Pass",
+			"SpeakerId": "Narrator",
+			"Line": "The door reads Davin Orr's pass, and it says good evening to you. In his name. You're a long way past the first patrol.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Heist_Inside" },
+				{ "Type": "WorldEvent", "Id": "Heist.PassDoor" }
+			]
+		},
+		{
+			"NodeId": "Laundry",
+			"SpeakerId": "Narrator",
+			"Line": "You climb out from under forty robes. One of them has your old number sewn into the collar.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Heist_Inside" },
+				{ "Type": "WorldEvent", "Id": "Heist.LinenRoom" }
+			]
+		},
+		{
+			"NodeId": "Drains",
+			"SpeakerId": "Narrator",
+			"Line": "You come up through a grating, into a corridor that you've swept a hundred times. It's a good deal quicker by the stairs.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Heist_Inside" },
+				{ "Type": "WorldEvent", "Id": "Heist.Cistern" }
+			]
+		}
+	]
+}

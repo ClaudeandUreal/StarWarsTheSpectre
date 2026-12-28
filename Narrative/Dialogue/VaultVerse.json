@@ -1,0 +1,8 @@
+{
+	"DialogueId": "VaultVerse",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "Narrator", "Line": "A verse has been cut into the wall, in the old letters. \"First I was asked. Then I was silent. Last of all I knew.\" Below it are three stones: a flame, a closed eye, and an open hand." }
+	]
+}

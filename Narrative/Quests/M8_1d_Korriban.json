@@ -76,7 +76,10 @@
 			]
 		}
 	],
-	"FailWhenAny": [ { "Type": "HasFlag", "Flag": "Story.JediTrials_Completed" } ],
+	"FailWhenAny": [
+		{ "Type": "HasFlag", "Flag": "Story.JediTrials_Completed" },
+		{ "Type": "FactionHostile", "Faction": "Sith" }
+	],
 	"Rewards": [
 		{ "Type": "QuestEvent", "Id": "Corruption.CaseClosed" },
 		{ "Type": "Autosave" }

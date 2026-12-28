@@ -1,0 +1,58 @@
+{
+	"DialogueId": "SelanFate",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Selan",
+			"Line": "Well, go on. You're holding it wrong, by the way. You always did.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M8_3b_OtherSideOfTheWall", "SubId": "Prisoner" } ], "NodeId": "After" } ],
+			"Interjections": [ { "CompanionId": "Nira", "Line": "The wall's watching. I'm not. Do what you like.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Nira" } ] } ],
+			"Choices": [
+				{
+					"ChoiceId": "Release",
+					"Text": "Get up, and walk back to your own lines.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Selan_Released" },
+						{ "Type": "SpareCharacter", "Id": "Selan", "SubId": "KorribanDefence" },
+						{ "Type": "RecordDecision", "Text": "You let Knight Selan Rusk walk back to the Republic's lines." },
+						{ "Type": "ChangeReputation", "Faction": "Sith", "Value": -5 },
+						{ "Type": "QuestEvent", "Id": "Defence.SelanDecided" }
+					],
+					"NextNodeId": "Release"
+				},
+				{
+					"ChoiceId": "Prisoner",
+					"Text": "Take him below. Alive.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Selan_Prisoner" },
+						{ "Type": "SpareCharacter", "Id": "Selan", "SubId": "KorribanDefence" },
+						{ "Type": "RecordDecision", "Text": "You took Knight Selan Rusk prisoner on Korriban." },
+						{ "Type": "ChangeReputation", "Faction": "Sith", "Value": 3 },
+						{ "Type": "QuestEvent", "Id": "Defence.SelanDecided" }
+					],
+					"NextNodeId": "Prisoner"
+				},
+				{
+					"ChoiceId": "Kill",
+					"Text": "(Finish it.)",
+					"bIrreversible": true,
+					"ConfirmText": "Knight Selan Rusk will be dead.",
+					"Actions": [
+						{ "Type": "KillCharacter", "Id": "Selan", "SubId": "KorribanDefence" },
+						{ "Type": "RecordDecision", "Text": "You killed Knight Selan Rusk on Korriban." },
+						{ "Type": "ChangeReputation", "Faction": "Sith", "Value": 5 },
+						{ "Type": "QuestEvent", "Id": "Defence.SelanDecided" }
+					],
+					"NextNodeId": "Kill"
+				}
+			]
+		},
+		{ "NodeId": "Release", "SpeakerId": "Selan", "Line": "What? No. You don't get to do that. You don't get to be the one who ... Oh, damn you.", "NextNodeId": "Gone" },
+		{ "NodeId": "Gone", "SpeakerId": "Narrator", "Line": "He walks. He looks back four times. On the wall nobody says anything at all." },
+		{ "NodeId": "Prisoner", "SpeakerId": "Selan", "Line": "I won't tell them anything. You know that I won't. I'm insufferable." },
+		{ "NodeId": "Kill", "SpeakerId": "Narrator", "Line": "It's quick. He'd got his chin up. Somebody on the wall starts to cheer, and stops when nobody joins in." },
+		{ "NodeId": "After", "SpeakerId": "Selan", "Line": "Leave me alone." }
+	]
+}

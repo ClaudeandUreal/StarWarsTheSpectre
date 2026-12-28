@@ -1,0 +1,95 @@
+{
+	"DialogueId": "RhyneCouncil",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Rhyne",
+			"Line": "They have all gone to look at maps. Come in. I can offer you nine empty chairs and one full one.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "CommittedPath", "Path": "Jedi" } ], "NodeId": "Sworn" },
+				{ "Conditions": [ { "Type": "FactionHostile", "Faction": "Jedi" } ], "NodeId": "Gone" },
+				{ "Conditions": [ { "Type": "QuestActive", "Id": "M8_3_WhereYouStand" } ], "NodeId": "Ask" }
+			],
+			"NextNodeId": "Evidence"
+		},
+		{
+			"NodeId": "Evidence",
+			"SpeakerId": "Rhyne",
+			"Line": "You have carried something in here, and you haven't decided if you will carry it out again.",
+			"Redirects": [ { "Conditions": [ { "Type": "CanHandInEvidence", "bNot": true } ], "NodeId": "Nothing" } ],
+			"Choices": [
+				{ "ChoiceId": "Give", "Text": "It should be with the Council.", "NextNodeId": "Give" },
+				{ "ChoiceId": "Leave", "Text": "Not yet, Grandmaster." }
+			]
+		},
+		{
+			"NodeId": "Give",
+			"SpeakerId": "Rhyne",
+			"Line": "Before you do: Davin Orr sat in this room and took notes for us. You found that out. We did not. I should like you to remember it while you are holding it out to me.",
+			"Choices": [
+				{
+					"ChoiceId": "Hand",
+					"Text": "I remember it. Here. (Hand the evidence to the Jedi Council.)",
+					"bIrreversible": true,
+					"ConfirmText": "The Jedi Council will have the evidence. You can't give it to anybody else afterwards.",
+					"Actions": [
+						{ "Type": "HandInEvidence", "Recipient": "JediCouncil" },
+						{ "Type": "RecordDecision", "Text": "You handed the evidence of the corruption to the Jedi Council." },
+						{ "Type": "ChangeReputation", "Faction": "Jedi", "Value": 10 },
+						{ "Type": "QuestEvent", "Id": "Evidence.Decided" }
+					],
+					"NextNodeId": "Given"
+				},
+				{ "ChoiceId": "Back", "Text": "Then I'll hold on to it for now." }
+			]
+		},
+		{ "NodeId": "Given", "SpeakerId": "Rhyne", "Line": "Thank you. We shall be ashamed first, and then we shall be useful. I will try to see to it that the first part is short.", "Redirects": [ { "Conditions": [ { "Type": "QuestActive", "Id": "M8_3_WhereYouStand" } ], "NodeId": "Ask" } ] },
+		{ "NodeId": "Nothing", "SpeakerId": "Rhyne", "Line": "No? Then only the visit. That's rarer, and I like it better." },
+		{
+			"NodeId": "Ask",
+			"SpeakerId": "Rhyne",
+			"Line": "The fleet will go to Korriban. I voted against it, and then I offered to lead it, because somebody will, and I have met the others. I need Knights who can still ask what a door is for.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "CanCommitPath", "Path": "Jedi" } ], "NodeId": "Offer" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Harrower_SidedWithNira" } ], "NodeId": "Tovan" },
+				{ "Conditions": [ { "Type": "FactionInitiated", "Faction": "Jedi" } ], "NodeId": "Shut" },
+				{ "Conditions": [ { "Type": "JediTrialsAvailable" } ], "NodeId": "NotYet" }
+			],
+			"NextNodeId": "Shut"
+		},
+		{
+			"NodeId": "Offer",
+			"SpeakerId": "Rhyne",
+			"Line": "You have friends in places that I don't ask about. They would stop being your friends. It would be the end of being welcome everywhere. I was welcome everywhere, once. I still miss it.",
+			"Interjections": [
+				{ "CompanionId": "Tovan", "Line": "You don't have to do it because I'm standing here. I'd like that written down somewhere.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Tovan" } ] },
+				{ "CompanionId": "Mira", "Line": "If you go, I go. Somebody will have to put you all back together.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Mira" } ] },
+				{ "CompanionId": "Nira", "Line": "Don't look at me. I came up the stairs, didn't I? I shan't come up them twice.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Nira" } ] }
+			],
+			"Choices": [
+				{
+					"ChoiceId": "Commit",
+					"Text": "I'm a Jedi. I'll come with you.",
+					"bIrreversible": true,
+					"ConfirmText": "This is for good. You will be a Jedi to the end of this war and beyond it, and no other path will be open to you again.",
+					"Actions": [
+						{ "Type": "CommitPath", "Path": "Jedi" },
+						{ "Type": "RecordDecision", "Text": "You committed yourself to the Jedi Order, and to the war for Korriban." },
+						{ "Type": "QuestEvent", "Id": "Path.Committed" }
+					],
+					"NextNodeId": "Commit"
+				},
+				{ "ChoiceId": "Wait", "Text": "I need more time.", "NextNodeId": "Wait" }
+			]
+		},
+		{ "NodeId": "Commit", "SpeakerId": "Rhyne", "Line": "Then get up off your knee, you'll be needing it. The transports leave from the military line. Rusk will hold a place for you. And, my young friend: when we are down there, and somebody has given you an order, ask what the door is for." },
+		{ "NodeId": "Wait", "SpeakerId": "Rhyne", "Line": "Take it. I would think less of you if you hadn't needed any." },
+		{ "NodeId": "NotYet", "SpeakerId": "Rhyne", "Line": "You are not a Knight yet, and I can't take a Padawan into that valley. The trials are still open. I should be glad to be kept from the maps for an hour." },
+		{ "NodeId": "Tovan", "SpeakerId": "Rhyne", "Line": "I know who came back from the Harrower, and who did not. I have read your report. I believe it. But there are people in this Order who trained him, and I will not ask them to walk behind you." },
+		{ "NodeId": "Shut", "SpeakerId": "Rhyne", "Line": "The Council has made up its mind about you, and I was one vote. I am sorry. I should have liked to be two." },
+		{ "NodeId": "Sworn", "SpeakerId": "Rhyne", "Line": "You should be packing. Not much. One always brings the wrong things, and they are always heavy." },
+		{ "NodeId": "Gone", "SpeakerId": "Rhyne", "Line": "You came back up the stairs. That took some courage, or none at all. I can't talk to you here. I wish that I could." }
+	]
+}

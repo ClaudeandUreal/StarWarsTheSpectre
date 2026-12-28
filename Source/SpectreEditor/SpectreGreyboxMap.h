@@ -312,4 +312,10 @@ namespace SpectreGreybox
 	bool BuildDeadDrop(const FPalette& Palette);
 	bool BuildTempleArchive(const FPalette& Palette);
 	bool BuildKorriban(const FPalette& Palette);
+
+	/** The same valley from both sides: attacked by the Republic, or defended by the Sith. */
+	bool BuildKorribanValley(const FPalette& Palette, bool bDefended);
+	/** The New Order's Temple stands on the world with which it was founded. */
+	bool BuildNewOrderTemple(const FPalette& Palette, ESpectreBaseWorld Place);
+	bool BuildHolocronVault(const FPalette& Palette);
 }

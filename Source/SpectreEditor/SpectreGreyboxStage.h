@@ -21,6 +21,7 @@
 #include "World/SpectreCinematic.h"
 #include "World/SpectreMissionActors.h"
 #include "World/SpectreStageActors.h"
+#include "World/SpectreWarActors.h"
 
 namespace SpectreGreybox
 {
@@ -143,6 +144,32 @@ namespace SpectreGreybox
 			FSpectreSpawn Fighter = At(CombatantId, X, Y, 180.f);
 			Fighter.Overhead = Ceiling;
 			return Fighter;
+		}
+
+		/** The same, but only if something is true when the wave comes. */
+		static FSpectreSpawn If(FSpectreCondition When, FSpectreSpawn Fighter)
+		{
+			Fighter.When.Add(MoveTemp(When));
+			return Fighter;
+		}
+
+		/** Something the enemies are after, for this long if one of them gets to it. */
+		void Protect(ASpectreEncounter& Fight, const FString& Label, const FVector& Where, const FText& Name, float Seconds)
+		{
+			Fight.Protects = Empty(Label, Where);
+			Fight.ProtectsName = Name;
+			Fight.ProtectsFor = Seconds;
+		}
+
+		/** Somebody who has to be carried to a place. */
+		void Wounded(const FVector2D& Location, float Yaw, UMaterialInterface* Material, const FBox& Safety, FName EventId, TArray<FSpectreCondition> When)
+		{
+			ASpectreWounded* Actor = Spawn<ASpectreWounded>(TEXT("Wounded"), FVector(Location, 2.f), FRotator(0.f, Yaw, 0.f));
+			Actor->Safety = Safety;
+			Actor->EventId = EventId;
+			Actor->ActiveWhen->Conditions = MoveTemp(When);
+			for (UStaticMeshComponent* Part : Actor->Body) { Part->SetMaterial(0, Material); }
+			Actor->SetFolderPath(TEXT("Interactive"));
 		}
 
 		/** A conversation that begins by itself, anywhere in the level or in one place. */

@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
 #include "Story/SpectreStoryState.h"
+#include "Story/SpectreTypes.h"
 #include "SpectrePlayerController.generated.h"
 
 class ACameraActor;
@@ -50,6 +51,10 @@ public:
 	void StartNewGame(const FString& PlayerName, const FSpectreAppearance& Appearance = FSpectreAppearance());
 	/** Weapons, armour and quick items. */
 	void OpenLoadout();
+	/** Which paths are open, and why the others are not. */
+	void OpenPaths();
+	/** Set while a choice that commits the player waits for its confirmation. None otherwise. */
+	ESpectrePath GetPathToConfirm() const;
 	/** On the title screen the camera looks the player's character in the face. */
 	void ShowPortrait(bool bShow);
 	void OpenMenu(bool bOnJournal);

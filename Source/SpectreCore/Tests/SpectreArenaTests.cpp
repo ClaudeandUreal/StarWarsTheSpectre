@@ -506,6 +506,36 @@ bool FSpectreArenaCameraTest::RunTest(const FString&)
 	return true;
 }
 
+/** Bystanders shoulder to shoulder are no wall to a path, but they are to whoever walks it. */
+SPECTRE_TEST(FSpectreArenaBystanderTest, "Play.Arena.EnemiesWalkRoundBystanders")
+bool FSpectreArenaBystanderTest::RunTest(const FString&)
+{
+	if (!TestTrue("The arena opens", AutomationOpenMap(ArenaMap)))
+	{
+		return false;
+	}
+	const TSharedRef<FSpectreAutopilot> Pilot = MakeShared<FSpectreAutopilot>(*this);
+	FSpectreAutopilot* P = &Pilot.Get();
+	const TSharedRef<TWeakObjectPtr<ASpectreEnemyCharacter>> Enemy = MakeShared<TWeakObjectPtr<ASpectreEnemyCharacter>>();
+	OpenArena(*P);
+	P->Do(TEXT("three people in the way"), [P, Enemy]
+	{
+		P->Player().Revive(FTransform(FRotator(0.f, 180.f, 0.f), FVector(500.f, 0.f, 95.f)));
+		FActorSpawnParameters Always;
+		Always.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		for (const float Y : { -86.f, 0.f, 86.f }) { P->World().SpawnActor<ASpectreNPC>(FVector(150.f, Y, 95.f), FRotator::ZeroRotator, Always); }
+		const FTransform Where(FRotator::ZeroRotator, FVector(50.f, 0.f, 95.f));
+		ASpectreEnemyCharacter* New = P->World().SpawnActorDeferred<ASpectreEnemyCharacter>(ASpectreEnemyCharacter::StaticClass(), Where, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+		New->CombatantId = TEXT("HiredMuscle");
+		New->FinishSpawning(Where);
+		*Enemy = New;
+	});
+	P->Add(TEXT("the enemy gets past them"), [P, Enemy](float) { return FVector::Dist2D((*Enemy)->GetActorLocation(), P->Player().GetActorLocation()) < 220.0; }, 7.f);
+	P->Do(TEXT("tidy up"), [Enemy] { (*Enemy)->Destroy(); });
+	FAutomationTestFramework::Get().EnqueueLatentCommand(Pilot);
+	return true;
+}
+
 // --- Parry, guard-break and what is on screen ---
 
 SPECTRE_TEST(FSpectreArenaSyncTest, "Play.Arena.ParryMeetsTheBlade")

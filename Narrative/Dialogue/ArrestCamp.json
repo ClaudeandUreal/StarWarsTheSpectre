@@ -1,0 +1,8 @@
+{
+	"DialogueId": "ArrestCamp",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "Narrator", "Line": "A blanket, folded into a perfect square. A stove. Two cups. He's washed both of them.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Arrest.TraceFound" } ] }
+	]
+}

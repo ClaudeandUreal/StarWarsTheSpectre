@@ -135,6 +135,9 @@ void ASpectreMarker::HandleWorldEvent(FName Event)
 	if (Event == EventId)
 	{
 		PlacePlayer(*this, GetActorLocation(), GetActorRotation().Yaw);
+		// Whoever is beaten after this comes back here, and not at the other end of a ladder or a lift.
+		ASpectrePlayerController* Controller = Cast<ASpectrePlayerController>(GetWorld()->GetFirstPlayerController());
+		if (Controller && Controller->GetPawn()) { Controller->SetRetryPoint(Controller->GetPawn()->GetActorTransform()); }
 	}
 }
 

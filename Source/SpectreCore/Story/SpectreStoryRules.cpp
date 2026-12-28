@@ -388,12 +388,8 @@ bool FSpectreStoryRules::HasSenateIntroduction(const FSpectreStoryState& State)
 
 // --- Investigation ---
 
-FSpectreRuleResult FSpectreStoryRules::HandInEvidence(FSpectreStoryState& State, ESpectreEvidenceRecipient Recipient)
+FSpectreRuleResult FSpectreStoryRules::CanHandInEvidence(const FSpectreStoryState& State)
 {
-	if (Recipient == ESpectreEvidenceRecipient::None)
-	{
-		return FSpectreRuleResult::Refuse(TEXT("No recipient was given."));
-	}
 	if (!State.HasFlag(SpectreTags::CorruptionEvidence_Acquired))
 	{
 		return FSpectreRuleResult::Refuse(TEXT("The player has no corruption evidence yet."));
@@ -402,8 +398,18 @@ FSpectreRuleResult FSpectreStoryRules::HandInEvidence(FSpectreStoryState& State,
 	{
 		return FSpectreRuleResult::Refuse(FString::Printf(TEXT("The evidence already went to %s."), *NameOf(State.EvidenceRecipient)));
 	}
-	State.EvidenceRecipient = Recipient;
 	return FSpectreRuleResult::Allow();
+}
+
+FSpectreRuleResult FSpectreStoryRules::HandInEvidence(FSpectreStoryState& State, ESpectreEvidenceRecipient Recipient)
+{
+	if (Recipient == ESpectreEvidenceRecipient::None)
+	{
+		return FSpectreRuleResult::Refuse(TEXT("No recipient was given."));
+	}
+	const FSpectreRuleResult Result = CanHandInEvidence(State);
+	if (Result) { State.EvidenceRecipient = Recipient; }
+	return Result;
 }
 
 FSpectreRuleResult FSpectreStoryRules::CanConvinceKadr(const FSpectreStoryState& State)
@@ -506,6 +512,19 @@ FSpectreRuleResult FSpectreStoryRules::CanCommit(const FSpectreStoryState& State
 	}
 }
 
+TArray<ESpectreFaction> FSpectreStoryRules::GetEnemies(ESpectrePath Path)
+{
+	switch (Path)
+	{
+	case ESpectrePath::Jedi:		return { ESpectreFaction::Sith };
+	case ESpectrePath::Sith:		return { ESpectreFaction::Jedi, ESpectreFaction::RepublicStrategicCommand };
+	// Neither side of the war forgives a third one.
+	case ESpectrePath::NewOrder:	return { ESpectreFaction::Jedi, ESpectreFaction::Sith };
+	case ESpectrePath::Criminal:	return { ESpectreFaction::Jedi };
+	default:						return {};
+	}
+}
+
 FSpectreRuleResult FSpectreStoryRules::Commit(FSpectreStoryState& State, ESpectrePath Path)
 {
 	const FSpectreRuleResult Result = CanCommit(State, Path);
@@ -518,7 +537,46 @@ FSpectreRuleResult FSpectreStoryRules::Commit(FSpectreStoryState& State, ESpectr
 	{
 		ExpelFromJedi(State);
 	}
+	for (const ESpectreFaction Enemy : GetEnemies(Path)) { State.Factions.FindOrAdd(Enemy).bHostile = true; }
 	return Result;
+}
+
+FSpectreRuleResult FSpectreStoryRules::Expel(FSpectreStoryState& State, ESpectreFaction Faction)
+{
+	if (Faction == ESpectreFaction::None)
+	{
+		return FSpectreRuleResult::Refuse(TEXT("No organisation was given."));
+	}
+	if (State.GetFaction(Faction).bExpelled)
+	{
+		return FSpectreRuleResult::Refuse(FString::Printf(TEXT("The player was already expelled from %s."), *NameOf(Faction)));
+	}
+	const bool bPadawan = Faction == ESpectreFaction::Jedi;
+	if (!bPadawan && !State.IsInitiated(Faction) && !State.GetFaction(Faction).bAffiliated)
+	{
+		return FSpectreRuleResult::Refuse(FString::Printf(TEXT("The player never belonged to %s."), *NameOf(Faction)));
+	}
+	State.Factions.FindOrAdd(Faction).bExpelled = true;
+	State.Factions.FindOrAdd(Faction).bHostile = true;
+	return FSpectreRuleResult::Allow();
+}
+
+TArray<FName> FSpectreStoryRules::UpdateWillingness(FSpectreStoryState& State, const FSpectreCastData& Cast)
+{
+	TArray<FName> Refusing;
+	if (State.CommittedPath == ESpectrePath::None) { return Refusing; }
+	for (TPair<FName, FSpectreCompanionState>& Pair : State.Companions)
+	{
+		const FSpectreCastMember* Member = Cast.Find(Pair.Key);
+		const bool bRefuses = Member && Member->RefusesPaths.Contains(State.CommittedPath) && Pair.Value.Loyalty < FollowsAnywhere;
+		Pair.Value.bWillingToFollow = !bRefuses;
+		if (bRefuses)
+		{
+			State.ActiveParty.Remove(Pair.Key);
+			if (State.HasCompanion(Pair.Key)) { Refusing.Add(Pair.Key); }
+		}
+	}
+	return Refusing;
 }
 
 void FSpectreStoryRules::ExpelFromJedi(FSpectreStoryState& State)
@@ -532,8 +590,12 @@ void FSpectreStoryRules::ExpelFromJedi(FSpectreStoryState& State)
 
 // --- Jedi / Senator split ---
 
-FSpectreRuleResult FSpectreStoryRules::ActivateSenateAlliance(FSpectreStoryState& State)
+FSpectreRuleResult FSpectreStoryRules::CanJoinSenateAlliance(const FSpectreStoryState& State)
 {
+	if (State.HasFlag(SpectreTags::SenateAlliance_Active))
+	{
+		return FSpectreRuleResult::Refuse(TEXT("The player is already part of the alliance."));
+	}
 	if (!State.HasFlag(SpectreTags::SenateAlliance_Eligible))
 	{
 		return FSpectreRuleResult::Refuse(TEXT("The player never won Elira Thorne's trust."));
@@ -554,8 +616,14 @@ FSpectreRuleResult FSpectreStoryRules::ActivateSenateAlliance(FSpectreStoryState
 	{
 		return FSpectreRuleResult::Refuse(TEXT("Rhyne's fate on Korriban is already decided."));
 	}
-	SetFlag(State, SpectreTags::SenateAlliance_Active);
 	return FSpectreRuleResult::Allow();
+}
+
+FSpectreRuleResult FSpectreStoryRules::ActivateSenateAlliance(FSpectreStoryState& State)
+{
+	const FSpectreRuleResult Result = CanJoinSenateAlliance(State);
+	if (Result) { SetFlag(State, SpectreTags::SenateAlliance_Active); }
+	return Result;
 }
 
 FSpectreRuleResult FSpectreStoryRules::ResolveKorribanCampaign(FSpectreStoryState& State)
@@ -760,6 +828,34 @@ TArray<FString> FSpectreStoryRules::ValidateAndRepair(FSpectreStoryState& State)
 	{
 		Issues.Add(TEXT("Restored the Jedi expulsion that the committed path requires."));
 		ExpelFromJedi(State);
+	}
+
+	for (const ESpectreFaction Enemy : GetEnemies(State.CommittedPath))
+	{
+		if (!State.GetFaction(Enemy).bHostile)
+		{
+			Issues.Add(FString::Printf(TEXT("Made %s an enemy, as the committed path requires."), *NameOf(Enemy)));
+			State.Factions.FindOrAdd(Enemy).bHostile = true;
+		}
+	}
+
+	// The findings cannot have gone anywhere before they existed.
+	if (State.EvidenceRecipient != ESpectreEvidenceRecipient::None && !State.HasFlag(SpectreTags::CorruptionEvidence_Acquired))
+	{
+		Issues.Add(TEXT("Took back evidence that was never found."));
+		State.EvidenceRecipient = ESpectreEvidenceRecipient::None;
+	}
+
+	// The alliance and the campaign belong to the Jedi path. Before the commitment the alliance may already have been made.
+	if (State.HasFlag(SpectreTags::SenateAlliance_Active) && State.CommittedPath != ESpectrePath::None && State.CommittedPath != ESpectrePath::Jedi)
+	{
+		Issues.Add(TEXT("Ended a Senate alliance that the committed path does not have."));
+		State.Flags.RemoveTag(SpectreTags::SenateAlliance_Active);
+	}
+	if (State.HasFlag(SpectreTags::KorribanCampaign_Completed) && State.CommittedPath != ESpectrePath::Jedi)
+	{
+		Issues.Add(TEXT("Removed a Korriban campaign that only the Jedi path has."));
+		State.Flags.RemoveTag(SpectreTags::KorribanCampaign_Completed);
 	}
 
 	if (State.HasFlag(SpectreTags::Harrower_SidedWithTovan) && State.HasFlag(SpectreTags::Harrower_SidedWithNira))

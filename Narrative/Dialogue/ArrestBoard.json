@@ -1,0 +1,52 @@
+{
+	"DialogueId": "ArrestBoard",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The bounty board. Most of it is old. There's a new sheet in the corner, with four neat pins.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestAtStage", "Id": "M8_3e_Arrest", "SubId": "Collect" } ], "NodeId": "Collect" },
+				{ "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M8_3e_Arrest", "SubId": "Board" } ], "NodeId": "Idle" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Read", "Text": "(Read it.)", "NextNodeId": "Read" }
+			]
+		},
+		{
+			"NodeId": "Read",
+			"SpeakerId": "Narrator",
+			"Line": "\"Pell Damar, Jedi Knight. He is looking for the hunter who closed Kade, Ghakko and Vale. He would like to bring them home. I would like him not to. 3,000.\" There's no name under it. The hand is neat, and the sum has been rounded down.",
+			"Choices": [
+				{
+					"ChoiceId": "Take",
+					"Text": "(Take the contract.)",
+					"Actions": [
+						{ "Type": "QuestEvent", "Id": "Arrest.ContractTaken" },
+						{ "Type": "RecordDecision", "Text": "You took a contract on the Jedi Knight Pell Damar." }
+					],
+					"NextNodeId": "Take"
+				},
+				{ "ChoiceId": "Wait", "Text": "(Leave it for now.)" }
+			]
+		},
+		{ "NodeId": "Take", "SpeakerId": "Narrator", "Line": "You fold it, and put it in your pocket. It's the first time that both of you have been on the same piece of paper." },
+		{
+			"NodeId": "Collect",
+			"SpeakerId": "Narrator",
+			"Line": "The slot at the bottom of the board opens before you've touched it. Three thousand, in small notes. Somebody was waiting.",
+			"Choices": [
+				{
+					"ChoiceId": "Count",
+					"Text": "(Count it.)",
+					"Actions": [ { "Type": "QuestEvent", "Id": "Arrest.Collected" } ],
+					"NextNodeId": "Count"
+				}
+			]
+		},
+		{ "NodeId": "Count", "SpeakerId": "Narrator", "Line": "It's all there. Behind the last note there's a slip of paper, in the same neat hand. \"Thank you. It is so much simpler, without friends.\"" },
+		{ "NodeId": "Idle", "SpeakerId": "Narrator", "Line": "The board. Nothing on it has your name on it, today." }
+	]
+}

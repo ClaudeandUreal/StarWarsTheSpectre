@@ -62,6 +62,10 @@ public:
 	void ApplyAppearance(const FSpectreAppearance& Appearance);
 	/** Lets go of everything that is held down: used before menus and conversations. */
 	void ReleaseControls();
+	/** Both hands are busy with something that is used, a gun or somebody wounded: no fighting, and slower or no walking. Null frees them. */
+	void Occupy(AActor* Thing, float Pace = 1.f);
+	AActor* GetOccupation() const { return Occupation.Get(); }
+	bool IsHoldingTrigger() const { return bFiring; }
 	/** On its feet with full health, at a place. */
 	void Revive(const FTransform& Where);
 	/** Shakes the camera, from 0 to 1. */
@@ -106,6 +110,9 @@ protected:
 	virtual FSpectreLook GetLook() const override { return Look; }
 
 private:
+	TWeakObjectPtr<AActor> Occupation;
+	float OccupiedPace = 1.f;
+
 	void HandleMove(const FInputActionValue& Value);
 	void HandleMoveEnded();
 	void HandleLook(const FInputActionValue& Value);
