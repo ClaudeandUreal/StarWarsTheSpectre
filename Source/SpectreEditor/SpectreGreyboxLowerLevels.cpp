@@ -230,7 +230,7 @@ bool SpectreGreybox::BuildLowerLevels(const FPalette& Base)
 	Map.Sign(TEXT("NEXT MATCH AT THE BELL"), FVector(3250.f, -805.f, 330.f), -90.f, 44.f);
 	Map.Talker(TEXT("PitMaster"), FVector2D(2800.f, -960.f), 110.f, FLinearColor(0.36f, 0.16f, 0.12f), TEXT("PitMaster"));
 	Map.Box(TEXT("Pit_Bench"), FVector(2505.f, -1450.f, 0.f), FVector(2560.f, -1150.f, 46.f), P.Bronze);
-	Map.Npc(TEXT("Brakk"), FVector2D(2610.f, -1300.f), 20.f, FLinearColor(0.2f, 0.32f, 0.16f), {}, {});
+	Map.Npc(TEXT("Brakk"), FVector2D(2610.f, -1300.f), 20.f, FLinearColor(0.2f, 0.32f, 0.16f), { Condition(ESpectreConditionType::CompanionRecruited, TEXT("Brakk"), NAME_None, true) }, { { {}, TEXT("BrakkPit") } });
 	Map.Crowd(TEXT("Narrator"), { FVector(3100.f, -910.f, -90.f), FVector(3260.f, -900.f, -80.f), FVector(3450.f, -920.f, -110.f), FVector(3690.f, -1250.f, 180.f), FVector(3700.f, -1420.f, 170.f) }, FLinearColor(0.28f, 0.22f, 0.2f));
 	Map.Fight(TEXT("Encounter.Pit.Match"), AtStage(Match, TEXT("Match")), { Map.At(TEXT("PitFighter"), 3350.f, -1320.f, 180.f) });
 	return Map.Save();

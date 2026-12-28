@@ -1,0 +1,56 @@
+{
+	"QuestId": "R2_LastFlight",
+	"DisplayName": "A Captain's Last Flight",
+	"ShortDescription": "Find out who shot down the pilot who once flew you to the wreck.",
+	"LongDescription": "There's a message at the board. It's only a set of numbers, and then somebody who's trying to laugh.",
+	"ChapterId": "Chapter10",
+	"bMainStory": false,
+	"StartConditions": [ { "Type": "CommittedPath", "Path": "BountyHunter" } ],
+	"CompatiblePaths": [ "BountyHunter" ],
+	"Stages": [
+		{
+			"StageId": "Crash",
+			"JournalText": "The scrapyard on Tell. It's a good place to shoot somebody down. Nobody notices one more.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Find", "Description": "Search the crash at the scrapyard on Tell", "EventId": "Scrap.PilotFound" }
+			]
+		},
+		{
+			"StageId": "Recorder",
+			"JournalText": "The flight recorder has been cut out, and carried away. But they're built to shout, and it's still shouting.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Echo", "Description": "Follow the recorder's signal through the scrapyard", "EventId": "Scrap.EchoFound", "RequiredCount": 3 }
+			]
+		},
+		{
+			"StageId": "Crew",
+			"JournalText": "They've put it on a barrel, and they're using it as a target.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Crew", "Description": "Deal with Kell Rusk's crew", "EventId": "Encounter.Scrap.Crew" }
+			]
+		},
+		{
+			"StageId": "Kell",
+			"JournalText": "\"No relation,\" he shouted. He says it to everybody. He's no relation to anybody.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Beat", "Description": "Defeat Kell Rusk", "EventId": "Encounter.Scrap.Kell" }
+			]
+		},
+		{
+			"StageId": "Fate",
+			"JournalText": "His jacket's got eleven little ships sewn on the sleeve. The thread on the last one is new.",
+			"Objectives": [
+				{ "ObjectiveId": "Fate", "Description": "Decide what happens to Kell Rusk", "EventId": "Scrap.KellDecided" }
+			]
+		}
+	],
+	"Rewards": [
+		{ "Type": "QuestEvent", "Id": "Register.FlightClosed" },
+		{ "Type": "StartQuest", "Id": "R3_SenatorsSilence" },
+		{ "Type": "Autosave" }
+	]
+}

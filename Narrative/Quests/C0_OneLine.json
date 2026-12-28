@@ -1,0 +1,37 @@
+{
+	"QuestId": "C0_OneLine",
+	"DisplayName": "One Line",
+	"ShortDescription": "Fetch Elo Sarn's note from the chapel in the old quarter.",
+	"LongDescription": "She used to keep the Temple's books, and now she keeps the New Order's. She left something behind when she walked out, and there are two Temple guards sitting next to it.",
+	"ChapterId": "Companions",
+	"bMainStory": false,
+	"StartConditions": [
+		{ "Type": "FactionInitiated", "Faction": "NewOrder" },
+		{ "Type": "CommittedPath", "bNot": true, "Path": "BountyHunter" },
+		{ "Type": "CompanionRecruited", "bNot": true, "Id": "Elo" }
+	],
+	"Stages": [
+		{
+			"StageId": "Fetch",
+			"JournalText": "It's in the chapel, behind the third candle. The guards are pretending to pray.",
+			"Objectives": [
+				{ "ObjectiveId": "Note", "Description": "Take the note from behind the candle, without being seen", "EventId": "Elo.NoteTaken", "SatisfiedWhen": [ { "Type": "HasFlag", "Flag": "Story.Elo_NoteFound" } ] }
+			]
+		},
+		{
+			"StageId": "Return",
+			"JournalText": "It's one line, in very small writing.",
+			"Objectives": [
+				{ "ObjectiveId": "Give", "Description": "Bring the note to Elo Sarn in the printing office", "EventId": "Elo.NoteGiven" }
+			]
+		}
+	],
+	"FailWhenAny": [
+		{ "Type": "CommittedPath", "Path": "BountyHunter" },
+		{ "Type": "CharacterDead", "Id": "Elo" }
+	],
+	"Rewards": [
+		{ "Type": "ChangeReputation", "Faction": "NewOrder", "Value": 2 },
+		{ "Type": "Autosave" }
+	]
+}

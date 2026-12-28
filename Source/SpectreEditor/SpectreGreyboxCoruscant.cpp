@@ -37,6 +37,14 @@ bool SpectreGreybox::BuildTempleWorkshop(const FPalette& P)
 	Map.Box(TEXT("Shelf"), FVector(-560.f, 360.f, 0.f), FVector(-250.f, 398.f, 230.f), P.Bronze);
 	Map.Column(TEXT("Stool"), FVector2D(-220.f, 280.f), 45.f, 0.f, 48.f, P.Bronze);
 	Map.Talker(TEXT("WorkshopKeeper"), FVector2D(340.f, 250.f), -160.f, FLinearColor(0.4f, 0.26f, 0.14f), TEXT("WorkshopKeeper"));
+	// Mira, who is stealing bandages (GDD 3). The crates carry a green cross that could be a smudge.
+	const FName Bandages(TEXT("C0_Bandages"));
+	Map.Talker(TEXT("Mira"), FVector2D(-470.f, 150.f), -20.f, FLinearColor(0.42f, 0.46f, 0.4f), TEXT("MiraTemple"), { Condition(ESpectreConditionType::CompanionRecruited, TEXT("Mira"), NAME_None, true), StageDone(Blade, TEXT("FirstHilt")), StageDone(Bandages, TEXT("Crates"), true) });
+	const FVector Crates[] = { FVector(480.f, -380.f, 0.f), FVector(520.f, -250.f, 0.f), FVector(-590.f, 200.f, 0.f) };
+	for (int32 Crate = 0; Crate < UE_ARRAY_COUNT(Crates); ++Crate)
+	{
+		Map.Clue(FString::Printf(TEXT("Crate_%d"), Crate + 1), Crates[Crate], Crates[Crate] + FVector(75.f, 75.f, 60.f), P.Bronze, LOCTEXT("Crate", "Take the crate with the green smudge"), TEXT("Mira.CrateTaken"), { AtStage(Bandages, TEXT("Crates")) });
+	}
 	Map.Terminal(FVector2D(-540.f, -330.f), 90.f, TEXT("TravelReturn"));
 
 	// --- Court, outside the Temple wall ---
@@ -127,6 +135,7 @@ bool SpectreGreybox::BuildCrossroads(const FPalette& Base)
 	// The south side: the board, the tea stall, the noodles.
 	Map.Prop(TEXT("Prop_BountyBoard"), FVector(-60.f, -900.f, 80.f), FVector(260.f, -880.f, 240.f), P.Black, LOCTEXT("Board", "Read the bounty board"), TEXT("BountyBoard"), { Active(TEXT("M8_3e_Arrest"), true) });
 	Map.Prop(TEXT("Prop_ArrestNotice"), FVector(205.f, -880.f, 100.f), FVector(255.f, -876.f, 170.f), P.GlowWhite, LOCTEXT("Handwritten", "Read the handwritten notice"), TEXT("ArrestBoard"), { Active(TEXT("M8_3e_Arrest")) })->bHiddenUnlessUsable = true;
+	Map.Prop(TEXT("Prop_DeadRegister"), FVector(300.f, -898.f, 90.f), FVector(370.f, -880.f, 200.f), P.GlowRed, LOCTEXT("Register", "Read the sheet"), TEXT("DeadRegister"), { Condition(ESpectreConditionType::QuestActive, TEXT("M10_5_NoOneLeft")) })->bHiddenUnlessUsable = true;
 	for (int32 Notice = 0; Notice < 3; ++Notice) { Map.Decor(TEXT("Board_Notice"), FVector(-35.f + 95.f * Notice, -880.f, 110.f), FVector(40.f + 95.f * Notice, -877.f, 215.f), P.GlowOrange); }
 	Map.Sign(TEXT("CONTRACTS"), FVector(100.f, -872.f, 275.f), 90.f, 40.f);
 	Map.Box(TEXT("Tea_Counter"), FVector(-900.f, -760.f, 0.f), FVector(-840.f, -480.f, 100.f), P.Bronze);

@@ -1,0 +1,33 @@
+{
+	"DialogueId": "CourtTable",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "A table with the whole war on it. Beside it lies a card, in the Emperor's own hand: \"Three fleets. The Republic strikes at the shipyards, at the mines and at Korriban. You can hold two. Which do you give up?\"",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M10_2_EmperorsShadow", "SubId": "Trial" } ], "NodeId": "Done" },
+				{ "Conditions": [ { "Type": "ObjectiveCompleted", "bNot": true, "Id": "M10_2_EmperorsShadow", "SubId": "Power" } ], "NodeId": "Guard" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Yards", "Text": "(Give up the shipyards.)", "NextNodeId": "Wrong" },
+				{ "ChoiceId": "Mines", "Text": "(Give up the mines.)", "NextNodeId": "Wrong" },
+				{ "ChoiceId": "Korriban", "Text": "(Give up Korriban.)", "NextNodeId": "Korriban" }
+			]
+		},
+		{ "NodeId": "Guard", "SpeakerId": "Narrator", "Line": "You can't read it in peace. There are people in here with long blades, and they'd like a word." },
+		{ "NodeId": "Wrong", "SpeakerId": "Narrator", "Line": "A lamp behind the wall goes out. Without that, there won't be a fleet by winter. You're being given time to think again, which is said to be unlike him.", "NextNodeId": "Start" },
+		{
+			"NodeId": "Korriban",
+			"SpeakerId": "Narrator",
+			"Line": "You push the little red stone off the edge. It's only a tomb with a throne in it. Whoever can't leave it isn't an Emperor, he's a caretaker. Somewhere behind the wall, somebody very old laughs once.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "Court.TableAnswered" },
+				{ "Type": "RecordDecision", "Text": "You told the Emperor's war table that you would give up Korriban itself." }
+			]
+		},
+		{ "NodeId": "Done", "SpeakerId": "Narrator", "Line": "The war, about as big as a dinner table. The red stone hasn't been put back." }
+	]
+}

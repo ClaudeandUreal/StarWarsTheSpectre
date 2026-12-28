@@ -1,0 +1,36 @@
+{
+	"DialogueId": "MandoBridgePost",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "MandoSentry",
+			"Line": "Stand still on the plate. If you know the word, say it. If you don't, don't try to be funny. We've had a long week of funny.",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Mando_BridgeOpen" } ], "NodeId": "Open" } ],
+			"Choices": [
+				{
+					"ChoiceId": "Word",
+					"Text": "\"Porridge.\"",
+					"Conditions": [ { "Type": "HasFlag", "Flag": "Story.Mando_KnowsWord" } ],
+					"NextNodeId": "Word"
+				},
+				{ "ChoiceId": "Guess", "Text": "\"Swordfish\"?", "NextNodeId": "Guess" },
+				{ "ChoiceId": "Fight", "Text": "I've brought my own word. (Draw.)", "NextNodeId": "Fight" },
+				{ "ChoiceId": "Leave", "Text": "(Step back off the plate.)" }
+			]
+		},
+		{
+			"NodeId": "Word",
+			"SpeakerId": "MandoSentry",
+			"Line": "...Fair enough. It was my turn to choose. Go on across. Mind the third plank, it isn't there.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Mando_BridgeOpen" },
+				{ "Type": "QuestEvent", "Id": "Mando.BridgePassed" },
+				{ "Type": "RecordDecision", "Text": "You crossed the bridge on Mandalore with the clan's own word." }
+			]
+		},
+		{ "NodeId": "Guess", "SpeakerId": "MandoSentry", "Line": "That's what I mean by funny.", "NextNodeId": "Fight" },
+		{ "NodeId": "Fight", "SpeakerId": "MandoSentry", "Line": "Bridge! Bridge!", "OnEnter": [ { "Type": "SetFlag", "Flag": "Story.Mando_BridgeAlarm" } ] },
+		{ "NodeId": "Open", "SpeakerId": "MandoSentry", "Line": "Still porridge." }
+	]
+}

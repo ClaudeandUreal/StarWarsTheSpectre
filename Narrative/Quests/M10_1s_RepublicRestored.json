@@ -1,0 +1,103 @@
+{
+	"QuestId": "M10_1s_RepublicRestored",
+	"DisplayName": "The Republic Restored",
+	"ShortDescription": "Serve the Senate's warrant on the Jedi Temple.",
+	"LongDescription": "I've agreed to knock on a door. I know which step creaks. I know who will come to open it.",
+	"ChapterId": "Chapter10",
+	"bMainStory": true,
+	"StartConditions": [
+		{ "Type": "CommittedPath", "Path": "Jedi" },
+		{ "Type": "HasFlag", "Flag": "Story.SenateAlliance_Active" },
+		{ "Type": "HasFlag", "Flag": "Story.KorribanCampaign_Completed" },
+		{ "Type": "CharacterAlive", "Id": "Rhyne" }
+	],
+	"CompatiblePaths": [ "Jedi" ],
+	"Stages": [
+		{
+			"StageId": "Warrant",
+			"JournalText": "Senator Thorne has asked me to come to the delegation hall. She said, \"Wear something that you can be photographed in, and that you can fight in.\"",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Take", "Description": "Take the warrant from Senator Elira Thorne in the delegation hall", "EventId": "Siege.WarrantTaken" }
+			],
+			"OnEnter": [ { "Type": "SetChapter", "Id": "Chapter10", "SubId": "Siege" } ]
+		},
+		{
+			"StageId": "Steps",
+			"JournalText": "Forty officers of the law, and one of them has got the page with the words on it, and his hand's shaking.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Steps", "Description": "Take the Temple steps with the Senate's officers", "EventId": "Encounter.Siege.Steps" }
+			]
+		},
+		{
+			"StageId": "Hall",
+			"JournalText": "It's the same bell. I used to be late for it.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Hall", "Description": "Get through the great hall", "EventId": "Encounter.Siege.Hall" }
+			]
+		},
+		{
+			"StageId": "Young",
+			"JournalText": "Someone has built a barricade across the dormitory stairs, out of beds. They're small beds.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Children", "Description": "Decide what happens to the youngest behind the barricade", "EventId": "Siege.PadawansDecided" }
+			]
+		},
+		{
+			"StageId": "Selan",
+			"JournalText": "Selan Rusk is standing in front of the last door. He's put on his good robe.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Guard", "Description": "Defeat Knight Selan Rusk and the last of the guard", "EventId": "Encounter.Siege.Selan" }
+			]
+		},
+		{
+			"StageId": "Chamber",
+			"JournalText": "The chamber is empty, except for one chair.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Speak", "Description": "Speak with Grandmaster Kessian Rhyne", "EventId": "Siege.RhyneAnswered" }
+			]
+		},
+		{
+			"StageId": "Rhyne",
+			"JournalText": "He read the warrant twice. He folded it up. Then he took off his coat.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Fight", "Description": "Defeat Grandmaster Kessian Rhyne", "EventId": "Encounter.Siege.Rhyne" }
+			]
+		},
+		{
+			"StageId": "Fallen",
+			"JournalText": "He's sitting against the window, with the whole city behind him.",
+			"Objectives": [
+				{ "ObjectiveId": "Last", "Description": "Go to Grandmaster Rhyne", "EventId": "Siege.RhyneFallen" }
+			]
+		},
+		{
+			"StageId": "After",
+			"JournalText": "It's ever so quiet. Somebody has switched off the bell.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Thorne", "Description": "Speak with Senator Elira Thorne in the Council chamber", "EventId": "Siege.Settled" }
+			],
+			"OnComplete": [
+				{ "Type": "SetFlag", "Flag": "Story.Senate_CivilRule" },
+				{ "Type": "SetFlag", "Flag": "Story.Alignment_Completed" },
+				{ "Type": "RecordDecision", "Text": "The Jedi Council no longer governs. The Senate does." }
+			]
+		}
+	],
+	"Rewards": [
+		{ "Type": "ChangeReputation", "Faction": "Jedi", "Value": -30 },
+		{ "Type": "ChangeReputation", "Faction": "RepublicStrategicCommand", "Value": 15 },
+		{ "Type": "Autosave" }
+	],
+	"CompanionReactions": [
+		{ "CompanionId": "Tovan", "LoyaltyDelta": -8 },
+		{ "CompanionId": "Aren", "LoyaltyDelta": 10 }
+	]
+}

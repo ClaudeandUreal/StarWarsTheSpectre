@@ -1,0 +1,37 @@
+{
+	"DialogueId": "ScrapKellFate",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Kell",
+			"Line": "All right. All right! That's my flying hand. ...You're not laughing. The others mostly laugh, by now.",
+			"Choices": [
+				{
+					"ChoiceId": "Kill",
+					"Text": "(Finish it.)",
+					"Actions": [
+						{ "Type": "KillCharacter", "Id": "Kell", "SubId": "Revenge" },
+						{ "Type": "RecordDecision", "Text": "You killed Kell Rusk among the wrecks." },
+						{ "Type": "QuestEvent", "Id": "Scrap.KellDecided" }
+					],
+					"NextNodeId": "Kill"
+				},
+				{
+					"ChoiceId": "Capture",
+					"Text": "You can wave to the judge.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Kell_Captured" },
+						{ "Type": "SpareCharacter", "Id": "Kell", "SubId": "Revenge" },
+						{ "Type": "RecordDecision", "Text": "You handed Kell Rusk over alive." },
+						{ "Type": "QuestEvent", "Id": "Scrap.KellDecided" }
+					],
+					"NextNodeId": "Capture"
+				}
+			]
+		},
+		{ "NodeId": "Kill", "SpeakerId": "Narrator", "Line": "It gets quiet, for a scrapyard. The recorder's still shouting. You find the switch. It takes you a while to press it." },
+		{ "NodeId": "Capture", "SpeakerId": "Kell", "Line": "The judge. Right. ...Somebody ought to tell the school. You needn't say what for." }
+	]
+}

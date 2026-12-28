@@ -1,0 +1,48 @@
+{
+	"DialogueId": "BossCounting",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The counting room. Tonight's shipment is a row of brass tokens on a map: eight barges, three gates, and one police launch, which has been told to look the other way.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M10_4_NewBoss", "SubId": "Turn" } ], "NodeId": "Done" } ],
+			"Choices": [
+				{
+					"ChoiceId": "Launch",
+					"Text": "(Move the launch one gate to the left, right into her barges.)",
+					"Actions": [
+						{ "Type": "RecordDecision", "Text": "You sent the police launch into Vorga's own shipment." },
+						{ "Type": "QuestEvent", "Id": "Boss.OperationTurned" }
+					],
+					"NextNodeId": "Launch"
+				},
+				{
+					"ChoiceId": "Families",
+					"Text": "(Send the barges to the families in the ledger.)",
+					"Actions": [
+						{ "Type": "RecordDecision", "Text": "You sent Vorga's shipment to the families of the people whom she had sold." },
+						{ "Type": "ChangeReputation", "Faction": "GildedFang", "Value": 5 },
+						{ "Type": "QuestEvent", "Id": "Boss.OperationTurned" }
+					],
+					"NextNodeId": "Families"
+				},
+				{
+					"ChoiceId": "Quiet",
+					"Text": "(Send the barges to your own warehouse.)",
+					"Actions": [
+						{ "Type": "RecordDecision", "Text": "You had Vorga's shipment brought to a warehouse of your own." },
+						{ "Type": "GrantCredits", "Value": 4000 },
+						{ "Type": "QuestEvent", "Id": "Boss.OperationTurned" }
+					],
+					"NextNodeId": "Quiet"
+				}
+			]
+		},
+		{ "NodeId": "Launch", "SpeakerId": "Narrator", "Line": "Somewhere out on the canal, in an hour or so, two people who have an understanding are going to have a misunderstanding." },
+		{ "NodeId": "Families", "SpeakerId": "Narrator", "Line": "Eight barges, eight addresses. Mrs Ferris is going to open her door tomorrow, and find that she's in the spice trade." },
+		{ "NodeId": "Quiet", "SpeakerId": "Narrator", "Line": "Eight little tokens, all in your pocket. They chink." },
+		{ "NodeId": "Done", "SpeakerId": "Narrator", "Line": "The map's been wiped clean. Somebody has left a ring on it, from a glass." }
+	]
+}

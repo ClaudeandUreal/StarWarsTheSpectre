@@ -1,0 +1,109 @@
+{
+	"QuestId": "M10_4_NewBoss",
+	"DisplayName": "The New Boss",
+	"ShortDescription": "Find out whether the Gilded Fang still needs Vorga Nesh.",
+	"LongDescription": "There's a second chair next to hers. I've been looking at it for weeks. Lately I've begun to look at the first one.",
+	"ChapterId": "Chapter10",
+	"bMainStory": true,
+	"StartConditions": [ { "Type": "CommittedPath", "Path": "Criminal" } ],
+	"CompatiblePaths": [ "Criminal" ],
+	"Stages": [
+		{
+			"StageId": "House",
+			"JournalText": "She's moved us all to the big house on the canal. There's gold on the ceiling, and something with a great many teeth in the cellar.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Report", "Description": "Report to Vorga Nesh in the house on the canal", "EventId": "Boss.Reported" }
+			],
+			"OnEnter": [ { "Type": "SetChapter", "Id": "Chapter10", "SubId": "Underworld" } ]
+		},
+		{
+			"StageId": "Raid",
+			"JournalText": "\"This is the police,\" said the front door, and then there wasn't a front door.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Hall", "Description": "Fight off the raid on the house", "EventId": "Encounter.Boss.Raid" },
+				{ "ObjectiveId": "Cellar", "Description": "Keep the police off the back stairs", "EventId": "Encounter.Boss.Stairs" }
+			]
+		},
+		{
+			"StageId": "Study",
+			"JournalText": "They knew which door. They knew which stairs, and at what time we'd be eating. Somebody drew them a map.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Ledger", "Description": "Search Vorga's study for a second ledger", "EventId": "Boss.LedgerFound", "SatisfiedWhen": [ { "Type": "HasFlag", "Flag": "Story.Boss_LedgerFound" } ] },
+				{ "ObjectiveId": "Letter", "Description": "Find out who let the police know", "EventId": "Boss.LetterFound", "SatisfiedWhen": [ { "Type": "HasFlag", "Flag": "Story.Boss_LetterFound" } ] }
+			]
+		},
+		{
+			"StageId": "Turn",
+			"JournalText": "She's been selling us by the dozen, to stay friends with a police captain. The lieutenants don't know. And tonight she's expecting a shipment.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Shipment", "Description": "Turn Vorga's shipment against her, from the counting room", "EventId": "Boss.OperationTurned" },
+				{ "ObjectiveId": "Quill", "Description": "Show Mother Quill what you've found", "EventId": "Boss.QuillShown", "bOptional": true, "SatisfiedWhen": [ { "Type": "HasFlag", "Flag": "Story.Boss_QuillShown" } ] },
+				{ "ObjectiveId": "Odo", "Description": "Show Tarsk Odo what you've found", "EventId": "Boss.OdoShown", "bOptional": true, "SatisfiedWhen": [ { "Type": "HasFlag", "Flag": "Story.Boss_OdoShown" } ] }
+			]
+		},
+		{
+			"StageId": "Face",
+			"JournalText": "She's sent for me. She's had the good glasses put out, and she's sent everybody else to bed.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Vorga", "Description": "Face Vorga Nesh in the golden hall", "EventId": "Boss.VorgaAnswered" }
+			]
+		},
+		{
+			"StageId": "Fight",
+			"JournalText": "She pulled a cord. I'd always thought that it was for the curtains.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Beat", "Description": "Defeat Vorga Nesh and her two gundarks", "EventId": "Encounter.Boss.Vorga" }
+			],
+			"OnComplete": [
+				{ "Type": "KillCharacter", "Id": "Vorga", "SubId": "Takeover" },
+				{ "Type": "RecordDecision", "Text": "You betrayed Vorga Nesh, and killed her in her own hall." }
+			]
+		},
+		{
+			"StageId": "Heirs",
+			"JournalText": "Doors are opening all along the gallery. They've been listening.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Speak", "Description": "Speak to the lieutenants", "EventId": "Boss.HeirsAnswered" }
+			],
+			"Branches": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Fang_LieutenantsFought" } ], "NextStageId": "Brawl" },
+				{ "NextStageId": "Chair" }
+			]
+		},
+		{
+			"StageId": "Brawl",
+			"JournalText": "They want it settled the old way. The old way is loud.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Win", "Description": "Defeat the lieutenants", "EventId": "Encounter.Boss.Lieutenants" }
+			],
+			"Branches": [
+				{ "NextStageId": "Chair" }
+			]
+		},
+		{
+			"StageId": "Chair",
+			"JournalText": "It's too soft, and it smells of her. I'll have it done over.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Style", "Description": "Decide how the Gilded Fang is to be run", "EventId": "Boss.StyleChosen" }
+			],
+			"OnComplete": [ { "Type": "SetFlag", "Flag": "Story.Alignment_Completed" } ]
+		}
+	],
+	"Rewards": [
+		{ "Type": "ChangeReputation", "Faction": "GildedFang", "Value": 20 },
+		{ "Type": "Autosave" }
+	],
+	"CompanionReactions": [
+		{ "CompanionId": "Raxen", "LoyaltyDelta": 4 },
+		{ "CompanionId": "Sella", "LoyaltyDelta": 4 }
+	]
+}

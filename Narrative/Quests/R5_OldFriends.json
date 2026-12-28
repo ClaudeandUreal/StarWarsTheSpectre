@@ -1,0 +1,35 @@
+{
+	"QuestId": "R5_OldFriends",
+	"DisplayName": "Old Friends",
+	"ShortDescription": "Read the back of the Dead Register.",
+	"LongDescription": "I'd told them all to stay away from me. I'd thought that this would be enough.",
+	"ChapterId": "Chapter10",
+	"bMainStory": false,
+	"StartConditions": [
+		{ "Type": "CommittedPath", "Path": "BountyHunter" },
+		{ "Type": "RevengePending" }
+	],
+	"CompatiblePaths": [ "BountyHunter" ],
+	"Stages": [
+		{
+			"StageId": "Letters",
+			"JournalText": "It's very small writing.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Read", "Description": "Read the back of the Dead Register on the bounty board", "EventId": "Friends.Read" }
+			]
+		},
+		{
+			"StageId": "Hunt",
+			"JournalText": "The scrapyard on Tell. Somebody is waiting there, and waving.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Hunter", "Description": "Find the one who did it, and end it", "EventId": "Encounter.Scrap.Friends" }
+			]
+		}
+	],
+	"Rewards": [
+		{ "Type": "QuestEvent", "Id": "Register.FriendsClosed" },
+		{ "Type": "Autosave" }
+	]
+}

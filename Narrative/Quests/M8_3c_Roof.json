@@ -84,6 +84,8 @@
 	"Rewards": [
 		{ "Type": "ChangeReputation", "Faction": "NewOrder", "Value": 15 },
 		{ "Type": "GrantCredits", "Value": 1500 },
+		{ "Type": "SetFlag", "Flag": "Story.Commitment_MissionDone" },
+		{ "Type": "StartQuest", "Id": "M9_1_MandalorianConnection" },
 		{ "Type": "Autosave" }
 	],
 	"CompanionReactions": [

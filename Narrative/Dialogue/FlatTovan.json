@@ -1,0 +1,58 @@
+{
+	"DialogueId": "FlatTovan",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Tovan",
+			"Line": "It's a good room. Four walls, and I counted, and then I stopped counting. I'm rather proud of that.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestCompleted", "Id": "C1_WeightOfTheCode" } ], "NodeId": "After" },
+				{ "Conditions": [ { "Type": "QuestActive", "Id": "C1_WeightOfTheCode" } ], "NodeId": "Waiting" }
+			],
+			"Choices": [
+				{
+					"ChoiceId": "Trouble",
+					"Text": "You've been staring at that letter for an hour.",
+					"Conditions": [ { "Type": "QuestCompleted", "Id": "M7_4_DeadDrop" } ],
+					"NextNodeId": "Trouble"
+				},
+				{
+					"ChoiceId": "Party",
+					"Text": "Let's talk about who comes with me.",
+					"Actions": [ { "Type": "OpenPanel", "Id": "Companions" } ]
+				},
+				{ "ChoiceId": "Leave", "Text": "Get some rest." }
+			]
+		},
+		{
+			"NodeId": "Trouble",
+			"SpeakerId": "Tovan",
+			"Line": "It's from a woman called Ilka Soren. She says that forty-one people died at Hadria's Ford, and that the report says none. The report is signed by Master Ysolde Bren. She taught me. She taught me to hold a sword, and to tie my boots.",
+			"Choices": [
+				{
+					"ChoiceId": "Go",
+					"Text": "Let's go and ask her.",
+					"Actions": [ { "Type": "OfferQuest", "Id": "C1_WeightOfTheCode" } ],
+					"NextNodeId": "Go"
+				},
+				{ "ChoiceId": "Later", "Text": "We'll look into it when there's time." }
+			]
+		},
+		{ "NodeId": "Go", "SpeakerId": "Tovan", "Line": "Ilka first. She's in the chapel, down the street. If it isn't true, I want to have heard it from her before I say so." },
+		{ "NodeId": "Waiting", "SpeakerId": "Tovan", "Line": "The chapel's at the other end of the street. I'll be behind you. I might be quite far behind you." },
+		{
+			"NodeId": "After",
+			"SpeakerId": "Tovan",
+			"Line": "I tie them differently now. My boots. It took me a whole morning to work out how other people do it.",
+			"Choices": [
+				{
+					"ChoiceId": "Party",
+					"Text": "Let's talk about who comes with me.",
+					"Actions": [ { "Type": "OpenPanel", "Id": "Companions" } ]
+				},
+				{ "ChoiceId": "Leave", "Text": "They look fine." }
+			]
+		}
+	]
+}

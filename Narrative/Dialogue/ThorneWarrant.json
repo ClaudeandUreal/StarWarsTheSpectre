@@ -1,0 +1,36 @@
+{
+	"DialogueId": "ThorneWarrant",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Elira",
+			"Line": "There you are. It passed, by eleven votes. I've had to promise people a bridge. Here it is: one page, and the seal's still wet.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M10_1s_RepublicRestored", "SubId": "Warrant" } ], "NodeId": "After" } ],
+			"Choices": [
+				{ "ChoiceId": "Read", "Text": "(Read it.)", "NextNodeId": "Read" }
+			]
+		},
+		{
+			"NodeId": "Read",
+			"SpeakerId": "Elira",
+			"Line": "\"The Council of the Jedi Order shall lay down the powers of government which it was never given.\" I wrote that line. I've been writing it for nineteen years, mostly in the bath.",
+			"Choices": [
+				{ "ChoiceId": "Mandalore", "Text": "There's something else. Somebody has been moving all of us.", "NextNodeId": "Mandalore" },
+				{ "ChoiceId": "Ready", "Text": "Let's serve it.", "NextNodeId": "Ready" }
+			]
+		},
+		{ "NodeId": "Mandalore", "SpeakerId": "Elira", "Line": "I've read your report from Mandalore. It keeps me awake. If one hand can move a whole Council, then the Council has too few people in it. That's the argument, isn't it? It always was.", "NextNodeId": "Ready" },
+		{
+			"NodeId": "Ready",
+			"SpeakerId": "Elira",
+			"Line": "Forty officers are waiting on the line. They've been told to use their voices first. I hope to goodness that it's enough. I don't think it is, and I'm sending you all the same. I wanted to say that to your face.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "Siege.WarrantTaken" },
+				{ "Type": "RecordDecision", "Text": "Senator Elira Thorne gave you the Senate's warrant against the Jedi Council." }
+			]
+		},
+		{ "NodeId": "After", "SpeakerId": "Elira", "Line": "It's still the same page. I keep a copy on me. I like to touch it." }
+	]
+}

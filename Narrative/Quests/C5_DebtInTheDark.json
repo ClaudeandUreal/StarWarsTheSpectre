@@ -1,0 +1,40 @@
+{
+	"QuestId": "C5_DebtInTheDark",
+	"DisplayName": "Debt in the Dark",
+	"ShortDescription": "Help Sella Korr find out who sold her to the Sith.",
+	"LongDescription": "She woke up in a cell, and she knows whose boat she'd gone to sleep on. She'd like to ask them what they got for her.",
+	"ChapterId": "Companions",
+	"bMainStory": false,
+	"StartConditions": [ { "Type": "CompanionRecruited", "Id": "Sella" } ],
+	"Stages": [
+		{
+			"StageId": "Broker",
+			"JournalText": "Slate sells things that have been stolen twice. He might remember a cook.",
+			"Objectives": [
+				{ "ObjectiveId": "Slate", "Description": "Ask the pawnbroker about Sella", "EventId": "Sella.BrokerTalked" }
+			]
+		},
+		{
+			"StageId": "Crew",
+			"JournalText": "They still use the warehouse. They kept her name on the door.",
+			"Objectives": [
+				{ "ObjectiveId": "Fight", "Description": "Face Sella's old crew in the warehouse", "EventId": "Encounter.Old.Crew" }
+			]
+		},
+		{
+			"StageId": "Decide",
+			"JournalText": "There's a ledger under the floor, with forty safe houses in it, and every one of them opens to her knock.",
+			"Objectives": [
+				{ "ObjectiveId": "Choose", "Description": "Decide with Sella what becomes of her old network", "EventId": "Sella.Decided" }
+			]
+		}
+	],
+	"FailWhenAny": [
+		{ "Type": "CharacterDead", "Id": "Sella" },
+		{ "Type": "CommittedPath", "Path": "BountyHunter" }
+	],
+	"Rewards": [
+		{ "Type": "ChangeLoyalty", "Id": "Sella", "Value": 15 },
+		{ "Type": "Autosave" }
+	]
+}

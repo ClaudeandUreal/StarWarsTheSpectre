@@ -1,0 +1,43 @@
+{
+	"DialogueId": "ServiceOrlin",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Orlin",
+			"Line": "You came by the service door. How courteous. I'm afraid that I can't get up. I've been sitting here, admiring the pipes. They're all labelled, did you know? Somebody cared.",
+			"Choices": [
+				{ "ChoiceId": "Who", "Text": "Who did this?", "NextNodeId": "Who" }
+			]
+		},
+		{
+			"NodeId": "Who",
+			"SpeakerId": "Orlin",
+			"Line": "Marren. She held my umbrella for six years. She apologised. I said, \"Not at all.\" One does say it, doesn't one? It just comes out.",
+			"Choices": [
+				{ "ChoiceId": "Healer", "Text": "I'll fetch somebody.", "NextNodeId": "Code" },
+				{ "ChoiceId": "Still", "Text": "Don't talk.", "NextNodeId": "Code" }
+			]
+		},
+		{
+			"NodeId": "Code",
+			"SpeakerId": "Orlin",
+			"Line": "No, no. Listen, this is the useful part. The sealed records of the Harrower. They'll open for a senator's code. It's my wife's birthday, and then the number of steps up to our front door. The fourth of the ninth, and seventeen. There's a yard that built her droids, and somebody paid to have its name taken out. She'll know what to do with it. Dr. Ren. Tell her that I said please.",
+			"Choices": [
+				{ "ChoiceId": "Wife", "Text": "I'll tell your wife.", "NextNodeId": "Wife" }
+			]
+		},
+		{
+			"NodeId": "Wife",
+			"SpeakerId": "Orlin",
+			"Line": "Would you? Say that it was sudden. Say that I'd just eaten. She worries, if I haven't ...",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Orlin_CodeGiven" },
+				{ "Type": "KillCharacter", "Id": "Orlin", "SubId": "MarrenKoth" },
+				{ "Type": "QuestEvent", "Id": "Service.OrlinFound" },
+				{ "Type": "RecordDecision", "Text": "Senator Cael Orlin gave you his access code, and died in the Senate's service levels." }
+			]
+		}
+	]
+}

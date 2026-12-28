@@ -1,0 +1,40 @@
+{
+	"DialogueId": "WayAskDoor",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "GateMother",
+			"Line": "He's four. He makes the spoons float. I walked for eleven days. They say that you look at people first, and send some of them home again. I'd like to know before he unpacks.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Way_Open" } ], "NodeId": "Open" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Way_Controlled" } ], "NodeId": "Controlled" }
+			],
+			"Choices": [
+				{
+					"ChoiceId": "Open",
+					"Text": "Nobody gets sent home. Unpack.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Way_Open" },
+						{ "Type": "RecordDecision", "Text": "The New Order takes everybody who has the gift." },
+						{ "Type": "QuestEvent", "Id": "Way.DecisionMade" }
+					],
+					"NextNodeId": "Open"
+				},
+				{
+					"ChoiceId": "Controlled",
+					"Text": "We do look first. We can't teach everybody well. But he can stay while we look.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Way_Controlled" },
+						{ "Type": "RecordDecision", "Text": "The New Order chooses whom it takes." },
+						{ "Type": "QuestEvent", "Id": "Way.DecisionMade" }
+					],
+					"NextNodeId": "Controlled"
+				}
+			]
+		},
+		{ "NodeId": "Open", "SpeakerId": "GateMother", "Line": "All of them? Then you'll need more spoons." },
+		{ "NodeId": "Controlled", "SpeakerId": "GateMother", "Line": "That's fair. At the other place they only looked at him, and then they looked at me, and then they closed the door." }
+	]
+}

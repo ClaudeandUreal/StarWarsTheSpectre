@@ -1,0 +1,64 @@
+{
+	"DialogueId": "CourtRaxus",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Raxus",
+			"Line": "He's sent you to me. Look at you, you've got it written on your forehead. \"Find the traitor.\" It's what he says to all of them, when he'd like there to be one fewer.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M10_2_EmperorsShadow", "SubId": "Rival" } ], "NodeId": "Later" } ],
+			"Choices": [
+				{ "ChoiceId": "Cells", "Text": "Somebody took three power cells out of the wall. There's sand from your balcony on one of them.", "NextNodeId": "Cells" },
+				{
+					"ChoiceId": "Duel",
+					"Text": "I don't need a reason, Raxus.",
+					"Actions": [ { "Type": "SetFlag", "Flag": "Story.Court_RaxusDuel" } ],
+					"NextNodeId": "Duel"
+				}
+			]
+		},
+		{
+			"NodeId": "Cells",
+			"SpeakerId": "Raxus",
+			"Line": "Sand. It's Korriban. There's sand in the soup.",
+			"Choices": [
+				{ "ChoiceId": "Red", "Text": "It's red sand. The only red sand is on your balcony. You had it brought in, for the view.", "NextNodeId": "Red" },
+				{
+					"ChoiceId": "Duel",
+					"Text": "Then let's do it the short way.",
+					"Actions": [ { "Type": "SetFlag", "Flag": "Story.Court_RaxusDuel" } ],
+					"NextNodeId": "Duel"
+				}
+			]
+		},
+		{
+			"NodeId": "Red",
+			"SpeakerId": "Raxus",
+			"Line": "...It cost a fortune, that sand. I only wanted Shyrra to lose. Just the once. I'd have put the cells back.",
+			"Choices": [
+				{
+					"ChoiceId": "Expose",
+					"Text": "Tell the court. All of it. I'll stand next to you while you do.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Court_RaxusExposed" },
+						{ "Type": "SpareCharacter", "Id": "Raxus", "SubId": "Court" },
+						{ "Type": "RecordDecision", "Text": "You exposed Darth Raxus Kel, who had cut the shield of Korriban." },
+						{ "Type": "ChangeReputation", "Faction": "Sith", "Value": 5 },
+						{ "Type": "QuestEvent", "Id": "Court.RivalSettled" }
+					],
+					"NextNodeId": "Expose"
+				},
+				{
+					"ChoiceId": "Duel",
+					"Text": "You nearly lost us the valley. Draw.",
+					"Actions": [ { "Type": "SetFlag", "Flag": "Story.Court_RaxusDuel" } ],
+					"NextNodeId": "Duel"
+				}
+			]
+		},
+		{ "NodeId": "Expose", "SpeakerId": "Raxus", "Line": "Next to me? Why would you ... Oh. So that they'll see you there. That's horribly clever. He'll send me to count something, somewhere cold. I'll be alive. I'd got out of the habit of expecting that." },
+		{ "NodeId": "Duel", "SpeakerId": "Raxus", "Line": "At last. I've been so bored with being polite." },
+		{ "NodeId": "Later", "SpeakerId": "Raxus", "Line": "Go away. I'm thinking about sand." }
+	]
+}

@@ -1,0 +1,58 @@
+{
+	"DialogueId": "MasterBren",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Bren",
+			"Line": "You want my vote. You'd better know what it's worth. I'm the one who signed for Hadria's Ford.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Chair_BrenWon" } ], "NodeId": "Won" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Code_Exposed" } ], "NodeId": "Exposed" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Code_Accepted" } ], "NodeId": "Accepted" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Why", "Text": "Then you know why it can't go on like that.", "NextNodeId": "Why" },
+				{ "ChoiceId": "Need", "Text": "I need every vote that I can get.", "NextNodeId": "Need" }
+			]
+		},
+		{
+			"NodeId": "Exposed",
+			"SpeakerId": "Bren",
+			"Line": "You had forty-one names read out over the Temple steps, and mine after them. I stood at the back. It's the first night for six years that I didn't do the sum.",
+			"Choices": [
+				{ "ChoiceId": "Again", "Text": "I'd do it again.", "NextNodeId": "Win" }
+			]
+		},
+		{
+			"NodeId": "Accepted",
+			"SpeakerId": "Bren",
+			"Line": "You were kind to me in that chapel. I've thought about it since. I didn't want kindness. I wanted somebody to put down the paper and say no.",
+			"Choices": [
+				{ "ChoiceId": "No", "Text": "No more papers like that one. Not from this Council.", "NextNodeId": "Win" },
+				{ "ChoiceId": "Kind", "Text": "I meant it.", "NextNodeId": "Need" }
+			]
+		},
+		{
+			"NodeId": "Why",
+			"SpeakerId": "Bren",
+			"Line": "Do I? Tell me. In your own words, I've heard all of ours.",
+			"Choices": [
+				{ "ChoiceId": "Truth", "Text": "We told people what they could bear. We never once asked them.", "NextNodeId": "Win" },
+				{ "ChoiceId": "Strong", "Text": "Because it makes us look weak.", "NextNodeId": "Need" }
+			]
+		},
+		{ "NodeId": "Need", "SpeakerId": "Bren", "Line": "That's what I'd have said. That's how I know that it isn't enough. Come and find me again, when you've got an answer you'd be ashamed to change." },
+		{
+			"NodeId": "Win",
+			"SpeakerId": "Bren",
+			"Line": "Yes. That's it. That's the one that I couldn't write. You have my vote, for what it's worth, and I'd like it to be the last thing that I sign.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Chair_BrenWon" },
+				{ "Type": "QuestEvent", "Id": "Chair.BrenWon" }
+			]
+		},
+		{ "NodeId": "Won", "SpeakerId": "Bren", "Line": "You've got my vote. I'm only sitting here because my knees have." }
+	]
+}

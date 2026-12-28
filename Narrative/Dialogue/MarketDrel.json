@@ -1,0 +1,16 @@
+{
+	"DialogueId": "MarketDrel",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Drel",
+			"Line": "Not on the carpet, please. It's four hundred years old. You're here about the doctor. I want you to know that she didn't see it coming. I'm rather known for that.",
+			"Choices": [
+				{ "ChoiceId": "Damp", "Text": "\"Are you here about the damp?\"", "NextNodeId": "Damp" }
+			]
+		},
+		{ "NodeId": "Damp", "SpeakerId": "Drel", "Line": "Ah. There was a recorder. How very annoying. I did the drawers twice. Well, then you're a loose end, and so, I'm afraid, am I. There's a desk somewhere that doesn't care for loose ends.", "OnEnter": [ { "Type": "SetFlag", "Flag": "Story.Drel_Met" } ] }
+	]
+}

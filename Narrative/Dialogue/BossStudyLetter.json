@@ -1,0 +1,27 @@
+{
+	"DialogueId": "BossStudyLetter",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "A police helmet has rolled under the sofa. There's a letter folded into the lining.",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Boss_LetterFound" } ], "NodeId": "Done" } ],
+			"Choices": [
+				{ "ChoiceId": "Read", "Text": "(Read it.)", "NextNodeId": "Read" }
+			]
+		},
+		{
+			"NodeId": "Read",
+			"SpeakerId": "Narrator",
+			"Line": "\"Dear V., front door, back stairs, at supper. I'll make it look good. Please have the new one somewhere near the front, the one who used to be a Jedi. It's time, as you say, to clear the other chair. Yours, P.\"",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Boss_LetterFound" },
+				{ "Type": "QuestEvent", "Id": "Boss.LetterFound" },
+				{ "Type": "RecordDecision", "Text": "The raid on the Gilded Fang was meant to get rid of you." }
+			]
+		},
+		{ "NodeId": "Done", "SpeakerId": "Narrator", "Line": "It's only a helmet now." }
+	]
+}

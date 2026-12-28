@@ -1,0 +1,18 @@
+{
+	"DialogueId": "CourtRaxusFallen",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Raxus",
+			"Line": "Not there. You're standing on the good sand.",
+			"OnEnter": [
+				{ "Type": "KillCharacter", "Id": "Raxus", "SubId": "Court" },
+				{ "Type": "ChangeReputation", "Faction": "Sith", "Value": 3 },
+				{ "Type": "RecordDecision", "Text": "You killed Darth Raxus Kel in a duel before the court." },
+				{ "Type": "QuestEvent", "Id": "Court.RivalSettled" }
+			]
+		}
+	]
+}

@@ -1,0 +1,16 @@
+{
+	"DialogueId": "ServiceMarren",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Marren",
+			"Line": "It doesn't come out. It says on the packet that it does.",
+			"Choices": [
+				{ "ChoiceId": "Why", "Text": "Six years, Marren.", "NextNodeId": "Why" }
+			]
+		},
+		{ "NodeId": "Why", "SpeakerId": "Marren", "Line": "They had a list, and he was on it, because of you. They asked me what I'd want, for looking away. I said that nobody else could do it. Somebody else would have hurt him. I thought that I'd be quick. I'd always been quick. He said \"Not at all\" to me.", "OnEnter": [ { "Type": "SetFlag", "Flag": "Story.Marren_Met" } ] }
+	]
+}

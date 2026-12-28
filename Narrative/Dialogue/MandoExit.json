@@ -1,0 +1,22 @@
+{
+	"DialogueId": "MandoExit",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "Your ship has come down on the road, exactly where it isn't allowed to.",
+			"Choices": [
+				{
+					"ChoiceId": "Leave",
+					"Text": "(Leave Mandalore.)",
+					"Actions": [
+						{ "Type": "QuestEvent", "Id": "Mando.Left" },
+						{ "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_Crossroads" }
+					]
+				},
+				{ "ChoiceId": "Stay", "Text": "(Not yet.)" }
+			]
+		}
+	]
+}

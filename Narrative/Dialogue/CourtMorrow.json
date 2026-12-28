@@ -1,0 +1,43 @@
+{
+	"DialogueId": "CourtMorrow",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Morrow",
+			"Line": "Admiral Morrow. I've got sixty ships, and I've been given orders for ninety. If you've come to tell me about destiny, I've a meeting.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Court_MorrowWon" } ], "NodeId": "Won" },
+				{ "Conditions": [ { "Type": "QuestStageCompleted", "bNot": true, "Id": "M10_2_EmperorsShadow", "SubId": "Rival" } ], "NodeId": "Later" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Orders", "Text": "How many of those orders contradict each other?", "NextNodeId": "Orders" },
+				{ "ChoiceId": "Destiny", "Text": "I've come to tell you about destiny.", "NextNodeId": "Destiny" }
+			]
+		},
+		{ "NodeId": "Destiny", "SpeakerId": "Morrow", "Line": "The door is behind you. It's been there all along." },
+		{
+			"NodeId": "Orders",
+			"SpeakerId": "Morrow",
+			"Line": "All of them. Each lord sends his own. Last month I was told to be in three places, and to blame two other lords for it.",
+			"Choices": [
+				{ "ChoiceId": "One", "Text": "One voice. In writing. And if it's wrong, it's my name on it, and not yours.", "NextNodeId": "Win" },
+				{ "ChoiceId": "Fewer", "Text": "I'd hang the ones who send them.", "NextNodeId": "Fewer" }
+			]
+		},
+		{ "NodeId": "Fewer", "SpeakerId": "Morrow", "Line": "Then you'd be the thirteenth who promised me that. Think again, and come back." },
+		{
+			"NodeId": "Win",
+			"SpeakerId": "Morrow",
+			"Line": "In writing. ...With a name on it. I haven't seen a signature since my wedding. Sixty ships, then. They're yours on the day that you need them, and until then we've been talking about the weather.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Court_MorrowWon" },
+				{ "Type": "QuestEvent", "Id": "Court.CommanderWon" },
+				{ "Type": "RecordDecision", "Text": "Admiral Teth Morrow promised you his sixty ships." }
+			]
+		},
+		{ "NodeId": "Won", "SpeakerId": "Morrow", "Line": "Terrible weather. Isn't it?" },
+		{ "NodeId": "Later", "SpeakerId": "Morrow", "Line": "Not today. I'm being in three places." }
+	]
+}

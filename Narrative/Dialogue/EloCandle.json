@@ -1,0 +1,24 @@
+{
+	"DialogueId": "EloCandle",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "Third candle from the door. There's a fold of paper behind it, warm from the flame.",
+			"Choices": [
+				{ "ChoiceId": "Take", "Text": "(Take it.)", "NextNodeId": "Take" },
+				{ "ChoiceId": "Leave", "Text": "(Leave it.)" }
+			]
+		},
+		{
+			"NodeId": "Take",
+			"SpeakerId": "Narrator",
+			"Line": "It's one line long. You close the door quietly.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Elo_NoteFound" },
+				{ "Type": "QuestEvent", "Id": "Elo.NoteTaken" }
+			]
+		}
+	]
+}

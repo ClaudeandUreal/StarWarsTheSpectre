@@ -1,0 +1,23 @@
+{
+	"DialogueId": "FlightTeck",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Teck",
+			"Line": "Don't look at me. Look at the picture. I was the youngest, I'm on the end. Is that her? She hasn't changed. I hoped that she would have changed.",
+			"Choices": [
+				{ "ChoiceId": "Sent", "Text": "You sent the recorder.", "NextNodeId": "Sent" }
+			]
+		},
+		{
+			"NodeId": "Sent",
+			"SpeakerId": "Teck",
+			"Line": "I bought it off a scrap dealer. Eleven hundred credits. You can hear the captain of the Lark. She says, \"We see you. Thank goodness. We see you.\" And then she says it again, only we'd turned round. I can't have it in my house.",
+			"OnEnter": [ { "Type": "QuestEvent", "Id": "Flight.TeckTold" } ],
+			"Interjections": [
+				{ "CompanionId": "Juno", "Line": "You could have written a note, Teck. \"Sorry\" would have done.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Juno" } ] }
+			]
+		}
+	]
+}

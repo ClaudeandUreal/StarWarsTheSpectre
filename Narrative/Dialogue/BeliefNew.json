@@ -1,0 +1,7 @@
+{
+	"DialogueId": "BeliefNew",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "Narrator", "Line": "\"We know enough to guide questions. Whoever leads us will know when to stop. Whoever leaves will be welcome to explain.\" It reads better. That's what's wrong with it.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Belief.ProofReadNew" } ] }
+	]
+}

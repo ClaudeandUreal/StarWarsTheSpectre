@@ -1,0 +1,40 @@
+{
+	"QuestId": "C2_TheUncounted",
+	"DisplayName": "The Uncounted",
+	"ShortDescription": "Find the casualty reports that Mira Tal's patients are missing from.",
+	"LongDescription": "Three people are lying in a clinic with wounds from a battle that had no wounded. Somebody has been leaving them out, very neatly.",
+	"ChapterId": "Companions",
+	"bMainStory": false,
+	"StartConditions": [ { "Type": "CompanionRecruited", "Id": "Mira" } ],
+	"Stages": [
+		{
+			"StageId": "Ask",
+			"JournalText": "They don't want much. One of them asked me if I was real.",
+			"Objectives": [
+				{ "ObjectiveId": "Patients", "Description": "Speak with the three patients in the clinic", "EventId": "Uncounted.Heard", "RequiredCount": 3 }
+			]
+		},
+		{
+			"StageId": "Records",
+			"JournalText": "A clerk brought their papers down with them, in a sack, because nobody had told him where else to take them.",
+			"Objectives": [
+				{ "ObjectiveId": "Reports", "Description": "Read the reports in the clinic's back room", "EventId": "Uncounted.Read" }
+			]
+		},
+		{
+			"StageId": "Decide",
+			"JournalText": "There's a name on every page. Knight Selan Rusk, for the Council. \"Omitted, to spare the public.\"",
+			"Objectives": [
+				{ "ObjectiveId": "Choose", "Description": "Decide with Mira what happens to the reports", "EventId": "Uncounted.Decided" }
+			]
+		}
+	],
+	"FailWhenAny": [
+		{ "Type": "CharacterDead", "Id": "Mira" },
+		{ "Type": "CommittedPath", "Path": "BountyHunter" }
+	],
+	"Rewards": [
+		{ "Type": "ChangeLoyalty", "Id": "Mira", "Value": 15 },
+		{ "Type": "Autosave" }
+	]
+}

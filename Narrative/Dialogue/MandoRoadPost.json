@@ -1,0 +1,16 @@
+{
+	"DialogueId": "MandoRoadPost",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "MandoSentry",
+			"Line": "Road's closed. It's closed to people walking on it, too.",
+			"Choices": [
+				{ "ChoiceId": "Fight", "Text": "Then I'll open it.", "NextNodeId": "Fight" },
+				{ "ChoiceId": "Leave", "Text": "(Step back from the post.)" }
+			]
+		},
+		{ "NodeId": "Fight", "SpeakerId": "MandoSentry", "Line": "I was so hoping you'd be tedious about it.", "OnEnter": [ { "Type": "SetFlag", "Flag": "Story.Mando_RoadAlarm" } ] }
+	]
+}

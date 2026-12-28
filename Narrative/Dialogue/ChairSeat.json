@@ -1,0 +1,19 @@
+{
+	"DialogueId": "ChairSeat",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "CouncilMaster",
+			"Line": "We are of one mind. I'd like it noted, because it won't happen again. Will you?",
+			"Choices": [
+				{ "ChoiceId": "Sit", "Text": "(Sit down.)", "NextNodeId": "Sit" },
+				{ "ChoiceId": "Stand", "Text": "I'll take the task. I'll stand, for today.", "NextNodeId": "Stand" }
+			]
+		},
+		{ "NodeId": "Sit", "SpeakerId": "CouncilMaster", "Line": "It's low, isn't it? He had it cut down. He said that nobody ought to be looked down on by furniture.", "NextNodeId": "End" },
+		{ "NodeId": "Stand", "SpeakerId": "CouncilMaster", "Line": "Then we'll all stand. Oh, dear. Give Master Bren your arm.", "NextNodeId": "End" },
+		{ "NodeId": "End", "SpeakerId": "CouncilMaster", "Line": "There's a great deal to do. There's a hand out there that has been moving all of us, and now it's you that it'll have to move. But that's tomorrow. Welcome, Grandmaster. There. I've said it, and the roof is still on.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Chair.Taken" } ] }
+	]
+}

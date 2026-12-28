@@ -1,0 +1,26 @@
+{
+	"DialogueId": "MarketSelkaFound",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "She's in her chair, with her glasses pushed up. She might be thinking. Everything in the room has been wiped down, and it smells of lemons. Behind the third drawer something is still turning, very quietly.",
+			"Choices": [
+				{ "ChoiceId": "Play", "Text": "(Play the recording.)", "NextNodeId": "Play" }
+			]
+		},
+		{
+			"NodeId": "Play",
+			"SpeakerId": "Selka",
+			"Line": "\"Note to self. The whistle's from Dathomir. So is the clay in the droid's joints. The yard that the code opens hasn't got a name any more, but it's got a harbour fee, and that's Dathomir as well. Nobody goes there. That's three. I do like it when there are three. Oh, hello. Are you here about the damp?\"",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Selka_Analysis" },
+				{ "Type": "KillCharacter", "Id": "Selka", "SubId": "DrelVanto" },
+				{ "Type": "QuestEvent", "Id": "Market.SelkaFound" },
+				{ "Type": "RecordDecision", "Text": "Dr. Selka Ren was killed. Her recording traces the bone whistle and the pirates' droids to Dathomir." }
+			]
+		}
+	]
+}

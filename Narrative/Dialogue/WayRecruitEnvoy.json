@@ -1,0 +1,30 @@
+{
+	"DialogueId": "WayRecruitEnvoy",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Nara",
+			"Line": "You won't remember me. Nara Tels, from the Cinderworks. I counted crates. Eleven senators have written to you, and somebody has been putting the letters under a table leg. I'm good at letters.",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Staff_Envoy" } ], "NodeId": "Here" } ],
+			"Choices": [
+				{
+					"ChoiceId": "Yes",
+					"Text": "There's a guest house now, and it needs somebody to be the host.",
+					"Conditions": [ { "Type": "HasFlag", "Flag": "Story.Built_Embassy" } ],
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Staff_Envoy" },
+						{ "Type": "RecordDecision", "Text": "Nara Tels speaks for the New Order." },
+						{ "Type": "QuestEvent", "Id": "Way.RecruitWelcomed" }
+					],
+					"NextNodeId": "Yes"
+				},
+				{ "ChoiceId": "Later", "Text": "We've nowhere to put an envoy.", "NextNodeId": "Later" }
+			]
+		},
+		{ "NodeId": "Yes", "SpeakerId": "Nara", "Line": "Me? I've got the one good coat. ...I'll need to know which of them are liars. All right. I'll make two piles." },
+		{ "NodeId": "Later", "SpeakerId": "Nara", "Line": "I'll start on the letters anyway. You'll want something else for that table, though." },
+		{ "NodeId": "Here", "SpeakerId": "Nara", "Line": "Three of them have written back. One of them said \"please\"." }
+	]
+}

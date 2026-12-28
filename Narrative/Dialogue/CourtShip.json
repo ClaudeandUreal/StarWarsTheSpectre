@@ -1,0 +1,20 @@
+{
+	"DialogueId": "CourtShip",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The ship without a name. It has found itself a door.",
+			"Choices": [
+				{
+					"ChoiceId": "Leave",
+					"Text": "(Fly to Coruscant.)",
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_Crossroads" } ]
+				},
+				{ "ChoiceId": "Stay", "Text": "(Stay at the court.)" }
+			]
+		}
+	]
+}

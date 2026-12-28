@@ -1,0 +1,36 @@
+{
+	"QuestId": "M9_3_PuppetMaster",
+	"DisplayName": "One Hand",
+	"ShortDescription": "Put together what the clans, the fleets, the gangs and the Senate have in common.",
+	"LongDescription": "Droids from Eriadu. Letters from the Senate. Orders from Korriban, maps from the Temple, and now an army that thought it was defending itself. These aren't five stories.",
+	"ChapterId": "Chapter9",
+	"bMainStory": true,
+	"StartConditions": [ { "Type": "QuestCompleted", "Id": "M9_2_KadrVhett" } ],
+	"Stages": [
+		{
+			"StageId": "Table",
+			"JournalText": "There's a map table in the clan house that nobody will be needing today.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Lay", "Description": "Lay everything you know out on the map table", "EventId": "Network.Seen", "SatisfiedWhen": [ { "Type": "HasFlag", "Flag": "Story.Network_Seen" } ] }
+			]
+		},
+		{
+			"StageId": "Leave",
+			"JournalText": "It's somebody who can move ships, money, thieves and laws, all in the same week. There can't be many.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Home", "Description": "Leave Mandalore", "EventId": "Mando.Left" }
+			]
+		}
+	],
+	"Rewards": [
+		{ "Type": "OfferQuest", "Id": "M10_1_EmptyChair" },
+		{ "Type": "OfferQuest", "Id": "M10_1s_RepublicRestored" },
+		{ "Type": "OfferQuest", "Id": "M10_2_EmperorsShadow" },
+		{ "Type": "OfferQuest", "Id": "M10_3_DifferentWay" },
+		{ "Type": "OfferQuest", "Id": "M10_4_NewBoss" },
+		{ "Type": "OfferQuest", "Id": "M10_5_NoOneLeft" },
+		{ "Type": "Autosave" }
+	]
+}

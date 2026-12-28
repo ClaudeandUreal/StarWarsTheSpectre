@@ -1,0 +1,195 @@
+{
+	"DialogueId": "DeadRegister",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "THE DEAD REGISTER. Three contracts, closed by you. Below them it says: \"For services received. Payable by acquaintances.\"",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestAtStage", "Id": "M10_5_NoOneLeft", "SubId": "Close" } ], "NodeId": "Close" },
+				{ "Conditions": [ { "Type": "QuestAtStage", "Id": "R5_OldFriends", "SubId": "Letters" } ], "NodeId": "Friends" },
+				{ "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M10_5_NoOneLeft", "SubId": "Register" } ], "NodeId": "Reading" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Names", "Text": "(Read the names.)", "NextNodeId": "Names" }
+			]
+		},
+		{
+			"NodeId": "Names",
+			"SpeakerId": "Narrator",
+			"Line": "Rusk Talven. A pilot. Cael Orlin. Selka Ren. There's a small neat box in front of each. The first box has got half a tick in it, as if somebody had been called away.",
+			"Choices": [
+				{ "ChoiceId": "Take", "Text": "(Fold it up, and put it in your coat.)", "NextNodeId": "Take" }
+			]
+		},
+		{ "NodeId": "Take", "SpeakerId": "Narrator", "Line": "Under it hangs a slip of paper, from the message office. It's an hour old. \"Vanguard relay. Hit. They're at the old listening post on Tell. If you owe me anything. Talven.\"", "OnEnter": [ { "Type": "QuestEvent", "Id": "Register.Read" } ] },
+		{
+			"NodeId": "Reading",
+			"SpeakerId": "Narrator",
+			"Line": "The nail's still there. The sheet's in your coat. You know it by heart.",
+			"Choices": [
+				{ "ChoiceId": "Leave", "Text": "(Go.)" }
+			]
+		},
+		{
+			"NodeId": "Friends",
+			"SpeakerId": "Narrator",
+			"Line": "On the back there are more names. These ones are written very small, as if somebody hadn't wanted to.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "RevengePending", "Id": "Tovan" } ], "NodeId": "Tovan" },
+				{ "Conditions": [ { "Type": "RevengePending", "Id": "Mira" } ], "NodeId": "Mira" },
+				{ "Conditions": [ { "Type": "RevengePending", "Id": "Nira" } ], "NodeId": "Nira" },
+				{ "Conditions": [ { "Type": "RevengePending", "Id": "Aren" } ], "NodeId": "Aren" },
+				{ "Conditions": [ { "Type": "RevengePending", "Id": "Sella" } ], "NodeId": "Sella" },
+				{ "Conditions": [ { "Type": "RevengePending", "Id": "Raxen" } ], "NodeId": "Raxen" },
+				{ "Conditions": [ { "Type": "RevengePending", "Id": "Juno" } ], "NodeId": "Juno" },
+				{ "Conditions": [ { "Type": "RevengePending", "Id": "Brakk" } ], "NodeId": "Brakk" },
+				{ "Conditions": [ { "Type": "RevengePending", "Id": "Kadr" } ], "NodeId": "Kadr" },
+				{ "Conditions": [ { "Type": "RevengePending", "Id": "Elo" } ], "NodeId": "Elo" }
+			],
+			"NextNodeId": "FriendsDone"
+		},
+		{
+			"NodeId": "Tovan",
+			"SpeakerId": "Narrator",
+			"Line": "Tovan Aris had taken a room near the Temple. They'd knocked. He'd opened, because somebody had knocked. He'd got four of them before the fifth, and then he'd sat down on the stairs, and counted the doors. The landlady heard him. He got to eleven.",
+			"OnEnter": [
+				{ "Type": "KillCharacter", "Id": "Tovan", "SubId": "Revenge" },
+				{ "Type": "SetFlag", "Flag": "Story.Friends_RosterVale" },
+				{ "Type": "RecordDecision", "Text": "Tovan Aris was killed because he had been your friend." }
+			],
+			"Choices": [
+				{ "ChoiceId": "Next", "Text": "(Read on.)", "NextNodeId": "Friends" }
+			]
+		},
+		{
+			"NodeId": "Mira",
+			"SpeakerId": "Narrator",
+			"Line": "Mira Tal was on the night shift. A man came in with a cut on his hand. She'd put in five stitches, and told him to keep it dry. The sixth stitch was still threaded when they found her.",
+			"OnEnter": [
+				{ "Type": "KillCharacter", "Id": "Mira", "SubId": "Revenge" },
+				{ "Type": "SetFlag", "Flag": "Story.Friends_RosterPale" },
+				{ "Type": "RecordDecision", "Text": "Mira Tal was killed because she had been your friend." }
+			],
+			"Choices": [
+				{ "ChoiceId": "Next", "Text": "(Read on.)", "NextNodeId": "Friends" }
+			]
+		},
+		{
+			"NodeId": "Nira",
+			"SpeakerId": "Narrator",
+			"Line": "Nira Voss had known that somebody was coming. She'd put on her good coat, and poured two glasses. The door has been taken off, from the inside. One of the glasses was empty. She'd left a note under it. \"Tell them that I was rude to the last.\"",
+			"OnEnter": [
+				{ "Type": "KillCharacter", "Id": "Nira", "SubId": "Revenge" },
+				{ "Type": "SetFlag", "Flag": "Story.Friends_RosterTusk" },
+				{ "Type": "RecordDecision", "Text": "Nira Voss was killed because she had been your friend." }
+			],
+			"Choices": [
+				{ "ChoiceId": "Next", "Text": "(Read on.)", "NextNodeId": "Friends" }
+			]
+		},
+		{
+			"NodeId": "Aren",
+			"SpeakerId": "Narrator",
+			"Line": "Commander Aren Sol had filed a report about it. It gives the time, the street, and a description of the man behind them. It stops in the middle of a line. The noodle seller had put a bowl over it, so that it shouldn't blow away.",
+			"OnEnter": [
+				{ "Type": "KillCharacter", "Id": "Aren", "SubId": "Revenge" },
+				{ "Type": "SetFlag", "Flag": "Story.Friends_RosterPale" },
+				{ "Type": "RecordDecision", "Text": "Commander Aren Sol was killed because you had been friends." }
+			],
+			"Choices": [
+				{ "ChoiceId": "Next", "Text": "(Read on.)", "NextNodeId": "Friends" }
+			]
+		},
+		{
+			"NodeId": "Sella",
+			"SpeakerId": "Narrator",
+			"Line": "Sella Korr had got out. She was three streets away, she'd got a boat. Then she'd gone back, because there was a boy asleep in the cellar. The boy's all right. He's got her watch. He says that it's yours.",
+			"OnEnter": [
+				{ "Type": "KillCharacter", "Id": "Sella", "SubId": "Revenge" },
+				{ "Type": "SetFlag", "Flag": "Story.Friends_RosterVale" },
+				{ "Type": "RecordDecision", "Text": "Sella Korr was killed because she had been your friend." }
+			],
+			"Choices": [
+				{ "ChoiceId": "Next", "Text": "(Read on.)", "NextNodeId": "Friends" }
+			]
+		},
+		{
+			"NodeId": "Raxen",
+			"SpeakerId": "Narrator",
+			"Line": "Raxen Noll had locked his door. He'd been so proud of that door. His little turret had gone on firing until it was empty, and then it had moved to stand in front of him. It isn't built to do that. Nobody can say how it did it.",
+			"OnEnter": [
+				{ "Type": "KillCharacter", "Id": "Raxen", "SubId": "Revenge" },
+				{ "Type": "SetFlag", "Flag": "Story.Friends_RosterTusk" },
+				{ "Type": "RecordDecision", "Text": "Raxen Noll was killed because he had been your friend." }
+			],
+			"Choices": [
+				{ "ChoiceId": "Next", "Text": "(Read on.)", "NextNodeId": "Friends" }
+			]
+		},
+		{
+			"NodeId": "Juno",
+			"SpeakerId": "Narrator",
+			"Line": "Juno Vey was under the Second Opinion with a spanner. They'd asked her where you were. She'd told them that you owed her for the fuel. She'd told them that for quite a long time.",
+			"OnEnter": [
+				{ "Type": "KillCharacter", "Id": "Juno", "SubId": "Revenge" },
+				{ "Type": "SetFlag", "Flag": "Story.Friends_RosterVale" },
+				{ "Type": "RecordDecision", "Text": "Captain Juno Vey was killed because she had been your friend." }
+			],
+			"Choices": [
+				{ "ChoiceId": "Next", "Text": "(Read on.)", "NextNodeId": "Friends" }
+			]
+		},
+		{
+			"NodeId": "Brakk",
+			"SpeakerId": "Narrator",
+			"Line": "Brakk Grusk had been sitting on his bench. He'd stood up, so that nobody else would be hit. There are eight holes in the wall behind where he stood, and none in the people. Somebody had put his horn in his hand. It isn't known who.",
+			"OnEnter": [
+				{ "Type": "KillCharacter", "Id": "Brakk", "SubId": "Revenge" },
+				{ "Type": "SetFlag", "Flag": "Story.Friends_RosterTusk" },
+				{ "Type": "RecordDecision", "Text": "Brakk Grusk was killed because he had been your friend." }
+			],
+			"Choices": [
+				{ "ChoiceId": "Next", "Text": "(Read on.)", "NextNodeId": "Friends" }
+			]
+		},
+		{
+			"NodeId": "Kadr",
+			"SpeakerId": "Narrator",
+			"Line": "Kadr Vhett had been buried by the time that anybody wrote it down. His clan had done it, at night, and they'd each put a stone on. The last stone has your name on it. It's got a question mark after it.",
+			"OnEnter": [
+				{ "Type": "KillCharacter", "Id": "Kadr", "SubId": "Revenge" },
+				{ "Type": "SetFlag", "Flag": "Story.Friends_RosterPale" },
+				{ "Type": "RecordDecision", "Text": "Kadr Vhett was killed because he had been your friend." }
+			],
+			"Choices": [
+				{ "ChoiceId": "Next", "Text": "(Read on.)", "NextNodeId": "Friends" }
+			]
+		},
+		{
+			"NodeId": "Elo",
+			"SpeakerId": "Narrator",
+			"Line": "Elo Sarn had been reading in bed. She'd put a finger in the book, to keep her place, and got up to see who it was. Whoever found her had left her finger where it was. It's page nine.",
+			"OnEnter": [
+				{ "Type": "KillCharacter", "Id": "Elo", "SubId": "Revenge" },
+				{ "Type": "SetFlag", "Flag": "Story.Friends_RosterVale" },
+				{ "Type": "RecordDecision", "Text": "Elo Sarn was killed because she had been your friend." }
+			],
+			"Choices": [
+				{ "ChoiceId": "Next", "Text": "(Read on.)", "NextNodeId": "Friends" }
+			]
+		},
+		{ "NodeId": "FriendsDone", "SpeakerId": "Narrator", "Line": "That's all of them. At the bottom there's an address, the scrapyard on Tell, and a drawing of somebody waving.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Friends.Read" } ] },
+		{
+			"NodeId": "Close",
+			"SpeakerId": "Narrator",
+			"Line": "You've put it back on its nail, to look at it once more. Every box has a tick in it. You did some of the ticks yourself.",
+			"Choices": [
+				{ "ChoiceId": "Down", "Text": "(Take it down.)", "NextNodeId": "Down" }
+			]
+		},
+		{ "NodeId": "Down", "SpeakerId": "Narrator", "Line": "You burn it in the noodle seller's stove. He doesn't ask. He puts down a bowl in front of you, and goes to stand a little way off, in case it's catching.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Register.Closed" } ] }
+	]
+}

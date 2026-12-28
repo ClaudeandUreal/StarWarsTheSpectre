@@ -1,0 +1,37 @@
+{
+	"DialogueId": "PostVarkoFate",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Varko",
+			"Line": "You did that very quietly. I nearly didn't hear it.",
+			"Choices": [
+				{
+					"ChoiceId": "Kill",
+					"Text": "(Finish it.)",
+					"Actions": [
+						{ "Type": "KillCharacter", "Id": "Varko", "SubId": "Revenge" },
+						{ "Type": "RecordDecision", "Text": "You killed Varko Senn at his old desk." },
+						{ "Type": "QuestEvent", "Id": "Post.VarkoDecided" }
+					],
+					"NextNodeId": "Kill"
+				},
+				{
+					"ChoiceId": "Capture",
+					"Text": "There's a court that'd like to listen to you, for a change.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Varko_Captured" },
+						{ "Type": "SpareCharacter", "Id": "Varko", "SubId": "Revenge" },
+						{ "Type": "RecordDecision", "Text": "You handed Varko Senn over alive." },
+						{ "Type": "QuestEvent", "Id": "Post.VarkoDecided" }
+					],
+					"NextNodeId": "Capture"
+				}
+			]
+		},
+		{ "NodeId": "Kill", "SpeakerId": "Narrator", "Line": "The headphones are still on the desk. Somebody's singing in them, a long way off, and doesn't know that anybody's there." },
+		{ "NodeId": "Capture", "SpeakerId": "Varko", "Line": "They won't like what I've got. I've got all of them. ...You might tell the General that I turned the volume down, when he started on about his men. I didn't have to." }
+	]
+}

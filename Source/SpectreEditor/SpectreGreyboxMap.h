@@ -318,4 +318,15 @@ namespace SpectreGreybox
 	/** The New Order's Temple stands on the world with which it was founded. */
 	bool BuildNewOrderTemple(const FPalette& Palette, ESpectreBaseWorld Place);
 	bool BuildHolocronVault(const FPalette& Palette);
+	bool BuildMandalore(const FPalette& Palette);
+	bool BuildOldQuarter(const FPalette& Palette);
+	bool BuildOrvalDam(const FPalette& Palette);
+	bool BuildTempleHalls(const FPalette& Palette);
+	bool BuildDarkCourt(const FPalette& Palette);
+	bool BuildSecondPage(const FPalette& Palette);
+	bool BuildFangHouse(const FPalette& Palette);
+	bool BuildListeningPost(const FPalette& Palette);
+	bool BuildScrapyard(const FPalette& Palette);
+	bool BuildServiceLevels(const FPalette& Palette);
+	bool BuildAntiquitiesMarket(const FPalette& Palette);
 }

@@ -1,0 +1,91 @@
+{
+	"DialogueId": "WayJorad",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Jorad",
+			"Line": "You are back. I have kept a list of everybody who asked for you. It has got two sides.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestAtStage", "Id": "M10_3_DifferentWay", "SubId": "Report" } ], "NodeId": "Report" },
+				{ "Conditions": [ { "Type": "QuestAtStage", "Id": "M10_3_DifferentWay", "SubId": "Build" } ], "NodeId": "Build" },
+				{ "Conditions": [ { "Type": "QuestAtStage", "Id": "M10_3_DifferentWay", "SubId": "Learn" } ], "NodeId": "Learn" },
+				{ "Conditions": [ { "Type": "QuestAtStage", "Id": "M10_3_DifferentWay", "SubId": "After" } ], "NodeId": "After" }
+			],
+			"NextNodeId": "Idle"
+		},
+		{
+			"NodeId": "Report",
+			"SpeakerId": "Jorad",
+			"Line": "Sit down, and tell me about Mandalore.",
+			"Choices": [
+				{ "ChoiceId": "Tell", "Text": "One hand, moving all of them. Somebody who thinks that people are pieces.", "NextNodeId": "Tell" }
+			]
+		},
+		{
+			"NodeId": "Tell",
+			"SpeakerId": "Jorad",
+			"Line": "Then we had better be sure that we don't. Do you know, that is the whole of the trouble with founding something? You begin by arranging chairs. I did it with those texts. I would never have called it that.",
+			"Choices": [
+				{ "ChoiceId": "Do", "Text": "What needs doing here?", "NextNodeId": "Do" }
+			]
+		},
+		{
+			"NodeId": "Do",
+			"SpeakerId": "Jorad",
+			"Line": "Everything. Malastare has paid, so there's a list. There are five people in the hall with a question each, and I have not answered them, because they are not mine to answer. And there are some at the gate who would like to stay. Do be kind. One of them has brought a goat.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "Way.Reported" },
+				{ "Type": "RecordDecision", "Text": "You told Jorad Venn that one hand has been moving all sides of the war." }
+			]
+		},
+		{ "NodeId": "Build", "SpeakerId": "Jorad", "Line": "The list of works is by the wall. The questions are walking about in the hall, on legs. I'll be in the kitchen, being of no use." },
+		{
+			"NodeId": "Learn",
+			"SpeakerId": "Jorad",
+			"Line": "Have you been out to the training ground? They are teaching each other. A Sith was showing a Jedi how to breathe. I went away and sat in the pantry for a little.",
+			"Choices": [
+				{ "ChoiceId": "Ready", "Text": "I've learned what I can, for now.", "NextNodeId": "Ready" },
+				{
+					"ChoiceId": "Teach",
+					"Text": "Show me who teaches what.",
+					"Actions": [ { "Type": "OpenPanel", "Id": "Teachings" } ],
+					"NextNodeId": "Panel"
+				},
+				{ "ChoiceId": "Later", "Text": "I'm going there now." }
+			]
+		},
+		{ "NodeId": "Panel", "SpeakerId": "Jorad", "Line": "Take your time. It's the only thing we have never had to pay for." },
+		{ "NodeId": "Ready", "SpeakerId": "Jorad", "Line": "Good. Then perhaps we might have one quiet eve ... What's that light?", "OnEnter": [ { "Type": "QuestEvent", "Id": "Way.Studied" } ] },
+		{ "NodeId": "Idle", "SpeakerId": "Jorad", "Line": "Go on. I'm right behind you. I have a broom." },
+		{
+			"NodeId": "After",
+			"SpeakerId": "Jorad",
+			"Line": "Forty-three went to bed here last night. I have counted them twice, and I get forty-three. Would you count them as well?",
+			"Choices": [
+				{ "ChoiceId": "Count", "Text": "Forty-three.", "NextNodeId": "Count" }
+			]
+		},
+		{
+			"NodeId": "Count",
+			"SpeakerId": "Jorad",
+			"Line": "Forty-three. ...The observer from Malastare fought with a ladle. She has asked if she may stay. There's one line left on the page. It's the one where the name goes, of whoever answers for all this.",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Way_Founder" } ], "NodeId": "Founder" } ],
+			"Choices": [
+				{ "ChoiceId": "Vote", "Text": "They'll vote on it. In the spring, and every spring.", "NextNodeId": "Vote" }
+			]
+		},
+		{
+			"NodeId": "Founder",
+			"SpeakerId": "Jorad",
+			"Line": "You did say that it would be you. I only ask, because it's in ink.",
+			"Choices": [
+				{ "ChoiceId": "Sign", "Text": "(Sign it.)", "NextNodeId": "Sign" }
+			]
+		},
+		{ "NodeId": "Vote", "SpeakerId": "Jorad", "Line": "Every spring. With hats, and shouting. Talia would have liked that so much. I'll write \"we\". It's shorter, too.", "NextNodeId": "End" },
+		{ "NodeId": "Sign", "SpeakerId": "Jorad", "Line": "It's a good, clear hand. If you ever stop being able to read it, come and find me. I'll be the one in the pantry.", "NextNodeId": "End" },
+		{ "NodeId": "End", "SpeakerId": "Jorad", "Line": "There. We exist. Now, there's somebody out there who has been arranging everybody's chairs. I think that you should go and have a word.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Way.Named" } ] }
+	]
+}

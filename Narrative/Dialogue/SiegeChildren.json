@@ -1,0 +1,38 @@
+{
+	"DialogueId": "SiegeChildren",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "JuniorPadawan",
+			"Line": "You can't come in! We've got beds! And Osk has got a lightsaber, it's only a practice one, but he's very angry!",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M10_1s_RepublicRestored", "SubId": "Young" } ], "NodeId": "Gone" } ],
+			"Choices": [
+				{
+					"ChoiceId": "Out",
+					"Text": "Nobody's going to hurt you. There's a side door, and an officer with biscuits.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Siege_PadawansOut" },
+						{ "Type": "RecordDecision", "Text": "You let the youngest leave the Temple before the fighting went on." },
+						{ "Type": "QuestEvent", "Id": "Siege.PadawansDecided" }
+					],
+					"NextNodeId": "Out"
+				},
+				{
+					"ChoiceId": "Stay",
+					"Text": "Stay behind your beds, and keep your heads down.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Siege_PadawansStayed" },
+						{ "Type": "RecordDecision", "Text": "You left the youngest behind their barricade, and went on." },
+						{ "Type": "QuestEvent", "Id": "Siege.PadawansDecided" }
+					],
+					"NextNodeId": "Stay"
+				}
+			]
+		},
+		{ "NodeId": "Out", "SpeakerId": "JuniorPadawan", "Line": "What sort of biscuits? ...Osk says we'll think about it. Osk says yes. Are you going up to see the Grandmaster? He tells us a story on Thursdays. It's Thursday." },
+		{ "NodeId": "Stay", "SpeakerId": "JuniorPadawan", "Line": "We will! We'd have done it anyway! ...Is it going to be loud?" },
+		{ "NodeId": "Gone", "SpeakerId": "JuniorPadawan", "Line": "We're guarding the beds." }
+	]
+}

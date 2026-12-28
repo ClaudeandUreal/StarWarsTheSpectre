@@ -1,0 +1,31 @@
+{
+	"DialogueId": "MiraQuarter",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Mira",
+			"Line": "Mind the bucket. It's a clean bucket, but it has a purpose.",
+			"Redirects": [ { "Conditions": [ { "Type": "CompanionRecruited", "Id": "Mira" } ], "NodeId": "Home" } ],
+			"Choices": [
+				{
+					"ChoiceId": "Join",
+					"Text": "Come with me, Mira.",
+					"Conditions": [ { "Type": "CanRecruit", "Id": "Mira" }, { "Type": "QuestCompleted", "Id": "C0_Bandages" } ],
+					"NextNodeId": "Join"
+				},
+				{ "ChoiceId": "Leave", "Text": "I'll let you work." }
+			]
+		},
+		{
+			"NodeId": "Join",
+			"SpeakerId": "Mira",
+			"Line": "I thought that you'd never ask twice. People don't. Give me five minutes to frighten my assistant.",
+			"OnEnter": [
+				{ "Type": "RecruitCompanion", "Id": "Mira" },
+				{ "Type": "RecordDecision", "Text": "The healer Mira Tal came with you." }
+			]
+		},
+		{ "NodeId": "Home", "SpeakerId": "Mira", "Line": "I'm only here for the morning. You go on. I'll catch up." }
+	]
+}

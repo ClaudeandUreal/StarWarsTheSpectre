@@ -1,0 +1,120 @@
+{
+	"QuestId": "M10_2_EmperorsShadow",
+	"DisplayName": "The Emperor's Shadow",
+	"ShortDescription": "Rise at the court of Korriban, as far as it goes.",
+	"LongDescription": "Everybody at this court is standing in somebody's shadow. I've been counting. There's only one person who isn't, and he has all the lamps behind him.",
+	"ChapterId": "Chapter10",
+	"bMainStory": true,
+	"StartConditions": [ { "Type": "CommittedPath", "Path": "Sith" } ],
+	"CompatiblePaths": [ "Sith" ],
+	"Stages": [
+		{
+			"StageId": "Summons",
+			"JournalText": "The Emperor wishes to hear about Mandalore. He's sent a ship. It hasn't got a door on the inside.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Report", "Description": "Report to Emperor Darth Malivar at the court of Korriban", "EventId": "Court.Reported" }
+			],
+			"OnEnter": [ { "Type": "SetChapter", "Id": "Chapter10", "SubId": "Korriban" } ]
+		},
+		{
+			"StageId": "Rival",
+			"JournalText": "\"Bring me the one who opened our gate from the inside,\" he said, \"or be the one.\" He was looking over my shoulder.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Raxus", "Description": "Settle matters with Darth Raxus Kel", "EventId": "Court.RivalSettled", "SatisfiedWhen": [ { "Type": "CharacterDead", "Id": "Raxus" } ] },
+				{ "ObjectiveId": "DuelRaxus", "Description": "Defeat Darth Raxus Kel", "EventId": "Encounter.Court.Raxus", "bOptional": true }
+			]
+		},
+		{
+			"StageId": "Allies",
+			"JournalText": "A throne is a chair with an army behind it. I need at least one of the two people who own an army.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Commander", "Description": "Win the support of an Imperial commander", "EventId": "Court.CommanderWon" }
+			]
+		},
+		{
+			"StageId": "Trial",
+			"JournalText": "There's a trial, for those who come too close. Nobody can tell me what's in it. I notice that they all say so quickly.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Power", "Description": "Survive the Emperor's guard in the hall of the trial", "EventId": "Encounter.Court.Trial" },
+				{ "ObjectiveId": "Judgement", "Description": "Answer the question on the war table", "EventId": "Court.TableAnswered" }
+			]
+		},
+		{
+			"StageId": "Stair",
+			"JournalText": "He came alone. He walked up the long stair, with his lightsaber lit and his hood down, and he asked for me.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Rhyne", "Description": "Defeat Grandmaster Kessian Rhyne on the long stair", "EventId": "Encounter.Court.Rhyne", "SatisfiedWhen": [ { "Type": "CharacterDead", "Id": "Rhyne" } ] }
+			],
+			"OnComplete": [
+				{ "Type": "KillCharacter", "Id": "Rhyne", "SubId": "SithCampaign" },
+				{ "Type": "RecordDecision", "Text": "Grandmaster Kessian Rhyne came to Korriban alone, and you killed him on the long stair." }
+			]
+		},
+		{
+			"StageId": "Teacher",
+			"JournalText": "Darth Vorun Kess has sent me a cup, with nothing in it. I'm told that it's an invitation.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Vorun", "Description": "Settle matters with Darth Vorun Kess", "EventId": "Court.VorunSettled", "SatisfiedWhen": [ { "Type": "CharacterDead", "Id": "Vorun" } ] },
+				{ "ObjectiveId": "DuelVorun", "Description": "Defeat Darth Vorun Kess", "EventId": "Encounter.Court.Vorun", "bOptional": true }
+			]
+		},
+		{
+			"StageId": "Lady",
+			"JournalText": "Darth Shyrra Kain is waiting next to the door of the throne room. She has chosen where the light falls.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Shyrra", "Description": "Get past Darth Shyrra Kain", "EventId": "Court.ShyrraSettled", "SatisfiedWhen": [ { "Type": "CharacterDead", "Id": "Shyrra" } ] },
+				{ "ObjectiveId": "DuelShyrra", "Description": "Defeat Darth Shyrra Kain", "EventId": "Encounter.Court.Shyrra", "bOptional": true }
+			]
+		},
+		{
+			"StageId": "Throne",
+			"JournalText": "The guards have been sent away. I think that he'd like to be alone with it.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Speak", "Description": "Go before the Emperor", "EventId": "Court.MalivarAnswered" }
+			]
+		},
+		{
+			"StageId": "Emperor",
+			"JournalText": "\"Everybody has been so careful to tell you how it ends,\" he said, and stood up. I hadn't known that he could.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Fight", "Description": "Defeat Emperor Darth Malivar", "EventId": "Encounter.Court.Malivar" }
+			],
+			"OnComplete": [ { "Type": "SetFlag", "Flag": "Story.Court_MalivarUnbound" } ]
+		},
+		{
+			"StageId": "Storm",
+			"JournalText": "He's laughing. He's pulled the roof down, and there's the sky, and he's standing in the middle of the lightning.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Finish", "Description": "Withstand the Emperor", "EventId": "Encounter.Court.Storm" }
+			]
+		},
+		{
+			"StageId": "Shadow",
+			"JournalText": "It's still raining into the hall. The chair's quite dry.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Throne", "Description": "Go to the throne", "EventId": "Court.ThroneTaken" }
+			],
+			"OnComplete": [
+				{ "Type": "SetFlag", "Flag": "Story.Sith_Emperor" },
+				{ "Type": "SetFlag", "Flag": "Story.Alignment_Completed" },
+				{ "Type": "RecordDecision", "Text": "You took the throne of the Sith Empire." }
+			]
+		}
+	],
+	"Rewards": [
+		{ "Type": "ChangeReputation", "Faction": "Sith", "Value": 20 },
+		{ "Type": "Autosave" }
+	],
+	"CompanionReactions": [ { "CompanionId": "Nira", "LoyaltyDelta": 8 } ]
+}

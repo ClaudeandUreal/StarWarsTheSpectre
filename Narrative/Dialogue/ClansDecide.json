@@ -1,0 +1,49 @@
+{
+	"DialogueId": "ClansDecide",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Kadr",
+			"Line": "They want me to say something. I'm not a chief. I've been signing for one, and I've had enough of it. What would you do with us, if we were yours? We're not. But if we were.",
+			"Choices": [
+				{ "ChoiceId": "United", "Text": "Stand together. Alone, you can each be bought.", "NextNodeId": "United" },
+				{ "ChoiceId": "Apart", "Text": "Stay as you are. Nobody can sell all of you at once.", "NextNodeId": "Apart" },
+				{ "ChoiceId": "Home", "Text": "Go home. It was never your war.", "NextNodeId": "Home" }
+			]
+		},
+		{
+			"NodeId": "United",
+			"SpeakerId": "Kadr",
+			"Line": "One table, and no head to it. It'll be the loudest table on Mandalore. I'll tell them. I'll say that it was a stranger's idea, and that he didn't want anything for it. They'll never believe that.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Clans_United" },
+				{ "Type": "RecordDecision", "Text": "Kadr Vhett called the clans of Mandalore to one table." },
+				{ "Type": "ChangeLoyalty", "Id": "Kadr", "Value": 5 },
+				{ "Type": "QuestEvent", "Id": "Clans.Decided" }
+			]
+		},
+		{
+			"NodeId": "Apart",
+			"SpeakerId": "Kadr",
+			"Line": "Every door with its own lock. Yes. It's slower. It's how we've lasted. The voice only needed one of us, because we'd all begun to nod at the same time.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Clans_Apart" },
+				{ "Type": "RecordDecision", "Text": "Kadr Vhett told the clans to keep their own counsel." },
+				{ "Type": "ChangeLoyalty", "Id": "Kadr", "Value": 5 },
+				{ "Type": "QuestEvent", "Id": "Clans.Decided" }
+			]
+		},
+		{
+			"NodeId": "Home",
+			"SpeakerId": "Kadr",
+			"Line": "Home. Do you know that nobody has said that word in a council for forty years? They've gone quite quiet. I think one of them is crying. It's hard to tell, with the helmets.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Clans_Home" },
+				{ "Type": "RecordDecision", "Text": "Kadr Vhett told the clans to leave the war." },
+				{ "Type": "ChangeLoyalty", "Id": "Kadr", "Value": 5 },
+				{ "Type": "QuestEvent", "Id": "Clans.Decided" }
+			]
+		}
+	]
+}

@@ -1,0 +1,34 @@
+{
+	"QuestId": "C0_TheHorn",
+	"DisplayName": "The Horn",
+	"ShortDescription": "Find the war horn that Brakk Grusk is looking for.",
+	"LongDescription": "A Gamorrean bounty hunter has been looking for a horn for nine years. He told me about it in twelve words, and I've been thinking about it ever since.",
+	"ChapterId": "Companions",
+	"bMainStory": false,
+	"StartConditions": [
+		{ "Type": "CommittedPath", "bNot": true, "Path": "BountyHunter" },
+		{ "Type": "CompanionRecruited", "bNot": true, "Id": "Brakk" }
+	],
+	"Stages": [
+		{
+			"StageId": "Find",
+			"JournalText": "He's traced it to a pawnbroker in the old quarter. They won't let him in. He breaks chairs, just by sitting on them.",
+			"Objectives": [
+				{ "ObjectiveId": "Guards", "Description": "Deal with the pawnbroker's men", "EventId": "Encounter.Old.Pawn", "bOptional": true },
+				{ "ObjectiveId": "Horn", "Description": "Get the horn from the pawnbroker in the old quarter", "EventId": "Horn.Taken", "SatisfiedWhen": [ { "Type": "HasFlag", "Flag": "Story.Horn_Found" } ] }
+			]
+		},
+		{
+			"StageId": "Return",
+			"JournalText": "It's heavier than it looks, and there are teeth marks on the mouthpiece.",
+			"Objectives": [
+				{ "ObjectiveId": "Give", "Description": "Bring Brakk his horn, at the pit in the lower levels", "EventId": "Horn.Given" }
+			]
+		}
+	],
+	"FailWhenAny": [
+		{ "Type": "CommittedPath", "Path": "BountyHunter" },
+		{ "Type": "CharacterDead", "Id": "Brakk" }
+	],
+	"Rewards": [ { "Type": "Autosave" } ]
+}

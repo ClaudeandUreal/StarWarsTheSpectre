@@ -1,0 +1,123 @@
+{
+	"QuestId": "M10_1_EmptyChair",
+	"DisplayName": "The Empty Chair",
+	"ShortDescription": "Take up what Grandmaster Rhyne left lying.",
+	"LongDescription": "There's a chair in the Council chamber that nobody will look at. They look at the wall beside it. Then they look at me.",
+	"ChapterId": "Chapter10",
+	"bMainStory": true,
+	"StartConditions": [
+		{ "Type": "CommittedPath", "Path": "Jedi" },
+		{ "Type": "CharacterDead", "Id": "Rhyne" },
+		{ "Type": "HasFlag", "bNot": true, "Flag": "Story.SenateAlliance_Active" }
+	],
+	"CompatiblePaths": [ "Jedi" ],
+	"Stages": [
+		{
+			"StageId": "Report",
+			"JournalText": "I've got a map with three handwritings on it, and every one of them is the same hand.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Tell", "Description": "Report to the Council what you found on Mandalore", "EventId": "Chair.Reported" }
+			],
+			"OnEnter": [ { "Type": "SetChapter", "Id": "Chapter10", "SubId": "Temple" } ]
+		},
+		{
+			"StageId": "Shore",
+			"JournalText": "The dam at Orval. We lost it in the spring, and two hundred of ours are locked up inside it. The fleet has asked for somebody to lead. The Council has asked for me.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Land", "Description": "Take the shore below the dam, with the soldiers", "EventId": "Encounter.Dam.Shore" }
+			]
+		},
+		{
+			"StageId": "Decision",
+			"JournalText": "There are two levers. One would wash the whole garrison into the valley. The prisoners are on the lowest floor.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Decide", "Description": "Decide in the control room how the dam is to be taken", "EventId": "Dam.Decided" }
+			],
+			"Branches": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Dam_Rescued" } ], "NextStageId": "Gallery" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Dam_Parley" } ], "NextStageId": "Officer" },
+				{ "NextStageId": "Commander" }
+			]
+		},
+		{
+			"StageId": "Gallery",
+			"JournalText": "Two hundred people are holding their breath. I can hear it from the stairs.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Free", "Description": "Fight your way to the prisoners in the lower gallery", "EventId": "Encounter.Dam.Gallery" }
+			],
+			"Branches": [
+				{ "NextStageId": "Commander" }
+			]
+		},
+		{
+			"StageId": "Commander",
+			"JournalText": "The commander has come down to the water himself. He's lost, and he'd like to have lost to somebody in particular.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Beat", "Description": "Defeat the commander of the garrison", "EventId": "Encounter.Dam.Commander" }
+			],
+			"Branches": [
+				{ "NextStageId": "Officer" }
+			]
+		},
+		{
+			"StageId": "Officer",
+			"JournalText": "He was standing at the gate when I came home. He'd got a list. It's the list of the dead at Orval, and he'd already made it shorter.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Confront", "Description": "Confront Knight Selan Rusk in the Temple's great hall", "EventId": "Chair.SelanFaced" }
+			],
+			"OnEnter": [ { "Type": "RecordDecision", "Text": "You led the Republic's attack on the dam at Orval." } ]
+		},
+		{
+			"StageId": "Duel",
+			"JournalText": "\"Somebody has to decide what they can bear to hear,\" he said. Then he lit his lightsaber, in the hall where we both learned to walk quietly.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Fight", "Description": "Defeat Knight Selan Rusk", "EventId": "Encounter.Chair.Selan" }
+			]
+		},
+		{
+			"StageId": "Judge",
+			"JournalText": "He's sitting on the floor with his back against a pillar. The Padawans on the gallery have forgotten to pretend that they aren't there.",
+			"Objectives": [
+				{ "ObjectiveId": "Fate", "Description": "Decide what happens to Selan Rusk", "EventId": "Chair.SelanJudged" }
+			]
+		},
+		{
+			"StageId": "Masters",
+			"JournalText": "The Council has to be of one mind, they say. It's never been of one mind about lunch.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Bren", "Description": "Win the support of Master Ysolde Bren", "EventId": "Chair.BrenWon", "SatisfiedWhen": [ { "Type": "HasFlag", "Flag": "Story.Chair_BrenWon" } ] },
+				{ "ObjectiveId": "Dane", "Description": "Win the support of Master Oru Dane", "EventId": "Chair.DaneWon", "SatisfiedWhen": [ { "Type": "HasFlag", "Flag": "Story.Chair_DaneWon" } ] },
+				{ "ObjectiveId": "Toll", "Description": "Win the support of Master Kiva Toll", "EventId": "Chair.TollWon", "SatisfiedWhen": [ { "Type": "HasFlag", "Flag": "Story.Chair_TollWon" } ] }
+			]
+		},
+		{
+			"StageId": "Seat",
+			"JournalText": "They've dusted it. I wish that they hadn't. It had the marks of his hands on it.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Sit", "Description": "Go to the chair in the Council chamber", "EventId": "Chair.Taken" }
+			],
+			"OnComplete": [
+				{ "Type": "SetFlag", "Flag": "Story.Jedi_Grandmaster" },
+				{ "Type": "SetFlag", "Flag": "Story.Alignment_Completed" },
+				{ "Type": "RecordDecision", "Text": "The Council appointed you as Grandmaster Rhyne's successor." }
+			]
+		}
+	],
+	"Rewards": [
+		{ "Type": "ChangeReputation", "Faction": "Jedi", "Value": 20 },
+		{ "Type": "Autosave" }
+	],
+	"CompanionReactions": [
+		{ "CompanionId": "Tovan", "LoyaltyDelta": 8 },
+		{ "CompanionId": "Mira", "LoyaltyDelta": 6 }
+	]
+}

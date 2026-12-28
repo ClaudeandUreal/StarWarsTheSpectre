@@ -1,0 +1,7 @@
+{
+	"DialogueId": "ChainReelTwo",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "Narrator", "Line": "Senator Thorne, practising a speech in front of a mirror. She stops. \"Is anybody there?\" she says. Then she laughs at herself, and starts again.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Chain.ReelHeard" } ] }
+	]
+}

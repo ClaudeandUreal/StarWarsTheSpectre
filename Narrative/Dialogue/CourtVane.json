@@ -1,0 +1,58 @@
+{
+	"DialogueId": "CourtVane",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Vane",
+			"Line": "General Vane. You were on the wall. I was under it. We dug eleven hundred people out of that valley, and you're the first one from up there who's come down to look at me.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Court_VaneWon" } ], "NodeId": "Won" },
+				{ "Conditions": [ { "Type": "QuestStageCompleted", "bNot": true, "Id": "M10_2_EmperorsShadow", "SubId": "Rival" } ], "NodeId": "Later" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Defence_InitiatesSpared" } ], "NodeId": "Spared" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Defence_InitiatesSpent" } ], "NodeId": "Spent" }
+			],
+			"NextNodeId": "Ask"
+		},
+		{
+			"NodeId": "Spared",
+			"SpeakerId": "Vane",
+			"Line": "You sent the initiates below. The little ones. Shyrra would have used them for sandbags. My sister's boy is nine. He was in the second row.",
+			"Choices": [
+				{ "ChoiceId": "Boy", "Text": "How is he?", "NextNodeId": "Win" }
+			]
+		},
+		{
+			"NodeId": "Spent",
+			"SpeakerId": "Vane",
+			"Line": "You put the initiates on the wall. My sister's boy was in the second row. He's got one hand now. He's learning to write with the other.",
+			"Choices": [
+				{ "ChoiceId": "Sorry", "Text": "I did that. Nobody else did. I'd like to tell him so myself.", "NextNodeId": "Win" },
+				{ "ChoiceId": "War", "Text": "It was a war.", "NextNodeId": "Lose" }
+			]
+		},
+		{
+			"NodeId": "Ask",
+			"SpeakerId": "Vane",
+			"Line": "What do you want?",
+			"Choices": [
+				{ "ChoiceId": "Eleven", "Text": "To know their names. The eleven hundred.", "NextNodeId": "Win" },
+				{ "ChoiceId": "Army", "Text": "Your army.", "NextNodeId": "Lose" }
+			]
+		},
+		{ "NodeId": "Lose", "SpeakerId": "Vane", "Line": "They all want something. Come back when you want something else." },
+		{
+			"NodeId": "Win",
+			"SpeakerId": "Vane",
+			"Line": "...He's asked about you. I didn't expect that, you know. I had a speech ready. Forty thousand soldiers. They'll follow me, and I'll follow somebody who comes down the stairs.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Court_VaneWon" },
+				{ "Type": "QuestEvent", "Id": "Court.CommanderWon" },
+				{ "Type": "RecordDecision", "Text": "General Ossa Vane promised you her army." }
+			]
+		},
+		{ "NodeId": "Won", "SpeakerId": "Vane", "Line": "Forty thousand. They're counting themselves again tonight. It helps them to sleep." },
+		{ "NodeId": "Later", "SpeakerId": "Vane", "Line": "I'm busy. I'm writing letters." }
+	]
+}

@@ -1,0 +1,26 @@
+{
+	"DialogueId": "BossVorgaReport",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Vorga",
+			"Line": "Darling! Mind the wet paint, it's real gold. Come and tell me everything, and then come and see what I keep in the cellar.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M10_4_NewBoss", "SubId": "House" } ], "NodeId": "Busy" } ],
+			"Choices": [
+				{ "ChoiceId": "Mandalore", "Text": "Somebody has been selling everybody to everybody. All of it runs off one desk.", "NextNodeId": "Mandalore" }
+			]
+		},
+		{
+			"NodeId": "Mandalore",
+			"SpeakerId": "Vorga",
+			"Line": "And it isn't mine! Do you know, I'm a little hurt. I've spent thirty years trying to be that desk. We'll find it, and we'll buy it, and we'll put it over there, by the plants.",
+			"Choices": [
+				{ "ChoiceId": "Cellar", "Text": "What do you keep in the cellar?", "NextNodeId": "Cellar" }
+			]
+		},
+		{ "NodeId": "Cellar", "SpeakerId": "Vorga", "Line": "Duchess and Pudding. Gundarks. I had them from eggs. They've got four arms each, and such a lot of feelings. People tell you that they can't be tamed, and it's perfectly true, but they do know who brings the meat. What's that noise?", "OnEnter": [ { "Type": "QuestEvent", "Id": "Boss.Reported" } ] },
+		{ "NodeId": "Busy", "SpeakerId": "Vorga", "Line": "Not now, darling. Everything's lovely. Do shut the door." }
+	]
+}

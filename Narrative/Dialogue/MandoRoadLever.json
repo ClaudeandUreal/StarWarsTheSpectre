@@ -1,0 +1,28 @@
+{
+	"DialogueId": "MandoRoadLever",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "A lever as long as an arm, and next to it a small painted sign: \"NOT THIS ONE\". Next to that, another lever.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Mando_RoadAlarm" }, { "Type": "ObjectiveCompleted", "bNot": true, "Id": "M9_1_MandalorianConnection", "SubId": "RoadGuards" } ], "NodeId": "Busy" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Pull", "Text": "(Pull the other one.)", "NextNodeId": "Pull" },
+				{ "ChoiceId": "Leave", "Text": "(Leave them both.)" }
+			]
+		},
+		{ "NodeId": "Busy", "SpeakerId": "Narrator", "Line": "There are people shooting at you. First things first." },
+		{
+			"NodeId": "Pull",
+			"SpeakerId": "Narrator",
+			"Line": "The gate goes up. It squeals like something that has been meaning to be oiled.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Mando_RoadOpen" },
+				{ "Type": "QuestEvent", "Id": "Mando.RoadPassed" }
+			]
+		}
+	]
+}

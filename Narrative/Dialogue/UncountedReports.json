@@ -1,0 +1,23 @@
+{
+	"DialogueId": "UncountedReports",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "Two sets of pages. The first set is in pencil, and it's long. The second set is typed, and it's short. Between them, somebody has ruled a line, and initialled it, and dated it. He has very good handwriting.",
+			"Choices": [
+				{ "ChoiceId": "Read", "Text": "(Read the note at the end.)", "NextNodeId": "Read" }
+			]
+		},
+		{
+			"NodeId": "Read",
+			"SpeakerId": "Narrator",
+			"Line": "\"The public will forgive a defeat. It won't forgive a ward full of children. S. R., for the Council.\" Two thousand, two hundred and six people are in the long version, and not in the short one.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "Uncounted.Read" },
+				{ "Type": "RecordDecision", "Text": "The Council left two thousand, two hundred and six casualties out of its reports." }
+			]
+		}
+	]
+}

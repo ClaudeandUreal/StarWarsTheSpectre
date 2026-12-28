@@ -1,0 +1,48 @@
+{
+	"QuestId": "R3_SenatorsSilence",
+	"DisplayName": "The Senator's Silence",
+	"ShortDescription": "Reach Senator Cael Orlin before the third box is ticked.",
+	"LongDescription": "He's written to me on real paper again. \"I believe that somebody in my household is about to be very sorry. Do come by the service door.\"",
+	"ChapterId": "Chapter10",
+	"bMainStory": false,
+	"StartConditions": [ { "Type": "CommittedPath", "Path": "BountyHunter" } ],
+	"CompatiblePaths": [ "BountyHunter" ],
+	"Stages": [
+		{
+			"StageId": "Door",
+			"JournalText": "The Senate's service levels. Pipes, laundry, and eleven thousand cups.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Orlin", "Description": "Find Senator Orlin in the Senate's service levels", "EventId": "Service.OrlinFound" }
+			]
+		},
+		{
+			"StageId": "Trail",
+			"JournalText": "There's a thumbprint on the pipe, and it's red, and it isn't his.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Signs", "Description": "Follow Marren Koth's trail through the service levels", "EventId": "Service.SignFound", "RequiredCount": 3 }
+			]
+		},
+		{
+			"StageId": "Marren",
+			"JournalText": "She's in the laundry. She's washing her cuffs.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Beat", "Description": "Defeat Marren Koth", "EventId": "Encounter.Service.Marren" }
+			]
+		},
+		{
+			"StageId": "Fate",
+			"JournalText": "She still stands as though there were somebody behind her to protect.",
+			"Objectives": [
+				{ "ObjectiveId": "Fate", "Description": "Decide what happens to Marren Koth", "EventId": "Service.MarrenDecided" }
+			]
+		}
+	],
+	"Rewards": [
+		{ "Type": "QuestEvent", "Id": "Register.SenatorClosed" },
+		{ "Type": "StartQuest", "Id": "R4_ArchivistsPrice" },
+		{ "Type": "Autosave" }
+	]
+}

@@ -1,0 +1,30 @@
+{
+	"DialogueId": "MandoOrders",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The map table is still switched on. It shows two attacks that are going to be made on this house: one by the Republic, one by the Sith, both on the same night.",
+			"Choices": [
+				{ "ChoiceId": "Look", "Text": "(Look at the stamps.)", "NextNodeId": "Look" }
+			]
+		},
+		{
+			"NodeId": "Look",
+			"SpeakerId": "Narrator",
+			"Line": "The Republic's order has a Sith stamp number. The Sith order has been folded by somebody who learned to fold in the Senate. Neither of them was ever sent. They were written to be found.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Mando_OrdersRead" },
+				{ "Type": "QuestEvent", "Id": "Mando.OrdersRead" },
+				{ "Type": "RecordDecision", "Text": "The attacks that Mandalore was warned about were never ordered. The warnings were forged." }
+			],
+			"Interjections": [
+				{ "CompanionId": "Aren", "Line": "It's competent. I should like to meet whoever did this, in a small room.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Aren" } ] },
+				{ "CompanionId": "Nira", "Line": "That's Vethric's stamp. He'd have sold it by the dozen.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Nira" } ] },
+				{ "CompanionId": "Raxen", "Line": "See the number? It's the same as on the droid crates. It's the same number! Sorry. Sorry, I'll whisper.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Raxen" } ] }
+			]
+		}
+	]
+}

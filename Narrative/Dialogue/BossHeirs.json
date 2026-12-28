@@ -1,0 +1,82 @@
+{
+	"DialogueId": "BossHeirs",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Quill",
+			"Line": "Well. It's very quiet, isn't it? Somebody ought to say something.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Boss_QuillShown" } ], "NodeId": "Quill" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Boss_OdoShown" } ], "NodeId": "Odo" }
+			],
+			"NextNodeId": "Nobody"
+		},
+		{ "NodeId": "Quill", "SpeakerId": "Quill", "Line": "She sold the Ferris boys. I've got the page here. I'll say it to anybody who asks.", "Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Boss_OdoShown" } ], "NodeId": "Both" } ], "NextNodeId": "Half" },
+		{
+			"NodeId": "Both",
+			"SpeakerId": "Odo",
+			"Line": "And Hask. I had it read to me twice. That's all I've got to say. I'm going to stand next to the new one.",
+			"Choices": [
+				{
+					"ChoiceId": "Accept",
+					"Text": "Nobody here gets sold again. That's the whole speech.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Fang_LieutenantsAccepted" },
+						{ "Type": "RecordDecision", "Text": "The lieutenants of the Gilded Fang accepted you as their boss." },
+						{ "Type": "QuestEvent", "Id": "Boss.HeirsAnswered" }
+					],
+					"NextNodeId": "Accepted"
+				}
+			]
+		},
+		{ "NodeId": "Odo", "SpeakerId": "Odo", "Line": "She sold Hask. I had it read to me. I'm a simple man. I'm with the new one.", "NextNodeId": "Half" },
+		{
+			"NodeId": "Half",
+			"SpeakerId": "Quill",
+			"Line": "That's one of us. The other half of the gallery has got its hands in its pockets, and I don't think they're looking for sweets.",
+			"Choices": [
+				{
+					"ChoiceId": "Talk",
+					"Text": "Ask yourselves who's next in the ledger. She'd ruled the lines already.",
+					"Conditions": [ { "Type": "ReputationAtLeast", "Faction": "GildedFang", "Value": 30 } ],
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Fang_LieutenantsAccepted" },
+						{ "Type": "RecordDecision", "Text": "You talked the lieutenants of the Gilded Fang round." },
+						{ "Type": "QuestEvent", "Id": "Boss.HeirsAnswered" }
+					],
+					"NextNodeId": "Talk"
+				},
+				{
+					"ChoiceId": "Fight",
+					"Text": "Then let's get it over with.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Fang_LieutenantsFought" },
+						{ "Type": "QuestEvent", "Id": "Boss.HeirsAnswered" }
+					],
+					"NextNodeId": "Fight"
+				}
+			]
+		},
+		{
+			"NodeId": "Nobody",
+			"SpeakerId": "Odo",
+			"Line": "You killed Vorga. I liked Vorga. She sent flowers.",
+			"Choices": [
+				{
+					"ChoiceId": "Fight",
+					"Text": "Come on, then.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Fang_LieutenantsFought" },
+						{ "Type": "QuestEvent", "Id": "Boss.HeirsAnswered" }
+					],
+					"NextNodeId": "Fight"
+				}
+			]
+		},
+		{ "NodeId": "Accepted", "SpeakerId": "Quill", "Line": "Short. I like that. I'll put the kettle on." },
+		{ "NodeId": "Talk", "SpeakerId": "Quill", "Line": "...That's put them off their pudding. I think you'll do, dear." },
+		{ "NodeId": "Fight", "SpeakerId": "Quill", "Line": "I'll just move the glasses." }
+	]
+}

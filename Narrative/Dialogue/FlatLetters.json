@@ -1,0 +1,7 @@
+{
+	"DialogueId": "FlatLetters",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "Narrator", "Line": "Letters for eleven people, and only one of them is a bill. Somebody has put them in order of handwriting." }
+	]
+}

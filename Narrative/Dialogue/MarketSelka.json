@@ -1,0 +1,24 @@
+{
+	"DialogueId": "MarketSelka",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Selka",
+			"Line": "Under the carpet? You've got manners, most of them just shout. Put it down on the cloth. Oh. Oh, now, where did you get that?",
+			"Choices": [
+				{ "ChoiceId": "Mandalore", "Text": "From a table on Mandalore. Somebody had left it behind.", "NextNodeId": "Look" }
+			]
+		},
+		{
+			"NodeId": "Look",
+			"SpeakerId": "Selka",
+			"Line": "It's bone, and it isn't from any animal that I've got in a drawer. There are marks. They're not decoration, they're a tally. Somebody has been counting days, on something that they weren't supposed to have.",
+			"Choices": [
+				{ "ChoiceId": "Code", "Text": "I've got a senator's code as well. He said please.", "NextNodeId": "Code" }
+			]
+		},
+		{ "NodeId": "Code", "SpeakerId": "Selka", "Line": "Did he? He always did. He once sent me flowers for a footnote. Give me ten minutes. Shut the door, and don't let anybody hum.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Market.SelkaAsked" } ] }
+	]
+}

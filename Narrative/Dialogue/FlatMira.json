@@ -1,0 +1,58 @@
+{
+	"DialogueId": "FlatMira",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Mira",
+			"Line": "I've put the kettle on, and I've boiled the knives. Please don't mix them up.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestCompleted", "Id": "C2_TheUncounted" } ], "NodeId": "After" },
+				{ "Conditions": [ { "Type": "QuestActive", "Id": "C2_TheUncounted" } ], "NodeId": "Waiting" }
+			],
+			"Choices": [
+				{
+					"ChoiceId": "Trouble",
+					"Text": "You're counting something.",
+					"Conditions": [ { "Type": "QuestCompleted", "Id": "M7_4_DeadDrop" } ],
+					"NextNodeId": "Trouble"
+				},
+				{
+					"ChoiceId": "Party",
+					"Text": "Let's talk about who comes with me.",
+					"Actions": [ { "Type": "OpenPanel", "Id": "Companions" } ]
+				},
+				{ "ChoiceId": "Leave", "Text": "I'll make the tea." }
+			]
+		},
+		{
+			"NodeId": "Trouble",
+			"SpeakerId": "Mira",
+			"Line": "I've got three patients from Orval. The official report says that there were no wounded at Orval. I've got my hands in one of them twice a day. How many others am I the only person to have counted?",
+			"Choices": [
+				{
+					"ChoiceId": "Go",
+					"Text": "Let's find out.",
+					"Actions": [ { "Type": "OfferQuest", "Id": "C2_TheUncounted" } ],
+					"NextNodeId": "Go"
+				},
+				{ "ChoiceId": "Later", "Text": "We'll look into it when there's time." }
+			]
+		},
+		{ "NodeId": "Go", "SpeakerId": "Mira", "Line": "Talk to them. Sit down when you do it. Nobody has sat down with them since they were carried in." },
+		{ "NodeId": "Waiting", "SpeakerId": "Mira", "Line": "The clinic is the first door on the left. They're awake. They don't sleep much." },
+		{
+			"NodeId": "After",
+			"SpeakerId": "Mira",
+			"Line": "They've sent the clinic a bed. An actual bed, with a note on it. \"For the forty-first.\" I had to go and stand in the corridor.",
+			"Choices": [
+				{
+					"ChoiceId": "Party",
+					"Text": "Let's talk about who comes with me.",
+					"Actions": [ { "Type": "OpenPanel", "Id": "Companions" } ]
+				},
+				{ "ChoiceId": "Leave", "Text": "Good." }
+			]
+		}
+	]
+}

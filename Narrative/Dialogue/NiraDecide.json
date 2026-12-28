@@ -1,0 +1,49 @@
+{
+	"DialogueId": "NiraDecide",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Nira",
+			"Line": "So that's what I was worth: one season of Shyrra's good temper. I've been trying to be insulted, and I keep admiring the grammar.",
+			"Choices": [
+				{ "ChoiceId": "Overthrow", "Text": "Then take his chair. I'll help you.", "NextNodeId": "Overthrow" },
+				{ "ChoiceId": "Independent", "Text": "You don't need his chair. You don't need anybody's.", "NextNodeId": "Independent" },
+				{ "ChoiceId": "Loyal", "Text": "The Empire is bigger than he is. Don't throw it away because of him.", "NextNodeId": "Loyal" }
+			]
+		},
+		{
+			"NodeId": "Overthrow",
+			"SpeakerId": "Nira",
+			"Line": "His chair. He turns it so that everybody can see the door. I always wanted to know what one sees from the other side. All right. Not today. But I'm going to start counting his guards.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Nira_AgainstVorun" },
+				{ "Type": "RecordDecision", "Text": "Nira Voss decided to overthrow Darth Vorun Kess, and you promised to help her." },
+				{ "Type": "ChangeLoyalty", "Id": "Nira", "Value": 10 },
+				{ "Type": "QuestEvent", "Id": "Nira.Decided" }
+			]
+		},
+		{
+			"NodeId": "Independent",
+			"SpeakerId": "Nira",
+			"Line": "Nobody's apprentice, nobody's master. There isn't a word for that. In eleven years they never once told me that there isn't a word for it. I think I'd like to be rude to people until they invent one.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Nira_Independent" },
+				{ "Type": "RecordDecision", "Text": "Nira Voss decided to serve nobody." },
+				{ "Type": "ChangeLoyalty", "Id": "Nira", "Value": 10 },
+				{ "Type": "QuestEvent", "Id": "Nira.Decided" }
+			]
+		},
+		{
+			"NodeId": "Loyal",
+			"SpeakerId": "Nira",
+			"Line": "You're right, and I dislike it. He's one man with nice cuffs. I'll write to him and say that the collectors never arrived. Let him wonder. It'll be the best lesson that I ever gave him.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Nira_Loyal" },
+				{ "Type": "RecordDecision", "Text": "Nira Voss stayed loyal to the Empire, in spite of Darth Vorun Kess." },
+				{ "Type": "ChangeReputation", "Faction": "Sith", "Value": 5 },
+				{ "Type": "QuestEvent", "Id": "Nira.Decided" }
+			]
+		}
+	]
+}

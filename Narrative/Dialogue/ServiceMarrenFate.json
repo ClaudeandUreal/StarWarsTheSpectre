@@ -1,0 +1,37 @@
+{
+	"DialogueId": "ServiceMarrenFate",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Marren",
+			"Line": "I know what comes now. I'd have advised it.",
+			"Choices": [
+				{
+					"ChoiceId": "Kill",
+					"Text": "(Finish it.)",
+					"Actions": [
+						{ "Type": "KillCharacter", "Id": "Marren", "SubId": "Revenge" },
+						{ "Type": "RecordDecision", "Text": "You killed Marren Koth in the Senate's laundry." },
+						{ "Type": "QuestEvent", "Id": "Service.MarrenDecided" }
+					],
+					"NextNodeId": "Kill"
+				},
+				{
+					"ChoiceId": "Capture",
+					"Text": "You're going to tell his wife. Yourself.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Marren_Captured" },
+						{ "Type": "SpareCharacter", "Id": "Marren", "SubId": "Revenge" },
+						{ "Type": "RecordDecision", "Text": "You handed Marren Koth over alive." },
+						{ "Type": "QuestEvent", "Id": "Service.MarrenDecided" }
+					],
+					"NextNodeId": "Capture"
+				}
+			]
+		},
+		{ "NodeId": "Kill", "SpeakerId": "Narrator", "Line": "On a hook by the door there's an umbrella. It's been dried, and rolled up properly." },
+		{ "NodeId": "Capture", "SpeakerId": "Marren", "Line": "...I'd rather you did the other thing. No. No, you're right. Seventeen steps. I've counted them, for the security plan." }
+	]
+}

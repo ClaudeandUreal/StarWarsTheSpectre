@@ -1,0 +1,58 @@
+{
+	"DialogueId": "FlatBrakk",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Brakk",
+			"Line": "I broke the chair. I fixed the chair. It's a better chair.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestCompleted", "Id": "C8_LastContract" } ], "NodeId": "After" },
+				{ "Conditions": [ { "Type": "QuestActive", "Id": "C8_LastContract" } ], "NodeId": "Waiting" }
+			],
+			"Choices": [
+				{
+					"ChoiceId": "Trouble",
+					"Text": "You're sharpening something that's already sharp.",
+					"Conditions": [ { "Type": "QuestCompleted", "Id": "M7_4_DeadDrop" } ],
+					"NextNodeId": "Trouble"
+				},
+				{
+					"ChoiceId": "Party",
+					"Text": "Let's talk about who comes with me.",
+					"Actions": [ { "Type": "OpenPanel", "Id": "Companions" } ]
+				},
+				{ "ChoiceId": "Leave", "Text": "It's a very good chair." }
+			]
+		},
+		{
+			"NodeId": "Trouble",
+			"SpeakerId": "Brakk",
+			"Line": "I had one contract left. I took it before you. An axe, from my own clan's hall. I stole it. I didn't know what it was. Now I know, and they know, and everybody is coming.",
+			"Choices": [
+				{
+					"ChoiceId": "Go",
+					"Text": "Then we'll be here when they come.",
+					"Actions": [ { "Type": "OfferQuest", "Id": "C8_LastContract" } ],
+					"NextNodeId": "Go"
+				},
+				{ "ChoiceId": "Later", "Text": "Keep the door shut until there's time." }
+			]
+		},
+		{ "NodeId": "Go", "SpeakerId": "Brakk", "Line": "It's hidden in the yard. Under the old trough. You read the runes. I can read them. I would like to be wrong." },
+		{ "NodeId": "Waiting", "SpeakerId": "Brakk", "Line": "The yard. The trough. I'll stand where the hunters can see me. It saves everybody walking." },
+		{
+			"NodeId": "After",
+			"SpeakerId": "Brakk",
+			"Line": "No contracts. I looked for one in my pocket this morning. There was a sweet in it. I ate it.",
+			"Choices": [
+				{
+					"ChoiceId": "Party",
+					"Text": "Let's talk about who comes with me.",
+					"Actions": [ { "Type": "OpenPanel", "Id": "Companions" } ]
+				},
+				{ "ChoiceId": "Leave", "Text": "Was it good?" }
+			]
+		}
+	]
+}

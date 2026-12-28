@@ -1,0 +1,31 @@
+{
+	"DialogueId": "MiraClinic",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "Mira", "Line": "Put them there. No, there. Oh, you lovely, dishonest person. Three!", "OnEnter": [ { "Type": "QuestEvent", "Id": "Mira.Delivered" } ], "NextNodeId": "Beds" },
+		{
+			"NodeId": "Beds",
+			"SpeakerId": "Mira",
+			"Line": "That's forty people who'll keep what they've still got. I've signed for it, with my own name. They may as well know whom to shout at.",
+			"Choices": [
+				{
+					"ChoiceId": "Join",
+					"Text": "You'd be useful where I'm going. Will you come?",
+					"Conditions": [ { "Type": "CanRecruit", "Id": "Mira" } ],
+					"NextNodeId": "Join"
+				},
+				{ "ChoiceId": "Leave", "Text": "They're lucky to have you.", "NextNodeId": "Later" }
+			]
+		},
+		{
+			"NodeId": "Join",
+			"SpeakerId": "Mira",
+			"Line": "Where are you going? No, don't tell me. You've got that burn under the bandage again, and nobody is looking at it. I'll come. I'll want to be back here on my rest days, and I'm going to say what I think.",
+			"OnEnter": [
+				{ "Type": "RecruitCompanion", "Id": "Mira" },
+				{ "Type": "RecordDecision", "Text": "The healer Mira Tal came with you." }
+			]
+		},
+		{ "NodeId": "Later", "SpeakerId": "Mira", "Line": "If you ever need somebody with a steady hand, you know where the beds are." }
+	]
+}

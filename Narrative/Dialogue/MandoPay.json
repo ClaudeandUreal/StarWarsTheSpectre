@@ -1,0 +1,29 @@
+{
+	"DialogueId": "MandoPay",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "An account book, kept by hand. Fuel, bandages, a birthday. Then, on the first of every month since the spring, a sum of money from nobody, for nothing.",
+			"Choices": [
+				{ "ChoiceId": "Read", "Text": "(Read the last page.)", "NextNodeId": "Read" }
+			]
+		},
+		{
+			"NodeId": "Read",
+			"SpeakerId": "Narrator",
+			"Line": "\"Asked our friend again who he is. He says: somebody who can't bear to see good people waste themselves. K. thinks that it's kind. I think that it's a hook.\"",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Mando_PayRead" },
+				{ "Type": "QuestEvent", "Id": "Mando.PayRead" },
+				{ "Type": "RecordDecision", "Text": "Somebody has been paying the clan's debts since the spring, and won't say who he is." }
+			],
+			"Interjections": [
+				{ "CompanionId": "Brakk", "Line": "Free food. In a trap.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Brakk" } ] },
+				{ "CompanionId": "Sella", "Line": "Nobody gives you money for nothing. They just tell you the price later.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Sella" } ] }
+			]
+		}
+	]
+}

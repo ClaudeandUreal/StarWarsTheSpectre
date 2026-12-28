@@ -1,0 +1,28 @@
+{
+	"DialogueId": "MandoLanding",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "MandoSentry",
+			"Line": "That's far enough. You're {PlayerName}. You've come to kill our chief, you came in at the hour that we were told, and you're shorter than they said.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Mando_Landed" },
+				{ "Type": "QuestEvent", "Id": "Mando.Landed" }
+			],
+			"Interjections": [
+				{ "CompanionId": "Kadr", "Line": "I know that voice. That's my cousin. Please don't break anything he'll need.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Kadr" } ] },
+				{ "CompanionId": "Juno", "Line": "They had our landing time? I didn't have our landing time.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Juno" } ] },
+				{ "CompanionId": "Tovan", "Line": "Somebody has sold us. I'm getting tired of being merchandise.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Tovan" } ] }
+			],
+			"Choices": [
+				{ "ChoiceId": "Who", "Text": "Who told you that?", "NextNodeId": "Who" },
+				{ "ChoiceId": "Chief", "Text": "I haven't come to kill anybody.", "NextNodeId": "Chief" }
+			]
+		},
+		{ "NodeId": "Who", "SpeakerId": "MandoSentry", "Line": "A friend of the clan. He's never wrong. He was never wrong about the ice fields, or the convoy, and he's not wrong about you.", "NextNodeId": "End" },
+		{ "NodeId": "Chief", "SpeakerId": "MandoSentry", "Line": "He said that you'd say that.", "NextNodeId": "End" },
+		{ "NodeId": "End", "SpeakerId": "MandoSentry", "Line": "Helmets on!" }
+	]
+}

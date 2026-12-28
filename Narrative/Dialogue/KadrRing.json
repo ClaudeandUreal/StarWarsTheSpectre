@@ -1,0 +1,20 @@
+{
+	"DialogueId": "KadrRing",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Kadr",
+			"Line": "You've read our book. I saw the lamp move. I'd have knocked, in your place, but then I'd have been in mine.",
+			"Choices": [
+				{ "ChoiceId": "Forged", "Text": "The attacks that you're waiting for were forged.", "NextNodeId": "Forged" },
+				{ "ChoiceId": "Chief", "Text": "Your chief is dead. You've been signing for her.", "NextNodeId": "Chief" },
+				{ "ChoiceId": "Fight", "Text": "Shall we?", "NextNodeId": "Fight" }
+			]
+		},
+		{ "NodeId": "Forged", "SpeakerId": "Kadr", "Line": "Perhaps. And if you'd forged them, you would say just that, and in just that voice. I've got two hundred people in these houses. I can't afford to be clever.", "NextNodeId": "Fight" },
+		{ "NodeId": "Chief", "SpeakerId": "Kadr", "Line": "Since the spring. They needed to hear her name on the orders. I needed it too. I'm telling you because one of us isn't going to repeat it.", "NextNodeId": "Fight" },
+		{ "NodeId": "Fight", "SpeakerId": "Kadr", "Line": "Here's how it's done with us. Nobody helps, nobody runs, and whoever is left standing gets listened to. It isn't justice. It saves a great deal of time.", "OnEnter": [ { "Type": "SetFlag", "Flag": "Story.Kadr_Met" } ] }
+	]
+}

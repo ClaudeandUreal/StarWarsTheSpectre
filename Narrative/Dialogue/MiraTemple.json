@@ -1,0 +1,51 @@
+{
+	"DialogueId": "MiraTemple",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Mira",
+			"Line": "You're the one from the Meridian. Don't get up. I've seen your chart. You're supposed to be sleeping more than you are.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "CompanionRecruited", "Id": "Mira" } ], "NodeId": "Joined" },
+				{ "Conditions": [ { "Type": "QuestActive", "Id": "C0_Bandages" } ], "NodeId": "Waiting" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Need", "Text": "You look as if you need something.", "NextNodeId": "Need" },
+				{ "ChoiceId": "Leave", "Text": "I'm sleeping fine." }
+			]
+		},
+		{
+			"NodeId": "Need",
+			"SpeakerId": "Mira",
+			"Line": "Is it so obvious? There are three crates of bacta in the stores. They were written off in the spring, by mistake, and nobody will write them on again, because then it would have been somebody's mistake. In the old quarter there's a clinic with forty beds and no bacta.",
+			"Choices": [
+				{
+					"ChoiceId": "Accept",
+					"Text": "So we take them.",
+					"Actions": [ { "Type": "OfferQuest", "Id": "C0_Bandages" } ],
+					"NextNodeId": "Accept"
+				},
+				{ "ChoiceId": "Ask", "Text": "Have you asked the Council?", "NextNodeId": "Ask" },
+				{ "ChoiceId": "Later", "Text": "Not today." }
+			]
+		},
+		{
+			"NodeId": "Ask",
+			"SpeakerId": "Mira",
+			"Line": "Eleven times. I've got eleven very kind answers. I could paper the clinic with them.",
+			"Choices": [
+				{
+					"ChoiceId": "Accept",
+					"Text": "Then we take them.",
+					"Actions": [ { "Type": "OfferQuest", "Id": "C0_Bandages" } ],
+					"NextNodeId": "Accept"
+				},
+				{ "ChoiceId": "Later", "Text": "I can't, today." }
+			]
+		},
+		{ "NodeId": "Accept", "SpeakerId": "Mira", "Line": "Thank you. Look for the green cross. If anybody asks, you're moving them for a healer. It's even true." },
+		{ "NodeId": "Waiting", "SpeakerId": "Mira", "Line": "I'll go ahead to the clinic. Do try to look bored. People never stop anybody who looks bored." },
+		{ "NodeId": "Joined", "SpeakerId": "Mira", "Line": "I still have shifts here. I said that I'd do them, so I do them." }
+	]
+}

@@ -1,0 +1,41 @@
+{
+	"QuestId": "C1_WeightOfTheCode",
+	"DisplayName": "The Weight of the Code",
+	"ShortDescription": "Help Tovan Aris find out what his master concealed.",
+	"LongDescription": "Forty-one people died at a river crossing, and a Jedi Master signed a paper that says nobody did. Tovan would like it not to be true. So would I.",
+	"ChapterId": "Companions",
+	"bMainStory": false,
+	"StartConditions": [ { "Type": "CompanionRecruited", "Id": "Tovan" } ],
+	"Stages": [
+		{
+			"StageId": "Ask",
+			"JournalText": "She's been writing to Jedi for six years. He's the first one who has answered.",
+			"Objectives": [
+				{ "ObjectiveId": "Ilka", "Description": "Speak with Ilka Soren in the chapel", "EventId": "Code.IlkaTold" },
+				{ "ObjectiveId": "List", "Description": "Read the list on the chapel wall", "EventId": "Code.ListRead" }
+			]
+		},
+		{
+			"StageId": "Hold",
+			"JournalText": "Four men have come for the list. They haven't said who sent them, and one of them can't look at Tovan.",
+			"Objectives": [
+				{ "ObjectiveId": "Men", "Description": "Stop the men who have come for the list", "EventId": "Encounter.Old.List" }
+			]
+		},
+		{
+			"StageId": "Master",
+			"JournalText": "She came herself, in the end. She's sitting in the last row, with her hood up.",
+			"Objectives": [
+				{ "ObjectiveId": "Bren", "Description": "Let Tovan face Master Ysolde Bren", "EventId": "Code.Decided" }
+			]
+		}
+	],
+	"FailWhenAny": [
+		{ "Type": "CharacterDead", "Id": "Tovan" },
+		{ "Type": "CommittedPath", "Path": "BountyHunter" }
+	],
+	"Rewards": [
+		{ "Type": "ChangeLoyalty", "Id": "Tovan", "Value": 15 },
+		{ "Type": "Autosave" }
+	]
+}

@@ -1,0 +1,7 @@
+{
+	"DialogueId": "FlightPhoto",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "Narrator", "Line": "Six pilots, arms round each other's shoulders, squinting. Somebody has turned the frame a little, so that the sixth one is behind the coat hook.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Flight.PhotoSeen" } ] }
+	]
+}

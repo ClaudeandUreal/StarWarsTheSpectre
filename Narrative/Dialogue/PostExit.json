@@ -1,0 +1,20 @@
+{
+	"DialogueId": "PostExit",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "Your ship, with ice on it.",
+			"Choices": [
+				{
+					"ChoiceId": "Leave",
+					"Text": "(Fly back to Coruscant.)",
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_Crossroads" } ]
+				},
+				{ "ChoiceId": "Stay", "Text": "(Not yet.)" }
+			]
+		}
+	]
+}

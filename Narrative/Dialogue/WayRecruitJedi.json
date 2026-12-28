@@ -1,0 +1,30 @@
+{
+	"DialogueId": "WayRecruitJedi",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "HaleOrin",
+			"Line": "Hale Orin. I was a Jedi for thirty years. I left the Temple by the front door, and I shut it quietly. I could teach somebody how not to get hit.",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Mentor_Jedi" } ], "NodeId": "Here" } ],
+			"Choices": [
+				{
+					"ChoiceId": "Yes",
+					"Text": "We've got a training ground. It's yours.",
+					"Conditions": [ { "Type": "HasFlag", "Flag": "Story.Built_Training" } ],
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Mentor_Jedi" },
+						{ "Type": "RecordDecision", "Text": "Knight Hale Orin teaches at the New Order's Temple." },
+						{ "Type": "QuestEvent", "Id": "Way.RecruitWelcomed" }
+					],
+					"NextNodeId": "Yes"
+				},
+				{ "ChoiceId": "Later", "Text": "We haven't got anywhere for you to teach yet.", "NextNodeId": "Later" }
+			]
+		},
+		{ "NodeId": "Yes", "SpeakerId": "HaleOrin", "Line": "Mine? Nobody has ever said \"yours\" to me. We weren't meant to have things. Can I have a hook, for my coat?" },
+		{ "NodeId": "Later", "SpeakerId": "HaleOrin", "Line": "I can wait. It's the first thing they teach you." },
+		{ "NodeId": "Here", "SpeakerId": "HaleOrin", "Line": "I've put up a hook. I look at it quite often." }
+	]
+}

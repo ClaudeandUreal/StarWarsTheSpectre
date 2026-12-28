@@ -1,0 +1,58 @@
+{
+	"DialogueId": "FlatElo",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Elo",
+			"Line": "I've put everybody's books in order. Somebody had one about soup under the mattress. I haven't asked.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestCompleted", "Id": "C10_ShapeOfBelief" } ], "NodeId": "After" },
+				{ "Conditions": [ { "Type": "QuestActive", "Id": "C10_ShapeOfBelief" } ], "NodeId": "Waiting" }
+			],
+			"Choices": [
+				{
+					"ChoiceId": "Trouble",
+					"Text": "You've read that page four times.",
+					"Conditions": [ { "Type": "QuestCompleted", "Id": "M7_4_DeadDrop" } ],
+					"NextNodeId": "Trouble"
+				},
+				{
+					"ChoiceId": "Party",
+					"Text": "Let's talk about who comes with me.",
+					"Actions": [ { "Type": "OpenPanel", "Id": "Companions" } ]
+				},
+				{ "ChoiceId": "Leave", "Text": "It was mine." }
+			]
+		},
+		{
+			"NodeId": "Trouble",
+			"SpeakerId": "Elo",
+			"Line": "It's our founding text. I wrote, \"Whoever leads us may be asked to stop.\" It's come back from the printer, and it says, \"Whoever leads us will know when to stop.\" It's a very small change. It's the smallest thing I've ever been frightened of.",
+			"Choices": [
+				{
+					"ChoiceId": "Go",
+					"Text": "Who changed it?",
+					"Actions": [ { "Type": "OfferQuest", "Id": "C10_ShapeOfBelief" } ],
+					"NextNodeId": "Go"
+				},
+				{ "ChoiceId": "Later", "Text": "We'll look into it when there's time." }
+			]
+		},
+		{ "NodeId": "Go", "SpeakerId": "Elo", "Line": "I don't know. There are two proofs in the printing office. I'd like you to read both, because I've begun to see things. And then I'd like to ask Master Venn. He'll be there. He comes to smell the ink." },
+		{ "NodeId": "Waiting", "SpeakerId": "Elo", "Line": "Two proofs, on the bench by the press. The differences are all in the small words. They always are." },
+		{
+			"NodeId": "After",
+			"SpeakerId": "Elo",
+			"Line": "Somebody has written in the margin of page nine. It isn't me. It says, \"But why?\" I'm so happy that I've had to sit down.",
+			"Choices": [
+				{
+					"ChoiceId": "Party",
+					"Text": "Let's talk about who comes with me.",
+					"Actions": [ { "Type": "OpenPanel", "Id": "Companions" } ]
+				},
+				{ "ChoiceId": "Leave", "Text": "What did you answer?" }
+			]
+		}
+	]
+}

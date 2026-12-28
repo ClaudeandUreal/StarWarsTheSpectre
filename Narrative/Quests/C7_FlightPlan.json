@@ -1,0 +1,41 @@
+{
+	"QuestId": "C7_FlightPlan",
+	"DisplayName": "Flight Plan",
+	"ShortDescription": "Find out who sent Juno Vey the flight recorder of the Lark.",
+	"LongDescription": "Six fighters, one transport, ninety people, and an order. Everybody who followed it has been drinking in the same bar ever since.",
+	"ChapterId": "Companions",
+	"bMainStory": false,
+	"StartConditions": [ { "Type": "CompanionRecruited", "Id": "Juno" } ],
+	"Stages": [
+		{
+			"StageId": "Bar",
+			"JournalText": "They've kept a chair for her. They've also kept their backs to it.",
+			"Objectives": [
+				{ "ObjectiveId": "Teck", "Description": "Find the pilot who sent the recorder, in the Grounded", "EventId": "Flight.TeckTold" },
+				{ "ObjectiveId": "Photo", "Description": "Look at the squadron's picture on the wall", "EventId": "Flight.PhotoSeen" }
+			]
+		},
+		{
+			"StageId": "Others",
+			"JournalText": "The rest of them have worked it out. They're not bad people. They're only very frightened, and quite drunk.",
+			"Objectives": [
+				{ "ObjectiveId": "Fight", "Description": "Get out of the Grounded", "EventId": "Encounter.Old.Squadron" }
+			]
+		},
+		{
+			"StageId": "Decide",
+			"JournalText": "The order is on the recorder, clear as a bell. So are the voices of the ones who obeyed it.",
+			"Objectives": [
+				{ "ObjectiveId": "Choose", "Description": "Decide with Juno what happens to the recorder", "EventId": "Flight.Decided" }
+			]
+		}
+	],
+	"FailWhenAny": [
+		{ "Type": "CharacterDead", "Id": "Juno" },
+		{ "Type": "CommittedPath", "Path": "BountyHunter" }
+	],
+	"Rewards": [
+		{ "Type": "ChangeLoyalty", "Id": "Juno", "Value": 15 },
+		{ "Type": "Autosave" }
+	]
+}

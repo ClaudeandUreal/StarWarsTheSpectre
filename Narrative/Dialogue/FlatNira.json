@@ -1,0 +1,58 @@
+{
+	"DialogueId": "FlatNira",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Nira",
+			"Line": "There's a window that doesn't shut, and a lock that a child could open. I'm not complaining. I've put things in front of both.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestCompleted", "Id": "C3_SithWithoutMaster" } ], "NodeId": "After" },
+				{ "Conditions": [ { "Type": "QuestActive", "Id": "C3_SithWithoutMaster" } ], "NodeId": "Waiting" }
+			],
+			"Choices": [
+				{
+					"ChoiceId": "Trouble",
+					"Text": "Who's that letter from?",
+					"Conditions": [ { "Type": "QuestCompleted", "Id": "M7_4_DeadDrop" } ],
+					"NextNodeId": "Trouble"
+				},
+				{
+					"ChoiceId": "Party",
+					"Text": "Let's talk about who comes with me.",
+					"Actions": [ { "Type": "OpenPanel", "Id": "Companions" } ]
+				},
+				{ "ChoiceId": "Leave", "Text": "Sleep well." }
+			]
+		},
+		{
+			"NodeId": "Trouble",
+			"SpeakerId": "Nira",
+			"Line": "Nobody. It was addressed to somebody else. That's what makes it interesting. It's Vorun's hand, and it's about me, and it's got a price in it.",
+			"Choices": [
+				{
+					"ChoiceId": "Go",
+					"Text": "Show me.",
+					"Actions": [ { "Type": "OfferQuest", "Id": "C3_SithWithoutMaster" } ],
+					"NextNodeId": "Go"
+				},
+				{ "ChoiceId": "Later", "Text": "Tell me when you're ready." }
+			]
+		},
+		{ "NodeId": "Go", "SpeakerId": "Nira", "Line": "There's a second one. He always writes twice, once for the reader and once for the file. The pawnbroker keeps the box. After that they'll come for me, in the warehouse, at an hour that I've chosen. I do like to choose the hour." },
+		{ "NodeId": "Waiting", "SpeakerId": "Nira", "Line": "The box in the pawnshop. Then the warehouse. Try not to be early, it's vulgar." },
+		{
+			"NodeId": "After",
+			"SpeakerId": "Nira",
+			"Line": "I slept until ten. Nobody has ever let me sleep until ten. I kept waking up to be furious about it.",
+			"Choices": [
+				{
+					"ChoiceId": "Party",
+					"Text": "Let's talk about who comes with me.",
+					"Actions": [ { "Type": "OpenPanel", "Id": "Companions" } ]
+				},
+				{ "ChoiceId": "Leave", "Text": "Good for you." }
+			]
+		}
+	]
+}

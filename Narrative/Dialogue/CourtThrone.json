@@ -1,0 +1,52 @@
+{
+	"DialogueId": "CourtThrone",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Malivar",
+			"Line": "Eleven of them came as far as this. I remember each one. It was the only conversation that I had, those years.",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Court_MalivarMet" } ], "NodeId": "Again" } ],
+			"Choices": [
+				{ "ChoiceId": "Fear", "Text": "They were afraid of you.", "NextNodeId": "Fear" },
+				{ "ChoiceId": "Tired", "Text": "You're tired.", "NextNodeId": "Tired" }
+			]
+		},
+		{
+			"NodeId": "Fear",
+			"SpeakerId": "Malivar",
+			"Line": "Of course. Fear is the only thing that keeps its shape. Love goes off, like milk. I built an empire on the one thing in the whole world that doesn't spoil.",
+			"Choices": [
+				{ "ChoiceId": "Alone", "Text": "And you've sat in here alone with it for forty years.", "NextNodeId": "Alone" }
+			]
+		},
+		{
+			"NodeId": "Tired",
+			"SpeakerId": "Malivar",
+			"Line": "I was tired before your grandmother was born. It isn't a reason to stop. It's a reason not to be interrupted.",
+			"Choices": [
+				{ "ChoiceId": "Alone", "Text": "You've sat in here alone for forty years.", "NextNodeId": "Alone" }
+			]
+		},
+		{
+			"NodeId": "Alone",
+			"SpeakerId": "Malivar",
+			"Line": "Yes. And nobody has ever said it. You see? You're not afraid. So you're of no use to me at all. And you'd do it so differently. You'd come down the stairs. You'd ask their names.",
+			"Choices": [
+				{ "ChoiceId": "Yes", "Text": "Yes.", "NextNodeId": "Rise" },
+				{ "ChoiceId": "Worse", "Text": "I might be worse than you.", "NextNodeId": "Rise" }
+			]
+		},
+		{
+			"NodeId": "Rise",
+			"SpeakerId": "Malivar",
+			"Line": "Then come and take it. I shan't get up for less.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Court_MalivarMet" },
+				{ "Type": "QuestEvent", "Id": "Court.MalivarAnswered" }
+			]
+		},
+		{ "NodeId": "Again", "SpeakerId": "Malivar", "Line": "I'm standing. Do you know how long it's been? Come." }
+	]
+}

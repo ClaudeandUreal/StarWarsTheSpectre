@@ -1,0 +1,57 @@
+{
+	"DialogueId": "ChainDecide",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Aren",
+			"Line": "There it is. I joined to keep an eye on things. It never crossed my mind that it could be a pair.",
+			"Choices": [
+				{ "ChoiceId": "Senate", "Text": "Give it to the Senate. All of it.", "NextNodeId": "Senate" },
+				{
+					"ChoiceId": "Council",
+					"Text": "The Jedi would keep a better watch on this than the Senate.",
+					"Conditions": [ { "Type": "FactionHostile", "bNot": true, "Faction": "Jedi" } ],
+					"NextNodeId": "Council"
+				},
+				{ "ChoiceId": "Leverage", "Text": "I could use this. Quietly.", "NextNodeId": "Leverage" }
+			]
+		},
+		{
+			"NodeId": "Senate",
+			"SpeakerId": "Aren",
+			"Line": "They'll shout for a month, then they'll appoint a committee, and the committee will be tedious, and nobody will ever listen to a cold soup again. I'd like that. I'd like it very much.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Chain_Senate" },
+				{ "Type": "RecordDecision", "Text": "You and Aren Sol gave the Senate back its oversight of Republic intelligence." },
+				{ "Type": "ChangeReputation", "Faction": "RepublicStrategicCommand", "Value": 10 },
+				{ "Type": "ChangeLoyalty", "Id": "Aren", "Value": 10 },
+				{ "Type": "QuestEvent", "Id": "Chain.Decided" }
+			]
+		},
+		{
+			"NodeId": "Council",
+			"SpeakerId": "Aren",
+			"Line": "So it changes hands, and it goes on listening. You do see that? I'll do it because you asked. I shall write down that I said this.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Chain_Council" },
+				{ "Type": "RecordDecision", "Text": "You handed the intelligence network to the Jedi." },
+				{ "Type": "ChangeReputation", "Faction": "Jedi", "Value": 10 },
+				{ "Type": "ChangeLoyalty", "Id": "Aren", "Value": -10 },
+				{ "Type": "QuestEvent", "Id": "Chain.Decided" }
+			]
+		},
+		{
+			"NodeId": "Leverage",
+			"SpeakerId": "Aren",
+			"Line": "I see. Well, somebody was going to say it. I had hoped it would be them.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Chain_Leverage" },
+				{ "Type": "RecordDecision", "Text": "You kept the intelligence service's recordings for your own use." },
+				{ "Type": "GrantCredits", "Value": 3000 },
+				{ "Type": "ChangeLoyalty", "Id": "Aren", "Value": -15 },
+				{ "Type": "QuestEvent", "Id": "Chain.Decided" }
+			]
+		}
+	]
+}

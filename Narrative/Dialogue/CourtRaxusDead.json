@@ -1,0 +1,8 @@
+{
+	"DialogueId": "CourtRaxusDead",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "Narrator", "Line": "Darth Raxus Kel's chair has been taken away. There are four little dents in the floor where it stood. Nobody steps on them." }
+	]
+}

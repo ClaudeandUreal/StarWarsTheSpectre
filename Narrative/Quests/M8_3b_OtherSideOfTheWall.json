@@ -70,6 +70,8 @@
 	"Rewards": [
 		{ "Type": "ChangeReputation", "Faction": "Sith", "Value": 15 },
 		{ "Type": "GrantCredits", "Value": 2500 },
+		{ "Type": "SetFlag", "Flag": "Story.Commitment_MissionDone" },
+		{ "Type": "StartQuest", "Id": "M9_1_MandalorianConnection" },
 		{ "Type": "Autosave" }
 	],
 	"CompanionReactions": [ { "CompanionId": "Nira", "LoyaltyDelta": 8 } ]

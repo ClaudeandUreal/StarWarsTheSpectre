@@ -93,5 +93,43 @@
 				{ "ItemId": "PocketTurret", "Price": 380, "Conditions": [ { "Type": "FactionInitiated", "Faction": "GildedFang" } ] }
 			]
 		}
+	],
+	"Teachings": [
+		{ "TeachingId": "Way_Breath", "Paths": [ "NewOrder" ], "Branch": "THE HALL", "Focus": 15, "DisplayName": "Breathe out first", "Description": "Jorad teaches it before breakfast. More Focus." },
+		{ "TeachingId": "Way_Pan", "Paths": [ "NewOrder" ], "Branch": "THE HALL", "After": "Way_Breath", "Steadiness": 8, "DisplayName": "Mind the pan", "Description": "You learn a lot about footing under a leaking roof. You are harder to stagger." },
+		{ "TeachingId": "Way_Table", "Paths": [ "NewOrder" ], "Branch": "THE HALL", "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Built_Hall" } ], "Needs": "Needs the council hall", "Health": 20, "DisplayName": "One table", "Description": "Forty people have told you to eat properly. More health." },
+		{ "TeachingId": "Way_Wall", "Paths": [ "NewOrder" ], "Branch": "THE GUARD", "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Built_Training" }, { "Type": "HasFlag", "Flag": "Story.Mentor_Jedi" } ], "Needs": "Needs Hale Orin and a training ground", "Guard": 25, "DisplayName": "A door, not a wall", "Description": "Hale Orin: a guard is something that you open and shut. More guard." },
+		{ "TeachingId": "Way_Wait", "Paths": [ "NewOrder" ], "Branch": "THE GUARD", "After": "Way_Wall", "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Built_Training" }, { "Type": "HasFlag", "Flag": "Story.Mentor_Jedi" } ], "Needs": "Needs Hale Orin and a training ground", "Parry": 0.2, "DisplayName": "Wait for it", "Description": "Hale Orin: they always tell you first. More time to parry." },
+		{ "TeachingId": "Way_Give", "Paths": [ "NewOrder" ], "Branch": "THE GUARD", "After": "Way_Wait", "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Built_Training" }, { "Type": "HasFlag", "Flag": "Story.Mentor_Jedi" }, { "Type": "HasFlag", "Flag": "Story.Built_Infirmary" } ], "Needs": "Needs Hale Orin and an infirmary", "ParryHeal": 5, "DisplayName": "Give it back gently", "Description": "A parry gives back a little health." },
+		{ "TeachingId": "Way_First", "Paths": [ "NewOrder" ], "Branch": "THE BLADE", "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Built_Dormitory" }, { "Type": "HasFlag", "Flag": "Story.Mentor_Sith" } ], "Needs": "Needs Ves Karr", "Damage": 0.12, "DisplayName": "Mean it", "Description": "Ves Karr: people hold back, and then they wonder. Your blade does more damage." },
+		{ "TeachingId": "Way_Stand", "Paths": [ "NewOrder" ], "Branch": "THE BLADE", "After": "Way_First", "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Built_Training" }, { "Type": "HasFlag", "Flag": "Story.Mentor_Sith" } ], "Needs": "Needs Ves Karr and a training ground", "Damage": 0.06, "Steadiness": 10, "DisplayName": "Stay angry, stand still", "Description": "Ves Karr: it is allowed, as long as you know whose it is. Harder to stagger, and more damage." },
+		{ "TeachingId": "Way_Spark", "Paths": [ "NewOrder" ], "Branch": "THE BLADE", "After": "Way_Stand", "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Mentor_Sith" }, { "Type": "HasFlag", "Flag": "Story.Built_Archive" } ], "Needs": "Needs Ves Karr and an archive", "ForceDamage": 6, "DisplayName": "The ninth way", "Description": "Ves Karr: nobody dies of it. They only wish to sit down. The Force also hurts." },
+		{ "TeachingId": "Way_Sea", "Paths": [ "NewOrder" ], "Branch": "THE SEA", "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Built_Archive" }, { "Type": "HasFlag", "Flag": "Story.Mentor_Hermit" } ], "Needs": "Needs Nan Perrit and an archive", "ForcePower": 0.15, "DisplayName": "Mind out", "Description": "Nan Perrit: it is bigger than you are, so let it do the lifting. Your Force abilities are stronger." },
+		{ "TeachingId": "Way_Tide", "Paths": [ "NewOrder" ], "Branch": "THE SEA", "After": "Way_Sea", "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Built_Archive" }, { "Type": "HasFlag", "Flag": "Story.Mentor_Hermit" } ], "Needs": "Needs Nan Perrit and an archive", "Focus": 25, "DisplayName": "In and out", "Description": "Nan Perrit: that is all there is to it, really. Much more Focus." },
+		{ "TeachingId": "Way_Lamp", "Paths": [ "NewOrder" ], "Branch": "THE SEA", "After": "Way_Tide", "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Built_Archive" }, { "Type": "HasFlag", "Flag": "Story.Mentor_Hermit" } ], "Needs": "Needs Nan Perrit and an archive", "ForcePower": 0.1, "Health": 10, "DisplayName": "Leave a lamp on", "Description": "Nan Perrit: somebody is always out there. Stronger Force abilities, and more health." },
+		{ "TeachingId": "Way_Tools", "Paths": [ "NewOrder" ], "Branch": "THE WORKSHOP", "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Built_Workshop" } ], "Needs": "Needs the workshop", "Defence": 0.05, "DisplayName": "Good tools", "Description": "Straps, buckles, and a plate over the ribs. Every hit does less." },
+		{ "TeachingId": "Way_Sights", "Paths": [ "NewOrder" ], "Branch": "THE WORKSHOP", "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Built_Hangar" }, { "Type": "HasFlag", "Flag": "Story.Staff_Pilot" } ], "Needs": "Needs Coll Ambry and a hangar", "Shots": 0.15, "DisplayName": "Clean the sights", "Description": "Coll Ambry cannot bear a dirty blaster. Your shots do more damage." },
+		{ "TeachingId": "Jedi_Soresu", "Paths": [ "Jedi" ], "Branch": "THE CODE", "Guard": 20, "DisplayName": "Patience", "Description": "A blade is a door that opens from the inside. More guard." },
+		{ "TeachingId": "Jedi_Listen", "Paths": [ "Jedi" ], "Branch": "THE CODE", "After": "Jedi_Soresu", "Parry": 0.15, "DisplayName": "Listening", "Description": "They always tell you first. More time to parry." },
+		{ "TeachingId": "Jedi_Calm", "Paths": [ "Jedi" ], "Branch": "THE CODE", "After": "Jedi_Listen", "Focus": 15, "ForcePower": 0.08, "DisplayName": "Calm", "Description": "More Focus, and stronger Force abilities." },
+		{ "TeachingId": "Sith_Hunger", "Paths": [ "Sith" ], "Branch": "THE CREED", "Damage": 0.1, "DisplayName": "Hunger", "Description": "Your blade does more damage." },
+		{ "TeachingId": "Sith_Storm", "Paths": [ "Sith" ], "Branch": "THE CREED", "After": "Sith_Hunger", "ForceDamage": 5, "DisplayName": "Storm", "Description": "The Force also hurts." },
+		{ "TeachingId": "Sith_Iron", "Paths": [ "Sith" ], "Branch": "THE CREED", "After": "Sith_Storm", "Steadiness": 10, "Health": 15, "DisplayName": "Iron", "Description": "You are harder to stagger, and harder to kill." },
+		{ "TeachingId": "Fang_Sights", "Paths": [ "Criminal" ], "Branch": "THE TRADE", "Shots": 0.12, "DisplayName": "A steady hand", "Description": "Your shots do more damage." },
+		{ "TeachingId": "Fang_Lining", "Paths": [ "Criminal" ], "Branch": "THE TRADE", "After": "Fang_Sights", "Defence": 0.05, "DisplayName": "A good tailor", "Description": "Every hit does less. The lining is worth more than the coat." },
+		{ "TeachingId": "Fang_Nerve", "Paths": [ "Criminal" ], "Branch": "THE TRADE", "After": "Fang_Lining", "Steadiness": 8, "Health": 15, "DisplayName": "Nerve", "Description": "You are harder to stagger, and harder to kill." }
+	],
+	"Lessons": [
+		{ "Paths": [ "Jedi", "Sith", "Criminal", "NewOrder" ] },
+		{ "Paths": [ "Jedi", "Sith", "Criminal", "NewOrder" ], "Conditions": [ { "Type": "QuestCompleted", "Id": "M9_3_PuppetMaster" } ] },
+		{ "Paths": [ "Jedi", "Sith", "Criminal" ], "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Alignment_Completed" } ] },
+		{ "Paths": [ "NewOrder" ], "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Built_Hall" } ] },
+		{ "Paths": [ "NewOrder" ], "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Built_Training" } ] },
+		{ "Paths": [ "NewOrder" ], "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Built_Archive" } ] },
+		{ "Paths": [ "NewOrder" ], "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Mentor_Jedi" } ] },
+		{ "Paths": [ "NewOrder" ], "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Mentor_Sith" } ] },
+		{ "Paths": [ "NewOrder" ], "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Mentor_Hermit" } ] },
+		{ "Paths": [ "NewOrder" ], "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Staff_Pilot" } ] },
+		{ "Paths": [ "NewOrder" ], "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Alignment_Completed" } ] }
 	]
 }

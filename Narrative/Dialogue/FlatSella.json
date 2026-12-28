@@ -1,0 +1,58 @@
+{
+	"DialogueId": "FlatSella",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Sella",
+			"Line": "I've counted the silver. There's no silver. I've counted it anyway, one likes to keep in practice.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestCompleted", "Id": "C5_DebtInTheDark" } ], "NodeId": "After" },
+				{ "Conditions": [ { "Type": "QuestActive", "Id": "C5_DebtInTheDark" } ], "NodeId": "Waiting" }
+			],
+			"Choices": [
+				{
+					"ChoiceId": "Trouble",
+					"Text": "Something's bothering you.",
+					"Conditions": [ { "Type": "QuestCompleted", "Id": "M7_4_DeadDrop" } ],
+					"NextNodeId": "Trouble"
+				},
+				{
+					"ChoiceId": "Party",
+					"Text": "Let's talk about who comes with me.",
+					"Actions": [ { "Type": "OpenPanel", "Id": "Companions" } ]
+				},
+				{ "ChoiceId": "Leave", "Text": "I'll hide my watch." }
+			]
+		},
+		{
+			"NodeId": "Trouble",
+			"SpeakerId": "Sella",
+			"Line": "I had a crew. Five of us. I cooked. One night I went to sleep on my own boat, and I woke up in a cell on that cruiser. I never told you that part. I said that I'd been caught. It sounds better, doesn't it? \"Caught.\"",
+			"Choices": [
+				{
+					"ChoiceId": "Go",
+					"Text": "Let's find them.",
+					"Actions": [ { "Type": "OfferQuest", "Id": "C5_DebtInTheDark" } ],
+					"NextNodeId": "Go"
+				},
+				{ "ChoiceId": "Later", "Text": "I'm sorry. We'll find them, when there's time." }
+			]
+		},
+		{ "NodeId": "Go", "SpeakerId": "Sella", "Line": "There's a pawnbroker down the street. Slate. If it's been stolen twice, he's had it. I want to know if I was." },
+		{ "NodeId": "Waiting", "SpeakerId": "Sella", "Line": "Slate and Daughter. Don't touch anything. He'll put it on your bill." },
+		{
+			"NodeId": "After",
+			"SpeakerId": "Sella",
+			"Line": "I made soup last night. For everybody. I haven't done that in a year. I put too much salt in. Nobody said so. I noticed that nobody said so.",
+			"Choices": [
+				{
+					"ChoiceId": "Party",
+					"Text": "Let's talk about who comes with me.",
+					"Actions": [ { "Type": "OpenPanel", "Id": "Companions" } ]
+				},
+				{ "ChoiceId": "Leave", "Text": "It was good soup." }
+			]
+		}
+	]
+}

@@ -1,0 +1,37 @@
+{
+	"QuestId": "C10_ShapeOfBelief",
+	"DisplayName": "The Shape of Belief",
+	"ShortDescription": "Find out who has been changing the New Order's founding texts.",
+	"LongDescription": "Somebody has changed eleven words in a book that isn't finished yet. If nobody minds, it'll be what we always believed.",
+	"ChapterId": "Companions",
+	"bMainStory": false,
+	"StartConditions": [
+		{ "Type": "CompanionRecruited", "Id": "Elo" },
+		{ "Type": "FactionInitiated", "Faction": "NewOrder" }
+	],
+	"Stages": [
+		{
+			"StageId": "Proofs",
+			"JournalText": "Two proofs, still damp. One can smell which is the newer.",
+			"Objectives": [
+				{ "ObjectiveId": "Old", "Description": "Read the first proof in the printing office", "EventId": "Belief.ProofRead" },
+				{ "ObjectiveId": "New", "Description": "Read the second proof in the printing office", "EventId": "Belief.ProofReadNew" }
+			]
+		},
+		{
+			"StageId": "Jorad",
+			"JournalText": "He didn't deny it. He looked relieved, as if he'd been waiting for someone to look.",
+			"Objectives": [
+				{ "ObjectiveId": "Ask", "Description": "Talk to Jorad and Elo about the changes", "EventId": "Belief.Decided" }
+			]
+		}
+	],
+	"FailWhenAny": [
+		{ "Type": "CharacterDead", "Id": "Elo" },
+		{ "Type": "CommittedPath", "Path": "BountyHunter" }
+	],
+	"Rewards": [
+		{ "Type": "ChangeLoyalty", "Id": "Elo", "Value": 15 },
+		{ "Type": "Autosave" }
+	]
+}

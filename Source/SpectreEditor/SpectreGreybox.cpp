@@ -277,6 +277,17 @@ bool SpectreContentPipeline::BuildGreybox(bool bRebuild, const TArray<FString>& 
 	if (Wanted(TEXT("/Game/Levels/NewOrder/L_TempleRyloth"))) { bSaved &= SpectreGreybox::BuildNewOrderTemple(Palette, ESpectreBaseWorld::Ryloth); }
 	if (Wanted(TEXT("/Game/Levels/NewOrder/L_TempleOrdMantell"))) { bSaved &= SpectreGreybox::BuildNewOrderTemple(Palette, ESpectreBaseWorld::OrdMantell); }
 	if (Wanted(TEXT("/Game/Levels/Coruscant/L_HolocronVault"))) { bSaved &= SpectreGreybox::BuildHolocronVault(Palette); }
+	if (Wanted(TEXT("/Game/Levels/Hunter/L_AntiquitiesMarket"))) { bSaved &= SpectreGreybox::BuildAntiquitiesMarket(Palette); }
+	if (Wanted(TEXT("/Game/Levels/Korriban/L_DarkCourt"))) { bSaved &= SpectreGreybox::BuildDarkCourt(Palette); }
+	if (Wanted(TEXT("/Game/Levels/Coruscant/L_FangHouse"))) { bSaved &= SpectreGreybox::BuildFangHouse(Palette); }
+	if (Wanted(TEXT("/Game/Levels/Hunter/L_ListeningPost"))) { bSaved &= SpectreGreybox::BuildListeningPost(Palette); }
+	if (Wanted(TEXT("/Game/Levels/Mandalore/L_Mandalore"))) { bSaved &= SpectreGreybox::BuildMandalore(Palette); }
+	if (Wanted(TEXT("/Game/Levels/Coruscant/L_OldQuarter"))) { bSaved &= SpectreGreybox::BuildOldQuarter(Palette); }
+	if (Wanted(TEXT("/Game/Levels/Republic/L_OrvalDam"))) { bSaved &= SpectreGreybox::BuildOrvalDam(Palette); }
+	if (Wanted(TEXT("/Game/Levels/Hunter/L_Scrapyard"))) { bSaved &= SpectreGreybox::BuildScrapyard(Palette); }
+	if (Wanted(TEXT("/Game/Levels/NewOrder/L_SecondPage"))) { bSaved &= SpectreGreybox::BuildSecondPage(Palette); }
+	if (Wanted(TEXT("/Game/Levels/Hunter/L_ServiceLevels"))) { bSaved &= SpectreGreybox::BuildServiceLevels(Palette); }
+	if (Wanted(TEXT("/Game/Levels/Coruscant/L_TempleHalls"))) { bSaved &= SpectreGreybox::BuildTempleHalls(Palette); }
 	return bSaved;
 }
 

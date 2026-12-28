@@ -1,0 +1,44 @@
+{
+	"DialogueId": "CourtMalivarReport",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Malivar",
+			"Line": "You've come from Mandalore. You smell of rain. We don't get rain here. Speak.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M10_2_EmperorsShadow", "SubId": "Summons" } ], "NodeId": "Wait" } ],
+			"Choices": [
+				{ "ChoiceId": "Hand", "Text": "Somebody has been selling your plans, the Republic's, and the clans', all from the same desk.", "NextNodeId": "Hand" }
+			]
+		},
+		{
+			"NodeId": "Hand",
+			"SpeakerId": "Malivar",
+			"Line": "A name.",
+			"Choices": [
+				{ "ChoiceId": "NoName", "Text": "I haven't got one yet.", "NextNodeId": "NoName" }
+			]
+		},
+		{
+			"NodeId": "NoName",
+			"SpeakerId": "Malivar",
+			"Line": "No. You'd have led with it. You are honest, or you are careful. I've had both killed. Here's something nearer. In the battle, someone in my own house cut the shield. I know who. I want to see whether you do. And then I want to see what you do about it.",
+			"Choices": [
+				{ "ChoiceId": "Why", "Text": "Why me?", "NextNodeId": "Why" },
+				{ "ChoiceId": "Go", "Text": "As you wish.", "NextNodeId": "Go" }
+			]
+		},
+		{ "NodeId": "Why", "SpeakerId": "Malivar", "Line": "Because every one of them has sat where you're standing and asked for something. You asked for a reason. It's a much more dangerous habit.", "NextNodeId": "Go" },
+		{
+			"NodeId": "Go",
+			"SpeakerId": "Malivar",
+			"Line": "You may leave. Backwards is customary.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "Court.Reported" },
+				{ "Type": "RecordDecision", "Text": "You reported to Emperor Darth Malivar, who told you to find the traitor in his house." }
+			]
+		},
+		{ "NodeId": "Wait", "SpeakerId": "Malivar", "Line": "You're still here. How interesting. How brief." }
+	]
+}

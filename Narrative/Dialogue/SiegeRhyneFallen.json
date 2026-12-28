@@ -1,0 +1,28 @@
+{
+	"DialogueId": "SiegeRhyneFallen",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Rhyne",
+			"Line": "There. That's better. I've been so tired of being right.",
+			"Choices": [
+				{ "ChoiceId": "Healer", "Text": "Lie still. There's a healer on the stairs.", "NextNodeId": "Healer" },
+				{ "ChoiceId": "Sorry", "Text": "I'm sorry, Kessian.", "NextNodeId": "Sorry" }
+			]
+		},
+		{ "NodeId": "Healer", "SpeakerId": "Rhyne", "Line": "Let her see to the children. They've been up since five. They built a wall, did you see? Out of beds.", "NextNodeId": "End" },
+		{ "NodeId": "Sorry", "SpeakerId": "Rhyne", "Line": "Don't be. You knocked. Most people wouldn't have knocked.", "NextNodeId": "End" },
+		{
+			"NodeId": "End",
+			"SpeakerId": "Rhyne",
+			"Line": "It's Thursday. Somebody will have to ... it's the one about the heron. The heron doesn't get the fish. That's all. That's the whole of ...",
+			"OnEnter": [
+				{ "Type": "ResolveTempleSiege" },
+				{ "Type": "QuestEvent", "Id": "Siege.RhyneFallen" },
+				{ "Type": "RecordDecision", "Text": "Grandmaster Kessian Rhyne died in the Council chamber, by your hand." }
+			]
+		}
+	]
+}

@@ -1,0 +1,19 @@
+{
+	"DialogueId": "MandoRoadHut",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "A hut with one chair. On the wall somebody has chalked a word, and rubbed out yesterday's. Today it says \"Porridge\".",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Mando_KnowsWord" },
+				{ "Type": "RecordDecision", "Text": "You read the clan's word of the day in the hut at the road post." }
+			],
+			"Interjections": [
+				{ "CompanionId": "Sella", "Line": "They've got jet packs, and their secret word is breakfast.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Sella" } ] },
+				{ "CompanionId": "Aren", "Line": "It's rather good. One wouldn't guess it. One wouldn't admit to having guessed it.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Aren" } ] }
+			]
+		}
+	]
+}

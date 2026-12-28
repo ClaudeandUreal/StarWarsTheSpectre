@@ -1,0 +1,39 @@
+{
+	"QuestId": "C0_Bandages",
+	"DisplayName": "Written Off",
+	"ShortDescription": "Help the healer Mira Tal get medicine out of the Temple.",
+	"LongDescription": "There are three crates in the Temple stores that don't exist. A healer has asked me to help them not to exist somewhere else.",
+	"ChapterId": "Companions",
+	"bMainStory": false,
+	"StartConditions": [
+		{ "Type": "FactionHostile", "bNot": true, "Faction": "Jedi" },
+		{ "Type": "CommittedPath", "bNot": true, "Path": "BountyHunter" },
+		{ "Type": "CompanionRecruited", "bNot": true, "Id": "Mira" }
+	],
+	"Stages": [
+		{
+			"StageId": "Crates",
+			"JournalText": "The stores next to the workshop. She's marked them with a small green cross, so small that I'd have called it a smudge.",
+			"Objectives": [
+				{ "ObjectiveId": "Take", "Description": "Take the three marked crates from the Temple workshop", "EventId": "Mira.CrateTaken", "RequiredCount": 3 }
+			]
+		},
+		{
+			"StageId": "Deliver",
+			"JournalText": "They're on a cart under a blanket, and I've been wished good evening by four people.",
+			"Objectives": [
+				{ "ObjectiveId": "Bring", "Description": "Bring the medicine to the clinic in the old quarter", "EventId": "Mira.Delivered" }
+			],
+			"OnEnter": [ { "Type": "SetFlag", "Flag": "Story.Mira_CratesTaken" } ]
+		}
+	],
+	"FailWhenAny": [
+		{ "Type": "FactionHostile", "Faction": "Jedi" },
+		{ "Type": "CommittedPath", "Path": "BountyHunter" },
+		{ "Type": "CharacterDead", "Id": "Mira" }
+	],
+	"Rewards": [
+		{ "Type": "ChangeReputation", "Faction": "Jedi", "Value": 2 },
+		{ "Type": "Autosave" }
+	]
+}

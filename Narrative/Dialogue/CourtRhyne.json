@@ -1,0 +1,26 @@
+{
+	"DialogueId": "CourtRhyne",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Rhyne",
+			"Line": "There you are. I taught you to stand like that. I'd like to have it back.",
+			"Choices": [
+				{ "ChoiceId": "Alone", "Text": "You've come alone?", "NextNodeId": "Alone" }
+			]
+		},
+		{
+			"NodeId": "Alone",
+			"SpeakerId": "Rhyne",
+			"Line": "I'm old, and I'm Grandmaster of rather a lot of graves. I've sent the others home. If I win, they'll need one enemy fewer. If I lose, they'll need to stop being led by me. It's the best plan that I've had for years.",
+			"Choices": [
+				{ "ChoiceId": "Turn", "Text": "Turn round, Grandmaster. Go home.", "NextNodeId": "Turn" },
+				{ "ChoiceId": "Fight", "Text": "Then let's not keep them waiting.", "NextNodeId": "Fight" }
+			]
+		},
+		{ "NodeId": "Turn", "SpeakerId": "Rhyne", "Line": "You'd let me, wouldn't you? How odd. No. I've climbed all these steps.", "NextNodeId": "Fight" },
+		{ "NodeId": "Fight", "SpeakerId": "Rhyne", "Line": "Mind your left. You always drop it.", "OnEnter": [ { "Type": "SetFlag", "Flag": "Story.Court_RhyneMet" } ] }
+	]
+}

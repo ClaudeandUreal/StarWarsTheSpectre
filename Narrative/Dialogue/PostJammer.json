@@ -1,0 +1,20 @@
+{
+	"DialogueId": "PostJammer",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The jammer stops. In the quiet you hear a very young voice say, \"Got him! We've got him! He's swearing at us!\"",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Rusk_TooLate" } ], "NodeId": "Late" } ],
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Rusk_Saved" },
+				{ "Type": "SpareCharacter", "Id": "Rusk", "SubId": "Squadron" },
+				{ "Type": "QuestEvent", "Id": "Post.JammerSettled" },
+				{ "Type": "RecordDecision", "Text": "You switched off the jammer in time, and General Rusk Talven was picked up alive." }
+			]
+		},
+		{ "NodeId": "Late", "SpeakerId": "Narrator", "Line": "The jammer stops. Nobody's calling." }
+	]
+}

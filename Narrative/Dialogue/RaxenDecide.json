@@ -1,0 +1,56 @@
+{
+	"DialogueId": "RaxenDecide",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Raxen",
+			"Line": "I can switch it off. Or I can turn it round, so that it tells them who's coming, instead of telling who's coming where they are. Or, um. It's Vorga's, really. She paid for the wire.",
+			"Choices": [
+				{ "ChoiceId": "Close", "Text": "Switch it off.", "NextNodeId": "Close" },
+				{ "ChoiceId": "Turn", "Text": "Turn it round.", "NextNodeId": "Turn" },
+				{
+					"ChoiceId": "Vorga",
+					"Text": "Give it back to Vorga.",
+					"Conditions": [ { "Type": "CommittedPath", "bNot": true, "Path": "Jedi" } ],
+					"NextNodeId": "Vorga"
+				}
+			]
+		},
+		{
+			"NodeId": "Close",
+			"SpeakerId": "Raxen",
+			"Line": "Off. There. It's so quiet. I didn't know that I could hear it. I've been hearing it for two years.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Safehouse_Closed" },
+				{ "Type": "RecordDecision", "Text": "You and Raxen Noll switched off the network that had tracked refugees." },
+				{ "Type": "ChangeLoyalty", "Id": "Raxen", "Value": 5 },
+				{ "Type": "QuestEvent", "Id": "Safehouse.Decided" }
+			]
+		},
+		{
+			"NodeId": "Turn",
+			"SpeakerId": "Raxen",
+			"Line": "Really? You'd trust me with it? It'll blink twice if somebody bad is coming. I'll put one by every door. I'll make the light friendlier. No. I'll make it truer.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Safehouse_Turned" },
+				{ "Type": "RecordDecision", "Text": "You and Raxen Noll turned the network round, to warn the people it had hunted." },
+				{ "Type": "ChangeLoyalty", "Id": "Raxen", "Value": 10 },
+				{ "Type": "QuestEvent", "Id": "Safehouse.Decided" }
+			]
+		},
+		{
+			"NodeId": "Vorga",
+			"SpeakerId": "Raxen",
+			"Line": "Oh. Yes. Well. It's hers. She'll be pleased. She'll say \"darling\". I'll just go and stand in my room for a bit.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Safehouse_Sold" },
+				{ "Type": "RecordDecision", "Text": "You had Raxen Noll hand his network to Vorga Nesh." },
+				{ "Type": "GrantCredits", "Value": 2500 },
+				{ "Type": "ChangeReputation", "Faction": "GildedFang", "Value": 10 },
+				{ "Type": "ChangeLoyalty", "Id": "Raxen", "Value": -15 },
+				{ "Type": "QuestEvent", "Id": "Safehouse.Decided" }
+			]
+		}
+	]
+}

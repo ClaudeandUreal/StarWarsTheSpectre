@@ -1,0 +1,58 @@
+{
+	"DialogueId": "FlatRaxen",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Raxen",
+			"Line": "I've got a room! With a door! I've been opening it. And then I close it. And then I'm in a room.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestCompleted", "Id": "C6_LastSafehouse" } ], "NodeId": "After" },
+				{ "Conditions": [ { "Type": "QuestActive", "Id": "C6_LastSafehouse" } ], "NodeId": "Waiting" }
+			],
+			"Choices": [
+				{
+					"ChoiceId": "Trouble",
+					"Text": "You've gone pale.",
+					"Conditions": [ { "Type": "QuestCompleted", "Id": "M7_4_DeadDrop" } ],
+					"NextNodeId": "Trouble"
+				},
+				{
+					"ChoiceId": "Party",
+					"Text": "Let's talk about who comes with me.",
+					"Actions": [ { "Type": "OpenPanel", "Id": "Companions" } ]
+				},
+				{ "ChoiceId": "Leave", "Text": "It's a lovely door." }
+			]
+		},
+		{
+			"NodeId": "Trouble",
+			"SpeakerId": "Raxen",
+			"Line": "I built something. It was for Vorga, for lost parcels. You put a little box on a street corner, and it knows who's gone by. And somebody's using it for people. For refugees. They go into a safehouse, and then the safehouse isn't. Safe. I looked. I shouldn't have looked. I had to look.",
+			"Choices": [
+				{
+					"ChoiceId": "Go",
+					"Text": "Then we'll put it right.",
+					"Actions": [ { "Type": "OfferQuest", "Id": "C6_LastSafehouse" } ],
+					"NextNodeId": "Go"
+				},
+				{ "ChoiceId": "Later", "Text": "We'll deal with it when there's time." }
+			]
+		},
+		{ "NodeId": "Go", "SpeakerId": "Raxen", "Line": "There are three boxes in this street. I know, because I put them there. Under the ledge, behind the drain, and on the lamp. I was so pleased with the lamp." },
+		{ "NodeId": "Waiting", "SpeakerId": "Raxen", "Line": "Three boxes. They're grey. They've got a little light on them. I'd made the light friendly." },
+		{
+			"NodeId": "After",
+			"SpeakerId": "Raxen",
+			"Line": "A lady said thank you to me. In the street. She didn't know why, she just thought that I looked like I needed it.",
+			"Choices": [
+				{
+					"ChoiceId": "Party",
+					"Text": "Let's talk about who comes with me.",
+					"Actions": [ { "Type": "OpenPanel", "Id": "Companions" } ]
+				},
+				{ "ChoiceId": "Leave", "Text": "You did." }
+			]
+		}
+	]
+}

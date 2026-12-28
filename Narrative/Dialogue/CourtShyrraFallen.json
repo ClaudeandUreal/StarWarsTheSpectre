@@ -1,0 +1,17 @@
+{
+	"DialogueId": "CourtShyrraFallen",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Shyrra",
+			"Line": "The sleeves, dear. I did say.",
+			"OnEnter": [
+				{ "Type": "KillCharacter", "Id": "Shyrra", "SubId": "Court" },
+				{ "Type": "RecordDecision", "Text": "You killed Darth Shyrra Kain at the door of the throne room." },
+				{ "Type": "QuestEvent", "Id": "Court.ShyrraSettled" }
+			]
+		}
+	]
+}

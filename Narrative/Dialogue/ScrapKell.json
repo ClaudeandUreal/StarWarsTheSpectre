@@ -1,0 +1,16 @@
+{
+	"DialogueId": "ScrapKell",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Kell",
+			"Line": "Kell Rusk! No relation! You're the one with the acquaintances, aren't you? They don't half scatter.",
+			"Choices": [
+				{ "ChoiceId": "Wave", "Text": "You waved.", "NextNodeId": "Wave" }
+			]
+		},
+		{ "NodeId": "Wave", "SpeakerId": "Kell", "Line": "I always wave! It's only polite. They look up, you see, and then you've got them against the sky. It's money, mate. A desk pays me, I don't even know whose. I've got a boy at a good school.", "OnEnter": [ { "Type": "SetFlag", "Flag": "Story.Kell_Met" } ] }
+	]
+}

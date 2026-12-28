@@ -1,0 +1,7 @@
+{
+	"DialogueId": "PatientOld",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "Patient", "Line": "Orval. I was a cook. They told my wife that I'd been transferred. She's been writing to the transfer office for a year. They write back. They're ever so polite.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Uncounted.Heard" } ] }
+	]
+}

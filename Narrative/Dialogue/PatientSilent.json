@@ -1,0 +1,7 @@
+{
+	"DialogueId": "PatientSilent",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "Narrator", "Line": "He doesn't say anything. He holds up his hand, and then he holds it up again, and again. After a while you see that he's counting. He gets to two hundred and six.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Uncounted.Heard" } ] }
+	]
+}

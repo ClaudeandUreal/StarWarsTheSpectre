@@ -1,0 +1,30 @@
+{
+	"DialogueId": "MandoTapes",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "A shelf of recordings, each with a date. You put on the newest one. The voice has been changed. It's calm, and it takes its time.",
+			"Choices": [
+				{ "ChoiceId": "Listen", "Text": "(Listen.)", "NextNodeId": "Listen" }
+			]
+		},
+		{ "NodeId": "Listen", "SpeakerId": "Narrator", "Line": "\"They'll come by night. They'll say that they want to talk. I'm sorry to be the one to tell you. You've built something decent here, and there are so few people who know what that costs.\"", "NextNodeId": "After" },
+		{
+			"NodeId": "After",
+			"SpeakerId": "Narrator",
+			"Line": "In the quiet at the end somebody puts a cup back on its saucer, very exactly.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Mando_TapesRead" },
+				{ "Type": "QuestEvent", "Id": "Mando.TapesRead" },
+				{ "Type": "RecordDecision", "Text": "You heard the voice that has been warning the clan. It was disguised." }
+			],
+			"Interjections": [
+				{ "CompanionId": "Mira", "Line": "He sounds as if he means it. That's the horrible part.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Mira" } ] },
+				{ "CompanionId": "Elo", "Line": "He never says \"I want\". He says \"there are so few people\". I'd underline that.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Elo" } ] }
+			]
+		}
+	]
+}

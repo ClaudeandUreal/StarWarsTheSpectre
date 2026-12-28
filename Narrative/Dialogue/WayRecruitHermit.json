@@ -1,0 +1,30 @@
+{
+	"DialogueId": "WayRecruitHermit",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "NanPerrit",
+			"Line": "I keep a lighthouse. Kept. They switched it off. I've been talking to the sea for forty years, and lately it's answered, and my nephew says that you're the people to see about that.",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Mentor_Hermit" } ], "NodeId": "Here" } ],
+			"Choices": [
+				{
+					"ChoiceId": "Yes",
+					"Text": "We've an archive with a dry floor. Would you write down what it said?",
+					"Conditions": [ { "Type": "HasFlag", "Flag": "Story.Built_Archive" } ],
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Mentor_Hermit" },
+						{ "Type": "RecordDecision", "Text": "Nan Perrit, who keeps a lighthouse, teaches at the New Order's Temple." },
+						{ "Type": "QuestEvent", "Id": "Way.RecruitWelcomed" }
+					],
+					"NextNodeId": "Yes"
+				},
+				{ "ChoiceId": "Later", "Text": "We haven't got a place for you yet.", "NextNodeId": "Later" }
+			]
+		},
+		{ "NodeId": "Yes", "SpeakerId": "NanPerrit", "Line": "Mostly it said, \"Mind out.\" But it said it ever so many ways." },
+		{ "NodeId": "Later", "SpeakerId": "NanPerrit", "Line": "That's all right, dear. I've brought a stool." },
+		{ "NodeId": "Here", "SpeakerId": "NanPerrit", "Line": "I've got to page nine. That's only the first Tuesday." }
+	]
+}

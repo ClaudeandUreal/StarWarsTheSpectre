@@ -1,0 +1,50 @@
+{
+	"DialogueId": "RelicDecide",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Brakk",
+			"Line": "Three ways. I have said them all to myself. You say them. They sound different from outside.",
+			"Choices": [
+				{ "ChoiceId": "Return", "Text": "It's your clan's. Take it home.", "NextNodeId": "Return" },
+				{ "ChoiceId": "Sell", "Text": "It's worth a fortune. Let someone else worry about it.", "NextNodeId": "Sell" },
+				{ "ChoiceId": "Destroy", "Text": "Nobody should have it. Break it.", "NextNodeId": "Destroy" }
+			]
+		},
+		{
+			"NodeId": "Return",
+			"SpeakerId": "Brakk",
+			"Line": "They'll be angry. Then they'll be quiet. Then somebody's grandmother will hit me. Then I'll be home. Yes. I'll tell them to hang it too high to reach.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Relic_Returned" },
+				{ "Type": "RecordDecision", "Text": "Brakk Grusk gave the axe back to his clan." },
+				{ "Type": "ChangeLoyalty", "Id": "Brakk", "Value": 10 },
+				{ "Type": "QuestEvent", "Id": "Relic.Decided" }
+			]
+		},
+		{
+			"NodeId": "Sell",
+			"SpeakerId": "Brakk",
+			"Line": "You think so. I'll do it. I said that I'd do what we decide. I won't take any of the money. Put it somewhere that I can't see.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Relic_Sold" },
+				{ "Type": "RecordDecision", "Text": "The axe that Brakk stole was sold." },
+				{ "Type": "GrantCredits", "Value": 6000 },
+				{ "Type": "ChangeLoyalty", "Id": "Brakk", "Value": -15 },
+				{ "Type": "QuestEvent", "Id": "Relic.Decided" }
+			]
+		},
+		{
+			"NodeId": "Destroy",
+			"SpeakerId": "Brakk",
+			"Line": "It'll take a hot fire, and all night. Good. I'll read out the villages while it melts. Somebody should. You needn't stay. ...You can stay.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Relic_Destroyed" },
+				{ "Type": "RecordDecision", "Text": "Brakk Grusk melted the axe down." },
+				{ "Type": "ChangeLoyalty", "Id": "Brakk", "Value": 10 },
+				{ "Type": "QuestEvent", "Id": "Relic.Decided" }
+			]
+		}
+	]
+}

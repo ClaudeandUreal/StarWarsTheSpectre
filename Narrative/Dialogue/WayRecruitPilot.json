@@ -1,0 +1,30 @@
+{
+	"DialogueId": "WayRecruitPilot",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "CollAmbry",
+			"Line": "You've got a ship called the Second Page. She's parked under a tree. I've flown transports for nineteen years, and I've never seen anything so sad. Let me look after her.",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Staff_Pilot" } ], "NodeId": "Here" } ],
+			"Choices": [
+				{
+					"ChoiceId": "Yes",
+					"Text": "The hangar's finished. She's all yours.",
+					"Conditions": [ { "Type": "HasFlag", "Flag": "Story.Built_Hangar" } ],
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Staff_Pilot" },
+						{ "Type": "RecordDecision", "Text": "The pilot Coll Ambry flies the New Order's ship." },
+						{ "Type": "QuestEvent", "Id": "Way.RecruitWelcomed" }
+					],
+					"NextNodeId": "Yes"
+				},
+				{ "ChoiceId": "Later", "Text": "We haven't got a hangar yet.", "NextNodeId": "Later" }
+			]
+		},
+		{ "NodeId": "Yes", "SpeakerId": "CollAmbry", "Line": "First thing, I'm getting the bird's nest out of the engine. Second thing, I'm building the bird a box." },
+		{ "NodeId": "Later", "SpeakerId": "CollAmbry", "Line": "I'll be under the tree, then. With her." },
+		{ "NodeId": "Here", "SpeakerId": "CollAmbry", "Line": "She's purring. The bird's furious." }
+	]
+}

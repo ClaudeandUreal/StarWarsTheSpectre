@@ -1,0 +1,26 @@
+{
+	"DialogueId": "MandoArmourer",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "MandoArmourer",
+			"Line": "If it's about the noise, I stop at sundown. If it's about the ring, I heard. I always hear. I make them the helmets.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "CharacterDead", "Id": "Kadr" } ], "NodeId": "Dead" },
+				{ "Conditions": [ { "Type": "CompanionRecruited", "Id": "Kadr" } ], "NodeId": "Gone" },
+				{ "Conditions": [ { "Type": "QuestStageCompleted", "Id": "M9_2_KadrVhett", "SubId": "Ring" } ], "NodeId": "Lost" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Friend", "Text": "What do you know about the clan's friend?", "NextNodeId": "Friend" },
+				{ "ChoiceId": "Beasts", "Text": "Those are fine carvings in the yard.", "NextNodeId": "Beasts" },
+				{ "ChoiceId": "Leave", "Text": "Sorry to disturb you." }
+			]
+		},
+		{ "NodeId": "Friend", "SpeakerId": "MandoArmourer", "Line": "He pays on time. I've never trusted that. People who mean well are always late." },
+		{ "NodeId": "Beasts", "SpeakerId": "MandoArmourer", "Line": "Everything that ever killed one of us gets put up in the yard. It keeps us modest. My grandfather did the snake." },
+		{ "NodeId": "Dead", "SpeakerId": "MandoArmourer", "Line": "I made that helmet. You might have hit it somewhere else." },
+		{ "NodeId": "Gone", "SpeakerId": "MandoArmourer", "Line": "He came by for his other boots. He's never needed his other boots before. Look after him. He'll say that he doesn't need it, and he'll say it twice." },
+		{ "NodeId": "Lost", "SpeakerId": "MandoArmourer", "Line": "He told them about the chief, just now, at the pump. He didn't raise his voice. I think that they knew. I think that they were being kind." }
+	]
+}

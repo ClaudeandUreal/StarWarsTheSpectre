@@ -1,0 +1,52 @@
+{
+	"QuestId": "M9_1_MandalorianConnection",
+	"DisplayName": "The Mandalorian Connection",
+	"ShortDescription": "Find out who has been feeding the clans of Mandalore.",
+	"LongDescription": "Both sides were sold to each other, and a third name turned up on both bills. A clan on Mandalore was paid for work that nobody admits to ordering. I'd like to ask them who sent the money.",
+	"ChapterId": "Chapter9",
+	"bMainStory": true,
+	"StartConditions": [ { "Type": "HasFlag", "Flag": "Story.Commitment_MissionDone" } ],
+	"Stages": [
+		{
+			"StageId": "Travel",
+			"JournalText": "Mandalore. Nobody lands there by accident, and nobody is asked to.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Land", "Description": "Travel to Mandalore from any travel terminal", "EventId": "Mando.Landed", "SatisfiedWhen": [ { "Type": "HasFlag", "Flag": "Story.Mando_Landed" } ] }
+			]
+		},
+		{
+			"StageId": "Landing",
+			"JournalText": "They knew that I was coming. Somebody told them my name, and the hour.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Field", "Description": "Fight your way off the landing field", "EventId": "Encounter.Mando.Field" }
+			]
+		},
+		{
+			"StageId": "Checkpoints",
+			"JournalText": "Two posts between me and the clan house: one on the road, one on the bridge. They're looking for an army. I'm not one.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Road", "Description": "Get past the post on the road: through it, or round it by the generator yard", "EventId": "Mando.RoadPassed", "SatisfiedWhen": [ { "Type": "HasFlag", "Flag": "Story.Mando_RoadOpen" } ] },
+				{ "ObjectiveId": "RoadGuards", "Description": "Beat the guards at the road post", "EventId": "Encounter.Mando.Road", "bOptional": true },
+				{ "ObjectiveId": "BridgeGuards", "Description": "Beat the guards at the bridge", "EventId": "Encounter.Mando.Bridge", "bOptional": true },
+				{ "ObjectiveId": "Bridge", "Description": "Get past the post on the bridge: with the word of the day, with a blade, or along the pipes underneath", "EventId": "Mando.BridgePassed", "SatisfiedWhen": [ { "Type": "HasFlag", "Flag": "Story.Mando_BridgeOpen" } ] }
+			]
+		},
+		{
+			"StageId": "Compound",
+			"JournalText": "It's quiet inside. There are boots by the door in pairs, small ones too.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Orders", "Description": "Look at the orders on the map table", "EventId": "Mando.OrdersRead", "SatisfiedWhen": [ { "Type": "HasFlag", "Flag": "Story.Mando_OrdersRead" } ] },
+				{ "ObjectiveId": "Pay", "Description": "Look at the clan's account book", "EventId": "Mando.PayRead", "SatisfiedWhen": [ { "Type": "HasFlag", "Flag": "Story.Mando_PayRead" } ] },
+				{ "ObjectiveId": "Tapes", "Description": "Listen to the recordings in the signal room", "EventId": "Mando.TapesRead", "SatisfiedWhen": [ { "Type": "HasFlag", "Flag": "Story.Mando_TapesRead" } ] }
+			]
+		}
+	],
+	"Rewards": [
+		{ "Type": "StartQuest", "Id": "M9_2_KadrVhett" },
+		{ "Type": "Autosave" }
+	]
+}

@@ -1,0 +1,15 @@
+{
+	"DialogueId": "RelicRunes",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "\"Made for one war, and never to be lent.\" Below that, smaller: a list of villages. The edge doesn't reflect anything. When you bring your hand near it, the hair on your arm stands up.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "Relic.RunesRead" },
+				{ "Type": "RecordDecision", "Text": "The axe that Brakk stole was made to kill whole villages." }
+			]
+		}
+	]
+}

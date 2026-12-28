@@ -1,0 +1,40 @@
+{
+	"QuestId": "C8_LastContract",
+	"DisplayName": "A Hunter's Last Contract",
+	"ShortDescription": "Help Brakk Grusk settle his last contract.",
+	"LongDescription": "He stole an axe from his own people without knowing that it was one. There are a buyer, a clan and four hunters on their way, and Brakk has swept the yard.",
+	"ChapterId": "Companions",
+	"bMainStory": false,
+	"StartConditions": [ { "Type": "CompanionRecruited", "Id": "Brakk" } ],
+	"Stages": [
+		{
+			"StageId": "Runes",
+			"JournalText": "It's wrapped in sacking, under a trough. It's humming.",
+			"Objectives": [
+				{ "ObjectiveId": "Read", "Description": "Find the axe in the yard behind the old quarter", "EventId": "Relic.RunesRead" }
+			]
+		},
+		{
+			"StageId": "Hunters",
+			"JournalText": "They're colleagues. They nodded to him.",
+			"Objectives": [
+				{ "ObjectiveId": "Fight", "Description": "Stand with Brakk against the hunters", "EventId": "Encounter.Old.Hunters" }
+			]
+		},
+		{
+			"StageId": "Decide",
+			"JournalText": "He has put it on the ground between us. He won't pick it up again until it's decided.",
+			"Objectives": [
+				{ "ObjectiveId": "Choose", "Description": "Decide with Brakk what happens to the axe", "EventId": "Relic.Decided" }
+			]
+		}
+	],
+	"FailWhenAny": [
+		{ "Type": "CharacterDead", "Id": "Brakk" },
+		{ "Type": "CommittedPath", "Path": "BountyHunter" }
+	],
+	"Rewards": [
+		{ "Type": "ChangeLoyalty", "Id": "Brakk", "Value": 15 },
+		{ "Type": "Autosave" }
+	]
+}

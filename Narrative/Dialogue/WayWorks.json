@@ -1,0 +1,126 @@
+{
+	"DialogueId": "WayWorks",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The list of works, second edition. The observer from Malastare has added a column for \"Is it nice?\", and has begun to fill it in.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M10_3_DifferentWay", "SubId": "Build" } ], "NodeId": "Closed" } ],
+			"Choices": [
+				{
+					"ChoiceId": "Hall",
+					"Text": "Finish the council hall (2,000 from the founding fund)",
+					"Conditions": [ { "Type": "HasFlag", "bNot": true, "Flag": "Story.Built_Hall" }, { "Type": "NewOrderFundAtLeast", "Value": 2000 } ],
+					"Actions": [
+						{ "Type": "SpendNewOrderFund", "Value": 2000 },
+						{ "Type": "SetFlag", "Flag": "Story.Built_Hall" },
+						{ "Type": "QuestEvent", "Id": "Way.WorkPaid" },
+						{ "Type": "RecordDecision", "Text": "The New Order finished its council hall." }
+					],
+					"NextNodeId": "Paid"
+				},
+				{
+					"ChoiceId": "Training",
+					"Text": "A training ground (2,000 from the founding fund)",
+					"Conditions": [ { "Type": "HasFlag", "bNot": true, "Flag": "Story.Built_Training" }, { "Type": "NewOrderFundAtLeast", "Value": 2000 } ],
+					"Actions": [
+						{ "Type": "SpendNewOrderFund", "Value": 2000 },
+						{ "Type": "SetFlag", "Flag": "Story.Built_Training" },
+						{ "Type": "QuestEvent", "Id": "Way.WorkPaid" },
+						{ "Type": "RecordDecision", "Text": "The New Order built a training ground." }
+					],
+					"NextNodeId": "Paid"
+				},
+				{
+					"ChoiceId": "Archive",
+					"Text": "An archive, with a dry floor (2,000 from the founding fund)",
+					"Conditions": [ { "Type": "HasFlag", "bNot": true, "Flag": "Story.Built_Archive" }, { "Type": "NewOrderFundAtLeast", "Value": 2000 } ],
+					"Actions": [
+						{ "Type": "SpendNewOrderFund", "Value": 2000 },
+						{ "Type": "SetFlag", "Flag": "Story.Built_Archive" },
+						{ "Type": "QuestEvent", "Id": "Way.WorkPaid" },
+						{ "Type": "RecordDecision", "Text": "The New Order built an archive." }
+					],
+					"NextNodeId": "Paid"
+				},
+				{
+					"ChoiceId": "Dormitory",
+					"Text": "Dormitories, with doors that shut (2,000 from the founding fund)",
+					"Conditions": [ { "Type": "HasFlag", "bNot": true, "Flag": "Story.Built_Dormitory" }, { "Type": "NewOrderFundAtLeast", "Value": 2000 } ],
+					"Actions": [
+						{ "Type": "SpendNewOrderFund", "Value": 2000 },
+						{ "Type": "SetFlag", "Flag": "Story.Built_Dormitory" },
+						{ "Type": "QuestEvent", "Id": "Way.WorkPaid" },
+						{ "Type": "RecordDecision", "Text": "The New Order rebuilt its dormitories." }
+					],
+					"NextNodeId": "Paid"
+				},
+				{
+					"ChoiceId": "Hangar",
+					"Text": "A hangar (2,000 from the founding fund)",
+					"Conditions": [ { "Type": "HasFlag", "bNot": true, "Flag": "Story.Built_Hangar" }, { "Type": "NewOrderFundAtLeast", "Value": 2000 } ],
+					"Actions": [
+						{ "Type": "SpendNewOrderFund", "Value": 2000 },
+						{ "Type": "SetFlag", "Flag": "Story.Built_Hangar" },
+						{ "Type": "QuestEvent", "Id": "Way.WorkPaid" },
+						{ "Type": "RecordDecision", "Text": "The New Order built a hangar." }
+					],
+					"NextNodeId": "Paid"
+				},
+				{
+					"ChoiceId": "Embassy",
+					"Text": "A guest house for envoys (2,000 from the founding fund)",
+					"Conditions": [ { "Type": "HasFlag", "bNot": true, "Flag": "Story.Built_Embassy" }, { "Type": "NewOrderFundAtLeast", "Value": 2000 } ],
+					"Actions": [
+						{ "Type": "SpendNewOrderFund", "Value": 2000 },
+						{ "Type": "SetFlag", "Flag": "Story.Built_Embassy" },
+						{ "Type": "QuestEvent", "Id": "Way.WorkPaid" },
+						{ "Type": "RecordDecision", "Text": "The New Order built a guest house for envoys." }
+					],
+					"NextNodeId": "Paid"
+				},
+				{
+					"ChoiceId": "Infirmary",
+					"Text": "The infirmary, after all (2,000 from the founding fund)",
+					"Conditions": [ { "Type": "HasFlag", "bNot": true, "Flag": "Story.Built_Infirmary" }, { "Type": "NewOrderFundAtLeast", "Value": 2000 } ],
+					"Actions": [
+						{ "Type": "SpendNewOrderFund", "Value": 2000 },
+						{ "Type": "SetFlag", "Flag": "Story.Built_Infirmary" },
+						{ "Type": "QuestEvent", "Id": "Way.WorkPaid" },
+						{ "Type": "RecordDecision", "Text": "The New Order built an infirmary." }
+					],
+					"NextNodeId": "Paid"
+				},
+				{
+					"ChoiceId": "Workshop",
+					"Text": "The workshop, after all (2,000 from the founding fund)",
+					"Conditions": [ { "Type": "HasFlag", "bNot": true, "Flag": "Story.Built_Workshop" }, { "Type": "NewOrderFundAtLeast", "Value": 2000 } ],
+					"Actions": [
+						{ "Type": "SpendNewOrderFund", "Value": 2000 },
+						{ "Type": "SetFlag", "Flag": "Story.Built_Workshop" },
+						{ "Type": "QuestEvent", "Id": "Way.WorkPaid" },
+						{ "Type": "RecordDecision", "Text": "The New Order built a workshop." }
+					],
+					"NextNodeId": "Paid"
+				},
+				{
+					"ChoiceId": "Sentries",
+					"Text": "Two sentry droids for the court (2,000 from the founding fund)",
+					"Conditions": [ { "Type": "HasFlag", "bNot": true, "Flag": "Story.Built_Sentries" }, { "Type": "NewOrderFundAtLeast", "Value": 2000 } ],
+					"Actions": [
+						{ "Type": "SpendNewOrderFund", "Value": 2000 },
+						{ "Type": "SetFlag", "Flag": "Story.Built_Sentries" },
+						{ "Type": "QuestEvent", "Id": "Way.WorkPaid" },
+						{ "Type": "RecordDecision", "Text": "The New Order bought sentry droids." }
+					],
+					"NextNodeId": "Paid"
+				},
+				{ "ChoiceId": "Leave", "Text": "(Leave the list.)" }
+			]
+		},
+		{ "NodeId": "Paid", "SpeakerId": "Narrator", "Line": "You sign. Under \"Is it nice?\" somebody has already written \"Yes\".", "NextNodeId": "Start" },
+		{ "NodeId": "Closed", "SpeakerId": "Narrator", "Line": "The list of works. Everything on it has been paid for, or crossed out, or drawn on." }
+	]
+}

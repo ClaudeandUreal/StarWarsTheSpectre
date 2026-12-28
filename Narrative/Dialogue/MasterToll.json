@@ -1,0 +1,38 @@
+{
+	"DialogueId": "MasterToll",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Toll",
+			"Line": "Oh, good, it's you. I'm the youngest one here. I'm sixty. I've only the one question, and it isn't a trick.",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Chair_TollWon" } ], "NodeId": "Won" } ],
+			"Choices": [
+				{ "ChoiceId": "Ask", "Text": "Ask it.", "NextNodeId": "Ask" }
+			]
+		},
+		{
+			"NodeId": "Ask",
+			"SpeakerId": "Toll",
+			"Line": "When you're sitting in that chair, and you're wrong, who tells you?",
+			"Choices": [
+				{ "ChoiceId": "You", "Text": "You do. All of you, and it doesn't cost you your seat.", "NextNodeId": "Win" },
+				{ "ChoiceId": "Senate", "Text": "Somebody outside this building. We've been marking our own work.", "NextNodeId": "Win" },
+				{ "ChoiceId": "Force", "Text": "The Force will guide me.", "NextNodeId": "Lose" },
+				{ "ChoiceId": "Me", "Text": "I'd know.", "NextNodeId": "Lose" }
+			]
+		},
+		{ "NodeId": "Lose", "SpeakerId": "Toll", "Line": "He used to say that as well. I liked him so much, and he was wrong for eleven years. Have a walk, and come back. I'm not going anywhere, I've got a cushion." },
+		{
+			"NodeId": "Win",
+			"SpeakerId": "Toll",
+			"Line": "That's the first time anybody has answered that without looking at the ceiling. Yes. With all my heart. May I tell you now that your boots are on the wrong feet?",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Chair_TollWon" },
+				{ "Type": "QuestEvent", "Id": "Chair.TollWon" }
+			]
+		},
+		{ "NodeId": "Won", "SpeakerId": "Toll", "Line": "I voted for you. I told my cushion about it." }
+	]
+}

@@ -1,0 +1,8 @@
+{
+	"DialogueId": "MarketMasks",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "MaskSeller", "Line": "He's in the auction room, at the back. He never buys. He only bids until somebody else is sorry.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Market.Asked" } ] }
+	]
+}

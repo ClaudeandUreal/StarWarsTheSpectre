@@ -1,0 +1,31 @@
+{
+	"DialogueId": "CodeIlka",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Ilka",
+			"Line": "You're the ones who answered. I'd made up my mind that you would be older.",
+			"Choices": [
+				{ "ChoiceId": "Ford", "Text": "Tell us about Hadria's Ford.", "NextNodeId": "Ford" }
+			]
+		},
+		{
+			"NodeId": "Ford",
+			"SpeakerId": "Ilka",
+			"Line": "The army wanted the crossing by night. There were people on it, with carts. Somebody told the officers that it was clear. She had a green sword, and a nice voice. She came back in the morning and helped us to carry. She never said why.",
+			"Choices": [
+				{ "ChoiceId": "Report", "Text": "The report says that nobody was there.", "NextNodeId": "Report" }
+			]
+		},
+		{
+			"NodeId": "Report",
+			"SpeakerId": "Ilka",
+			"Line": "I know what it says. I don't want anybody punished, I haven't the strength for it. I want it to say forty-one. That's the whole of it. It's a number. I've been asking for a number for six years.",
+			"OnEnter": [ { "Type": "QuestEvent", "Id": "Code.IlkaTold" } ],
+			"Interjections": [
+				{ "CompanionId": "Tovan", "Line": "It'll say forty-one. I'll write it myself, if I have to.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Tovan" } ] }
+			]
+		}
+	]
+}

@@ -1,0 +1,25 @@
+{
+	"DialogueId": "DamCaptain",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "RepublicCaptain",
+			"Line": "Captain Ferro, sir. That's the dam. They've got four hundred in there, we've got ninety, and there's a tap on it.",
+			"Choices": [
+				{ "ChoiceId": "Tap", "Text": "A tap?", "NextNodeId": "Tap" },
+				{ "ChoiceId": "Go", "Text": "Let's take the shore.", "NextNodeId": "Go" }
+			]
+		},
+		{
+			"NodeId": "Tap",
+			"SpeakerId": "RepublicCaptain",
+			"Line": "It's what the men call it. Two levers, in the control room, at the top of the stairs. The right one opens the sluices. Everything below the third floor goes down the valley, and that's all of them. It's all of ours as well.",
+			"Choices": [
+				{ "ChoiceId": "Go", "Text": "Then we'd better get there first.", "NextNodeId": "Go" }
+			]
+		},
+		{ "NodeId": "Go", "SpeakerId": "RepublicCaptain", "Line": "Behind you, sir. A bit to the left of you, if it's all the same." }
+	]
+}

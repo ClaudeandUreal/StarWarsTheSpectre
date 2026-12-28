@@ -1,0 +1,7 @@
+{
+	"DialogueId": "ChainReelOne",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "Narrator", "Line": "\"Subject says that the soup is cold. Subject says it again. Subject's wife says that it's the last of the coal.\" The label on the reel says THREAT, LEVEL TWO.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Chain.ReelHeard" } ] }
+	]
+}

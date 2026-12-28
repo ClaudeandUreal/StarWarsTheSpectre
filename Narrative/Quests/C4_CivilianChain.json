@@ -1,0 +1,40 @@
+{
+	"QuestId": "C4_CivilianChain",
+	"DisplayName": "The Civilian Chain",
+	"ShortDescription": "Find out who has been listening without the Senate's leave.",
+	"LongDescription": "Aren's service answers to the Senate. It says so on the door. Behind another door, it seems to have stopped answering to anybody.",
+	"ChapterId": "Companions",
+	"bMainStory": false,
+	"StartConditions": [ { "Type": "CompanionRecruited", "Id": "Aren" } ],
+	"Stages": [
+		{
+			"StageId": "Room",
+			"JournalText": "There's a hum behind the shutters, like a cupboard full of bees.",
+			"Objectives": [
+				{ "ObjectiveId": "Reels", "Description": "Listen to the three reels in the relay room", "EventId": "Chain.ReelHeard", "RequiredCount": 3 }
+			]
+		},
+		{
+			"StageId": "Caught",
+			"JournalText": "Boots on the stairs. They have got badges, and they're not showing them.",
+			"Objectives": [
+				{ "ObjectiveId": "Agents", "Description": "Deal with the agents who have come back", "EventId": "Encounter.Old.Relay" }
+			]
+		},
+		{
+			"StageId": "Decide",
+			"JournalText": "Four hundred senators, listened to at breakfast. It's all here, and it's all dull, and it could hang half the city.",
+			"Objectives": [
+				{ "ObjectiveId": "Choose", "Description": "Decide with Aren what happens to the recordings", "EventId": "Chain.Decided" }
+			]
+		}
+	],
+	"FailWhenAny": [
+		{ "Type": "CharacterDead", "Id": "Aren" },
+		{ "Type": "CommittedPath", "Path": "BountyHunter" }
+	],
+	"Rewards": [
+		{ "Type": "ChangeLoyalty", "Id": "Aren", "Value": 15 },
+		{ "Type": "Autosave" }
+	]
+}

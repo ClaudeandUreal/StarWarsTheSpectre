@@ -1,0 +1,40 @@
+{
+	"QuestId": "C3_SithWithoutMaster",
+	"DisplayName": "A Sith Without a Master",
+	"ShortDescription": "Find out what Darth Vorun Kess means to do with Nira.",
+	"LongDescription": "He taught her for eleven years. Now there's a letter with her name in it, and it's written the way one writes about a horse.",
+	"ChapterId": "Companions",
+	"bMainStory": false,
+	"StartConditions": [ { "Type": "CompanionRecruited", "Id": "Nira" } ],
+	"Stages": [
+		{
+			"StageId": "Letter",
+			"JournalText": "A box in a pawnshop. He'd think that was funny.",
+			"Objectives": [
+				{ "ObjectiveId": "Read", "Description": "Find Vorun's second letter in the pawnshop", "EventId": "Nira.LetterRead" }
+			]
+		},
+		{
+			"StageId": "Collect",
+			"JournalText": "They're punctual. I'll say that for them.",
+			"Objectives": [
+				{ "ObjectiveId": "Collectors", "Description": "Meet the ones who have come to collect Nira, in the warehouse", "EventId": "Encounter.Old.Collectors" }
+			]
+		},
+		{
+			"StageId": "Decide",
+			"JournalText": "She has read both letters again. She's very calm. I've moved the cups.",
+			"Objectives": [
+				{ "ObjectiveId": "Choose", "Description": "Talk with Nira about what comes next", "EventId": "Nira.Decided" }
+			]
+		}
+	],
+	"FailWhenAny": [
+		{ "Type": "CharacterDead", "Id": "Nira" },
+		{ "Type": "CommittedPath", "Path": "BountyHunter" }
+	],
+	"Rewards": [
+		{ "Type": "ChangeLoyalty", "Id": "Nira", "Value": 15 },
+		{ "Type": "Autosave" }
+	]
+}

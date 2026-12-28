@@ -61,7 +61,7 @@ bool SpectreGreybox::BuildDelegationHall(const FPalette& P)
 		{ { AtStage(Delegation, TEXT("Charge")) }, TEXT("OrlinCharge") },
 		{ {}, TEXT("OrlinWelcome") } });
 	Map.Talker(TEXT("Veyr"), FVector2D(-280.f, 400.f), -100.f, FLinearColor(0.1f, 0.1f, 0.13f), TEXT("VeyrProgress"));
-	Map.Npc(TEXT("Elira"), FVector2D(160.f, -450.f), 110.f, FLinearColor(0.12f, 0.2f, 0.36f), {}, { { { AtStage(Leak, TEXT("Decide")) }, TEXT("ThorneHearing") }, { { Active(TEXT("M8_3s_QuietWord")) }, TEXT("ThornePlan") }, { {}, TEXT("ThorneOversight") } });
+	Map.Npc(TEXT("Elira"), FVector2D(160.f, -450.f), 110.f, FLinearColor(0.12f, 0.2f, 0.36f), {}, { { { AtStage(TEXT("M10_1s_RepublicRestored"), TEXT("Warrant")) }, TEXT("ThorneWarrant") }, { { AtStage(Leak, TEXT("Decide")) }, TEXT("ThorneHearing") }, { { Active(TEXT("M8_3s_QuietWord")) }, TEXT("ThornePlan") }, { {}, TEXT("ThorneOversight") } });
 	Map.Npc(TEXT("Nalia"), FVector2D(680.f, 330.f), -150.f, FLinearColor(0.4f, 0.3f, 0.12f), { AtStage(Leak, TEXT("WayIn"), true) }, { { { AtStage(Leak, TEXT("Decide")) }, TEXT("NaliaSettles") }, { {}, TEXT("NaliaDelegation") } });
 	Map.Npc(TEXT("Beran"), FVector2D(690.f, -330.f), 160.f, FLinearColor(0.34f, 0.18f, 0.12f), {}, { { { AtStage(Courier, TEXT("Tesh")) }, TEXT("BeranCourier") }, { {}, TEXT("BeranDelegation") } });
 	Map.Talker(TEXT("Sura"), FVector2D(200.f, 430.f), -80.f, FLinearColor(0.16f, 0.36f, 0.4f), TEXT("SuraDelegation"));

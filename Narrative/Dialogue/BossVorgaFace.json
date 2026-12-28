@@ -1,0 +1,42 @@
+{
+	"DialogueId": "BossVorgaFace",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Vorga",
+			"Line": "There you are. Sit, sit. Take the other chair. No? You're looking at mine. They all look at mine, in the end. I looked at my predecessor's for a year and a half. I'd got as far as choosing the fabric.",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Boss_VorgaFaced" } ], "NodeId": "Again" } ],
+			"Choices": [
+				{ "ChoiceId": "Ledger", "Text": "I've read the ledger. The green one.", "NextNodeId": "Ledger" }
+			]
+		},
+		{
+			"NodeId": "Ledger",
+			"SpeakerId": "Vorga",
+			"Line": "Ah. Well, they were only little people, darling. One a season. It kept all the rest of you warm and safe. You'd have done the same. You'll see, when you've had to choose the season's one yourself.",
+			"Choices": [
+				{ "ChoiceId": "Me", "Text": "This season's one was me.", "NextNodeId": "Me" }
+			]
+		},
+		{
+			"NodeId": "Me",
+			"SpeakerId": "Vorga",
+			"Line": "It was nothing personal. That's not true, it was terribly personal. You were so good. Everybody had begun to laugh at your jokes before they looked at me to see if they might.",
+			"Choices": [
+				{ "ChoiceId": "Done", "Text": "You're finished, Vorga.", "NextNodeId": "Done" }
+			]
+		},
+		{
+			"NodeId": "Done",
+			"SpeakerId": "Vorga",
+			"Line": "Am I? How thrilling. I haven't had an evening like this since I was thirty. Would you mind stepping back a little? You're standing on the trapdoor.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Boss_VorgaFaced" },
+				{ "Type": "QuestEvent", "Id": "Boss.VorgaAnswered" }
+			]
+		},
+		{ "NodeId": "Again", "SpeakerId": "Vorga", "Line": "Come along, then. Duchess! Pudding! Supper!" }
+	]
+}

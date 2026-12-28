@@ -1,0 +1,33 @@
+{
+	"DialogueId": "MandoNetwork",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "You clear the table and put it all down. The label from Eriadu. The Senate's letters. The order from Korriban, the drawings from the Temple, the page from the clan's book.",
+			"Choices": [
+				{ "ChoiceId": "Lines", "Text": "(Draw the lines.)", "NextNodeId": "Lines" }
+			]
+		},
+		{ "NodeId": "Lines", "SpeakerId": "Narrator", "Line": "Every line goes out from an empty place in the middle. The pirates get the droids. The fleets get the lies. The gangs get the errands, and the clans get the fear. And everybody gets paid on the first of the month.", "NextNodeId": "Middle" },
+		{ "NodeId": "Middle", "SpeakerId": "Narrator", "Line": "It has to be somebody whom all of them would let into the room. You draw a circle there, and you leave it empty.", "Redirects": [ { "Conditions": [ { "Type": "CommittedPath", "Path": "BountyHunter" } ], "NodeId": "Artefact" } ], "NextNodeId": "End" },
+		{ "NodeId": "Artefact", "SpeakerId": "Narrator", "Line": "In the drawer under the table there's a whistle, carved from a bone that's far too big. It came with the first payment. Nobody here knew what it was for. You take it. It's the only thing on the table that he chose himself.", "OnEnter": [ { "Type": "SetFlag", "Flag": "Story.Mando_ArtefactFound" } ], "NextNodeId": "End" },
+		{
+			"NodeId": "End",
+			"SpeakerId": "Narrator",
+			"Line": "Outside, somebody has started to play a pipe, badly, and nobody tells them to stop.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Network_Seen" },
+				{ "Type": "QuestEvent", "Id": "Network.Seen" },
+				{ "Type": "RecordDecision", "Text": "One hidden hand has been moving the pirates, the fleets, the gangs and the clans." }
+			],
+			"Interjections": [
+				{ "CompanionId": "Kadr", "Line": "An empty circle. I've been saluting that since the spring.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Kadr" } ] },
+				{ "CompanionId": "Tovan", "Line": "Talia would have asked who gains. I can't see that anybody does.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Tovan" } ] },
+				{ "CompanionId": "Raxen", "Line": "Whoever it is, he's really tidy. That's what scares me. Bad guys aren't tidy.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Raxen" } ] }
+			]
+		}
+	]
+}

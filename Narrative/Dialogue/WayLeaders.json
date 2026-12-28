@@ -1,0 +1,42 @@
+{
+	"DialogueId": "WayLeaders",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Dane",
+			"Line": "Oru Dane, of the Council. Lay down your lightsabers, and the children will be taken home.",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Way_LeadersMet" } ], "NodeId": "Again" } ],
+			"Choices": [
+				{ "ChoiceId": "Together", "Text": "You came here with a Sith Lord.", "NextNodeId": "Together" }
+			]
+		},
+		{
+			"NodeId": "Together",
+			"SpeakerId": "ThessaMord",
+			"Line": "He did ask nicely. We found that there was one thing in all the world that we both couldn't stand, and it's got a leaking roof.",
+			"Choices": [
+				{ "ChoiceId": "Why", "Text": "What is it that frightens you?", "NextNodeId": "Why" }
+			]
+		},
+		{
+			"NodeId": "Why",
+			"SpeakerId": "Dane",
+			"Line": "That it might work. If they can sit at one table here, what did we bury all the others for? I have written to too many mothers. It can't have been for nothing. I won't have it.",
+			"Choices": [
+				{ "ChoiceId": "Table", "Text": "There are two empty chairs at it.", "NextNodeId": "Table" }
+			]
+		},
+		{
+			"NodeId": "Table",
+			"SpeakerId": "ThessaMord",
+			"Line": "Don't look at the chairs, Master Dane. That's how they do it.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Way_LeadersMet" },
+				{ "Type": "QuestEvent", "Id": "Way.LeadersAnswered" }
+			]
+		},
+		{ "NodeId": "Again", "SpeakerId": "Dane", "Line": "We've said what we came to say." }
+	]
+}

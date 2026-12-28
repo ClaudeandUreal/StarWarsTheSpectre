@@ -1,0 +1,20 @@
+{
+	"DialogueId": "MarketExit",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The back stairs of the market. A clock says that it's late.",
+			"Choices": [
+				{
+					"ChoiceId": "Leave",
+					"Text": "(Go back to the Crossroads.)",
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_Crossroads" } ]
+				},
+				{ "ChoiceId": "Stay", "Text": "(Not yet.)" }
+			]
+		}
+	]
+}

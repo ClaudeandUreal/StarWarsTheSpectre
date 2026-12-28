@@ -1,0 +1,20 @@
+{
+	"DialogueId": "DamExit",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The transport's ramp is down. Somebody has swept it.",
+			"Choices": [
+				{
+					"ChoiceId": "Leave",
+					"Text": "(Fly home to the Temple.)",
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_TempleHalls" } ]
+				},
+				{ "ChoiceId": "Stay", "Text": "(Not yet.)" }
+			]
+		}
+	]
+}

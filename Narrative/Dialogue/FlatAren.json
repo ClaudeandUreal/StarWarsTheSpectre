@@ -1,0 +1,58 @@
+{
+	"DialogueId": "FlatAren",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Aren",
+			"Line": "I've checked the room. There were two microphones. One of them was mine.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestCompleted", "Id": "C4_CivilianChain" } ], "NodeId": "After" },
+				{ "Conditions": [ { "Type": "QuestActive", "Id": "C4_CivilianChain" } ], "NodeId": "Waiting" }
+			],
+			"Choices": [
+				{
+					"ChoiceId": "Trouble",
+					"Text": "And the other one?",
+					"Conditions": [ { "Type": "QuestCompleted", "Id": "M7_4_DeadDrop" } ],
+					"NextNodeId": "Trouble"
+				},
+				{
+					"ChoiceId": "Party",
+					"Text": "Let's talk about who comes with me.",
+					"Actions": [ { "Type": "OpenPanel", "Id": "Companions" } ]
+				},
+				{ "ChoiceId": "Leave", "Text": "Thank you. I think." }
+			]
+		},
+		{
+			"NodeId": "Trouble",
+			"SpeakerId": "Aren",
+			"Line": "Also ours. The service's, I mean. We aren't allowed to listen in the city without a senator's signature. I've looked for the signature. Then I looked for the senator. Then I rather lost my temper, and tidied a cupboard.",
+			"Choices": [
+				{
+					"ChoiceId": "Go",
+					"Text": "Where does it lead?",
+					"Actions": [ { "Type": "OfferQuest", "Id": "C4_CivilianChain" } ],
+					"NextNodeId": "Go"
+				},
+				{ "ChoiceId": "Later", "Text": "We'll look into it when there's time." }
+			]
+		},
+		{ "NodeId": "Go", "SpeakerId": "Aren", "Line": "Across the street. There's a room there that pays for far too much electricity. I'd like you to be the one who opens the door. I'd have to fill in a form." },
+		{ "NodeId": "Waiting", "SpeakerId": "Aren", "Line": "Across the street, behind the shutters. Three reels, if I know them. They do everything in threes. It's the training." },
+		{
+			"NodeId": "After",
+			"SpeakerId": "Aren",
+			"Line": "I've had a letter from my own service, thanking me for my honesty. It's been opened, read, and glued up again. I find that oddly comforting.",
+			"Choices": [
+				{
+					"ChoiceId": "Party",
+					"Text": "Let's talk about who comes with me.",
+					"Actions": [ { "Type": "OpenPanel", "Id": "Companions" } ]
+				},
+				{ "ChoiceId": "Leave", "Text": "I'm glad." }
+			]
+		}
+	]
+}

@@ -1,0 +1,56 @@
+{
+	"QuestId": "M10_5_NoOneLeft",
+	"DisplayName": "No One Left",
+	"ShortDescription": "Answer for the three contracts, name by name.",
+	"LongDescription": "There's a list. I'm not on it. Everybody who has ever done me a kindness is.",
+	"ChapterId": "Chapter10",
+	"bMainStory": true,
+	"StartConditions": [ { "Type": "CommittedPath", "Path": "BountyHunter" } ],
+	"CompatiblePaths": [ "BountyHunter" ],
+	"Stages": [
+		{
+			"StageId": "Register",
+			"JournalText": "A new sheet on the bounty board. It isn't a contract. It's got my three contracts at the top, and under them, in another hand, the names of people whom I know.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Read", "Description": "Read the Dead Register on the bounty board", "EventId": "Register.Read" }
+			],
+			"OnEnter": [ { "Type": "SetChapter", "Id": "Chapter10", "SubId": "Alone" } ],
+			"OnComplete": [ { "Type": "SetFlag", "Flag": "Story.Register_Read" } ]
+		},
+		{
+			"StageId": "Names",
+			"JournalText": "Four names. I've been reading them in a different order, to see if that helps.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Rusk", "Description": "General Rusk Talven", "EventId": "Register.SquadronClosed" },
+				{ "ObjectiveId": "Pilot", "Description": "The pilot who flew me to the wreck", "EventId": "Register.FlightClosed" },
+				{ "ObjectiveId": "Orlin", "Description": "Senator Cael Orlin", "EventId": "Register.SenatorClosed" },
+				{ "ObjectiveId": "Selka", "Description": "Dr. Selka Ren", "EventId": "Register.ArchivistClosed" }
+			],
+			"OnEnter": [ { "Type": "StartQuest", "Id": "R1_BrokenSquadron" } ]
+		},
+		{
+			"StageId": "Friends",
+			"JournalText": "I've turned the sheet over. There's sometimes something on the back.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Friends", "Description": "Settle what's written on the back", "EventId": "Register.FriendsClosed", "SatisfiedWhen": [ { "Type": "RevengePending", "bNot": true }, { "Type": "QuestActive", "bNot": true, "Id": "R5_OldFriends" } ] }
+			],
+			"OnEnter": [ { "Type": "OfferQuest", "Id": "R5_OldFriends" } ]
+		},
+		{
+			"StageId": "Close",
+			"JournalText": "There's nobody left on it. There's nobody left.",
+			"Objectives": [
+				{ "ObjectiveId": "Cross", "Description": "Take the Dead Register down from the bounty board", "EventId": "Register.Closed" }
+			],
+			"OnComplete": [
+				{ "Type": "SetFlag", "Flag": "Story.BountyHunter_RevengeComplete" },
+				{ "Type": "SetFlag", "Flag": "Story.Alignment_Completed" },
+				{ "Type": "RecordDecision", "Text": "You took down the Dead Register. Nobody was left on it." }
+			]
+		}
+	],
+	"Rewards": [ { "Type": "Autosave" } ]
+}

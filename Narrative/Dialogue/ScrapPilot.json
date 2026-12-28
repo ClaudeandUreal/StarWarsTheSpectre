@@ -1,0 +1,73 @@
+{
+	"DialogueId": "ScrapPilot",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "She came down on her back, in between a freighter and a tram.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Passage_Juno" } ], "NodeId": "Juno" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Passage_Broker" } ], "NodeId": "Bex" }
+			],
+			"NextNodeId": "Shuttle"
+		},
+		{
+			"NodeId": "Juno",
+			"SpeakerId": "Juno",
+			"Line": "Oh, it's you. Mind the paint. ...I can't turn my head. Is she bad?",
+			"OnEnter": [ { "Type": "SetFlag", "Flag": "Story.Flight_ContactJuno" } ],
+			"Choices": [
+				{ "ChoiceId": "Fine", "Text": "She's hardly scratched.", "NextNodeId": "JunoEnd" },
+				{ "ChoiceId": "Truth", "Text": "She's finished, Juno.", "NextNodeId": "JunoEnd" }
+			]
+		},
+		{
+			"NodeId": "JunoEnd",
+			"SpeakerId": "Juno",
+			"Line": "You're a terrible ... You were always terrible at that. Hot from the left. He waved. I'd got the shot, and he waved, and I thought that he was somebody I knew. Listen. I was never late for anybody. You'll put that down somewhere? Never late. Well. Four minutes. Once.",
+			"OnEnter": [
+				{ "Type": "KillCharacter", "Id": "Juno", "SubId": "KellRusk" },
+				{ "Type": "QuestEvent", "Id": "Scrap.PilotFound" },
+				{ "Type": "RecordDecision", "Text": "Captain Juno Vey was shot down because she had once flown you." }
+			]
+		},
+		{
+			"NodeId": "Bex",
+			"SpeakerId": "Bex",
+			"Line": "You were on my barge. Seat fourteen. You didn't complain about the smell. I said to the broker, that one's got manners.",
+			"OnEnter": [ { "Type": "SetFlag", "Flag": "Story.Flight_ContactBroker" } ],
+			"Choices": [
+				{ "ChoiceId": "Still", "Text": "Lie still, Bex.", "NextNodeId": "BexEnd" }
+			]
+		},
+		{
+			"NodeId": "BexEnd",
+			"SpeakerId": "Bex",
+			"Line": "I'm not going anywhere, am I? He waved. That's what I can't get over. I waved back. Thirty-one years. I'd just got her engine to stop doing the thing. ...It's stopped doing the thing.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "Scrap.PilotFound" },
+				{ "Type": "RecordDecision", "Text": "Old Bex, who flew the broker's barge, was shot down because you had once sat in it." }
+			]
+		},
+		{
+			"NodeId": "Shuttle",
+			"SpeakerId": "Arro",
+			"Line": "Lieutenant Arro. I fly the delegation's shuttle. You've been on it. They told me that I'd never seen you. I'm good at that.",
+			"OnEnter": [ { "Type": "SetFlag", "Flag": "Story.Flight_ContactShuttle" } ],
+			"Choices": [
+				{ "ChoiceId": "Still", "Text": "Lie still, Lieutenant.", "NextNodeId": "ShuttleEnd" }
+			]
+		},
+		{
+			"NodeId": "ShuttleEnd",
+			"SpeakerId": "Arro",
+			"Line": "He waved. He'd got a Republic wing on, so I waggled mine. One's supposed to. ...I still haven't seen you, sir. If anybody asks.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "Scrap.PilotFound" },
+				{ "Type": "RecordDecision", "Text": "Lieutenant Arro, who flew the delegation's shuttle, was shot down because you had once been on board." }
+			]
+		}
+	]
+}

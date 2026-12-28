@@ -1,0 +1,126 @@
+{
+	"DialogueId": "KadrFate",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Kadr",
+			"Line": "That's that, then. My visor's cracked. I can see you twice. I don't like either of you much.",
+			"Interjections": [
+				{ "CompanionId": "Mira", "Line": "Please. He's finished. Look at him.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Mira" } ] },
+				{ "CompanionId": "Brakk", "Line": "Good fight. Let him have it.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Brakk" } ] },
+				{ "CompanionId": "Nira", "Line": "He'd have done it to you. That isn't advice. I'm only counting.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Nira" } ] }
+			],
+			"Choices": [
+				{
+					"ChoiceId": "Spare",
+					"Text": "Get up. I'm not here for you.",
+					"Actions": [
+						{ "Type": "SpareCharacter", "Id": "Kadr", "SubId": "Mandalore" },
+						{ "Type": "RecordDecision", "Text": "You defeated Kadr Vhett in the ring, and spared him." }
+					],
+					"NextNodeId": "Spare"
+				},
+				{
+					"ChoiceId": "Kill",
+					"Text": "(Kill him.)",
+					"bIrreversible": true,
+					"ConfirmText": "Kadr Vhett will be dead, for good.",
+					"Actions": [
+						{ "Type": "KillCharacter", "Id": "Kadr", "SubId": "Mandalore" },
+						{ "Type": "RecordDecision", "Text": "You defeated Kadr Vhett in the ring, and killed him." }
+					],
+					"NextNodeId": "Kill"
+				}
+			]
+		},
+		{ "NodeId": "Kill", "SpeakerId": "Narrator", "Line": "Nobody in the houses calls out. After a while somebody begins to take the small boots in from the door.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Kadr.Decided" } ] },
+		{
+			"NodeId": "Spare",
+			"SpeakerId": "Kadr",
+			"Line": "Then you get listened to. Those are the rules. I'd make it good. They're all at the windows.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "CommittedPath", "Path": "BountyHunter" } ], "NodeId": "Alone" },
+				{ "Conditions": [ { "Type": "CanRecruit", "Id": "Kadr" } ], "NodeId": "Listen" }
+			],
+			"NextNodeId": "Gone"
+		},
+		{ "NodeId": "Alone", "SpeakerId": "Kadr", "Line": "But you don't want to be listened to, do you? You only came to see whose money it was. I know the kind. I hired some once. They were very quiet at supper.", "NextNodeId": "Stay" },
+		{ "NodeId": "Gone", "SpeakerId": "Kadr", "Line": "You say that there's proof, and that somebody else has it. Who? No. I can see it in your face. One of those four. So it belongs to them now, and it'll say whatever they need it to say.", "NextNodeId": "Stay" },
+		{
+			"NodeId": "Stay",
+			"SpeakerId": "Kadr",
+			"Line": "I'll burn the warnings. I'll stop taking the money. That's what you've won, and it isn't nothing. But I'm not going anywhere on your word. Go home. Use the front door.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "Kadr.Decided" },
+				{ "Type": "RecordDecision", "Text": "Kadr Vhett will no longer trust the voice, but he stayed with his clan." }
+			]
+		},
+		{
+			"NodeId": "Listen",
+			"SpeakerId": "Kadr",
+			"Line": "You've got something in your coat. You've put your hand on it four times. If it's a knife, you're slow.",
+			"Choices": [
+				{ "ChoiceId": "Show", "Text": "It's evidence. You should see it. (Show him.)", "NextNodeId": "Show" },
+				{ "ChoiceId": "Keep", "Text": "It's nothing that concerns you.", "NextNodeId": "Stay" }
+			]
+		},
+		{
+			"NodeId": "Show",
+			"SpeakerId": "Kadr",
+			"Line": "...Eriadu. Korriban. The Temple. I can't read half of it. I can read a bill, though, and this is our money, in somebody else's hand. Why show it to me? What do you want us to be?",
+			"Choices": [
+				{ "ChoiceId": "Own", "Text": "Nothing. You're nobody's soldiers. That's what he has been trying to change.", "NextNodeId": "Own" },
+				{ "ChoiceId": "Join", "Text": "On our side. We need an army.", "NextNodeId": "Wrong" },
+				{ "ChoiceId": "Pay", "Text": "Grateful. I could have killed you.", "NextNodeId": "Wrong" }
+			]
+		},
+		{
+			"NodeId": "Own",
+			"SpeakerId": "Kadr",
+			"Line": "Hm. Go on, then. Say his name. Who did this to us?",
+			"Choices": [
+				{ "ChoiceId": "Unknown", "Text": "I don't know. It's somebody behind all of them, and nobody has ever seen his face.", "NextNodeId": "Unknown" },
+				{ "ChoiceId": "Sith", "Text": "The Sith.", "NextNodeId": "Wrong" },
+				{ "ChoiceId": "Republic", "Text": "The Republic.", "NextNodeId": "Wrong" }
+			]
+		},
+		{
+			"NodeId": "Unknown",
+			"SpeakerId": "Kadr",
+			"Line": "You could have given me a name. I'd have believed it, I was looking for one. And you didn't. So what do I do with the truth, now that I've got it? I can't hang it on the wall.",
+			"Choices": [
+				{ "ChoiceId": "Act", "Text": "You could come and help me find him. For your own reasons, and only as long as they last.", "NextNodeId": "Act" },
+				{ "ChoiceId": "Stay", "Text": "Stay here, and keep quiet about it.", "NextNodeId": "Wrong" },
+				{ "ChoiceId": "Order", "Text": "You could do as I tell you.", "NextNodeId": "Wrong" }
+			]
+		},
+		{
+			"NodeId": "Act",
+			"SpeakerId": "Kadr",
+			"Line": "My own reasons. I've had other people's since the spring, and they pinch. Give me an hour. I have to tell two hundred people that their chief is dead. Then I'm yours. No. Then I'm mine, and I'm coming with you.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Kadr_Convinced" },
+				{ "Type": "RecruitCompanion", "Id": "Kadr" },
+				{ "Type": "ChangeLoyalty", "Id": "Kadr", "Value": 10 },
+				{ "Type": "QuestEvent", "Id": "Kadr.Decided" },
+				{ "Type": "RecordDecision", "Text": "You showed Kadr Vhett the evidence, and he came with you for reasons of his own." }
+			],
+			"Interjections": [
+				{ "CompanionId": "Juno", "Line": "An hour? I'll keep the engine warm. And I'll find him a cushion. That armour is murder on the seats.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Juno" } ] },
+				{ "CompanionId": "Aren", "Line": "He's just resigned from a war. I did that by letter. His way is better.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Aren" } ] }
+			]
+		},
+		{
+			"NodeId": "Wrong",
+			"SpeakerId": "Kadr",
+			"Line": "There it is. I did wonder when it would come. The voice talked like that, too, only it had better manners.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Kadr_Refused" },
+				{ "Type": "QuestEvent", "Id": "Kadr.Decided" },
+				{ "Type": "RecordDecision", "Text": "You showed Kadr Vhett the evidence, but he would not come with you." }
+			]
+		}
+	]
+}

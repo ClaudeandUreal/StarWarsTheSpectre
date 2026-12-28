@@ -1,0 +1,40 @@
+{
+	"DialogueId": "WayAskWatch",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "VillageElder",
+			"Line": "I haven't got any gift. I've got a farm, and it's down the hill from you. If one of yours goes wrong, whom do I come to?",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Way_Civilian" } ], "NodeId": "Civilian" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Way_Internal" } ], "NodeId": "Internal" }
+			],
+			"Choices": [
+				{
+					"ChoiceId": "Civilian",
+					"Text": "To six people like yourself. They'll have a key to every door in here.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Way_Civilian" },
+						{ "Type": "RecordDecision", "Text": "People without the gift watch over the New Order." },
+						{ "Type": "QuestEvent", "Id": "Way.DecisionMade" }
+					],
+					"NextNodeId": "Civilian"
+				},
+				{
+					"ChoiceId": "Internal",
+					"Text": "To us. We'll have our own guard, and we'll be harder on ourselves than you would be.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Way_Internal" },
+						{ "Type": "RecordDecision", "Text": "The New Order watches over itself." },
+						{ "Type": "QuestEvent", "Id": "Way.DecisionMade" }
+					],
+					"NextNodeId": "Internal"
+				}
+			]
+		},
+		{ "NodeId": "Civilian", "SpeakerId": "VillageElder", "Line": "Every door? Even the pantry? ...Well, now. I'll bring my sister. She's never been afraid of anybody in her life." },
+		{ "NodeId": "Internal", "SpeakerId": "VillageElder", "Line": "Hm. That's what the last lot said. You did look at me while you said it, though. I'll give you a year." }
+	]
+}

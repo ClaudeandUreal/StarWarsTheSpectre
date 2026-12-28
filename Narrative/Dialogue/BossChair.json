@@ -1,0 +1,49 @@
+{
+	"DialogueId": "BossChair",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "It's a very soft chair. From here you can see every door in the room. You can also see that everybody else can see you.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M10_4_NewBoss", "SubId": "Chair" } ], "NodeId": "Done" } ],
+			"Choices": [
+				{
+					"ChoiceId": "Disciplined",
+					"Text": "There are going to be rules. The same ones for everybody, me included.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Fang_Disciplined" },
+						{ "Type": "RecordDecision", "Text": "You run the Gilded Fang by rules that hold for everybody." },
+						{ "Type": "QuestEvent", "Id": "Boss.StyleChosen" }
+					],
+					"NextNodeId": "Disciplined"
+				},
+				{
+					"ChoiceId": "Violent",
+					"Text": "They'll do as they're told, because they've seen the floor.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Fang_Violent" },
+						{ "Type": "RecordDecision", "Text": "You run the Gilded Fang by fear." },
+						{ "Type": "QuestEvent", "Id": "Boss.StyleChosen" }
+					],
+					"NextNodeId": "Violent"
+				},
+				{
+					"ChoiceId": "Commercial",
+					"Text": "From tomorrow we're a business. Losses are for amateurs.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Fang_Commercial" },
+						{ "Type": "RecordDecision", "Text": "You run the Gilded Fang as a business." },
+						{ "Type": "QuestEvent", "Id": "Boss.StyleChosen" }
+					],
+					"NextNodeId": "Commercial"
+				}
+			]
+		},
+		{ "NodeId": "Disciplined", "SpeakerId": "Narrator", "Line": "You have them written on the wall, over the gold. There are six. Nobody has ever seen a thief read so slowly." },
+		{ "NodeId": "Violent", "SpeakerId": "Narrator", "Line": "You leave the floor as it is. People walk round it, and when they get to your chair they've already said yes." },
+		{ "NodeId": "Commercial", "SpeakerId": "Narrator", "Line": "You ask for the books. All of them. It gets light outside, and you've found eleven thousand credits, two honest men and a boat." },
+		{ "NodeId": "Done", "SpeakerId": "Narrator", "Line": "It's yours. It still smells of her." }
+	]
+}

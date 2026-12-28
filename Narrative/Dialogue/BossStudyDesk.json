@@ -1,0 +1,27 @@
+{
+	"DialogueId": "BossStudyDesk",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "Vorga's desk has eleven drawers. Ten are open. The eleventh is behind a painting of the desk.",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Boss_LedgerFound" } ], "NodeId": "Done" } ],
+			"Choices": [
+				{ "ChoiceId": "Open", "Text": "(Open the eleventh.)", "NextNodeId": "Open" }
+			]
+		},
+		{
+			"NodeId": "Open",
+			"SpeakerId": "Narrator",
+			"Line": "A second ledger. Names on the left, dates on the right: Hask, Little Tomm, both of the Ferris boys. Every one of them was taken by the police on the date beside it. At the bottom of each page, in green ink, it says, \"Paid in full. One year's quiet.\"",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Boss_LedgerFound" },
+				{ "Type": "QuestEvent", "Id": "Boss.LedgerFound" },
+				{ "Type": "RecordDecision", "Text": "Vorga Nesh has been handing her own people to the police, one by one, in return for quiet." }
+			]
+		},
+		{ "NodeId": "Done", "SpeakerId": "Narrator", "Line": "The drawer's empty. The painting looks smug." }
+	]
+}

@@ -1,0 +1,41 @@
+{
+	"DialogueId": "WayAskLead",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Adjutant",
+			"Line": "There's a matter of form. I have to put down who's in charge. There's only the one line, and people keep telling me different names.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Way_Elected" } ], "NodeId": "Elected" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Way_Founder" } ], "NodeId": "Founder" }
+			],
+			"Choices": [
+				{
+					"ChoiceId": "Elected",
+					"Text": "Whoever they choose, for as long as they choose.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Way_Elected" },
+						{ "Type": "RecordDecision", "Text": "The New Order elects whoever leads it." },
+						{ "Type": "ChangeLoyalty", "Id": "Elo", "Value": 3 },
+						{ "Type": "QuestEvent", "Id": "Way.DecisionMade" }
+					],
+					"NextNodeId": "Elected"
+				},
+				{
+					"ChoiceId": "Founder",
+					"Text": "Put me down. Somebody has to answer for it until it can stand.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Way_Founder" },
+						{ "Type": "RecordDecision", "Text": "You lead the New Order yourself." },
+						{ "Type": "QuestEvent", "Id": "Way.DecisionMade" }
+					],
+					"NextNodeId": "Founder"
+				}
+			]
+		},
+		{ "NodeId": "Elected", "SpeakerId": "Adjutant", "Line": "\"Subject to change.\" I like that. I'll use a pencil." },
+		{ "NodeId": "Founder", "SpeakerId": "Adjutant", "Line": "Thank you. It does fit on the line. I've left some room after it, in case." }
+	]
+}

@@ -1,0 +1,58 @@
+{
+	"DialogueId": "FlatJuno",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Juno",
+			"Line": "I don't sleep in beds. They don't hum. I'm only here for the company, and don't you dare tell them.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestCompleted", "Id": "C7_FlightPlan" } ], "NodeId": "After" },
+				{ "Conditions": [ { "Type": "QuestActive", "Id": "C7_FlightPlan" } ], "NodeId": "Waiting" }
+			],
+			"Choices": [
+				{
+					"ChoiceId": "Trouble",
+					"Text": "What's in the box?",
+					"Conditions": [ { "Type": "QuestCompleted", "Id": "M7_4_DeadDrop" } ],
+					"NextNodeId": "Trouble"
+				},
+				{
+					"ChoiceId": "Party",
+					"Text": "Let's talk about who comes with me.",
+					"Actions": [ { "Type": "OpenPanel", "Id": "Companions" } ]
+				},
+				{ "ChoiceId": "Leave", "Text": "Your secret's safe." }
+			]
+		},
+		{
+			"NodeId": "Trouble",
+			"SpeakerId": "Juno",
+			"Line": "A flight recorder. The Lark's. She was a transport, she had ninety on board. We were six fighters, and we were told to leave her, and to bring home a crate instead. Five of us did. I went back. There wasn't any Lark. Somebody posted me this last week. There's no note.",
+			"Choices": [
+				{
+					"ChoiceId": "Go",
+					"Text": "Somebody wants it known.",
+					"Actions": [ { "Type": "OfferQuest", "Id": "C7_FlightPlan" } ],
+					"NextNodeId": "Go"
+				},
+				{ "ChoiceId": "Later", "Text": "Keep it safe until there's time." }
+			]
+		},
+		{ "NodeId": "Go", "SpeakerId": "Juno", "Line": "There's a bar over the road, the Grounded. My squadron drinks there. What's left of it. One of them has gone and grown a conscience, and I'd like to buy him a drink before the others find out which." },
+		{ "NodeId": "Waiting", "SpeakerId": "Juno", "Line": "The Grounded. I'll be the one that nobody says hello to." },
+		{
+			"NodeId": "After",
+			"SpeakerId": "Juno",
+			"Line": "I flew past where the Lark was. I dipped a wing. It's a stupid thing, there's nobody there to see it. I might do it again.",
+			"Choices": [
+				{
+					"ChoiceId": "Party",
+					"Text": "Let's talk about who comes with me.",
+					"Actions": [ { "Type": "OpenPanel", "Id": "Companions" } ]
+				},
+				{ "ChoiceId": "Leave", "Text": "I'd have seen it." }
+			]
+		}
+	]
+}

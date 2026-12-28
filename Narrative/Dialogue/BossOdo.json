@@ -1,0 +1,30 @@
+{
+	"DialogueId": "BossOdo",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Odo",
+			"Line": "Tarsk Odo. Docks. I'm a simple man. I hit things, and I send my sister money.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Boss_OdoShown" } ], "NodeId": "Shown" },
+				{ "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M10_4_NewBoss", "SubId": "Turn" } ], "NodeId": "Later" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Show", "Text": "Hask was your cousin. Read the date next to his name.", "NextNodeId": "Show" }
+			]
+		},
+		{
+			"NodeId": "Show",
+			"SpeakerId": "Odo",
+			"Line": "I can't read. ...Read it to me. ...Read it again. She sent flowers. I carried the flowers.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Boss_OdoShown" },
+				{ "Type": "QuestEvent", "Id": "Boss.OdoShown" }
+			]
+		},
+		{ "NodeId": "Shown", "SpeakerId": "Odo", "Line": "I'm not going to say anything. I'm going to stand very still. It's how I do it." },
+		{ "NodeId": "Later", "SpeakerId": "Odo", "Line": "Not tonight. I'm lifting something." }
+	]
+}

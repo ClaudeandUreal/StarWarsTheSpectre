@@ -1,0 +1,51 @@
+{
+	"DialogueId": "SiegeRhyne",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Rhyne",
+			"Line": "You're late. You were always late, but you did always come. Sit, if you like. There's a choice of chairs.",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Siege_RhyneMet" } ], "NodeId": "Again" } ],
+			"Choices": [
+				{ "ChoiceId": "Warrant", "Text": "Grandmaster, this is a warrant from the Senate.", "NextNodeId": "Warrant" }
+			]
+		},
+		{
+			"NodeId": "Warrant",
+			"SpeakerId": "Rhyne",
+			"Line": "I know what it is. I can read upside down, it's most of what a Grandmaster does. \"Which it was never given.\" No. It wasn't. We picked it up, because it was lying in the road, and nobody else had stopped for it.",
+			"Choices": [
+				{ "ChoiceId": "Put", "Text": "Then put it down again.", "NextNodeId": "Put" },
+				{ "ChoiceId": "Alive", "Text": "They carried you out of that valley so that you could say yes to this.", "NextNodeId": "Alive" }
+			]
+		},
+		{
+			"NodeId": "Alive",
+			"SpeakerId": "Rhyne",
+			"Line": "Ah. That was hers. I did wonder. I was quite ready, you know, down there. I'd had my last thought, and it was a good one, and then somebody picked me up by the belt.",
+			"Choices": [
+				{ "ChoiceId": "Put", "Text": "Say yes, then. Put it down.", "NextNodeId": "Put" }
+			]
+		},
+		{
+			"NodeId": "Put",
+			"SpeakerId": "Rhyne",
+			"Line": "I've thought of nothing else since the valley. And then I think of the first bad winter, and eleven senators, and nobody who's able to decide. People will die of that. I'd rather that they hated me, and lived. I can't put it down. I'm so sorry. I don't think that there's anything else in me.",
+			"Choices": [
+				{ "ChoiceId": "Ask", "Text": "You could ask them. You never asked them.", "NextNodeId": "Ask" }
+			]
+		},
+		{
+			"NodeId": "Ask",
+			"SpeakerId": "Rhyne",
+			"Line": "No. I never did. That's rather good. I wish somebody had said it to me when I was forty. ...Let me take my coat off. It was a present.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Siege_RhyneMet" },
+				{ "Type": "QuestEvent", "Id": "Siege.RhyneAnswered" }
+			]
+		},
+		{ "NodeId": "Again", "SpeakerId": "Rhyne", "Line": "My coat's off. It's draughty. Shall we?" }
+	]
+}

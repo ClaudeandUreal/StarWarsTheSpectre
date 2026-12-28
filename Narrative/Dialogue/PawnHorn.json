@@ -1,0 +1,28 @@
+{
+	"DialogueId": "PawnHorn",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The horn hangs in the window on a nail. It's as long as your arm, and the mouthpiece has been bitten.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Horn_Threatened" }, { "Type": "ObjectiveCompleted", "Id": "C0_TheHorn", "SubId": "Guards" } ], "NodeId": "Take" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Leave", "Text": "(Leave it where it is.)" }
+			]
+		},
+		{
+			"NodeId": "Take",
+			"SpeakerId": "Narrator",
+			"Line": "Slate holds the door open for you. He has found a customer's umbrella to stand behind.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Horn_Found" },
+				{ "Type": "SetFlag", "Flag": "Story.Horn_Stolen" },
+				{ "Type": "QuestEvent", "Id": "Horn.Taken" },
+				{ "Type": "RecordDecision", "Text": "You took Brakk's horn from the pawnbroker by force." }
+			]
+		}
+	]
+}

@@ -1,0 +1,37 @@
+{
+	"DialogueId": "MarketDrelFate",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Drel",
+			"Line": "I've made such a mess. Look at it. I've never once left a mess.",
+			"Choices": [
+				{
+					"ChoiceId": "Kill",
+					"Text": "(Finish it.)",
+					"Actions": [
+						{ "Type": "KillCharacter", "Id": "Drel", "SubId": "Revenge" },
+						{ "Type": "RecordDecision", "Text": "You killed Drel Vanto in the antiquities market." },
+						{ "Type": "QuestEvent", "Id": "Market.DrelDecided" }
+					],
+					"NextNodeId": "Kill"
+				},
+				{
+					"ChoiceId": "Capture",
+					"Text": "You'll live with it.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Drel_Captured" },
+						{ "Type": "SpareCharacter", "Id": "Drel", "SubId": "Revenge" },
+						{ "Type": "RecordDecision", "Text": "You handed Drel Vanto over alive." },
+						{ "Type": "QuestEvent", "Id": "Market.DrelDecided" }
+					],
+					"NextNodeId": "Capture"
+				}
+			]
+		},
+		{ "NodeId": "Kill", "SpeakerId": "Narrator", "Line": "Every clock in the market strikes at once. They're all correct." },
+		{ "NodeId": "Capture", "SpeakerId": "Drel", "Line": "In a cell? With other people? ...Do you suppose that they'd let me have a cloth?" }
+	]
+}

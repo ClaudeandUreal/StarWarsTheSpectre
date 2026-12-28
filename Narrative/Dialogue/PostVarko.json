@@ -1,0 +1,24 @@
+{
+	"DialogueId": "PostVarko",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Varko",
+			"Line": "I heard you on the stairs. I heard you on the ship, actually. You talk to yourself. I'd stop that.",
+			"Choices": [
+				{ "ChoiceId": "Why", "Text": "Why Talven?", "NextNodeId": "Why" }
+			]
+		},
+		{
+			"NodeId": "Why",
+			"SpeakerId": "Varko",
+			"Line": "You closed Tarin Vale's contract. Tarin was mine. I ran him for nine years, and then I had to read about him on a noodle wrapper. So I took a job. It was a list. I thought, let him read some.",
+			"Choices": [
+				{ "ChoiceId": "Who", "Text": "Who paid for the list?", "NextNodeId": "Who" }
+			]
+		},
+		{ "NodeId": "Who", "SpeakerId": "Varko", "Line": "A desk. I never got further than the desk, and I'm the best there is. ...You're breathing quite fast. Shall we?", "OnEnter": [ { "Type": "SetFlag", "Flag": "Story.Varko_Met" } ] }
+	]
+}

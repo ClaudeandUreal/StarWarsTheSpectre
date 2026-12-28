@@ -1,0 +1,42 @@
+{
+	"DialogueId": "ChairReport",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "CouncilMaster",
+			"Line": "You've been to Mandalore. Sit down. Not there. Forgive me. Anywhere but there.",
+			"Choices": [
+				{ "ChoiceId": "Hand", "Text": "One hand has been moving all of us. The Republic, the Sith and the clans.", "NextNodeId": "Hand" }
+			]
+		},
+		{
+			"NodeId": "Hand",
+			"SpeakerId": "CouncilMaster",
+			"Line": "Whose?",
+			"Choices": [
+				{ "ChoiceId": "Unknown", "Text": "I don't know yet. Somebody with money, factories, and a very great deal of patience.", "NextNodeId": "Unknown" }
+			]
+		},
+		{
+			"NodeId": "Unknown",
+			"SpeakerId": "CouncilMaster",
+			"Line": "Then we've been fighting this war on somebody's behalf. Kessian would have said something short. I only know long things to say. There's the matter of Orval as well. The fleet wants a Jedi to lead, and they've asked for you by name, and none of us had to be persuaded.",
+			"Choices": [
+				{ "ChoiceId": "Go", "Text": "I'll go to Orval.", "NextNodeId": "Go" },
+				{ "ChoiceId": "Chair", "Text": "And the chair?", "NextNodeId": "Chair" }
+			]
+		},
+		{ "NodeId": "Chair", "SpeakerId": "CouncilMaster", "Line": "One thing at a time. It's waited since the valley. It's a very patient piece of furniture.", "NextNodeId": "Go" },
+		{
+			"NodeId": "Go",
+			"SpeakerId": "CouncilMaster",
+			"Line": "The military line, from the Crossroads. Bring them home if you can. If you can't, bring home the truth about it. We've been short of that.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "Chair.Reported" },
+				{ "Type": "RecordDecision", "Text": "You told the Jedi Council that one hand has been moving the Republic, the Sith and the clans." }
+			]
+		}
+	]
+}

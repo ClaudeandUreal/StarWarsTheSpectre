@@ -1,0 +1,41 @@
+{
+	"DialogueId": "WayAskBooks",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "YoungScholar",
+			"Line": "There's a shelf with a chain on it. Everybody asks me what's on it, because I've got the key. It's how to stop a heart. I haven't slept much, since I got the key.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Way_Shared" } ], "NodeId": "Shared" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Way_Restricted" } ], "NodeId": "Restricted" }
+			],
+			"Choices": [
+				{
+					"ChoiceId": "Shared",
+					"Text": "Take the chain off. People should know what can be done to them.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Way_Shared" },
+						{ "Type": "RecordDecision", "Text": "Everything that the New Order knows may be read." },
+						{ "Type": "ChangeLoyalty", "Id": "Elo", "Value": 3 },
+						{ "Type": "QuestEvent", "Id": "Way.DecisionMade" }
+					],
+					"NextNodeId": "Shared"
+				},
+				{
+					"ChoiceId": "Restricted",
+					"Text": "Leave it on. And give the key to somebody older.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Way_Restricted" },
+						{ "Type": "RecordDecision", "Text": "Some of what the New Order knows is under lock and key." },
+						{ "Type": "QuestEvent", "Id": "Way.DecisionMade" }
+					],
+					"NextNodeId": "Restricted"
+				}
+			]
+		},
+		{ "NodeId": "Shared", "SpeakerId": "YoungScholar", "Line": "Off? Then I needn't lie any more, when they ask. I'll put a chair next to it. In case somebody has to sit down." },
+		{ "NodeId": "Restricted", "SpeakerId": "YoungScholar", "Line": "Oh, thank you. Please take it. It was so heavy, for such a little key." }
+	]
+}

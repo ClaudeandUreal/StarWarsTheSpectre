@@ -1,0 +1,26 @@
+{
+	"DialogueId": "MandoPipes",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "Pipes run under the bridge, side by side, as warm as a kettle. A child could walk along them. Somebody has scratched small names into the paint, so children do.",
+			"Choices": [
+				{ "ChoiceId": "Walk", "Text": "(Walk along the pipes.)", "NextNodeId": "Walk" },
+				{ "ChoiceId": "Back", "Text": "(Leave it.)" }
+			]
+		},
+		{
+			"NodeId": "Walk",
+			"SpeakerId": "Narrator",
+			"Line": "It takes forty steps. Above you, two people are arguing about whose turn it is to make tea.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Mando_BridgeOpen" },
+				{ "Type": "QuestEvent", "Id": "Mando.BridgePassed" },
+				{ "Type": "WorldEvent", "Id": "Mando.UnderBridge" },
+				{ "Type": "RecordDecision", "Text": "You crossed under the bridge on Mandalore, along the pipes." }
+			]
+		}
+	]
+}

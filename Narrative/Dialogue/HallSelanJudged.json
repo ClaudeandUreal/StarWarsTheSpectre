@@ -1,0 +1,51 @@
+{
+	"DialogueId": "HallSelanJudged",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Selan",
+			"Line": "I drew a line under it every evening. A straight one. I was so proud of how straight.",
+			"Choices": [
+				{
+					"ChoiceId": "Court",
+					"Text": "You'll tell a court about every one of those lines.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Chair_SelanJailed" },
+						{ "Type": "SpareCharacter", "Id": "Selan", "SubId": "EmptyChair" },
+						{ "Type": "RecordDecision", "Text": "You handed Knight Selan Rusk to the Republic's court." },
+						{ "Type": "ChangeReputation", "Faction": "RepublicStrategicCommand", "Value": 5 },
+						{ "Type": "QuestEvent", "Id": "Chair.SelanJudged" }
+					],
+					"NextNodeId": "Court"
+				},
+				{
+					"ChoiceId": "Exile",
+					"Text": "Go home, Selan. Not to the Temple. Home.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Chair_SelanExiled" },
+						{ "Type": "SpareCharacter", "Id": "Selan", "SubId": "EmptyChair" },
+						{ "Type": "RecordDecision", "Text": "You sent Knight Selan Rusk away from the Order." },
+						{ "Type": "QuestEvent", "Id": "Chair.SelanJudged" }
+					],
+					"NextNodeId": "Exile"
+				},
+				{
+					"ChoiceId": "Write",
+					"Text": "You'll put them all back. By hand, and every name.",
+					"Actions": [
+						{ "Type": "SpareCharacter", "Id": "Selan", "SubId": "EmptyChair" },
+						{ "Type": "RecordDecision", "Text": "You had Knight Selan Rusk write out the name of everybody he had struck off." },
+						{ "Type": "ChangeReputation", "Faction": "Jedi", "Value": 5 },
+						{ "Type": "QuestEvent", "Id": "Chair.SelanJudged" }
+					],
+					"NextNodeId": "Write"
+				}
+			]
+		},
+		{ "NodeId": "Court", "SpeakerId": "Selan", "Line": "All of them? There won't be a court long enough. ...Yes. All right. I remember them, you know. That's the stupid part. I remember every one." },
+		{ "NodeId": "Exile", "SpeakerId": "Selan", "Line": "I don't know where that is. It'll have a different front door by now. Thank you. I think that's worse." },
+		{ "NodeId": "Write", "SpeakerId": "Selan", "Line": "It'll take years. ...It'll take years. Has anybody got a pencil?" }
+	]
+}

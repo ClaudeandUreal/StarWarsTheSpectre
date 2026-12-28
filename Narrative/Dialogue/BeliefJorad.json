@@ -1,0 +1,44 @@
+{
+	"DialogueId": "BeliefJorad",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Jorad",
+			"Line": "Yes. That's my hand. I'd like to say that I did it in my sleep. I've watched one Order fall to pieces because nobody would tell anybody anything firmly. I thought, only a word here and there. Only until they can stand by themselves.",
+			"Choices": [
+				{ "ChoiceId": "Open", "Text": "They won't learn to stand if you're holding the back of their coats. Put the words back.", "NextNodeId": "Open" },
+				{ "ChoiceId": "Doctrine", "Text": "He's right. People who are frightened need something firm. Leave it.", "NextNodeId": "Doctrine" }
+			]
+		},
+		{
+			"NodeId": "Open",
+			"SpeakerId": "Jorad",
+			"Line": "No. No, they won't. She said that to me, Talia did, in almost the same words, about my own Padawan. I'll put them back myself. Elo, you had better stand over me while I do it.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Belief_Open" },
+				{ "Type": "RecordDecision", "Text": "The founding texts of the New Order stayed open." },
+				{ "Type": "ChangeLoyalty", "Id": "Elo", "Value": 10 },
+				{ "Type": "QuestEvent", "Id": "Belief.Decided" }
+			],
+			"Interjections": [
+				{ "CompanionId": "Elo", "Line": "I'll stand over you every day, if you like. I think that ought to be a post.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Elo" } ] }
+			]
+		},
+		{
+			"NodeId": "Doctrine",
+			"SpeakerId": "Jorad",
+			"Line": "You think so? I was half hoping that you'd stop me. Well. Then we've got a doctrine. I must say that it's very restful. I don't altogether like how restful it is.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Belief_Doctrine" },
+				{ "Type": "RecordDecision", "Text": "The New Order was given a doctrine." },
+				{ "Type": "ChangeReputation", "Faction": "NewOrder", "Value": 5 },
+				{ "Type": "ChangeLoyalty", "Id": "Elo", "Value": -15 },
+				{ "Type": "QuestEvent", "Id": "Belief.Decided" }
+			],
+			"Interjections": [
+				{ "CompanionId": "Elo", "Line": "I'll set it in type. I've never done bad work. But I'm keeping the first proof.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Elo" } ] }
+			]
+		}
+	]
+}

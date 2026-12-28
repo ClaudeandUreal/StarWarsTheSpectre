@@ -1,0 +1,27 @@
+{
+	"DialogueId": "CourtThroneTaken",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "It's smaller than it looks from the door. Rain has run down everything else in the hall. On the seat there's a cushion, worn through in one place, and mended, by someone who wasn't good at it.",
+			"Choices": [
+				{ "ChoiceId": "Sit", "Text": "(Sit down.)", "NextNodeId": "Sit" },
+				{ "ChoiceId": "Stand", "Text": "(Stay on your feet, and open the doors.)", "NextNodeId": "Stand" }
+			]
+		},
+		{ "NodeId": "Sit", "SpeakerId": "Narrator", "Line": "Behind the doors they've been waiting for an hour to find out whose name to shout. They go quiet when they see you. Then they shout it.", "NextNodeId": "End" },
+		{ "NodeId": "Stand", "SpeakerId": "Narrator", "Line": "You open them yourself. There are four hundred people outside, all on their knees in the wet. You ask the nearest one for her name. It takes her a while to remember it.", "NextNodeId": "End" },
+		{
+			"NodeId": "End",
+			"SpeakerId": "Narrator",
+			"Line": "There'll be time for the rest of it. Somewhere, there's still a desk from which somebody sold you all. Now you're the one they'll have to sell.",
+			"OnEnter": [
+				{ "Type": "KillCharacter", "Id": "Malivar", "SubId": "Succession" },
+				{ "Type": "QuestEvent", "Id": "Court.ThroneTaken" }
+			]
+		}
+	]
+}

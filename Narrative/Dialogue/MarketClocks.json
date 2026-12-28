@@ -1,0 +1,8 @@
+{
+	"DialogueId": "MarketClocks",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "ClockSeller", "Line": "He's here every rest day. Drel Vanto. He sets all my clocks right. I've never dared to tell him that I like them wrong.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Market.Asked" } ] }
+	]
+}

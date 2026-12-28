@@ -1,0 +1,18 @@
+{
+	"DialogueId": "PostTooLate",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The little light on the ice goes out. On the set there's a click, and then a sound like somebody putting down a heavy bag.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Rusk_TooLate" },
+				{ "Type": "KillCharacter", "Id": "Rusk", "SubId": "VarkoSenn" },
+				{ "Type": "QuestEvent", "Id": "Post.JammerSettled" },
+				{ "Type": "RecordDecision", "Text": "General Rusk Talven died on the ice before anybody could land." }
+			]
+		}
+	]
+}

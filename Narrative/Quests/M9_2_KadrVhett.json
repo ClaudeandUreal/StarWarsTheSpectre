@@ -1,0 +1,31 @@
+{
+	"QuestId": "M9_2_KadrVhett",
+	"DisplayName": "The Second",
+	"ShortDescription": "Face Kadr Vhett, second-in-command of the clan.",
+	"LongDescription": "Every order in that house is signed by a chief who died in the spring. Somebody has been signing for her since, and he's standing in the yard with his helmet on.",
+	"ChapterId": "Chapter9",
+	"bMainStory": true,
+	"StartConditions": [ { "Type": "QuestCompleted", "Id": "M9_1_MandalorianConnection" } ],
+	"Stages": [
+		{
+			"StageId": "Ring",
+			"JournalText": "He could have shot me on the bridge. He's waiting in the ring instead. I think that it's meant as a courtesy.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Fight", "Description": "Face Kadr Vhett in the ring", "EventId": "Encounter.Mando.Kadr" }
+			]
+		},
+		{
+			"StageId": "Fate",
+			"JournalText": "He's on one knee, and he hasn't asked for anything.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Decide", "Description": "Decide what happens to Kadr Vhett", "EventId": "Kadr.Decided" }
+			]
+		}
+	],
+	"Rewards": [
+		{ "Type": "StartQuest", "Id": "M9_3_PuppetMaster" },
+		{ "Type": "Autosave" }
+	]
+}

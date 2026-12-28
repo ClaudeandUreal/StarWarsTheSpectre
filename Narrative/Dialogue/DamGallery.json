@@ -1,0 +1,16 @@
+{
+	"DialogueId": "DamGallery",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "RepublicCaptain",
+			"Line": "Two hundred and three, sir. They'd had a baby. I mean, one of them had. I'd put down two hundred on the form.",
+			"Choices": [
+				{ "ChoiceId": "Home", "Text": "Take them home, Captain.", "NextNodeId": "Home" }
+			]
+		},
+		{ "NodeId": "Home", "SpeakerId": "RepublicCaptain", "Line": "Yes, sir. There's a line for \"remarks\". I'm going to use it." }
+	]
+}

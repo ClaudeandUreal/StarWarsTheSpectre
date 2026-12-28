@@ -1,0 +1,53 @@
+{
+	"DialogueId": "FlatKadr",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Kadr",
+			"Line": "I've slept in worse. I've slept in the helmet. Somebody here snores in two languages.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestCompleted", "Id": "C9_NoOnesCommand" } ], "NodeId": "After" },
+				{ "Conditions": [ { "Type": "QuestActive", "Id": "C9_NoOnesCommand" } ], "NodeId": "Waiting" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Trouble", "Text": "You're still working on something.", "NextNodeId": "Trouble" },
+				{
+					"ChoiceId": "Party",
+					"Text": "Let's talk about who comes with me.",
+					"Actions": [ { "Type": "OpenPanel", "Id": "Companions" } ]
+				},
+				{ "ChoiceId": "Leave", "Text": "Good night, Kadr." }
+			]
+		},
+		{
+			"NodeId": "Trouble",
+			"SpeakerId": "Kadr",
+			"Line": "Last winter I lost thirty people in the ice fields. The voice warned us about the Republic, and we walked into the Sith. Somebody sold our route to both, and it wasn't the voice. It was somebody who knew the way that I tie a map.",
+			"Choices": [
+				{
+					"ChoiceId": "Go",
+					"Text": "One of yours.",
+					"Actions": [ { "Type": "OfferQuest", "Id": "C9_NoOnesCommand" } ],
+					"NextNodeId": "Go"
+				},
+				{ "ChoiceId": "Later", "Text": "We'll find him, when there's time." }
+			]
+		},
+		{ "NodeId": "Go", "SpeakerId": "Kadr", "Line": "One of mine. He drinks in the Grounded on rest days. He's called Dral. He carried me out of a fire once. I'd like him to have a good explanation." },
+		{ "NodeId": "Waiting", "SpeakerId": "Kadr", "Line": "The Grounded. Table at the back. There'll be two more there, from other clans. They've lost people, too. I asked them to come. I didn't tell them why." },
+		{
+			"NodeId": "After",
+			"SpeakerId": "Kadr",
+			"Line": "I've written thirty letters. I'd been putting it off, I thought that I'd need to know why first. You don't. They only want to know that you remember what he was like.",
+			"Choices": [
+				{
+					"ChoiceId": "Party",
+					"Text": "Let's talk about who comes with me.",
+					"Actions": [ { "Type": "OpenPanel", "Id": "Companions" } ]
+				},
+				{ "ChoiceId": "Leave", "Text": "That's a lot of letters." }
+			]
+		}
+	]
+}

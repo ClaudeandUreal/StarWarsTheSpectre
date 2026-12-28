@@ -1,0 +1,94 @@
+{
+	"DialogueId": "CourtVorun",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Vorun",
+			"Line": "You brought the cup back. Most people keep it. Do sit. You've had a remarkable year, and I think that I may say that I started it.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M10_2_EmperorsShadow", "SubId": "Teacher" } ], "NodeId": "Later" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Nira_AgainstVorun" } ], "NodeId": "Against" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Nira_Independent" } ], "NodeId": "Free" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Nira_Loyal" } ], "NodeId": "Loyal" }
+			],
+			"NextNodeId": "Alone"
+		},
+		{
+			"NodeId": "Against",
+			"SpeakerId": "Vorun",
+			"Line": "And you've brought my apprentice's eyes with you. She has been counting my guards. There are nine. I had them count her, too.",
+			"Choices": [
+				{
+					"ChoiceId": "Duel",
+					"Text": "She's owed this. So am I.",
+					"Actions": [ { "Type": "SetFlag", "Flag": "Story.Court_VorunDuel" } ],
+					"NextNodeId": "Duel"
+				},
+				{ "ChoiceId": "Serve", "Text": "You could serve. You'd be good at it.", "NextNodeId": "Refuse" }
+			]
+		},
+		{
+			"NodeId": "Refuse",
+			"SpeakerId": "Vorun",
+			"Line": "With her standing behind your chair, choosing the knife? No. I know what I taught her. I'd sooner have it from the front.",
+			"Choices": [
+				{
+					"ChoiceId": "Duel",
+					"Text": "As you like.",
+					"Actions": [ { "Type": "SetFlag", "Flag": "Story.Court_VorunDuel" } ],
+					"NextNodeId": "Duel"
+				}
+			]
+		},
+		{ "NodeId": "Free", "SpeakerId": "Vorun", "Line": "She writes to me, you know. One line a week. It's always an insult, and they're getting better. I find that I look forward to them.", "NextNodeId": "Offer" },
+		{ "NodeId": "Loyal", "SpeakerId": "Vorun", "Line": "She wrote that my collectors never arrived. It was a beautiful letter. I read it aloud to the ones who had survived.", "NextNodeId": "Offer" },
+		{ "NodeId": "Alone", "SpeakerId": "Vorun", "Line": "Nobody left to stand between us. It's almost restful.", "NextNodeId": "Offer" },
+		{
+			"NodeId": "Offer",
+			"SpeakerId": "Vorun",
+			"Line": "So. You want that chair, and I taught you to want it. What happens to the teacher?",
+			"Choices": [
+				{
+					"ChoiceId": "Serve",
+					"Text": "He stays. I need somebody who isn't afraid to tell me that I'm wrong.",
+					"Conditions": [ { "Type": "QuestCompleted", "Id": "C3_SithWithoutMaster" }, { "Type": "HasFlag", "bNot": true, "Flag": "Story.Nira_AgainstVorun" }, { "Type": "ReputationAtLeast", "Faction": "Sith", "Value": 20 } ],
+					"NextNodeId": "Serve"
+				},
+				{
+					"ChoiceId": "Exile",
+					"Text": "He goes somewhere warm, and doesn't write to anybody.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Court_VorunExiled" },
+						{ "Type": "SpareCharacter", "Id": "Vorun", "SubId": "Court" },
+						{ "Type": "RecordDecision", "Text": "You sent Darth Vorun Kess away from the court of Korriban." },
+						{ "Type": "QuestEvent", "Id": "Court.VorunSettled" }
+					],
+					"NextNodeId": "Exile"
+				},
+				{
+					"ChoiceId": "Duel",
+					"Text": "He gets the last lesson.",
+					"Actions": [ { "Type": "SetFlag", "Flag": "Story.Court_VorunDuel" } ],
+					"NextNodeId": "Duel"
+				}
+			]
+		},
+		{
+			"NodeId": "Serve",
+			"SpeakerId": "Vorun",
+			"Line": "I've been waiting for thirty years for someone to be clever enough to ask me that. I'd planned to refuse. ...How annoying. I'll be wrong with you twice a week, and right on all the other days.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Court_VorunRecruited" },
+				{ "Type": "SpareCharacter", "Id": "Vorun", "SubId": "Court" },
+				{ "Type": "RecordDecision", "Text": "Darth Vorun Kess agreed to serve you." },
+				{ "Type": "ChangeReputation", "Faction": "Sith", "Value": 5 },
+				{ "Type": "QuestEvent", "Id": "Court.VorunSettled" }
+			]
+		},
+		{ "NodeId": "Exile", "SpeakerId": "Vorun", "Line": "Warm. You do remember what people say when they think that nobody's listening. Very well. I'll take the cups." },
+		{ "NodeId": "Duel", "SpeakerId": "Vorun", "Line": "Good. I was afraid that you'd be kind. Let me just put this down, it's quite old." },
+		{ "NodeId": "Later", "SpeakerId": "Vorun", "Line": "Not yet. I'm looking forward to it, and so should you." }
+	]
+}

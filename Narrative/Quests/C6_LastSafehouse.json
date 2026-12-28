@@ -1,0 +1,40 @@
+{
+	"QuestId": "C6_LastSafehouse",
+	"DisplayName": "The Last Safehouse",
+	"ShortDescription": "Find Raxen Noll's boxes before somebody else follows them.",
+	"LongDescription": "Raxen built a thing that finds parcels, and somebody has worked out that a family is a sort of parcel.",
+	"ChapterId": "Companions",
+	"bMainStory": false,
+	"StartConditions": [ { "Type": "CompanionRecruited", "Id": "Raxen" } ],
+	"Stages": [
+		{
+			"StageId": "Boxes",
+			"JournalText": "They're very small, and the light on them really is friendly.",
+			"Objectives": [
+				{ "ObjectiveId": "Find", "Description": "Find the three grey boxes in the old quarter", "EventId": "Safehouse.BoxFound", "RequiredCount": 3 }
+			]
+		},
+		{
+			"StageId": "Trackers",
+			"JournalText": "Someone noticed the boxes going quiet, and he's come to see why, with friends.",
+			"Objectives": [
+				{ "ObjectiveId": "Men", "Description": "Stop the trackers in the street", "EventId": "Encounter.Old.Trackers" }
+			]
+		},
+		{
+			"StageId": "Decide",
+			"JournalText": "It still works. That's the trouble with things that Raxen makes.",
+			"Objectives": [
+				{ "ObjectiveId": "Choose", "Description": "Decide with Raxen what becomes of the network", "EventId": "Safehouse.Decided" }
+			]
+		}
+	],
+	"FailWhenAny": [
+		{ "Type": "CharacterDead", "Id": "Raxen" },
+		{ "Type": "CommittedPath", "Path": "BountyHunter" }
+	],
+	"Rewards": [
+		{ "Type": "ChangeLoyalty", "Id": "Raxen", "Value": 15 },
+		{ "Type": "Autosave" }
+	]
+}

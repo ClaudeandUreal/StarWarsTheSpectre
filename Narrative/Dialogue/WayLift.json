@@ -1,0 +1,25 @@
+{
+	"DialogueId": "WayLift",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The lift down to the pad under the trees. Somebody has painted an arrow on it, and, underneath, \"Up is the other one\".",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M10_3_DifferentWay", "SubId": "Orbit" } ], "NodeId": "No" } ],
+			"Choices": [
+				{
+					"ChoiceId": "Fly",
+					"Text": "(Fly up to the Second Page.)",
+					"Actions": [
+						{ "Type": "QuestEvent", "Id": "Way.Aboard" },
+						{ "Type": "Travel", "Id": "/Game/Levels/NewOrder/L_SecondPage" }
+					]
+				},
+				{ "ChoiceId": "Wait", "Text": "(Not yet.)" }
+			]
+		},
+		{ "NodeId": "No", "SpeakerId": "Narrator", "Line": "The ship is resting. So is the bird." }
+	]
+}

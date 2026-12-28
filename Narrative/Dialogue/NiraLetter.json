@@ -1,0 +1,18 @@
+{
+	"DialogueId": "NiraLetter",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "\"She is quick, she is proud, and she'll be missed by nobody but me. Give her to Shyrra's people as a pledge. When it goes wrong, it will have been her idea. I shall be so disappointed in her.\"",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "Nira.LetterRead" },
+				{ "Type": "RecordDecision", "Text": "Darth Vorun Kess means to hand Nira over as a pledge, and to let her take the blame." }
+			],
+			"Interjections": [
+				{ "CompanionId": "Nira", "Line": "\"Missed by nobody but me.\" He put that in. He needn't have put that in.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Nira" } ] }
+			]
+		}
+	]
+}

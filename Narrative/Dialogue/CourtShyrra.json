@@ -1,0 +1,72 @@
+{
+	"DialogueId": "CourtShyrra",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Shyrra",
+			"Line": "That's far enough, dear. I've stood by this door for twenty-two years. I've seen eleven people walk up to it with that face.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M10_2_EmperorsShadow", "SubId": "Lady" } ], "NodeId": "Later" } ],
+			"Choices": [
+				{ "ChoiceId": "Move", "Text": "Stand aside, Shyrra.", "NextNodeId": "Move" },
+				{ "ChoiceId": "Offer", "Text": "What would it take?", "NextNodeId": "Offer" }
+			]
+		},
+		{
+			"NodeId": "Offer",
+			"SpeakerId": "Shyrra",
+			"Line": "An Emperor whom I've chosen. You'd be a very fine general. I'd have your portrait done.",
+			"Choices": [
+				{ "ChoiceId": "Move", "Text": "No. Stand aside.", "NextNodeId": "Move" }
+			]
+		},
+		{
+			"NodeId": "Move",
+			"SpeakerId": "Shyrra",
+			"Line": "With what? You've a title, and a pretty story about a wall.",
+			"Choices": [
+				{
+					"ChoiceId": "Both",
+					"Text": "With sixty ships and forty thousand soldiers. Ask them. They're both on the line.",
+					"Conditions": [ { "Type": "HasFlag", "Flag": "Story.Court_MorrowWon" }, { "Type": "HasFlag", "Flag": "Story.Court_VaneWon" } ],
+					"NextNodeId": "Both"
+				},
+				{
+					"ChoiceId": "Credit",
+					"Text": "I gave you the wall. I told him it was yours. You owe me one door.",
+					"Conditions": [ { "Type": "HasFlag", "Flag": "Story.Defence_CreditShyrra" } ],
+					"NextNodeId": "Credit"
+				},
+				{
+					"ChoiceId": "Vorun",
+					"Text": "With your own letters to Vorun Kess. He's kept every one.",
+					"Conditions": [ { "Type": "HasFlag", "Flag": "Story.Court_VorunRecruited" } ],
+					"NextNodeId": "Vorun"
+				},
+				{
+					"ChoiceId": "Duel",
+					"Text": "With this.",
+					"Actions": [ { "Type": "SetFlag", "Flag": "Story.Court_ShyrraDuel" } ],
+					"NextNodeId": "Duel"
+				}
+			]
+		},
+		{ "NodeId": "Both", "SpeakerId": "Shyrra", "Line": "Morrow? Teth Morrow hasn't said yes to anybody since his wedding. ...I see. Then it's done already, and we're only talking about the furniture.", "NextNodeId": "Beaten" },
+		{ "NodeId": "Credit", "SpeakerId": "Shyrra", "Line": "You did. I've lain awake over it. I couldn't find what you wanted. It was this. You put it away like a coin, all that time ago, and I thanked you for it.", "NextNodeId": "Beaten" },
+		{ "NodeId": "Vorun", "SpeakerId": "Shyrra", "Line": "All of them? Even the one about the ... Oh, that wicked man. He told me that he'd burned them. We both cried.", "NextNodeId": "Beaten" },
+		{
+			"NodeId": "Beaten",
+			"SpeakerId": "Shyrra",
+			"Line": "I taught this court that nobody ever wins, they only go on standing. I find that I'd like to sit down. There's a house by the sea, I've had it for years, I've never seen it. The door's not locked. It never has been. That's the great secret, dear.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Court_ShyrraOutplayed" },
+				{ "Type": "SpareCharacter", "Id": "Shyrra", "SubId": "Court" },
+				{ "Type": "RecordDecision", "Text": "You outmanoeuvred Darth Shyrra Kain, and nobody drew a lightsaber." },
+				{ "Type": "QuestEvent", "Id": "Court.ShyrraSettled" }
+			]
+		},
+		{ "NodeId": "Duel", "SpeakerId": "Shyrra", "Line": "Oh, how direct. I haven't had one of these out in years. It'll ruin the sleeves." },
+		{ "NodeId": "Later", "SpeakerId": "Shyrra", "Line": "Not today, dear. The light's wrong." }
+	]
+}

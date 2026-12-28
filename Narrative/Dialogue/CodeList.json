@@ -1,0 +1,7 @@
+{
+	"DialogueId": "CodeList",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "Narrator", "Line": "Forty-one names, in chalk. Somebody goes over them again whenever they fade. Four of them share a surname. The last one is only a first name, with a question mark.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Code.ListRead" } ] }
+	]
+}

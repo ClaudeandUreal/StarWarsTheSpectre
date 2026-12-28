@@ -1,0 +1,38 @@
+{
+	"DialogueId": "SellaDecide",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Sella",
+			"Line": "Nine hundred credits. That's what they got. I'd have paid them a thousand to leave me alone.",
+			"Choices": [
+				{ "ChoiceId": "Reclaim", "Text": "It's your network. Take it back.", "NextNodeId": "Reclaim" },
+				{ "ChoiceId": "Burn", "Text": "Burn it. Nobody should be able to sell anybody with it.", "NextNodeId": "Burn" }
+			]
+		},
+		{
+			"NodeId": "Reclaim",
+			"SpeakerId": "Sella",
+			"Line": "Mine. Forty doors. I'll change every lock, and then I'll change the rule. There was only one rule, you know. \"Everybody has a price.\" I'll think of a better one. I'll sleep on it. On my own boat.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Debt_NetworkTaken" },
+				{ "Type": "RecordDecision", "Text": "Sella Korr took back her old network." },
+				{ "Type": "ChangeLoyalty", "Id": "Sella", "Value": 5 },
+				{ "Type": "GrantCredits", "Value": 2000 },
+				{ "Type": "QuestEvent", "Id": "Sella.Decided" }
+			]
+		},
+		{
+			"NodeId": "Burn",
+			"SpeakerId": "Sella",
+			"Line": "It took me eleven years to build this. It burns quite well, doesn't it? Look, that's the harbour going. I always hated the harbour. ...Stay a minute. You needn't say anything.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Debt_NetworkBurned" },
+				{ "Type": "RecordDecision", "Text": "Sella Korr burned her old network." },
+				{ "Type": "ChangeLoyalty", "Id": "Sella", "Value": 10 },
+				{ "Type": "QuestEvent", "Id": "Sella.Decided" }
+			]
+		}
+	]
+}

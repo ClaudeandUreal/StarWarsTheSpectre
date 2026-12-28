@@ -1,0 +1,20 @@
+{
+	"DialogueId": "CourtVorunFallen",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Vorun",
+			"Line": "Yes. That's the one that I never taught you. I did wonder when you'd notice that there was a gap.",
+			"OnEnter": [
+				{ "Type": "KillCharacter", "Id": "Vorun", "SubId": "Court" },
+				{ "Type": "RecordDecision", "Text": "You defeated Darth Vorun Kess, who had taught you, and he died of it." },
+				{ "Type": "QuestEvent", "Id": "Court.VorunSettled" }
+			],
+			"Interjections": [
+				{ "CompanionId": "Nira", "Line": "He looks smaller. I'd planned to say something. I had it all written down.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Nira" } ] }
+			]
+		}
+	]
+}

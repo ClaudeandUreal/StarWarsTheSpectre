@@ -38,6 +38,35 @@
 					"NextNodeId": "Offworld"
 				},
 				{
+					"ChoiceId": "Quarter",
+					"Text": "The old quarter",
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_OldQuarter" } ]
+				},
+				{
+					"ChoiceId": "Fang",
+					"Text": "The canal, the big house",
+					"Conditions": [ { "Type": "CommittedPath", "Path": "Criminal" }, { "Type": "QuestCompleted", "Id": "M9_3_PuppetMaster" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_FangHouse" } ]
+				},
+				{
+					"ChoiceId": "Gate",
+					"Text": "The Jedi Temple's front gate",
+					"Conditions": [ { "Type": "CommittedPath", "Path": "Jedi" }, { "Type": "QuestCompleted", "Id": "M9_3_PuppetMaster" } ],
+					"NextNodeId": "Gate"
+				},
+				{
+					"ChoiceId": "Service",
+					"Text": "The Senate's service levels",
+					"Conditions": [ { "Type": "QuestActive", "Id": "R3_SenatorsSilence" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Hunter/L_ServiceLevels" } ]
+				},
+				{
+					"ChoiceId": "Antiques",
+					"Text": "The antiquities market",
+					"Conditions": [ { "Type": "QuestActive", "Id": "R4_ArchivistsPrice" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Hunter/L_AntiquitiesMarket" } ]
+				},
+				{
 					"ChoiceId": "Lower",
 					"Text": "The lower levels",
 					"Actions": [
@@ -91,6 +120,26 @@
 			]
 		},
 		{
+			"NodeId": "Gate",
+			"SpeakerId": "Narrator",
+			"Line": "The line to the front gate. It's hardly ever used: Jedi go in at the side.",
+			"Choices": [
+				{
+					"ChoiceId": "Home",
+					"Text": "The Temple's front hall",
+					"Conditions": [ { "Type": "QuestStageCompleted", "Id": "M10_1_EmptyChair", "SubId": "Commander" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_TempleHalls" } ]
+				},
+				{
+					"ChoiceId": "Siege",
+					"Text": "The Temple's front steps, with the officers",
+					"Conditions": [ { "Type": "QuestStageCompleted", "Id": "M10_1s_RepublicRestored", "SubId": "Warrant" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_TempleHalls" } ]
+				},
+				{ "ChoiceId": "Back", "Text": "(Go back.)", "NextNodeId": "Start" }
+			]
+		},
+		{
 			"NodeId": "TempleWhere",
 			"SpeakerId": "Narrator",
 			"Line": "The Jedi Temple. Two lines on the screen, and both of them ask for quiet.",
@@ -124,6 +173,12 @@
 					"Text": "Korriban, with the fleet",
 					"Conditions": [ { "Type": "QuestActive", "Id": "M8_3a_RedValley" } ],
 					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Korriban/L_KorribanWar" } ]
+				},
+				{
+					"ChoiceId": "Orval",
+					"Text": "Orval, with the fleet",
+					"Conditions": [ { "Type": "QuestActive", "Id": "M10_1_EmptyChair" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Republic/L_OrvalDam" } ]
 				},
 				{ "ChoiceId": "Back", "Text": "(Go back.)", "NextNodeId": "Start" }
 			]
@@ -167,6 +222,42 @@
 					"Text": "An asteroid without a name",
 					"Conditions": [ { "Type": "QuestCompleted", "Id": "M7_3_VanguardStation" } ],
 					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/DeadDrop/L_DeadDrop" } ]
+				},
+				{
+					"ChoiceId": "Mandalore",
+					"Text": "Mandalore: no return tickets",
+					"Conditions": [ { "Type": "QuestActive", "Id": "M9_1_MandalorianConnection" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Mandalore/L_Mandalore" } ]
+				},
+				{
+					"ChoiceId": "MandaloreAgain",
+					"Text": "Mandalore: no return tickets",
+					"Conditions": [ { "Type": "QuestCompleted", "Id": "M9_1_MandalorianConnection" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Mandalore/L_Mandalore" } ]
+				},
+				{
+					"ChoiceId": "Court",
+					"Text": "Korriban: a ship without a door on the inside",
+					"Conditions": [ { "Type": "CommittedPath", "Path": "Sith" }, { "Type": "QuestCompleted", "Id": "M9_3_PuppetMaster" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Korriban/L_DarkCourt" } ]
+				},
+				{
+					"ChoiceId": "Post",
+					"Text": "Tell: the old listening post",
+					"Conditions": [ { "Type": "QuestActive", "Id": "R1_BrokenSquadron" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Hunter/L_ListeningPost" } ]
+				},
+				{
+					"ChoiceId": "Yard",
+					"Text": "Tell: the scrapyard",
+					"Conditions": [ { "Type": "QuestActive", "Id": "R2_LastFlight" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Hunter/L_Scrapyard" } ]
+				},
+				{
+					"ChoiceId": "YardAgain",
+					"Text": "Tell: the scrapyard",
+					"Conditions": [ { "Type": "QuestActive", "Id": "R5_OldFriends" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Hunter/L_Scrapyard" } ]
 				},
 				{
 					"ChoiceId": "Korriban",

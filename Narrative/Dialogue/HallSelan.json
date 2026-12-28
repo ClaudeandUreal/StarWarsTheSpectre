@@ -1,0 +1,36 @@
+{
+	"DialogueId": "HallSelan",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Selan",
+			"Line": "Welcome home. I've drafted the announcement for Orval. It's a very fine victory, I've taken out the parts that nobody needs.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M10_1_EmptyChair", "SubId": "Officer" } ], "NodeId": "Later" } ],
+			"Choices": [
+				{ "ChoiceId": "List", "Text": "That's the list of the dead. You've crossed people out.", "NextNodeId": "List" }
+			]
+		},
+		{
+			"NodeId": "List",
+			"SpeakerId": "Selan",
+			"Line": "I've spared people. I've done it since the second year of the war. The Council asked me once, and after that it didn't need to ask. Do you suppose that they'd have gone on giving us their children, if they had known what we did with them?",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Uncounted_Published" } ], "NodeId": "Published" } ],
+			"Choices": [
+				{ "ChoiceId": "Stop", "Text": "It stops today, Selan. Give me the papers.", "NextNodeId": "Stop" },
+				{ "ChoiceId": "Trial", "Text": "You'll explain that to a court.", "NextNodeId": "Stop" }
+			]
+		},
+		{
+			"NodeId": "Published",
+			"SpeakerId": "Selan",
+			"Line": "You and that healer printed two thousand names. Recruiting is down by half. I hope that you sleep.",
+			"Choices": [
+				{ "ChoiceId": "Stop", "Text": "It stops today, Selan. Give me the papers.", "NextNodeId": "Stop" }
+			]
+		},
+		{ "NodeId": "Stop", "SpeakerId": "Selan", "Line": "I can't. If it stops, it was all for nothing, do you see? I'd only be a man with a ruler and a pencil. No. You'll sit in that chair over my dead body, and I'm told that I'm quite good.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Chair.SelanFaced" } ] },
+		{ "NodeId": "Later", "SpeakerId": "Selan", "Line": "Not now. I'm composing." }
+	]
+}

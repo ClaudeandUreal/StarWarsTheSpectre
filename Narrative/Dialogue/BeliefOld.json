@@ -1,0 +1,7 @@
+{
+	"DialogueId": "BeliefOld",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "Narrator", "Line": "\"We don't know enough to forbid questions. Whoever leads us may be asked to stop. Whoever leaves may come back.\" There's a coffee ring on it, and a crossing-out, and a second crossing-out that puts the first one back.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Belief.ProofRead" } ] }
+	]
+}

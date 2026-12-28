@@ -1,0 +1,35 @@
+{
+	"DialogueId": "WayDown",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The way home is the big round thing underneath you.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestStageCompleted", "bNot": true, "Id": "M10_3_DifferentWay", "SubId": "Orbit" } ], "NodeId": "No" } ],
+			"Choices": [
+				{
+					"ChoiceId": "Bothawui",
+					"Text": "(Fly back down.)",
+					"Conditions": [ { "Type": "BaseWorld", "World": "Bothawui" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/NewOrder/L_TempleBothawui" } ]
+				},
+				{
+					"ChoiceId": "Ryloth",
+					"Text": "(Fly back down.)",
+					"Conditions": [ { "Type": "BaseWorld", "World": "Ryloth" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/NewOrder/L_TempleRyloth" } ]
+				},
+				{
+					"ChoiceId": "OrdMantell",
+					"Text": "(Fly back down.)",
+					"Conditions": [ { "Type": "BaseWorld", "World": "OrdMantell" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/NewOrder/L_TempleOrdMantell" } ]
+				},
+				{ "ChoiceId": "Stay", "Text": "(Stay a moment longer.)" }
+			]
+		},
+		{ "NodeId": "No", "SpeakerId": "Narrator", "Line": "Not while they're still coming." }
+	]
+}

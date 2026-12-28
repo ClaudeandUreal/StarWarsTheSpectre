@@ -1,0 +1,8 @@
+{
+	"DialogueId": "WayOrbitArrival",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "Narrator", "Line": "The Second Page has one gun, one seat, and a small box for a bird, bolted to the wall. Through the glass there are more lights than you'd like." }
+	]
+}

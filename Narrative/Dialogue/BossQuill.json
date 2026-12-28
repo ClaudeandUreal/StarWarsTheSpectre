@@ -1,0 +1,30 @@
+{
+	"DialogueId": "BossQuill",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Quill",
+			"Line": "Mother Quill. I do the kitchens, and the poisons. I keep them on different shelves. Have you eaten?",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Boss_QuillShown" } ], "NodeId": "Shown" },
+				{ "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M10_4_NewBoss", "SubId": "Turn" } ], "NodeId": "Later" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Show", "Text": "Look at this page. The Ferris boys.", "NextNodeId": "Show" }
+			]
+		},
+		{
+			"NodeId": "Show",
+			"SpeakerId": "Quill",
+			"Line": "Those boys ate at my table. She cried at their mother's. She borrowed my handkerchief to do it. ...Leave the page with me, dear. I won't make a noise. When it's over, look to the left of the door, that's where I'll be.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Boss_QuillShown" },
+				{ "Type": "QuestEvent", "Id": "Boss.QuillShown" }
+			]
+		},
+		{ "NodeId": "Shown", "SpeakerId": "Quill", "Line": "Eat something. You've got a long night ahead of you." },
+		{ "NodeId": "Later", "SpeakerId": "Quill", "Line": "There's soup." }
+	]
+}

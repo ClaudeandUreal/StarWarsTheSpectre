@@ -1,0 +1,95 @@
+{
+	"QuestId": "M10_3_DifferentWay",
+	"DisplayName": "A Different Way",
+	"ShortDescription": "Decide what the New Order is going to be, and see it through a night.",
+	"LongDescription": "We've got a Temple with a pan under the leak, and forty people who ask me every morning what we believe. I've started to take the back stairs.",
+	"ChapterId": "Chapter10",
+	"bMainStory": true,
+	"StartConditions": [ { "Type": "CommittedPath", "Path": "NewOrder" } ],
+	"CompatiblePaths": [ "NewOrder" ],
+	"Stages": [
+		{
+			"StageId": "Report",
+			"JournalText": "Jorad has kept my chair warm. He's put his feet on it.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Jorad", "Description": "Tell Jorad Venn in the New Order's Temple what you found on Mandalore", "EventId": "Way.Reported" }
+			],
+			"OnEnter": [ { "Type": "SetChapter", "Id": "Chapter10", "SubId": "NewOrder" } ]
+		},
+		{
+			"StageId": "Build",
+			"JournalText": "Malastare has paid the second half. The observer brought it herself, and then stayed for supper.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Works", "Description": "Pay for four or more works from the founding fund", "EventId": "Way.WorkPaid", "RequiredCount": 4 },
+				{ "ObjectiveId": "Decisions", "Description": "Answer the five questions that people have been bringing to the hall", "EventId": "Way.DecisionMade", "RequiredCount": 5 },
+				{ "ObjectiveId": "Welcome", "Description": "Welcome at least two of the people who have come to stay", "EventId": "Way.RecruitWelcomed", "RequiredCount": 2 }
+			],
+			"OnEnter": [ { "Type": "GrantNewOrderFund", "Value": 12000 } ]
+		},
+		{
+			"StageId": "Learn",
+			"JournalText": "People have begun to teach each other things. Nobody told them to.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Teach", "Description": "Study with a mentor on the training ground, and tell Jorad when you're ready", "EventId": "Way.Studied" }
+			]
+		},
+		{
+			"StageId": "Alarm",
+			"JournalText": "Somebody out there has counted us, and doesn't like the number. Two fleets have come out of the dark, one behind the other, and neither is shooting at the other one.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Court", "Description": "Hold the court against the first landing", "EventId": "Encounter.Way.Court" }
+			]
+		},
+		{
+			"StageId": "Orbit",
+			"JournalText": "They can go on landing people for as long as those ships are up there. We've got one ship. It has one gun.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Board", "Description": "Take the lift to the hangar, and fly up to the Second Page", "EventId": "Way.Aboard" },
+				{ "ObjectiveId": "Sky", "Description": "Man the gun of the Second Page, and break up the attack", "EventId": "Way.OrbitClear" }
+			]
+		},
+		{
+			"StageId": "Hall",
+			"JournalText": "The ships are leaving. The people whom they brought aren't.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Leaders", "Description": "Meet the leaders of the attack in the hall", "EventId": "Way.LeadersAnswered" }
+			]
+		},
+		{
+			"StageId": "Last",
+			"JournalText": "A Jedi Master and a Sith Lord, shoulder to shoulder, in our hall. I suppose that it's what we always said we wanted.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Both", "Description": "Defeat Master Oru Dane and Darth Thessa Mord", "EventId": "Encounter.Way.Leaders" }
+			]
+		},
+		{
+			"StageId": "After",
+			"JournalText": "It's morning. The pan's full.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Name", "Description": "Speak with Jorad in the hall", "EventId": "Way.Named" }
+			],
+			"OnComplete": [
+				{ "Type": "SetFlag", "Flag": "Story.NewOrder_BaseDefended" },
+				{ "Type": "SetFlag", "Flag": "Story.Alignment_Completed" },
+				{ "Type": "RecordDecision", "Text": "The New Order held its Temple against the last attack of the Jedi and the Sith." }
+			]
+		}
+	],
+	"Rewards": [
+		{ "Type": "ChangeReputation", "Faction": "NewOrder", "Value": 20 },
+		{ "Type": "Autosave" }
+	],
+	"CompanionReactions": [
+		{ "CompanionId": "Elo", "LoyaltyDelta": 10 },
+		{ "CompanionId": "Mira", "LoyaltyDelta": 5 },
+		{ "CompanionId": "Raxen", "LoyaltyDelta": 4 }
+	]
+}

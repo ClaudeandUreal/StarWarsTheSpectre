@@ -1,0 +1,57 @@
+{
+	"DialogueId": "MasterDane",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Dane",
+			"Line": "I vote with the army. I always have. An Order that can't win isn't an Order, it's a choir.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Chair_DaneWon" } ], "NodeId": "Won" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Dam_Flooded" } ], "NodeId": "Flooded" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Dam_Parley" } ], "NodeId": "Parley" }
+			],
+			"NextNodeId": "Rescued"
+		},
+		{
+			"NodeId": "Flooded",
+			"SpeakerId": "Dane",
+			"Line": "Orval in an hour. Ninety men, and not a scratch on them. And two hundred of ours in the river. I've been trying to be pleased since breakfast. Would you do it again?",
+			"Choices": [
+				{ "ChoiceId": "Yes", "Text": "Yes. And I'd carry it again.", "NextNodeId": "Win" },
+				{ "ChoiceId": "No", "Text": "No. I was wrong, and I'll say so to their families.", "NextNodeId": "Win" },
+				{ "ChoiceId": "Orders", "Text": "I did what the situation required.", "NextNodeId": "Lose" }
+			]
+		},
+		{
+			"NodeId": "Parley",
+			"SpeakerId": "Dane",
+			"Line": "You let four hundred Sith walk away, singing, I'm told. They'll be back.",
+			"Choices": [
+				{ "ChoiceId": "Back", "Text": "Perhaps. They'll remember who gave them the road.", "NextNodeId": "Win" },
+				{ "ChoiceId": "Tired", "Text": "I was tired of it.", "NextNodeId": "Lose" }
+			]
+		},
+		{
+			"NodeId": "Rescued",
+			"SpeakerId": "Dane",
+			"Line": "You went down the stairs. You had the lever in your hand, and you went down the stairs. We lost nineteen that way. I've written to all nineteen.",
+			"Choices": [
+				{ "ChoiceId": "Nineteen", "Text": "So have I. I'd still go down the stairs.", "NextNodeId": "Win" },
+				{ "ChoiceId": "Luck", "Text": "It worked, didn't it?", "NextNodeId": "Lose" }
+			]
+		},
+		{ "NodeId": "Lose", "SpeakerId": "Dane", "Line": "That's not an answer, that's a shrug in a robe. Think about it, and ask me again." },
+		{
+			"NodeId": "Win",
+			"SpeakerId": "Dane",
+			"Line": "Hm. You looked at me when you said it. Kessian used to look at me. You'll have my vote. You'll have my opinion as well, every morning, before you've eaten.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Chair_DaneWon" },
+				{ "Type": "QuestEvent", "Id": "Chair.DaneWon" }
+			]
+		},
+		{ "NodeId": "Won", "SpeakerId": "Dane", "Line": "You've got my vote. Don't thank me. It makes me want it back." }
+	]
+}

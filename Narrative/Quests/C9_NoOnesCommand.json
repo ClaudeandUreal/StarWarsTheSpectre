@@ -1,0 +1,40 @@
+{
+	"QuestId": "C9_NoOnesCommand",
+	"DisplayName": "No One's Command",
+	"ShortDescription": "Find out who sold the movements of Kadr Vhett's unit.",
+	"LongDescription": "Thirty people walked into the ice because somebody sold a map. Kadr knows who it must have been. He'd like to be shown that he's wrong.",
+	"ChapterId": "Companions",
+	"bMainStory": false,
+	"StartConditions": [ { "Type": "CompanionRecruited", "Id": "Kadr" } ],
+	"Stages": [
+		{
+			"StageId": "Ask",
+			"JournalText": "There's a man at the back of the Grounded who hasn't touched his drink.",
+			"Objectives": [
+				{ "ObjectiveId": "Dral", "Description": "Speak with Dral in the Grounded", "EventId": "Clans.DralTold" }
+			]
+		},
+		{
+			"StageId": "Sellers",
+			"JournalText": "The people who bought the map have an office in the warehouse. It has a carpet.",
+			"Objectives": [
+				{ "ObjectiveId": "Fight", "Description": "Close the map seller's office in the warehouse", "EventId": "Encounter.Old.Sellers" }
+			]
+		},
+		{
+			"StageId": "Decide",
+			"JournalText": "Three clans at one table, and nobody has drawn anything. They're looking at Kadr, and Kadr's looking at me.",
+			"Objectives": [
+				{ "ObjectiveId": "Choose", "Description": "Tell Kadr what you think the clans should do", "EventId": "Clans.Decided" }
+			]
+		}
+	],
+	"FailWhenAny": [
+		{ "Type": "CharacterDead", "Id": "Kadr" },
+		{ "Type": "CommittedPath", "Path": "BountyHunter" }
+	],
+	"Rewards": [
+		{ "Type": "ChangeLoyalty", "Id": "Kadr", "Value": 15 },
+		{ "Type": "Autosave" }
+	]
+}

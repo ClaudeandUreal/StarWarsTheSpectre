@@ -1,0 +1,67 @@
+{
+	"DialogueId": "CodeBren",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Bren",
+			"Line": "Hello, Tovan. You've grown out of that coat. I sent those men to fetch a piece of chalk off a wall. I told them not to hurt anybody. I'm always telling somebody that.",
+			"Choices": [
+				{ "ChoiceId": "True", "Text": "Is it true?", "NextNodeId": "True" }
+			]
+		},
+		{
+			"NodeId": "True",
+			"SpeakerId": "Bren",
+			"Line": "Yes. I looked at the crossing, and I said that it was clear. It was dark, and I was tired, and I was wrong. Then the Council told me what would happen if it were known. In the same week we were asking eleven worlds to trust us. All eleven did. How many is that, against forty-one? I've done that sum every night for six years.",
+			"Choices": [
+				{ "ChoiceId": "Expose", "Text": "It isn't a sum. They get their number, and everybody gets to read it.", "NextNodeId": "Expose" },
+				{ "ChoiceId": "Accept", "Text": "You carried it so that eleven worlds wouldn't have to.", "NextNodeId": "Accept" },
+				{ "ChoiceId": "Neither", "Text": "Tovan, you don't owe this to her. You don't owe it to the Order either.", "NextNodeId": "Neither" }
+			]
+		},
+		{
+			"NodeId": "Expose",
+			"SpeakerId": "Bren",
+			"Line": "...Yes. Do it. Do it before I think of something wise to say.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Code_Exposed" },
+				{ "Type": "RecordDecision", "Text": "Tovan Aris had the forty-one names of Hadria's Ford read aloud." },
+				{ "Type": "ChangeReputation", "Faction": "Jedi", "Value": -5 },
+				{ "Type": "ChangeLoyalty", "Id": "Tovan", "Value": 5 },
+				{ "Type": "QuestEvent", "Id": "Code.Decided" }
+			],
+			"Interjections": [
+				{ "CompanionId": "Tovan", "Line": "You taught me to tie my boots. I'm not going to forget that. I'm only going to remember the rest as well.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Tovan" } ] }
+			]
+		},
+		{
+			"NodeId": "Accept",
+			"SpeakerId": "Bren",
+			"Line": "You're kind. Is he? Tovan?",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Code_Accepted" },
+				{ "Type": "RecordDecision", "Text": "Tovan Aris accepted his master's reasons for hiding the dead of Hadria's Ford." },
+				{ "Type": "ChangeReputation", "Faction": "Jedi", "Value": 5 },
+				{ "Type": "QuestEvent", "Id": "Code.Decided" }
+			],
+			"Interjections": [
+				{ "CompanionId": "Tovan", "Line": "I understand it. I wish I didn't. I think I'd have done the same, and that's a horrible thing to find out in a chapel.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Tovan" } ] }
+			]
+		},
+		{
+			"NodeId": "Neither",
+			"SpeakerId": "Bren",
+			"Line": "Then what will he have left?",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Code_LeftBoth" },
+				{ "Type": "RecordDecision", "Text": "Tovan Aris decided that he owed neither his master nor the Order." },
+				{ "Type": "ChangeLoyalty", "Id": "Tovan", "Value": 10 },
+				{ "Type": "QuestEvent", "Id": "Code.Decided" }
+			],
+			"Interjections": [
+				{ "CompanionId": "Tovan", "Line": "Forty-one people to write to. It's more than I had this morning. Goodbye, Master. I mean that nicely.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Tovan" } ] }
+			]
+		}
+	]
+}

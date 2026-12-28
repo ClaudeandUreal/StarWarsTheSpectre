@@ -1,0 +1,62 @@
+{
+	"QuestId": "R4_ArchivistsPrice",
+	"DisplayName": "The Archivist's Price",
+	"ShortDescription": "Bring the bone whistle to Dr. Selka Ren.",
+	"LongDescription": "I've got a bone whistle from Mandalore, and a dead man's code. There's one person who can read both. Hers is the last name.",
+	"ChapterId": "Chapter10",
+	"bMainStory": false,
+	"StartConditions": [ { "Type": "CommittedPath", "Path": "BountyHunter" } ],
+	"CompatiblePaths": [ "BountyHunter" ],
+	"Stages": [
+		{
+			"StageId": "Selka",
+			"JournalText": "Dr. Ren has a room behind the antiquities market. You have to know which carpet to lift.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Show", "Description": "Show Dr. Selka Ren the bone whistle", "EventId": "Market.SelkaAsked" }
+			]
+		},
+		{
+			"StageId": "Guard",
+			"JournalText": "She needs ten minutes with it, she says, and quiet. There are people on the roof.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Hold", "Description": "Keep the raiders away from Dr. Ren's door", "EventId": "Encounter.Market.Raid" }
+			]
+		},
+		{
+			"StageId": "Return",
+			"JournalText": "It's gone quiet. I'd asked for quiet.",
+			"Objectives": [
+				{ "ObjectiveId": "Back", "Description": "Go back to Dr. Ren", "EventId": "Market.SelkaFound" }
+			]
+		},
+		{
+			"StageId": "Market",
+			"JournalText": "A cleaner. He's wiped every surface in there, except for one. He forgot that she recorded everything.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Ask", "Description": "Ask in the market about the man with the grey gloves", "EventId": "Market.Asked", "RequiredCount": 3 }
+			]
+		},
+		{
+			"StageId": "Drel",
+			"JournalText": "He's bidding on something. He's got such a respectable face.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Beat", "Description": "Defeat Drel Vanto", "EventId": "Encounter.Market.Drel" }
+			]
+		},
+		{
+			"StageId": "Fate",
+			"JournalText": "He's worried about the carpet.",
+			"Objectives": [
+				{ "ObjectiveId": "Fate", "Description": "Decide what happens to Drel Vanto", "EventId": "Market.DrelDecided" }
+			]
+		}
+	],
+	"Rewards": [
+		{ "Type": "QuestEvent", "Id": "Register.ArchivistClosed" },
+		{ "Type": "Autosave" }
+	]
+}

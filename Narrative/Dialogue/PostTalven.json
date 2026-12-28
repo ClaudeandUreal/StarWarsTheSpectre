@@ -1,0 +1,16 @@
+{
+	"DialogueId": "PostTalven",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Rusk",
+			"Line": "Is that you? Good. I wasn't sure whom I'd reach. I've only the one arm for the set. Don't come out on to the ice, they've got it covered. The medics are up there. They can't hear me. There's a jammer on the mast.",
+			"Choices": [
+				{ "ChoiceId": "Hold", "Text": "Hold on. I'll switch it off.", "NextNodeId": "Hold" }
+			]
+		},
+		{ "NodeId": "Hold", "SpeakerId": "Rusk", "Line": "I'll do my best. It's very cold, you know. It's rather pretty. I had eleven of them with me. Would you ... no. Go on. Do the mast.", "OnEnter": [ { "Type": "SetFlag", "Flag": "Story.Rusk_Heard" } ] }
+	]
+}

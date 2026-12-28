@@ -1,0 +1,104 @@
+{
+	"DialogueId": "BrakkPit",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Brakk",
+			"Line": "You blocked my light. Now you are talking. So. Talk.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "CompanionRecruited", "Id": "Brakk" } ], "NodeId": "Mate" },
+				{ "Conditions": [ { "Type": "QuestAtStage", "Id": "C0_TheHorn", "SubId": "Return" } ], "NodeId": "Horn" },
+				{ "Conditions": [ { "Type": "QuestActive", "Id": "C0_TheHorn" } ], "NodeId": "Waiting" },
+				{ "Conditions": [ { "Type": "QuestCompleted", "Id": "C0_TheHorn" } ], "NodeId": "Again" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Hunting", "Text": "You're a bounty hunter.", "NextNodeId": "Hunting" },
+				{ "ChoiceId": "Leave", "Text": "Sorry about the light." }
+			]
+		},
+		{
+			"NodeId": "Hunting",
+			"SpeakerId": "Brakk",
+			"Line": "Yes. I look for people, for money. I look for a horn, for me. I find many people.",
+			"Choices": [
+				{ "ChoiceId": "Horn", "Text": "What sort of horn?", "NextNodeId": "Tell" },
+				{ "ChoiceId": "Leave", "Text": "Good luck with it." }
+			]
+		},
+		{
+			"NodeId": "Tell",
+			"SpeakerId": "Brakk",
+			"Line": "My grandmother's. She blew it at Gorsh Ford, and nobody died that day, because everybody stopped to listen. It was stolen. A man in the old quarter has it in a window. He won't open the door to me.",
+			"Choices": [
+				{
+					"ChoiceId": "Accept",
+					"Text": "He'll open it to me.",
+					"Actions": [ { "Type": "OfferQuest", "Id": "C0_TheHorn" } ],
+					"NextNodeId": "Accept"
+				},
+				{ "ChoiceId": "Leave", "Text": "I'm sorry." }
+			]
+		},
+		{ "NodeId": "Accept", "SpeakerId": "Brakk", "Line": "Don't blow it. You'll want to. Everybody wants to." },
+		{ "NodeId": "Waiting", "SpeakerId": "Brakk", "Line": "Old quarter. Window with the lamp. I'm not impatient. I've only stopped sitting down." },
+		{ "NodeId": "Horn", "SpeakerId": "Brakk", "Line": "...That's her teeth. There, on the side. She bit it when she was afraid. She told everyone that it was a decoration.", "Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Horn_Stolen" } ], "NodeId": "HornStolen" } ], "NextNodeId": "Given" },
+		{ "NodeId": "HornStolen", "SpeakerId": "Brakk", "Line": "There's blood on the strap. Not yours. I'll wash it. She would have hit me with it, and then you.", "NextNodeId": "Given" },
+		{
+			"NodeId": "Given",
+			"SpeakerId": "Brakk",
+			"Line": "I have no more to look for. That's a strange thing. I had plans for finding it. I had none for after.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "Horn.Given" },
+				{ "Type": "RecordDecision", "Text": "You brought Brakk Grusk his grandmother's horn." }
+			],
+			"Choices": [
+				{ "ChoiceId": "Stop", "Text": "You could stop hunting people.", "NextNodeId": "Stop" },
+				{ "ChoiceId": "Leave", "Text": "Take your time." }
+			]
+		},
+		{
+			"NodeId": "Again",
+			"SpeakerId": "Brakk",
+			"Line": "I'm still sitting here. It's a good bench. It isn't a plan.",
+			"Choices": [
+				{ "ChoiceId": "Stop", "Text": "You could stop hunting people.", "NextNodeId": "Stop" },
+				{ "ChoiceId": "Leave", "Text": "I'll see you around." }
+			]
+		},
+		{
+			"NodeId": "Stop",
+			"SpeakerId": "Brakk",
+			"Line": "Hunting pays. What pays better?",
+			"Choices": [
+				{ "ChoiceId": "Money", "Text": "I'd pay you more.", "NextNodeId": "Money" },
+				{ "ChoiceId": "Thank", "Text": "Nothing. But when did one of them last thank you for finding them?", "NextNodeId": "Thank" }
+			]
+		},
+		{ "NodeId": "Money", "SpeakerId": "Brakk", "Line": "Then I'd be hunting for you. It's the same work with a different hat. No." },
+		{
+			"NodeId": "Thank",
+			"SpeakerId": "Brakk",
+			"Line": "...Never. One cried. One gave me his watch. I have eleven watches. I don't look at them.",
+			"Choices": [
+				{
+					"ChoiceId": "Come",
+					"Text": "Then come and look for somebody who deserves it.",
+					"Conditions": [ { "Type": "CanRecruit", "Id": "Brakk" } ],
+					"NextNodeId": "Join"
+				},
+				{ "ChoiceId": "Leave", "Text": "Think about it." }
+			]
+		},
+		{
+			"NodeId": "Join",
+			"SpeakerId": "Brakk",
+			"Line": "Here's my licence. Throw it in the pit. Not there. It's a clean pit. There. Now I hunt with you, and nobody is paid for it. It feels bad. I think that it will feel good later.",
+			"OnEnter": [
+				{ "Type": "RecruitCompanion", "Id": "Brakk" },
+				{ "Type": "RecordDecision", "Text": "Brakk Grusk threw away his hunting licence and came with you." }
+			]
+		},
+		{ "NodeId": "Mate", "SpeakerId": "Brakk", "Line": "I came to say goodbye to the bench." }
+	]
+}

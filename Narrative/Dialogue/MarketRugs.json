@@ -1,0 +1,8 @@
+{
+	"DialogueId": "MarketRugs",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "RugSeller", "Line": "Grey gloves? He bought a rug from me. He asked if it would show stains. I said, what sort? He said, all sorts.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Market.Asked" } ] }
+	]
+}

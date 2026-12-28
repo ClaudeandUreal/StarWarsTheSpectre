@@ -1,0 +1,65 @@
+{
+	"QuestId": "R1_BrokenSquadron",
+	"DisplayName": "The Broken Squadron",
+	"ShortDescription": "Find the people who hit General Rusk Talven.",
+	"LongDescription": "He's got half an hour, he says. He's always been a careful man. It'll be twenty minutes.",
+	"ChapterId": "Chapter10",
+	"bMainStory": false,
+	"StartConditions": [ { "Type": "CommittedPath", "Path": "BountyHunter" } ],
+	"CompatiblePaths": [ "BountyHunter" ],
+	"Stages": [
+		{
+			"StageId": "Travel",
+			"JournalText": "The old listening post on Tell. There's a line to it on the terminal, between \"CANCELLED\" and \"CANCELLED\".",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Go", "Description": "Travel to the listening post on Tell", "EventId": "Post.Arrived" }
+			]
+		},
+		{
+			"StageId": "Jammer",
+			"JournalText": "His capsule is out on the ice. I can see the light on it. The medics can't find it, because something in here is shouting over the top of him.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Jam", "Description": "Switch off the jammer on the mast before Rusk's time runs out", "EventId": "Post.JammerSettled" }
+			]
+		},
+		{
+			"StageId": "Power",
+			"JournalText": "The lift to the lower floor is dead. Everything here has been switched off by somebody who used to work here.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Cells", "Description": "Start the two generators", "EventId": "Post.GeneratorOn", "RequiredCount": 2 }
+			],
+			"OnComplete": [ { "Type": "SetFlag", "Flag": "Story.Post_Powered" } ]
+		},
+		{
+			"StageId": "Team",
+			"JournalText": "Four voices down there. A fifth one, telling the others to be quiet.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Team", "Description": "Get past the contract team", "EventId": "Encounter.Post.Team" }
+			]
+		},
+		{
+			"StageId": "Varko",
+			"JournalText": "He used to sit in this room and listen to the whole front. He's put his chair back where it was.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Beat", "Description": "Defeat Varko Senn", "EventId": "Encounter.Post.Varko" }
+			]
+		},
+		{
+			"StageId": "Fate",
+			"JournalText": "He's taken his headphones off.",
+			"Objectives": [
+				{ "ObjectiveId": "Fate", "Description": "Decide what happens to Varko Senn", "EventId": "Post.VarkoDecided" }
+			]
+		}
+	],
+	"Rewards": [
+		{ "Type": "QuestEvent", "Id": "Register.SquadronClosed" },
+		{ "Type": "StartQuest", "Id": "R2_LastFlight" },
+		{ "Type": "Autosave" }
+	]
+}

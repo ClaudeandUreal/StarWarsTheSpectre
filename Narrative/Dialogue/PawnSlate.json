@@ -1,0 +1,85 @@
+{
+	"DialogueId": "PawnSlate",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Slate",
+			"Line": "Slate and Daughter. There's no daughter. It makes people behave.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "Id": "C5_DebtInTheDark", "SubId": "Broker" } ], "NodeId": "Crew" } ],
+			"Choices": [
+				{
+					"ChoiceId": "Horn",
+					"Text": "That horn in the window.",
+					"Conditions": [ { "Type": "QuestAtStage", "Id": "C0_TheHorn", "SubId": "Find" }, { "Type": "HasFlag", "bNot": true, "Flag": "Story.Horn_Found" } ],
+					"NextNodeId": "Horn"
+				},
+				{ "ChoiceId": "Leave", "Text": "Just looking." }
+			]
+		},
+		{
+			"NodeId": "Horn",
+			"SpeakerId": "Slate",
+			"Line": "Ah. Gorsh Ford. A very fine piece, there's a story to it. Twelve hundred, and I'll tell you the story. Fourteen hundred, and I won't.",
+			"Choices": [
+				{
+					"ChoiceId": "Pay",
+					"Text": "Twelve hundred. Tell me the story.",
+					"Conditions": [ { "Type": "CreditsAtLeast", "Value": 1200 } ],
+					"Actions": [ { "Type": "SpendCredits", "Value": 1200 } ],
+					"NextNodeId": "Paid"
+				},
+				{
+					"ChoiceId": "Talk",
+					"Text": "You know that it's stolen. I know a Commander who reads window displays.",
+					"Conditions": [ { "Type": "CompanionRecruited", "Id": "Aren" } ],
+					"NextNodeId": "Talk"
+				},
+				{ "ChoiceId": "Threaten", "Text": "There's a Gamorrean outside who'd like to tell you the story himself.", "NextNodeId": "Threaten" },
+				{ "ChoiceId": "Leave", "Text": "It's too much." }
+			]
+		},
+		{
+			"NodeId": "Paid",
+			"SpeakerId": "Slate",
+			"Line": "There was once an old lady who stopped a battle, and then somebody sold her horn. It isn't a long story. I do feel that it has a moral.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Horn_Found" },
+				{ "Type": "QuestEvent", "Id": "Horn.Taken" },
+				{ "Type": "RecordDecision", "Text": "You paid the pawnbroker for Brakk's horn." }
+			]
+		},
+		{
+			"NodeId": "Talk",
+			"SpeakerId": "Slate",
+			"Line": "A Commander. How nice for you both. Take it. It's been dreadful for the window, children keep stopping to look at it, and then their parents look at the prices.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Horn_Found" },
+				{ "Type": "QuestEvent", "Id": "Horn.Taken" },
+				{ "Type": "RecordDecision", "Text": "You talked the pawnbroker out of Brakk's horn." }
+			]
+		},
+		{ "NodeId": "Threaten", "SpeakerId": "Slate", "Line": "Is there? I've got two men in the yard who'd like to meet him. They get so few visitors.", "OnEnter": [ { "Type": "SetFlag", "Flag": "Story.Horn_Threatened" } ] },
+		{ "NodeId": "Crew", "SpeakerId": "Slate", "Line": "You've come about the Korr girl. I can tell. People who have come about the horn look at the horn.", "NextNodeId": "CrewAsk" },
+		{
+			"NodeId": "CrewAsk",
+			"SpeakerId": "Slate",
+			"Line": "I sold her. There. I sell things, it's over the door. Her crew brought her in, asleep, with a price on a string. I didn't ask what she'd done. I asked if she had teeth.",
+			"Choices": [
+				{ "ChoiceId": "Who", "Text": "Who brought her?", "NextNodeId": "Who" }
+			]
+		},
+		{
+			"NodeId": "Who",
+			"SpeakerId": "Slate",
+			"Line": "They're in the warehouse at the end of the street. They still use it. They kept her name on the door. I thought that was a bit much, and I'm a pawnbroker.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "Sella.BrokerTalked" },
+				{ "Type": "RecordDecision", "Text": "The pawnbroker Slate admitted that he sold Sella Korr to the Sith." }
+			],
+			"Interjections": [
+				{ "CompanionId": "Sella", "Line": "A price on a string. How much? No. Don't tell me. Yes. Tell me later.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Sella" } ] }
+			]
+		}
+	]
+}

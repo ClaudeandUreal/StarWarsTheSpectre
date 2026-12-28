@@ -1,0 +1,7 @@
+{
+	"DialogueId": "PatientYoung",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{ "NodeId": "Start", "SpeakerId": "Patient", "Line": "I'm fine. You should ask somebody who's not fine. It's only that when they called out the names, afterwards, they went straight from Mell to Orrick. I'm Norra. I'm right in between.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Uncounted.Heard" } ] }
+	]
+}

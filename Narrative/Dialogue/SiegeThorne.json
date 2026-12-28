@@ -1,0 +1,27 @@
+{
+	"DialogueId": "SiegeThorne",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Elira",
+			"Line": "I met the stretcher on the stairs. I took my hat off. I hadn't planned to, my hand did it.",
+			"Choices": [
+				{ "ChoiceId": "Yes", "Text": "You wanted him alive.", "NextNodeId": "Alive" },
+				{ "ChoiceId": "Now", "Text": "What happens now?", "NextNodeId": "Now" }
+			]
+		},
+		{ "NodeId": "Alive", "SpeakerId": "Elira", "Line": "I did. He could have made it so easy for everybody. That was the trouble with him, wasn't it? He'd have died sooner than make something easy.", "NextNodeId": "Now" },
+		{
+			"NodeId": "Now",
+			"SpeakerId": "Elira",
+			"Line": "Now it gets dull. Committees. Elections, on eleven worlds, by the spring. The Jedi will teach, and heal, and be asked. I won't have you sitting in one of those chairs. You can't take a building and then live in it.",
+			"Choices": [
+				{ "ChoiceId": "Good", "Text": "I didn't do it for a chair.", "NextNodeId": "Good" },
+				{ "ChoiceId": "Me", "Text": "And me?", "NextNodeId": "Good" }
+			]
+		},
+		{ "NodeId": "Good", "SpeakerId": "Elira", "Line": "No. That's why I'm going to ask you to stand for something, one of these days, somewhere where nobody would ever choose to go. Don't say no yet. First find me that hand. It'll have noticed that the board has moved.", "OnEnter": [ { "Type": "QuestEvent", "Id": "Siege.Settled" } ] }
+	]
+}

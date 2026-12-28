@@ -349,7 +349,7 @@ bool SpectreGreybox::BuildCouncilChamber(const FPalette& P)
 	Map.Npc(TEXT("Rhyne"), FVector2D(1330.f, -70.f), 180.f, FLinearColor(0.55f, 0.5f, 0.42f), { StageDone(Valley, TEXT("Muster"), true) }, {
 		{ { AtStage(Council, TEXT("Report")) }, TEXT("CouncilDebrief") },
 		{ { Condition(ESpectreConditionType::QuestCompleted, Investigation) }, TEXT("RhyneCouncil") } });
-	Map.Npc(TEXT("CouncilMaster"), FVector2D(1330.f, 110.f), 180.f, CouncilColour, {}, { { { StageDone(Valley, TEXT("LastStand")) }, TEXT("CouncilAfterWar") } });
+	Map.Npc(TEXT("CouncilMaster"), FVector2D(1330.f, 110.f), 180.f, CouncilColour, {}, { { { AtStage(TEXT("M10_1_EmptyChair"), TEXT("Report")) }, TEXT("ChairReport") }, { { StageDone(Valley, TEXT("LastStand")) }, TEXT("CouncilAfterWar") } });
 	Map.Prop(TEXT("Prop_Terminal"), FVector(-985.f, 230.f, 0.f), FVector(-915.f, 300.f, 150.f), P.Black, NSLOCTEXT("SpectreGreybox", "Terminal", "Use the travel terminal"), TEXT("TravelReturn"), { Condition(ESpectreConditionType::QuestCompleted, Investigation) });
 	Map.Npc(TEXT("Mira"), FVector2D(-420.f, 210.f), 200.f, FLinearColor(0.42f, 0.46f, 0.4f), { AtStage(Council, TEXT("Report")) }, { { {}, TEXT("MiraAntechamber") } });
 	return Map.Save();

@@ -1,0 +1,30 @@
+{
+	"DialogueId": "WayRecruitSith",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "VesKarr",
+			"Line": "I'm called Ves Karr. I had another name, and a number before that. I know eleven ways to win a fight, and I'd like to tell somebody about the other nine, the ones where nobody dies.",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Mentor_Sith" } ], "NodeId": "Here" } ],
+			"Choices": [
+				{
+					"ChoiceId": "Yes",
+					"Text": "There's a bed for you, and a door that shuts.",
+					"Conditions": [ { "Type": "HasFlag", "Flag": "Story.Built_Dormitory" } ],
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Mentor_Sith" },
+						{ "Type": "RecordDecision", "Text": "The Sith Ves Karr teaches at the New Order's Temple." },
+						{ "Type": "QuestEvent", "Id": "Way.RecruitWelcomed" }
+					],
+					"NextNodeId": "Yes"
+				},
+				{ "ChoiceId": "Later", "Text": "There's nowhere for you to sleep yet.", "NextNodeId": "Later" }
+			]
+		},
+		{ "NodeId": "Yes", "SpeakerId": "VesKarr", "Line": "That shuts from which side? ...From mine. Oh." },
+		{ "NodeId": "Later", "SpeakerId": "VesKarr", "Line": "I've slept on worse than your wall. I'll be on it." },
+		{ "NodeId": "Here", "SpeakerId": "VesKarr", "Line": "I've shut it four times. It works every time." }
+	]
+}

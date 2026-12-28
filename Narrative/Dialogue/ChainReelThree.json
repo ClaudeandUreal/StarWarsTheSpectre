@@ -1,0 +1,15 @@
+{
+	"DialogueId": "ChainReelThree",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "Two officers. \"And the oversight committee?\" \"They get a summary.\" \"Who writes the summary?\" \"We do.\" It goes on for some time after that, but they've stopped being embarrassed.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "Chain.ReelHeard" },
+				{ "Type": "RecordDecision", "Text": "Republic intelligence has been listening to the Senate, and writing its own reports about it." }
+			]
+		}
+	]
+}

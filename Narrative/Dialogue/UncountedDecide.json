@@ -1,0 +1,38 @@
+{
+	"DialogueId": "UncountedDecide",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Mira",
+			"Line": "Two thousand, two hundred and six. I was cross about three.",
+			"Choices": [
+				{ "ChoiceId": "Publish", "Text": "Everybody should read this.", "NextNodeId": "Publish" },
+				{ "ChoiceId": "Quiet", "Text": "Give the Council a chance to put it right first.", "NextNodeId": "Quiet" }
+			]
+		},
+		{
+			"NodeId": "Publish",
+			"SpeakerId": "Mira",
+			"Line": "Yes. They'll say that we've hurt the war. I expect we have. I'll look after whoever it hurts. It's what I'm for.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Uncounted_Published" },
+				{ "Type": "RecordDecision", "Text": "You and Mira Tal published the casualty reports that the Council had shortened." },
+				{ "Type": "ChangeReputation", "Faction": "Jedi", "Value": -5 },
+				{ "Type": "ChangeLoyalty", "Id": "Mira", "Value": 10 },
+				{ "Type": "QuestEvent", "Id": "Uncounted.Decided" }
+			]
+		},
+		{
+			"NodeId": "Quiet",
+			"SpeakerId": "Mira",
+			"Line": "A chance. How long is a chance? I'll give them until the end of the month, and then I'm going to read it out in the street myself. I've got a carrying voice. People don't expect it.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Uncounted_Quiet" },
+				{ "Type": "RecordDecision", "Text": "You and Mira Tal gave the Council until the end of the month to mend its casualty reports." },
+				{ "Type": "ChangeReputation", "Faction": "Jedi", "Value": 5 },
+				{ "Type": "QuestEvent", "Id": "Uncounted.Decided" }
+			]
+		}
+	]
+}

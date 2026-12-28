@@ -1,0 +1,40 @@
+{
+	"DialogueId": "WayAskWar",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Refugee",
+			"Line": "Our village is between them. The Republic shells it on even days, and the Sith on odd ones. You've got people who can lift stones with their minds. Will you come?",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Way_Neutral" } ], "NodeId": "Neutral" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Way_Intervene" } ], "NodeId": "Intervene" }
+			],
+			"Choices": [
+				{
+					"ChoiceId": "Neutral",
+					"Text": "If we fight there, we're a third army. Bring everybody here. The door's open.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Way_Neutral" },
+						{ "Type": "RecordDecision", "Text": "The New Order stays out of the war, and takes in the people who flee from it." },
+						{ "Type": "QuestEvent", "Id": "Way.DecisionMade" }
+					],
+					"NextNodeId": "Neutral"
+				},
+				{
+					"ChoiceId": "Intervene",
+					"Text": "We'll come.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Way_Intervene" },
+						{ "Type": "RecordDecision", "Text": "The New Order goes where it's needed, war or no war." },
+						{ "Type": "QuestEvent", "Id": "Way.DecisionMade" }
+					],
+					"NextNodeId": "Intervene"
+				}
+			]
+		},
+		{ "NodeId": "Neutral", "SpeakerId": "Refugee", "Line": "All of us? There's ninety. There's a goat. ...I'd hoped to keep the village. But I'd sooner keep the ninety." },
+		{ "NodeId": "Intervene", "SpeakerId": "Refugee", "Line": "You will? On an even day, or on an odd one? No. Never mind. Just come." }
+	]
+}

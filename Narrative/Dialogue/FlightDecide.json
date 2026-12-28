@@ -1,0 +1,50 @@
+{
+	"DialogueId": "FlightDecide",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Juno",
+			"Line": "Four of them have got children. One of them only knows how to fly and be sorry. And there are ninety families who were told that it was a meteor.",
+			"Choices": [
+				{ "ChoiceId": "Named", "Text": "Everything. The order, and everybody who followed it.", "NextNodeId": "Named" },
+				{ "ChoiceId": "Unnamed", "Text": "The order, and who gave it. Leave the squadron out.", "NextNodeId": "Unnamed" },
+				{ "ChoiceId": "Bury", "Text": "Let it go, Juno. Nobody comes back.", "NextNodeId": "Bury" }
+			]
+		},
+		{
+			"NodeId": "Named",
+			"SpeakerId": "Juno",
+			"Line": "My own name first, then. I was four minutes late. I'd like that in. I don't want to be the one with the nice story.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Flight_Named" },
+				{ "Type": "RecordDecision", "Text": "You and Juno Vey made the last flight of the Lark public, with every name." },
+				{ "Type": "ChangeReputation", "Faction": "RepublicStrategicCommand", "Value": -5 },
+				{ "Type": "ChangeLoyalty", "Id": "Juno", "Value": 5 },
+				{ "Type": "QuestEvent", "Id": "Flight.Decided" }
+			]
+		},
+		{
+			"NodeId": "Unnamed",
+			"SpeakerId": "Juno",
+			"Line": "Cut the voices. Keep the one with the stars on his collar. Yes. That's who it belongs to. I'll go and tell Teck. I'll buy him that drink.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Flight_Unnamed" },
+				{ "Type": "RecordDecision", "Text": "You and Juno Vey made the order public, and kept the squadron out of it." },
+				{ "Type": "ChangeLoyalty", "Id": "Juno", "Value": 10 },
+				{ "Type": "QuestEvent", "Id": "Flight.Decided" }
+			]
+		},
+		{
+			"NodeId": "Bury",
+			"SpeakerId": "Juno",
+			"Line": "...Perhaps. There's a bridge behind the bar. It'll float for a bit. They're built to. I'd forgotten that they're built to.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Flight_Buried" },
+				{ "Type": "RecordDecision", "Text": "Juno Vey let the Lark's flight recorder sink." },
+				{ "Type": "ChangeLoyalty", "Id": "Juno", "Value": -5 },
+				{ "Type": "QuestEvent", "Id": "Flight.Decided" }
+			]
+		}
+	]
+}

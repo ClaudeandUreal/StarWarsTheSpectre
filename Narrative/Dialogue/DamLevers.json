@@ -1,0 +1,81 @@
+{
+	"DialogueId": "DamLevers",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "Two levers, polished by other people's hands. Through the window you can see the whole valley. Through the floor, if you stand still, you can hear somebody tapping. Three short, three long.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestAtStage", "bNot": true, "Id": "M10_1_EmptyChair", "SubId": "Decision" } ], "NodeId": "Done" } ],
+			"Choices": [
+				{
+					"ChoiceId": "Flood",
+					"Text": "(Open the sluices. It'll be over in a minute.)",
+					"bIrreversible": true,
+					"ConfirmText": "The garrison will be gone, and so will the two hundred prisoners.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Dam_Flooded" },
+						{ "Type": "RecordDecision", "Text": "You opened the sluices at Orval, with two hundred prisoners still below." },
+						{ "Type": "ChangeReputation", "Faction": "RepublicStrategicCommand", "Value": 5 },
+						{ "Type": "QuestEvent", "Id": "Dam.Decided" }
+					],
+					"NextNodeId": "Flood"
+				},
+				{
+					"ChoiceId": "Rescue",
+					"Text": "(Leave the levers alone, and go down for the prisoners.)",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Dam_Rescued" },
+						{ "Type": "RecordDecision", "Text": "You left the sluices shut, and went down for the prisoners at Orval." },
+						{ "Type": "QuestEvent", "Id": "Dam.Decided" }
+					],
+					"NextNodeId": "Rescue"
+				},
+				{
+					"ChoiceId": "Parley",
+					"Text": "(Pick up the handset, and offer them the road.)",
+					"Conditions": [ { "Type": "ReputationAtLeast", "Faction": "RepublicStrategicCommand", "Value": 5 } ],
+					"NextNodeId": "Parley"
+				}
+			]
+		},
+		{
+			"NodeId": "Flood",
+			"SpeakerId": "Narrator",
+			"Line": "It isn't loud, up here. It's like somebody running a bath. The tapping goes on for a while.",
+			"Interjections": [
+				{ "CompanionId": "Tovan", "Line": "I counted. I didn't mean to. I'm going to have that number for ever.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Tovan" } ] },
+				{ "CompanionId": "Mira", "Line": "I packed two hundred blankets. I keep thinking about the blankets.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Mira" } ] }
+			]
+		},
+		{
+			"NodeId": "Rescue",
+			"SpeakerId": "Narrator",
+			"Line": "You take your hand away. On the stairs, Captain Ferro says something to his men, and all ninety of them start to run.",
+			"Interjections": [
+				{ "CompanionId": "Tovan", "Line": "Good. Oh, good. I'd have gone anyway, you know. I'm glad that I didn't have to find out.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Tovan" } ] }
+			]
+		},
+		{
+			"NodeId": "Parley",
+			"SpeakerId": "Narrator",
+			"Line": "\"This is the dam,\" says a tired voice. \"Who's that?\" You tell him. You tell him about the lever as well, and that you'd rather not. There's a long silence, with breathing in it.",
+			"Choices": [
+				{
+					"ChoiceId": "Road",
+					"Text": "You can have the road until sunset. Leave the prisoners, and take your wounded.",
+					"Actions": [
+						{ "Type": "SetFlag", "Flag": "Story.Dam_Parley" },
+						{ "Type": "RecordDecision", "Text": "You let the garrison of Orval leave with its wounded, and it left the prisoners behind." },
+						{ "Type": "ChangeReputation", "Faction": "Jedi", "Value": 5 },
+						{ "Type": "QuestEvent", "Id": "Dam.Decided" }
+					],
+					"NextNodeId": "Road"
+				}
+			]
+		},
+		{ "NodeId": "Road", "SpeakerId": "Narrator", "Line": "They come out in single file, not looking at anybody. The last one stops, puts a ring of keys down on the wall, and pats it." },
+		{ "NodeId": "Done", "SpeakerId": "Narrator", "Line": "Two levers. Somebody has hung a coat over them." }
+	]
+}

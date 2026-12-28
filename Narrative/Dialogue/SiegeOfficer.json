@@ -1,0 +1,16 @@
+{
+	"DialogueId": "SiegeOfficer",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "SenateOfficer",
+			"Line": "Lieutenant Marsh, for the Senate. I'm to read it out at the door. I've practised. My husband says that I go too fast at the end.",
+			"Choices": [
+				{ "ChoiceId": "Read", "Text": "Read it slowly. I'll be next to you.", "NextNodeId": "Read" }
+			]
+		},
+		{ "NodeId": "Read", "SpeakerId": "SenateOfficer", "Line": "\"The Council of the Jedi Order shall lay down ...\" They've shut the door, sir. They've shut it on the page.", "OnEnter": [ { "Type": "SetFlag", "Flag": "Story.Siege_WarrantRead" } ] }
+	]
+}

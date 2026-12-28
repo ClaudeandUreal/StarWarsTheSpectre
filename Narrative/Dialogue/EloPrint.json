@@ -1,0 +1,83 @@
+{
+	"DialogueId": "EloPrint",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Elo",
+			"Line": "One moment. I'm setting a semicolon. They're the ones that get away.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "CompanionRecruited", "Id": "Elo" } ], "NodeId": "Home" },
+				{ "Conditions": [ { "Type": "FactionInitiated", "bNot": true, "Faction": "NewOrder" } ], "NodeId": "Stranger" },
+				{ "Conditions": [ { "Type": "QuestAtStage", "Id": "C0_OneLine", "SubId": "Return" } ], "NodeId": "Note" },
+				{ "Conditions": [ { "Type": "QuestActive", "Id": "C0_OneLine" } ], "NodeId": "Waiting" },
+				{ "Conditions": [ { "Type": "QuestCompleted", "Id": "C0_OneLine" } ], "NodeId": "Again" }
+			],
+			"Choices": [
+				{ "ChoiceId": "Who", "Text": "You're not a printer.", "NextNodeId": "Who" },
+				{ "ChoiceId": "Leave", "Text": "Don't let me disturb you." }
+			]
+		},
+		{ "NodeId": "Stranger", "SpeakerId": "Elo", "Line": "We're not open. We're not closed, either. We're a printing office." },
+		{
+			"NodeId": "Who",
+			"SpeakerId": "Elo",
+			"Line": "I was the Temple's third archivist. I liked it very much. Then I read something, and I couldn't put it back. Master Venn asked me to set down what the New Order believes, and I said that I'd only do it if I could cross things out.",
+			"Choices": [
+				{ "ChoiceId": "Need", "Text": "Do you need anything?", "NextNodeId": "Need" },
+				{ "ChoiceId": "Leave", "Text": "Cross out what you like." }
+			]
+		},
+		{
+			"NodeId": "Need",
+			"SpeakerId": "Elo",
+			"Line": "I left a note behind, in the chapel down the street, the day I walked out. It's a copy of the Order's rule about leaving. There are two guards sitting next to it. They think that I'll come back for my scarf.",
+			"Choices": [
+				{
+					"ChoiceId": "Accept",
+					"Text": "I'll get it.",
+					"Actions": [ { "Type": "OfferQuest", "Id": "C0_OneLine" } ],
+					"NextNodeId": "Accept"
+				},
+				{ "ChoiceId": "Leave", "Text": "Not just now." }
+			]
+		},
+		{ "NodeId": "Accept", "SpeakerId": "Elo", "Line": "Behind the third candle. If they see you, light one. They can't very well arrest you for it." },
+		{ "NodeId": "Waiting", "SpeakerId": "Elo", "Line": "The third candle. From the door, not from the altar. I've been awake over that." },
+		{
+			"NodeId": "Note",
+			"SpeakerId": "Elo",
+			"Line": "There it is. \"Whoever leaves, let them close the door quietly.\" That's all. Nine hundred pages on how to stay, and one line on how to go. I think it's the kindest thing they ever wrote, and they've forgotten that it's there.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "Elo.NoteGiven" },
+				{ "Type": "RecordDecision", "Text": "You brought Elo Sarn the Order's one line about leaving." }
+			],
+			"NextNodeId": "Ask"
+		},
+		{ "NodeId": "Again", "SpeakerId": "Elo", "Line": "I've framed it. It looks silly, framed. It's the size of a stamp.", "NextNodeId": "Ask" },
+		{
+			"NodeId": "Ask",
+			"SpeakerId": "Elo",
+			"Line": "You didn't ask me what it was worth. Everybody asks an archivist what it's worth.",
+			"Choices": [
+				{
+					"ChoiceId": "Join",
+					"Text": "Come and see some of the things that you've been reading about.",
+					"Conditions": [ { "Type": "CanRecruit", "Id": "Elo" } ],
+					"NextNodeId": "Join"
+				},
+				{ "ChoiceId": "Leave", "Text": "It was worth a candle." }
+			]
+		},
+		{
+			"NodeId": "Join",
+			"SpeakerId": "Elo",
+			"Line": "I've never been anywhere that wasn't catalogued. I'll need a bag. I'll need to buy a bag. What does one put in it?",
+			"OnEnter": [
+				{ "Type": "RecruitCompanion", "Id": "Elo" },
+				{ "Type": "RecordDecision", "Text": "The archivist Elo Sarn came with you." }
+			]
+		},
+		{ "NodeId": "Home", "SpeakerId": "Elo", "Line": "I only came to check on the type. Somebody's been at the capital letters again." }
+	]
+}
