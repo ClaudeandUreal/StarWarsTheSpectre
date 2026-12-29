@@ -1,0 +1,96 @@
+{
+	"DialogueId": "SpectreHelm",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The helm. There's no chair. You've put a crate there.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestAtStage", "Id": "B3_LastCrew", "SubId": "Helm" } ], "NodeId": "Claim" },
+				{ "Conditions": [ { "Type": "QuestAtStage", "Id": "B4_NoLooseEnds", "SubId": "Burn" } ], "NodeId": "Burn" },
+				{ "Conditions": [ { "Type": "QuestActive", "Id": "B4_NoLooseEnds" } ], "NodeId": "List" },
+				{ "Conditions": [ { "Type": "QuestActive", "Id": "M11_2_TheSource" } ], "NodeId": "Home" }
+			],
+			"NextNodeId": "Idle"
+		},
+		{
+			"NodeId": "Claim",
+			"SpeakerId": "Narrator",
+			"Line": "It asks for a name. Nobody has ever put one in: the box still has its little film on. You could leave it like that.",
+			"Choices": [ { "ChoiceId": "Take", "Text": "(Put your hands on it.)", "NextNodeId": "Mine" } ]
+		},
+		{
+			"NodeId": "Mine",
+			"SpeakerId": "Narrator",
+			"Line": "She lifts so smoothly that you only notice when the horizon has gone. No fleet has ever caught this ship. No fleet has ever seen it. It's yours, and there isn't anyone to tell.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Spectre_PlayerOwned" },
+				{ "Type": "SetFlag", "Flag": "Story.Spectre_Located" },
+				{ "Type": "QuestEvent", "Id": "Spectre.Claimed" },
+				{ "Type": "RecordDecision", "Text": "You took The Spectre for yourself." }
+			],
+			"Choices": [ { "ChoiceId": "On", "Text": "(Look at the chart.)", "NextNodeId": "Idle" } ]
+		},
+		{
+			"NodeId": "Idle",
+			"SpeakerId": "Narrator",
+			"Line": "The chart is all there: every port, every patrol, and a great many places where it says that there's nothing.",
+			"Choices": [
+				{ "ChoiceId": "Crossroads", "Text": "Coruscant, by the back door", "Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_Crossroads" } ] },
+				{ "ChoiceId": "Stay", "Text": "(Leave it.)" }
+			]
+		},
+		{
+			"NodeId": "List",
+			"SpeakerId": "Narrator",
+			"Line": "You've written a list on the inside of the hatch. These are the ones who could say whose ship it is now. It isn't long. You've put it in order, by how much they'd mind.",
+			"Redirects": [ { "Conditions": [ { "Type": "CharacterDead", "Id": "Sira" }, { "Type": "CharacterDead", "Id": "Kadr" }, { "Type": "CharacterDead", "Id": "Rusk" }, { "Type": "CharacterDead", "Id": "RaalTern" }, { "Type": "CharacterDead", "Id": "Meli" }, { "Type": "HasFlag", "Flag": "Story.Loose_SparedDone" } ], "NodeId": "ListDone" } ],
+			"Choices": [
+				{ "ChoiceId": "Sira", "Text": "Sira Venn, Nal Hutta. She found the ship before you did.", "Conditions": [ { "Type": "CharacterAlive", "Id": "Sira" } ], "Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Hunter/L_NalHutta" } ] },
+				{ "ChoiceId": "Kadr", "Text": "Kadr Vhett, Mandalore. He knows how you fight.", "Conditions": [ { "Type": "CharacterAlive", "Id": "Kadr" } ], "Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Mandalore/L_Mandalore" } ] },
+				{ "ChoiceId": "Rusk", "Text": "General Rusk Talven, Vanguard Station. You saved his life. He'll ask questions.", "Conditions": [ { "Type": "CharacterAlive", "Id": "Rusk" } ], "Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Vanguard/L_VanguardStation" } ] },
+				{ "ChoiceId": "Tern", "Text": "Commander Raal Tern, the delegation's hall. He writes everything down.", "Conditions": [ { "Type": "CharacterAlive", "Id": "RaalTern" } ], "Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_DelegationHall" } ] },
+				{ "ChoiceId": "Meli", "Text": "Meli Sorn, the Crossroads. She talks for a living.", "Conditions": [ { "Type": "CharacterAlive", "Id": "Meli" } ], "Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_Crossroads" } ] },
+				{ "ChoiceId": "Spared", "Text": "The ones you let go. They've found each other, in the scrapyard on Tell.", "Conditions": [ { "Type": "HasFlag", "bNot": true, "Flag": "Story.Loose_SparedDone" } ], "Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Hunter/L_Scrapyard" } ] },
+				{ "ChoiceId": "Stay", "Text": "(Leave it.)" }
+			]
+		},
+		{
+			"NodeId": "ListDone",
+			"SpeakerId": "Narrator",
+			"Line": "They've all got a line through them.",
+			"Choices": [ { "ChoiceId": "Stay", "Text": "(Leave it.)" } ]
+		},
+		{
+			"NodeId": "Burn",
+			"SpeakerId": "Narrator",
+			"Line": "You read it once more, from the top. Then you hold a match to it. It's written on metal. You stand there for a while with the match.",
+			"Choices": [ { "ChoiceId": "Wipe", "Text": "(Wipe it off with your sleeve.)", "NextNodeId": "Wiped" } ]
+		},
+		{
+			"NodeId": "Wiped",
+			"SpeakerId": "Narrator",
+			"Line": "Now nobody knows. There's only the man who built her. He's at the end of the one course that she's never forgotten.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "Loose.ListBurned" },
+				{ "Type": "RecordDecision", "Text": "Nobody is left who could say who flies The Spectre." }
+			],
+			"Choices": [
+				{ "ChoiceId": "Home", "Text": "(Let her go home. To Dathomir.)", "Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Dathomir/L_Dathomir" } ] },
+				{ "ChoiceId": "Wait", "Text": "(Not yet.)" }
+			]
+		},
+		{
+			"NodeId": "Home",
+			"SpeakerId": "Narrator",
+			"Line": "Dathomir. She's put it in herself. She's been doing that every night.",
+			"Choices": [
+				{ "ChoiceId": "Go", "Text": "(Let her.)", "Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Dathomir/L_Dathomir" } ] },
+				{ "ChoiceId": "Crossroads", "Text": "Coruscant, by the back door", "Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_Crossroads" } ] },
+				{ "ChoiceId": "Stay", "Text": "(Leave it.)" }
+			]
+		}
+	]
+}

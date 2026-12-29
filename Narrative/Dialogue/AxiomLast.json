@@ -1,0 +1,38 @@
+{
+	"DialogueId": "AxiomLast",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "AXIOM-0",
+			"Line": "There you are. I had allowed eleven minutes for you. You took nine. I shall have to speak to the crew. ...I had a crew.",
+			"Choices": [
+				{ "ChoiceId": "Tell", "Text": "Who built you?", "NextNodeId": "Who" },
+				{ "ChoiceId": "Warrior", "Text": "You killed a woman called Talia.", "NextNodeId": "Talia" },
+				{ "ChoiceId": "Fight", "Text": "(Say nothing.)", "NextNodeId": "Fight" }
+			]
+		},
+		{
+			"NodeId": "Who",
+			"SpeakerId": "AXIOM-0",
+			"Line": "A patient man, who could not stand noise. He made us so that there would be a great deal of it, for a short time, and then never again. I thought it well reasoned. I still do.",
+			"Choices": [
+				{ "ChoiceId": "Talia", "Text": "You killed a woman called Talia.", "NextNodeId": "Talia" },
+				{ "ChoiceId": "Fight", "Text": "It wasn't.", "NextNodeId": "Fight" }
+			]
+		},
+		{
+			"NodeId": "Talia",
+			"SpeakerId": "AXIOM-0",
+			"Line": "Yes. She held a corridor for forty-one seconds, so that a pod could leave. I have played it back many times. I could not find her mistake. It was you, was it not? In the pod. ...Then it was not a mistake.",
+			"NextNodeId": "Fight"
+		},
+		{
+			"NodeId": "Fight",
+			"SpeakerId": "AXIOM-0",
+			"Line": "You will say that I am no match for you. They all do.",
+			"OnEnter": [ { "Type": "SetFlag", "Flag": "Story.Spectre_AxiomReady" } ]
+		}
+	]
+}

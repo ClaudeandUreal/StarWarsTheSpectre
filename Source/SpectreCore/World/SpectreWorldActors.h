@@ -41,6 +41,10 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Spectre")
 	TObjectPtr<USpectreConditionComponent> PresentWhen;
 
+	/** Appears next to this one, wherever they are by then. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
+	FName Beside;
+
 	/** Out of the picture while somebody fights in their name. */
 	void SetAway(bool bInAway);
 	/** Takes over from the fighter, where the fight ended. */

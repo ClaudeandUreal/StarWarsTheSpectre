@@ -402,7 +402,7 @@ bool FSpectrePlayTovanTest::RunTest(const FString&)
 		P.CheckStage(PrisonBreak, TEXT("Jedi_Guards"));
 		P.Wait(1.5f);
 		CheckWay(P, TEXT("out of the player's cell"), { 250.f, 200.f }, { 0.f, 725.f });
-		CheckWay(P, TEXT("out of Tovan's cell"), { -500.f, 200.f }, { 0.f, 725.f });
+		CheckWay(P, TEXT("out of Tovan's cell"), { -170.f, 250.f }, { 0.f, 725.f });
 		WinFight(P, TEXT("Encounter.Keizar.CellBlock"));
 		P.CheckStage(PrisonBreak, TEXT("Jedi_Deck"));
 		WinFight(P, TEXT("Encounter.Keizar.ServiceDeck"));

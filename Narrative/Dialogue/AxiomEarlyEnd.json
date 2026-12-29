@@ -1,0 +1,17 @@
+{
+	"DialogueId": "AxiomEarlyEnd",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The red eye goes out. The vibroblade goes on humming for a while. You wait for something to blow up, but nothing does. It's simply over, and nobody has seen it except you.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "Dathomir.AxiomSeen" },
+				{ "Type": "RecordDecision", "Text": "You killed AXIOM-0 on Dathomir, long before anybody was looking for it." },
+				{ "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_Crossroads" }
+			]
+		}
+	]
+}

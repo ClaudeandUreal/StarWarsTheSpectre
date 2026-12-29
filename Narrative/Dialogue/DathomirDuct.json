@@ -1,0 +1,16 @@
+{
+	"DialogueId": "DathomirDuct",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The cover comes off in your hand. It's been oiled. It's narrow in there, and warm, and it smells of hot metal and somebody's lunch.",
+			"Choices": [
+				{ "ChoiceId": "In", "Text": "(Go in.)", "Actions": [ { "Type": "QuestEvent", "Id": "Dathomir.IntoDuct" }, { "Type": "WorldEvent", "Id": "Dathomir.Duct" } ] },
+				{ "ChoiceId": "Wait", "Text": "(Not yet.)" }
+			]
+		}
+	]
+}

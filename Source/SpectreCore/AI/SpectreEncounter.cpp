@@ -3,6 +3,7 @@
 #include "AI/SpectreEncounter.h"
 #include "AI/SpectreEnemyCharacter.h"
 #include "AI/SpectreEnemyController.h"
+#include "Combat/SpectreCombatAssets.h"
 #include "Combat/SpectreCombatComponent.h"
 #include "Combat/SpectreCombatSubsystem.h"
 #include "Dialogue/SpectreDialogueSubsystem.h"
@@ -191,8 +192,17 @@ void ASpectreEncounter::SpawnWave()
 	for (const FSpectreSpawn& Spawn : Waves[Wave].Spawns)
 	{
 		if (!ActiveWhen->Evaluate(Spawn.When)) { continue; }
-		const FTransform Where(FRotator(0.f, Spawn.Yaw, 0.f), GetActorTransform().TransformPosition(Spawn.Location) + FVector(0.f, 0.f, Spawn.Overhead > 0.f ? Spawn.Overhead - 70.f : 94.f));
+		FTransform Where(FRotator(0.f, Spawn.Yaw, 0.f), GetActorTransform().TransformPosition(Spawn.Location) + FVector(0.f, 0.f, Spawn.Overhead > 0.f ? Spawn.Overhead - 70.f : 94.f));
 		ASpectreEnemyCharacter* Enemy = GetWorld()->SpawnActorDeferred<ASpectreEnemyCharacter>(ASpectreEnemyCharacter::StaticClass(), Where, this, nullptr, ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn);
+		if (Spawn.bWhereTheyAre)
+		{
+			const FSpectreCombatantData* Known = GetGameInstance()->GetSubsystem<USpectreCombatLibrary>()->MakeFighter(Spawn.CombatantId).Data;
+			for (TActorIterator<ASpectreNPC> Person(GetWorld()); Person && Known; ++Person)
+			{
+				if (Person->CharacterId != Known->CharacterId || Person->IsHidden()) { continue; }
+				Where = FTransform(FRotator(0.f, Person->GetActorRotation().Yaw, 0.f), Person->GetActorLocation() - FVector(0.f, 0.f, Person->GetSimpleCollisionHalfHeight() - 94.f));
+			}
+		}
 		Enemy->CombatantId = Spawn.CombatantId;
 		Enemy->FinishSpawning(Where);
 		if (!Enemy->GetCombat()->IsReady())
@@ -338,6 +348,7 @@ void ASpectreEncounter::Win()
 	{
 		Hud->ShowNotice(VictoryNotice);
 	}
+	if (WonFlag.IsValid()) { GetGameInstance()->GetSubsystem<USpectreStorySubsystem>()->SetFlag(WonFlag); }
 	if (!CompletedEvent.IsNone()) { GetGameInstance()->GetSubsystem<USpectreQuestSubsystem>()->DispatchEvent(CompletedEvent); }
 	OnWon.Broadcast(*this);
 }

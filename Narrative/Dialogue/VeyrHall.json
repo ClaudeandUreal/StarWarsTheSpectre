@@ -1,0 +1,113 @@
+{
+	"DialogueId": "VeyrHall",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Veyr",
+			"Line": "Come in, please. Mind the step, they've only just laid it. ...You look tired. I've been wondering what you'd look like. We've met, of course. You were very kind about my speech.",
+			"Choices": [
+				{ "ChoiceId": "Name", "Text": "Senator Veyr.", "NextNodeId": "Name" },
+				{ "ChoiceId": "You", "Text": "It was you.", "NextNodeId": "Name" }
+			]
+		},
+		{
+			"NodeId": "Name",
+			"SpeakerId": "Veyr",
+			"Line": "Varnak. Please. I expect that you've drawn a circle somewhere, and left it empty. People do. I'm afraid that I'm rather a disappointment to put in it. Would you like some water? It's from here. It's very good now.",
+			"NextNodeId": "Why"
+		},
+		{
+			"NodeId": "Why",
+			"SpeakerId": "Veyr",
+			"Line": "I'll tell you why, and then you may be as angry as you like. I sat in the Senate for nineteen years. In that time the Republic and the Sith have signed eleven treaties, and they've buried the population of a small star between them. Neither can win. Neither can stop. So I thought: what if both of them lost?",
+			"Choices": [
+				{ "ChoiceId": "War", "Text": "You've killed thousands of people to stop a war.", "NextNodeId": "War" },
+				{ "ChoiceId": "Plan", "Text": "And then?", "NextNodeId": "Plan" }
+			]
+		},
+		{
+			"NodeId": "War",
+			"SpeakerId": "Veyr",
+			"Line": "Four hundred and six thousand, one hundred. I keep count. I think that one ought to. The war takes that many every nine days. I've been quicker than the war, and I shall be finished sooner.",
+			"NextNodeId": "Plan"
+		},
+		{
+			"NodeId": "Plan",
+			"SpeakerId": "Veyr",
+			"Line": "Then somebody has to be ready. A council without priests, and without generals. Elected people, clean water, a tram that comes. You've walked through it. I didn't dream it up, I built it. There was nothing here but trees and quarrels.",
+			"Choices": [
+				{ "ChoiceId": "Workers", "Text": "The people who built it are wearing collars.", "Conditions": [ { "Type": "HasFlag", "bNot": true, "Flag": "Story.Dathomir_Slaves_Freed" } ], "NextNodeId": "Workers" },
+				{ "ChoiceId": "Freed", "Text": "They've taken the collars off.", "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Dathomir_Slaves_Freed" } ], "NextNodeId": "Freed" },
+				{ "ChoiceId": "Names", "Text": "Ama Tesh. One comb.", "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Dathomir_NamesRecovered" } ], "NextNodeId": "Names" },
+				{ "ChoiceId": "Heart", "Text": "\"What if it need never be asked?\"", "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Foundry_HeartStopped" } ], "NextNodeId": "Heart" },
+				{ "ChoiceId": "Talia", "Text": "Talia Renn never asked anybody for a tram.", "NextNodeId": "Talia" },
+				{ "ChoiceId": "Enough", "Text": "I've heard enough.", "NextNodeId": "Enough" }
+			]
+		},
+		{
+			"NodeId": "Workers",
+			"SpeakerId": "Veyr",
+			"Line": "For now. It's a dreadful thing. I've said so myself, I put it in the minutes. But they've got food, and a roof, and a doctor on Tuesdays, and in ten years their children will have the vote. Every city that you've ever admired was built like this. I'm only the first to be ashamed of it.",
+			"Interjections": [
+				{ "CompanionId": "Mira", "Line": "A doctor on Tuesdays.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Mira" } ] },
+				{ "CompanionId": "Tovan", "Line": "Being ashamed isn't a payment, Senator.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Tovan" } ] }
+			],
+			"NextNodeId": "Ask"
+		},
+		{
+			"NodeId": "Freed",
+			"SpeakerId": "Veyr",
+			"Line": "Yes. I heard the hammers stop. I was quite sure that they'd run off into the trees, and they haven't, have they? They're standing in the road. ...I don't know what they want. I would have asked them. There was going to be a form.",
+			"NextNodeId": "Ask"
+		},
+		{
+			"NodeId": "Names",
+			"SpeakerId": "Veyr",
+			"Line": "I beg your pardon?",
+			"Interjections": [ { "CompanionId": "Mira", "Line": "It's a name. She had a comb. You wrote it down.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Mira" } ] } ],
+			"Choices": [ { "ChoiceId": "Nine", "Text": "There are nine thousand, two hundred and six of them. You took them down yourself.", "NextNodeId": "Nine" } ]
+		},
+		{
+			"NodeId": "Nine",
+			"SpeakerId": "Veyr",
+			"Line": "...I gave them all receipts. It was meant to be given back. All of it. The spoons. I had shelves put up.",
+			"NextNodeId": "Ask"
+		},
+		{
+			"NodeId": "Heart",
+			"SpeakerId": "Veyr",
+			"Line": "You've been through my drawings. I was twenty-six. There was a man on our farm who'd lifted stones for forty years, and I saw his hands. That's all that it ever was, you know. I only wanted nobody's hands to look like that.",
+			"NextNodeId": "Ask"
+		},
+		{
+			"NodeId": "Talia",
+			"SpeakerId": "Veyr",
+			"Line": "No. I read her file afterwards. She'd have been useful. I was sorry about that. I was at the memorial on the Senate steps, I held somebody's umbrella.",
+			"NextNodeId": "Ask"
+		},
+		{
+			"NodeId": "Ask",
+			"SpeakerId": "Veyr",
+			"Line": "You may go on. I've cleared the evening.",
+			"Choices": [
+				{ "ChoiceId": "Workers", "Text": "The people who built this are wearing collars.", "Conditions": [ { "Type": "HasFlag", "bNot": true, "Flag": "Story.Dathomir_Slaves_Freed" } ], "NextNodeId": "Workers" },
+				{ "ChoiceId": "Freed", "Text": "They've taken the collars off.", "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Dathomir_Slaves_Freed" } ], "NextNodeId": "Freed" },
+				{ "ChoiceId": "Names", "Text": "Ama Tesh. One comb.", "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Dathomir_NamesRecovered" } ], "NextNodeId": "Names" },
+				{ "ChoiceId": "Heart", "Text": "\"What if it need never be asked?\"", "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Foundry_HeartStopped" } ], "NextNodeId": "Heart" },
+				{ "ChoiceId": "Enough", "Text": "I've heard enough.", "NextNodeId": "Enough" }
+			]
+		},
+		{
+			"NodeId": "Enough",
+			"SpeakerId": "Veyr",
+			"Line": "Yes. I thought that you might have. You've listened very well, and I'm not at all sure that I've explained it. ...I can't do what you do, you know. I've never felt a thing. No Force, no voices. I've had to manage with an animal. Do come through to the back. I've been told that he's hungry.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "Veyr.Heard" },
+				{ "Type": "SetFlag", "Flag": "Story.Veyr_Met" },
+				{ "Type": "RecordDecision", "Text": "You found the man in the middle of the empty circle: Varnak Veyr, Senator of Dathomir." }
+			]
+		}
+	]
+}

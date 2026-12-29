@@ -1,0 +1,70 @@
+{
+	"DialogueId": "EndingSenator",
+	"bMainStory": true,
+	"StartNodeId": "Open",
+	"Nodes": [
+		{
+			"NodeId": "Open",
+			"SpeakerId": "Narrator",
+			"Line": "The nine hundredth session of the Senate was called an extraordinary one. That was a legal term. Somebody has underlined it in the minutes, twice.",
+			"NextNodeId": "Siege"
+		},
+		{
+			"NodeId": "Siege",
+			"SpeakerId": "Narrator",
+			"Line": "Smoke was still coming from the Temple. Kessian Rhyne had held its hall for eleven minutes against people whom he'd taught to read. The report calls this \"resistance\". The officer who'd written it asked to be moved to another post.",
+			"NextNodeId": "Law"
+		},
+		{
+			"NodeId": "Law",
+			"SpeakerId": "Narrator",
+			"Line": "The law had nine lines. The Jedi might teach, and heal, and stand where it was dangerous. They would no longer sit where it was decided. It was carried by a very small majority. A great many people had something in their eye.",
+			"NextNodeId": "Dathomir"
+		},
+		{
+			"NodeId": "Dathomir",
+			"SpeakerId": "Narrator",
+			"Line": "Then the seat of Dathomir was called. Nine thousand people had sent a letter. They'd all signed it, with their names, and it took four ushers to carry it in.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "bNot": true, "Flag": "Story.Dathomir_Slaves_Freed" } ], "NodeId": "Silent" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Dathomir_NamesRecovered" } ], "NodeId": "Names" }
+			],
+			"NextNodeId": "Nominate"
+		},
+		{
+			"NodeId": "Silent",
+			"SpeakerId": "Narrator",
+			"Line": "Then the seat of Dathomir was called. It was placed under a transitional administration, because its people had been found behind a locked gate, eleven days after they might've been. Nobody asked who'd walked past it. One person in the room knew.",
+			"NextNodeId": "Nominate"
+		},
+		{
+			"NodeId": "Names",
+			"SpeakerId": "Narrator",
+			"Line": "Then the seat of Dathomir was called. A very old woman got up in the gallery, with a book, and began to read. \"Ama Tesh. One comb.\" The Chancellor looked at the clock, and then he had it stopped.",
+			"NextNodeId": "Nominate"
+		},
+		{
+			"NodeId": "Nominate",
+			"SpeakerId": "Narrator",
+			"Line": "Senator Elira Thorne rose, and said that she'd like to propose somebody. She said that they were rude, and late, and that they'd never once told her what she wanted to hear.",
+			"NextNodeId": "Saber"
+		},
+		{
+			"NodeId": "Saber",
+			"SpeakerId": "Narrator",
+			"Line": "There's a small table by the door of that room. It's for umbrellas. That morning there was a lightsaber on it, switched off. Its owner had walked past the guards, stopped, and gone back to put it there.",
+			"NextNodeId": "Work"
+		},
+		{
+			"NodeId": "Work",
+			"SpeakerId": "Narrator",
+			"Line": "The Senator of Dathomir served for twenty-six years. There were wells, and a tram, and a law about collars that's four words long. They were asked, now and then, whether they missed it. They always said that they'd got a cupboard full of drains to see to.",
+			"NextNodeId": "Last"
+		},
+		{
+			"NodeId": "Last",
+			"SpeakerId": "Narrator",
+			"Line": "The lightsaber is still there. Nobody has ever liked to move it. The ushers dust round it, and people put their umbrellas on the other side."
+		}
+	]
+}

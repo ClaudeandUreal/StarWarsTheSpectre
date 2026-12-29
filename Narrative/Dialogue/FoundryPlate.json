@@ -1,0 +1,22 @@
+{
+	"DialogueId": "FoundryPlate",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The press comes down, and lifts, and there's a new mind under it, still smoking. On the plate somebody has engraved a maker's mark: a rancor's head, no bigger than your thumbnail. You've seen that before. It was on a crate, and on a coin, and on a very good pair of cufflinks.",
+			"Choices": [ { "ChoiceId": "Break", "Text": "(Break the plate.)", "NextNodeId": "Broken" } ]
+		},
+		{
+			"NodeId": "Broken",
+			"SpeakerId": "Narrator",
+			"Line": "It takes four blows. After the fourth the whole line stops, one belt after another, all the way down the shed. The last droid on it sits up, looks at its hands, and lies down again.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "Foundry.PlateBroken" },
+				{ "Type": "SetFlag", "Flag": "Story.Foundry_HeartStopped" },
+				{ "Type": "RecordDecision", "Text": "You stopped the heart of the foundry. Its last droids will be fewer." }
+			]
+		}
+	]
+}

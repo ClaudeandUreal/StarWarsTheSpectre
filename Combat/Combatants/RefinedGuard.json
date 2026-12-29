@@ -1,0 +1,39 @@
+{
+	"CombatantId": "RefinedGuard",
+	"DisplayName": "Pale Guard",
+	"bElite": true,
+	"MovesetId": "Polearm",
+	"Attributes": {
+		"MaxHealth": 270,
+		"MaxGuard": 110,
+		"MaxPosture": 150,
+		"StaggerResistance": 45,
+		"ForceResistance": 0.85,
+		"MeleeDamage": 20,
+		"Defence": 0.15,
+		"FinisherDamage": 0.5
+	},
+	"Behaviour": {
+		"SightRange": 2800,
+		"MinDistance": 280,
+		"MaxDistance": 460,
+		"WalkSpeed": 170,
+		"RunSpeed": 400,
+		"MinPause": 0.8,
+		"MaxPause": 1.7,
+		"BlockChance": 0.6,
+		"CounterAfterBlocks": 3,
+		"CounterMove": "Shove",
+		"WoundedSpeed": 1.15,
+		"Attacks": [
+			{ "MoveId": "Sweep", "MaxRange": 360, "Weight": 3 },
+			{ "MoveId": "Slam", "MaxRange": 380, "Weight": 1.6, "Cooldown": 5 },
+			{ "MoveId": "Charge", "MinRange": 300, "MaxRange": 900, "Weight": 2.5, "Cooldown": 9 }
+		]
+	},
+	"Figure": "BodyguardDroid",
+	"Weapon": "Polearm",
+	"Height": 236,
+	"WeaponColour": { "R": 0.55, "G": 0.1, "B": 1, "A": 1 },
+	"BodyColour": { "R": 0.5, "G": 0.42, "B": 0.28, "A": 1 }
+}

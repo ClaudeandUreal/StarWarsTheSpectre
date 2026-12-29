@@ -1,0 +1,13 @@
+{
+	"DialogueId": "SpectreHold",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "Inside it's dark, and very clean. Something is still tidying up. It hasn't been told.",
+			"OnEnter": [ { "Type": "QuestEvent", "Id": "Spectre.Aboard" } ]
+		}
+	]
+}

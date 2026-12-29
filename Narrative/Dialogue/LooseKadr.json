@@ -1,0 +1,35 @@
+{
+	"DialogueId": "LooseKadr",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Kadr",
+			"Line": "You've come by yourself. You always did. My people say that there's a ship on the salt that throws no shadow. I told them that it was the heat.",
+			"Redirects": [ { "Conditions": [ { "Type": "CharacterSpared", "Id": "Kadr" } ], "NodeId": "Spared" } ],
+			"NextNodeId": "Talk"
+		},
+		{
+			"NodeId": "Spared",
+			"SpeakerId": "Kadr",
+			"Line": "You let me up, once. In here. I've thought about it most days. I'd got as far as thinking that I ought to thank you.",
+			"NextNodeId": "Talk"
+		},
+		{
+			"NodeId": "Talk",
+			"SpeakerId": "Kadr",
+			"Line": "I know what you're flying, and I know what it did to us. I'm going to have to say so, out loud, to all of them. You could go before I've got my helmet on. I'm quite slow with it.",
+			"Choices": [
+				{ "ChoiceId": "Open", "Text": "Put it on.", "Actions": [ { "Type": "SetFlag", "Flag": "Story.Loose_KadrMet" } ], "NextNodeId": "Ready" },
+				{ "ChoiceId": "Quiet", "Text": "(Wait until his guards have been called to the gate.)", "Actions": [ { "Type": "SetFlag", "Flag": "Story.Loose_KadrQuiet" }, { "Type": "SetFlag", "Flag": "Story.Loose_KadrMet" } ], "NextNodeId": "Ready" },
+				{ "ChoiceId": "Wait", "Text": "(Go.)" }
+			]
+		},
+		{
+			"NodeId": "Ready",
+			"SpeakerId": "Kadr",
+			"Line": "Then it's the ring again. It's the same rules. Only you won't need them, will you?"
+		}
+	]
+}

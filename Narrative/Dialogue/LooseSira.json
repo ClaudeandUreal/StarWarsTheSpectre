@@ -1,0 +1,31 @@
+{
+	"DialogueId": "LooseSira",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Sira",
+			"Line": "I put the kettle on when I heard you. I couldn't see you, naturally. There was a hole in the rain. So you've got her. ...And you've got a list, haven't you? How far up am I?",
+			"Choices": [
+				{ "ChoiceId": "First", "Text": "First.", "NextNodeId": "Why" },
+				{ "ChoiceId": "Sorry", "Text": "You found her before I did.", "NextNodeId": "Why" }
+			]
+		},
+		{
+			"NodeId": "Why",
+			"SpeakerId": "Sira",
+			"Line": "I'm flattered. I did tell you that he was catching. All right. Would you like to do it the quick way, or shall I get my things?",
+			"Choices": [
+				{ "ChoiceId": "Open", "Text": "Get your things.", "Actions": [ { "Type": "SetFlag", "Flag": "Story.Loose_SiraMet" } ], "NextNodeId": "Ready" },
+				{ "ChoiceId": "Quiet", "Text": "(Put out the lamps first. Her guards will not see you.)", "Actions": [ { "Type": "SetFlag", "Flag": "Story.Loose_SiraQuiet" }, { "Type": "SetFlag", "Flag": "Story.Loose_SiraMet" } ], "NextNodeId": "Ready" },
+				{ "ChoiceId": "Wait", "Text": "(Drink the tea. Go out again.)" }
+			]
+		},
+		{
+			"NodeId": "Ready",
+			"SpeakerId": "Sira",
+			"Line": "I had one more question about you. I shan't ask it. I think that I've just seen the answer."
+		}
+	]
+}

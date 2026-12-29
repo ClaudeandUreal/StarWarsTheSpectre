@@ -1,0 +1,19 @@
+{
+	"DialogueId": "SpectreGuns",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The long gun has its own room. It's the one that opened the Harrower like a tin. Its cable is as thick as your leg, and there's a very small label on it: DO NOT.",
+			"Choices": [ { "ChoiceId": "Cut", "Text": "(Cut it.)", "NextNodeId": "Cut" } ]
+		},
+		{
+			"NodeId": "Cut",
+			"SpeakerId": "Narrator",
+			"Line": "The lights go out, think about it, and come back on, a little darker. Something in the walls begins to run towards you on too many feet.",
+			"OnEnter": [ { "Type": "QuestEvent", "Id": "Spectre.GunsCut" } ]
+		}
+	]
+}

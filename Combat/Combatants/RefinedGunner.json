@@ -1,0 +1,33 @@
+{
+	"CombatantId": "RefinedGunner",
+	"Height": 194,
+	"DisplayName": "Refined Gunner",
+	"MovesetId": "Blaster",
+	"Attributes": {
+		"MaxHealth": 78,
+		"MaxPosture": 45,
+		"StaggerResistance": 5,
+		"MeleeDamage": 9,
+		"RangedDamage": 8
+	},
+	"Behaviour": {
+		"SightRange": 3200,
+		"MinDistance": 700,
+		"MaxDistance": 1300,
+		"RetreatDistance": 420,
+		"WalkSpeed": 190,
+		"RunSpeed": 430,
+		"FlankChance": 0.2,
+		"MinPause": 0.9,
+		"MaxPause": 2,
+		"Attacks": [
+			{ "MoveId": "Burst", "MinRange": 260, "MaxRange": 2600, "Weight": 3 },
+			{ "MoveId": "AimedShot", "MinRange": 600, "MaxRange": 3200, "Weight": 1, "Cooldown": 6 },
+			{ "MoveId": "Shove", "MaxRange": 200, "Weight": 3, "Cooldown": 2.5 }
+		]
+	},
+	"Figure": "PirateDroid",
+	"Weapon": "Blaster",
+	"WeaponColour": { "R": 1, "G": 0.62, "B": 0.18, "A": 1 },
+	"BodyColour": { "R": 0.5, "G": 0.42, "B": 0.28, "A": 1 }
+}

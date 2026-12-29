@@ -24,15 +24,21 @@ The game is built in the order of the design document's production plan. In plac
   Orval, or the siege of the Jedi Temple for whoever made a pact with the Senate; the Sith succession; the New Order's
   founding and the night it is attacked; the takeover of the Gilded Fang; and the hunter's five names.
 
-Everything can be played from a new game to the end of chapter 10 on each of the five paths, in greybox levels with real
-fights. The finale on Dathomir and the endings are the next phase. What the shops sell counts
-in them: eight blasters that overheat, armour, medpacs and stims, grenades, mines and a turret, and lightsaber parts. The
-lightsaber comes in five shapes with moves of their own. Active companions come along, fight and get up again. People of the
-story who are beaten kneel, and the story decides what becomes of them.
+- **Phase 8, the finale and the endings:** the ghost ship from inside and the way off her before she blows up; the works on
+  Dathomir, through the front with the people who work there or underneath without them; the white city, the rancor, and the
+  man in the middle of the circle; six endings, one for each path and one for the pact with the Senate. The bounty hunter has
+  a route of their own: a Hutt who is overdue, the ship's maker, the last of her crew, and a ship to keep, which ends the
+  story differently.
 
-Still rough: the cinematics are blocked out with placeholder figures, only combat has sound, and with Epic's mannequins
-installed only the build and the colour of the robe show, because the mannequins have neither skin nor hair. Lightsaber forms
-and Force powers beyond Push and Pull are not in yet.
+The whole story can be played from a new game to the ending of each path, in generated levels with real fights. What the shops
+sell counts in them: eight blasters that overheat, armour, medpacs and stims, grenades, mines and a turret, and lightsaber
+parts. The lightsaber comes in five shapes with moves of their own. Active companions come along, fight and get up again.
+People of the story who are beaten kneel, and the story decides what becomes of them.
+
+What is missing and cannot be made in code: modelled clothes and faces of their own for the cast, facial animation, modelled
+droids, creatures and ships, recorded voices, music and ambience. Until then people wear coats and robes made from the
+mannequins' own shape, with generated skin and hair, and the rancor, the Hutt and all ships are sculpted by the editor
+module. Lightsaber forms and Force powers beyond Push and Pull are not in yet either.
 
 ## Running it
 
@@ -175,6 +181,10 @@ a strike the blade that is drawn is also the blade that is tested for contact.
 | `NewOrder/L_SecondPage` | The New Order's ship and its one gun |
 | `Coruscant/L_FangHouse` | The Gilded Fang's path: the house on the canal, the raid and the gundarks |
 | `Hunter/L_ListeningPost`, `L_Scrapyard`, `L_ServiceLevels`, `L_AntiquitiesMarket` | The hunter's names |
+| `Spectre/L_Spectre` | The ghost ship: engines, weapons, the crawl, the bridge and the way out; later the player's own |
+| `Dathomir/L_Dathomir` | The wood, the works and the gate, and what can be done for the people in them |
+| `Dathomir/L_DathomirCity` | The avenue, the white house and the arena |
+| `Hunter/L_NalHutta`, `L_SaltFlats` | The hunter's own route: the Hutt, and the last of the crew |
 | `Testing/L_CombatArena` | None: a place to fight |
 
 `ASpectreScene` is a conversation that begins by itself, anywhere in a level or in one place of it. `ASpectreTracker` is
@@ -203,6 +213,33 @@ save against the same rules.
 - The New Order's works, mentors and rules of the house are flags; the mentors' `Teachings` in `Narrative/Economy.json` are
   what the player can learn from them. The other paths have a few of their own.
 
+### How it ends
+
+- `FSpectreStoryRules::DetermineEnding` names the ending from what has happened, once Veyr is dead and the player has left
+  the city. `IsLoneSpectreVariant` replaces it for a hunter who owns the ship and has left nobody who could say so.
+- `FSpectreStoryRules::ResolveVeyr` decides who kills him if the player does not. A hunter is not asked.
+- The endings are filmed in places the player knows, by `SpectreGreyboxEndings.cpp`. Each shot lasts as long as its line of
+  `Narrative/Dialogue/Ending*.json` takes to read, so a longer line makes a longer shot.
+- `LooseEnd` in a level is somebody who knows whose ship it is.
+
+### How it looks
+
+Nothing in `Content/Surfaces` or `Content/Kit` was imported: the editor module computes all of it.
+
+| Where | What |
+|---|---|
+| `SpectreSurfaceSynth`, `SpectreSurfaces` | Textures with height, wear and dirt, and one palette for each kind of place (`ETheme`) |
+| `SpectreMeshKit`, `SpectreFurniture` | Columns, cornices, doors, consoles, crates and beds, from the names and sizes of the boxes in a level |
+| `SpectreDresser` | Goes over a finished level: walls get panels and pipes, lamps get fittings, floors get stones and grass |
+| `SpectreWeather` | Sky, sun, fog and what is in the air |
+| `SpectreCreature` | The rancor, the Hutt, trees, the ghost ship, a warship and a freighter, sculpted as distance fields |
+| `SpectrePeople` | Skin, hair and robes for the mannequins |
+
+None of this changes what the player can stand on or walk through: the boxes of the level keep their collision. Rebuild it all
+with `-run=SpectreContent -Greybox -Surfaces -Rebuild`. The hair comes from Unreal's own MetaHuman plugin, which the project
+therefore needs. `Spectre.Gallery.Levels` with `-SpectreGallery=Dathomir/L_Dathomir -SpectreScreenshots` takes pictures of
+levels from several places.
+
 ### Adding story content
 
 Edit or add a file in `Narrative/Quests` or `Narrative/Dialogue`, then run `Spectre.ImportNarrative` in the editor console.
@@ -213,7 +250,7 @@ JSON rather than the generated assets: the next import overwrites them. New stor
 The same steps from a command line, together with the input assets and greybox maps:
 
 ```
-UnrealEditor-Cmd.exe StarWarsTheSpectre.uproject -run=SpectreContent [-Narrative] [-Combat] [-Art] [-Input] [-Greybox] [-Rebuild] [-Only=L_Meridian,L_Harrower]
+UnrealEditor-Cmd.exe StarWarsTheSpectre.uproject -run=SpectreContent [-Narrative] [-Combat] [-Art] [-Input] [-Greybox] [-Surfaces] [-Rebuild] [-Only=L_Meridian,L_Harrower]
 ```
 
 Combat materials and sounds (`-Art`), input assets and maps are only created if they are missing, so work done in the editor
@@ -228,7 +265,7 @@ UnrealEditor-Cmd.exe StarWarsTheSpectre.uproject -ExecCmds="Automation RunTests 
 ```
 
 `Spectre.Rules`, `Spectre.Systems`, `Spectre.Armoury`, `Spectre.ChapterOne`, `Spectre.Prologue`, `Spectre.Coruscant`,
-`Spectre.Investigation`, `Spectre.Corruption`, `Spectre.Commitment` and `Spectre.Alignment` check the story without a level, `Spectre.Combat` and `Spectre.AI` the rules of a fight. `Spectre.Play` presses keys to play the story, one journey per test,
+`Spectre.Investigation`, `Spectre.Corruption`, `Spectre.Commitment`, `Spectre.Alignment` and `Spectre.Finale` check the story without a level, `Spectre.Combat` and `Spectre.AI` the rules of a fight. `Spectre.Play` presses keys to play the story, one journey per test,
 and to win every kind of fight in the arena with three different tactics; the journeys need `-game`. Without
 a renderer, `-benchmark -UseFixedTimeStep -FPS=60` makes those much faster than real time; `-FPS=30` shows that a slow machine
 plays by the same rules, and `-SpectreSeed=2` makes the enemies decide differently. With a renderer and in real time,

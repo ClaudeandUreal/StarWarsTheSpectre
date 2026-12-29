@@ -1,0 +1,18 @@
+{
+	"DialogueId": "ArenaMast",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "A mast with a dish on it, and a plate: ANIMAL MANAGEMENT. There's a big handle on the side, for emergencies.",
+			"Choices": [ { "ChoiceId": "Pull", "Text": "(Pull it down.)", "NextNodeId": "Down" } ]
+		},
+		{
+			"NodeId": "Down",
+			"SpeakerId": "Narrator",
+			"Line": "The light at the top goes out. Somewhere behind the wall, something that had been about to come in stops to wait for instructions.",
+			"OnEnter": [ { "Type": "QuestEvent", "Id": "Arena.MastDown" } ]
+		}
+	]
+}

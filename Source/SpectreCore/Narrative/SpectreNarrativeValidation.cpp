@@ -23,6 +23,7 @@ namespace
 		case ESpectreConditionType::CharacterSpared:
 		case ESpectreConditionType::LoyaltyAtLeast:
 		case ESpectreConditionType::CanRecruit:
+		case ESpectreConditionType::VeyrKilledBy:
 			return true;
 		default:
 			return false;
@@ -97,6 +98,10 @@ namespace
 		{
 			Problems.Add(Where + TEXT(": a HasFlag condition has no flag."));
 		}
+		if (Condition.Type == ESpectreConditionType::Ending && StaticEnum<ESpectreEnding>()->GetValueByNameString(Condition.Id.ToString()) == INDEX_NONE)
+		{
+			Problems.Add(FString::Printf(TEXT("%s: there is no ending called %s."), *Where, *Condition.Id.ToString()));
+		}
 		if ((NeedsCharacter(Condition.Type) || NeedsQuest(Condition.Type)) && Condition.Id.IsNone())
 		{
 			Problems.Add(Where + TEXT(": a condition has no Id."));
@@ -128,6 +133,10 @@ namespace
 		if (Action.Type == ESpectreActionType::ResolveHarrower && Action.Id != SpectreCharacters::Tovan && Action.Id != SpectreCharacters::Nira)
 		{
 			Problems.Add(Where + TEXT(": a ResolveHarrower action names Tovan or Nira."));
+		}
+		if (Action.Type == ESpectreActionType::ResolveVeyr && Action.Id != TEXT("Spare") && Action.Id != TEXT("Kill"))
+		{
+			Problems.Add(Where + TEXT(": a ResolveVeyr action says Spare or Kill."));
 		}
 		if (Action.Type == ESpectreActionType::HandInEvidence && Action.Recipient == ESpectreEvidenceRecipient::None)
 		{

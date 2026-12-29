@@ -4,8 +4,8 @@
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/GameViewportClient.h"
-#include "Engine/UserInterfaceSettings.h"
 #include "Framework/Application/SlateApplication.h"
+#include "Kismet/GameplayStatics.h"
 #include "Player/SpectrePlayerController.h"
 #include "Quests/SpectreQuestSubsystem.h"
 #include "SaveGame/SpectreSaveSubsystem.h"
@@ -14,7 +14,6 @@
 #include "UI/SSpectreMenu.h"
 #include "UI/SSpectreOverlay.h"
 #include "UI/SSpectrePanel.h"
-#include "Widgets/Layout/SDPIScaler.h"
 
 #define LOCTEXT_NAMESPACE "SpectreHUD"
 
@@ -23,12 +22,36 @@ namespace
 	constexpr int32 CombatOrder = -1;
 	constexpr int32 OverlayOrder = 0;
 	constexpr int32 MenuOrder = 10;
+
+	struct FPlace { const TCHAR* Level; FText Name; FText Where; };
+
+	/** What stands on the screen when the player arrives. */
+	const FPlace* FindPlace(const FString& Level)
+	{
+		static const FText Coruscant = LOCTEXT("Coruscant", "Coruscant"), Depths = LOCTEXT("Depths", "Coruscant, lower levels"), Korriban = LOCTEXT("Korriban", "Korriban"), Deep = LOCTEXT("Space", "Deep space");
+		static const FPlace Places[] = {
+			{ TEXT("L_JediTemple"), LOCTEXT("P1", "The Jedi Temple"), Coruscant }, { TEXT("L_CouncilChamber"), LOCTEXT("P2", "The Council Chamber"), Coruscant }, { TEXT("L_TempleWorkshop"), LOCTEXT("P3", "The Workshop"), Coruscant },
+			{ TEXT("L_TempleArchive"), LOCTEXT("P4", "The Archives"), Coruscant }, { TEXT("L_TempleHalls"), LOCTEXT("P5", "The Temple Halls"), Coruscant }, { TEXT("L_Crossroads"), LOCTEXT("P6", "The Crossroads"), Coruscant },
+			{ TEXT("L_SithHouse"), LOCTEXT("P7", "The Sith House"), Coruscant }, { TEXT("L_SenateOffices"), LOCTEXT("P8", "The Senate Offices"), Coruscant }, { TEXT("L_StrategicCommand"), LOCTEXT("P9", "Strategic Command"), Coruscant },
+			{ TEXT("L_DelegationHall"), LOCTEXT("P10", "The Delegation Hall"), Coruscant }, { TEXT("L_HolocronVault"), LOCTEXT("P11", "The Vault"), Coruscant }, { TEXT("L_FangHouse"), LOCTEXT("P12", "The Gilded Fang"), Depths },
+			{ TEXT("L_LowerLevels"), LOCTEXT("P13", "The Lower Levels"), Depths }, { TEXT("L_TransportYard"), LOCTEXT("P14", "The Transport Yard"), Depths }, { TEXT("L_OldQuarter"), LOCTEXT("P15", "The Old Quarter"), Depths },
+			{ TEXT("L_Harrower"), LOCTEXT("P16", "The Harrower"), Deep }, { TEXT("L_HarrowerWreck"), LOCTEXT("P17", "The Wreck of the Harrower"), Deep }, { TEXT("L_Meridian"), LOCTEXT("P18", "The Meridian"), Deep }, { TEXT("L_SalvageShip"), LOCTEXT("P19", "The Salvage Ship"), Deep },
+			{ TEXT("L_VanguardStation"), LOCTEXT("P20", "Vanguard Station"), Deep }, { TEXT("L_DeadDrop"), LOCTEXT("P21", "The Dead Drop"), Deep }, { TEXT("L_KeizarVolvec"), LOCTEXT("P22", "The Keizar-Volvec"), LOCTEXT("PrisonShip", "The prison ship") },
+			{ TEXT("L_Cinderworks"), LOCTEXT("P23", "The Cinderworks"), LOCTEXT("Eriadu", "Eriadu") }, { TEXT("L_Korriban"), LOCTEXT("P24", "The Valley"), Korriban }, { TEXT("L_KorribanWar"), LOCTEXT("P25", "The Assault"), Korriban }, { TEXT("L_KorribanDefence"), LOCTEXT("P26", "The Defence"), Korriban },
+			{ TEXT("L_DarkCourt"), LOCTEXT("P27", "The Dark Court"), Korriban }, { TEXT("L_TempleBothawui"), LOCTEXT("P28", "The New Temple"), LOCTEXT("Bothawui", "Bothawui") }, { TEXT("L_TempleRyloth"), LOCTEXT("P29", "The New Temple"), LOCTEXT("Ryloth", "Ryloth") },
+			{ TEXT("L_TempleOrdMantell"), LOCTEXT("P30", "The New Temple"), LOCTEXT("OrdMantell", "Ord Mantell") }, { TEXT("L_Mandalore"), LOCTEXT("P31", "The Clan Hall"), LOCTEXT("Mandalore", "Mandalore") }, { TEXT("L_OrvalDam"), LOCTEXT("P32", "The Dam"), LOCTEXT("Orval", "Orval") },
+			{ TEXT("L_Scrapyard"), LOCTEXT("P33", "The Scrapyard"), LOCTEXT("Tell", "Tell") },
+			{ TEXT("L_ServiceLevels"), LOCTEXT("P34", "The Service Levels"), LOCTEXT("Senate", "Beneath the Senate") }, { TEXT("L_AntiquitiesMarket"), LOCTEXT("P35", "The Antiquities Market"), Depths }, { TEXT("L_ListeningPost"), LOCTEXT("P36", "The Listening Post"), LOCTEXT("Tell", "Tell") }, { TEXT("L_SecondPage"), LOCTEXT("P37", "The Second Page"), Deep } };
+		for (const FPlace& Place : Places) { if (Level == Place.Level) { return &Place; } }
+		return nullptr;
+	}
 }
 
 void ASpectreHUD::BeginPlay()
 {
 	Super::BeginPlay();
 	EnsureOverlay();
+	if (const FPlace* Place = Overlay ? FindPlace(UGameplayStatics::GetCurrentLevelName(this)) : nullptr) { Overlay->ShowPlace(Place->Name, Place->Where); }
 	UGameInstance* Game = GetGameInstance();
 	Game->GetSubsystem<USpectreStorySubsystem>()->OnStoryChanged.AddUObject(this, &ThisClass::HandleStoryChanged);
 	Game->GetSubsystem<USpectreQuestSubsystem>()->OnQuestUpdated.AddUObject(this, &ThisClass::HandleQuestUpdated);
@@ -68,10 +91,10 @@ void ASpectreHUD::EnsureOverlay()
 	{
 		return;
 	}
-	CombatRoot = Scaled(SNew(SSpectreCombatHud, CastChecked<ASpectrePlayerController>(GetOwningPlayerController())));
+	CombatRoot = SNew(SSpectreCombatHud, CastChecked<ASpectrePlayerController>(GetOwningPlayerController()));
 	CombatRoot->SetVisibility(EVisibility::HitTestInvisible);
 	Viewport->AddViewportWidgetContent(CombatRoot.ToSharedRef(), CombatOrder);
-	OverlayRoot = Scaled(SAssignNew(Overlay, SSpectreOverlay, CastChecked<ASpectrePlayerController>(GetOwningPlayerController())));
+	OverlayRoot = SAssignNew(Overlay, SSpectreOverlay, CastChecked<ASpectrePlayerController>(GetOwningPlayerController()));
 	OverlayRoot->SetVisibility(EVisibility::SelfHitTestInvisible);
 	Viewport->AddViewportWidgetContent(OverlayRoot.ToSharedRef(), OverlayOrder);
 }
@@ -113,7 +136,7 @@ void ASpectreHUD::ShowPanel(FName PanelId, FName SubId)
 
 void ASpectreHUD::AddMenuRoot(TSharedRef<SWidget> Content)
 {
-	MenuRoot = Scaled(Content);
+	MenuRoot = Content;
 	GetWorld()->GetGameViewport()->AddViewportWidgetContent(MenuRoot.ToSharedRef(), MenuOrder);
 }
 
@@ -157,23 +180,6 @@ void ASpectreHUD::ShowSubtitle(const FText& Speaker, const FText& Line)
 void ASpectreHUD::SetTitleCard(float Opacity)
 {
 	if (Overlay) { Overlay->SetTitleCard(Opacity); }
-}
-
-TSharedRef<SWidget> ASpectreHUD::Scaled(TSharedRef<SWidget> Content) const
-{
-	return SNew(SDPIScaler)
-		.DPIScale_Lambda([World = TWeakObjectPtr<UWorld>(GetWorld())]
-		{
-			FVector2D Size(1920.0, 1080.0);
-			if (const UGameViewportClient* Viewport = World.IsValid() ? World->GetGameViewport() : nullptr)
-			{
-				Viewport->GetViewportSize(Size);
-			}
-			return GetDefault<UUserInterfaceSettings>()->GetDPIScaleBasedOnSize(FIntPoint(FMath::TruncToInt32(Size.X), FMath::TruncToInt32(Size.Y)));
-		})
-		[
-			Content
-		];
 }
 
 void ASpectreHUD::HandleStoryChanged()

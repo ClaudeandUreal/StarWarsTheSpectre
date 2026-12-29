@@ -1,0 +1,26 @@
+{
+	"DialogueId": "HuttaCook",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "HuttCook",
+			"Line": "I'm only the cook! He was all right at lunch! He had the eels, he had them twice! Then three people came in with their boots on, and they said that they were here about the bill.",
+			"Choices": [
+				{ "ChoiceId": "Three", "Text": "What did they look like?", "NextNodeId": "Three" },
+				{ "ChoiceId": "Go", "Text": "Go home.", "NextNodeId": "Go" }
+			]
+		},
+		{
+			"NodeId": "Three",
+			"SpeakerId": "HuttCook",
+			"Line": "A big one with horns, and a gun that you'd put on a boat. A thin one who kept putting little things down on the floor. I've trodden on one. It wasn't armed yet, he was very nice about it. And a lady. She didn't do anything. She looked at the bill.",
+			"Choices": [ { "ChoiceId": "Go", "Text": "Go home.", "NextNodeId": "Go" } ]
+		},
+		{
+			"NodeId": "Go",
+			"SpeakerId": "HuttCook",
+			"Line": "I live here."
+		}
+	]
+}

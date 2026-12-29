@@ -1,0 +1,16 @@
+{
+	"DialogueId": "HuttaLanding",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "Nal Hutta. It's warm, and it smells as if somebody had left a sea out in the sun. The notice said: one Hutt, Borga, overdue. Ring at the front. The front has been shot off.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "Hutta.Landed" },
+				{ "Type": "SetChapter", "Id": "Chapter9", "SubId": "NalHutta" }
+			]
+		}
+	]
+}

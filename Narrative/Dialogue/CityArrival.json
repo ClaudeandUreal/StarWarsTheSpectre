@@ -1,0 +1,21 @@
+{
+	"DialogueId": "CityArrival",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "It's a lovely town. It's got wide streets, a school, and a fountain that isn't too loud. There's nobody in it. On every door there's a small brass plate with a number, and under it a space for a name.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "City.Arrived" },
+				{ "Type": "SetChapter", "Id": "Chapter11", "SubId": "City" }
+			],
+			"Interjections": [
+				{ "CompanionId": "Nira", "Line": "He's built a whole city to show to visitors. I grew up in a palace like that. You could hear the kitchens crying.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Nira" } ] },
+				{ "CompanionId": "Aren", "Line": "Clear lines of fire, all the way down. Whoever planned this wasn't thinking about shopping.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Aren" } ] },
+				{ "CompanionId": "Juno", "Line": "It's so clean. I don't trust a port without one drunk in it.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Juno" } ] }
+			]
+		}
+	]
+}

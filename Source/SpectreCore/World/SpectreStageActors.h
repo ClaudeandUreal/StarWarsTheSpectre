@@ -6,6 +6,7 @@
 #include "GameFramework/Actor.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Interaction/SpectreInteractable.h"
+#include "Player/SpectreFigureComponent.h"
 #include "World/SpectreWorldActors.h"
 #include "SpectreStageActors.generated.h"
 
@@ -36,12 +37,20 @@ class SPECTRECORE_API ASpectreExtra : public ASpectreCharacterBase
 public:
 	ASpectreExtra(const FObjectInitializer& ObjectInitializer);
 
+	/** Stands on something that moves, and does not walk because of it. */
+	bool bCarried = false;
+
+	/** Looks like the player from now on, clothes and all. */
+	void Double(const ASpectreCharacterBase& Player);
+
 	virtual void Tick(float DeltaSeconds) override;
 
 protected:
 	virtual void BeginPlay() override;
+	virtual FSpectreLook GetLook() const override { return Borrowed.Get(Super::GetLook()); }
 
 private:
+	TOptional<FSpectreLook> Borrowed;
 	FVector LastLocation = FVector::ZeroVector;
 };
 
@@ -112,6 +121,10 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
 	FText Warning;
+
+	/** Nobody survives it: the player starts again from the last checkpoint. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
+	bool bFatal = false;
 
 	float GetRemaining() const { return Seconds - Elapsed; }
 

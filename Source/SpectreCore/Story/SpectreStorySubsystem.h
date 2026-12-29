@@ -88,6 +88,9 @@ public:
 	bool KillCharacter(FName CharacterId, FName Cause);
 	bool SpareCharacter(FName CharacterId, FName Cause);
 	bool ResolveHarrowerConflict(bool bSideWithTovan);
+	/** Spared, somebody else kills him (GDD 11.4). */
+	UFUNCTION(BlueprintCallable, Category = "Spectre|Story")
+	bool ResolveVeyr(bool bSpare);
 	bool HandInEvidence(ESpectreEvidenceRecipient Recipient);
 	bool CommitPath(ESpectrePath Path);
 	bool JoinSenateAlliance();

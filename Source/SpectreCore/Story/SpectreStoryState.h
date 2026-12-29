@@ -229,6 +229,10 @@ struct SPECTRECORE_API FSpectreStoryState
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Progress")
 	ESpectreEnding Ending = ESpectreEnding::None;
 
+	/** Whose hand it was in the end (GDD 11.4). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Progress")
+	FName VeyrKiller;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flags")
 	FGameplayTagContainer Flags;
 

@@ -1,0 +1,16 @@
+{
+	"DialogueId": "FlatsLanding",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "Salt, as far as you can see, white and flat. In the middle of it there's a black thing that your eye keeps sliding off. It's the first time that you've seen her by daylight. The crew are standing round her in a ring. They're all facing outwards, and they're arguing.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "Flats.Landed" },
+				{ "Type": "SetChapter", "Id": "Chapter9", "SubId": "Mandalore" }
+			]
+		}
+	]
+}

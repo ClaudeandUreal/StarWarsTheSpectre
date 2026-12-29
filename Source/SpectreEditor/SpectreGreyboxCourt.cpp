@@ -1,5 +1,6 @@
 // Star Wars: The Spectre - greybox level for the court of Korriban, from the lower hall to the throne (GDD 10.2).
 
+#include "SpectreGreyboxEndings.h"
 #include "SpectreGreyboxRooms.h"
 
 #define LOCTEXT_NAMESPACE "SpectreGreyboxCourt"
@@ -109,6 +110,7 @@ bool SpectreGreybox::BuildDarkCourt(const FPalette& Base)
 	Map.Fight(TEXT("Encounter.Court.Malivar"), AtStage(Shadow, TEXT("Emperor")), { Map.At(TEXT("Malivar"), 1200.f, 0.f, 180.f), Map.At(TEXT("EmperorsGuard"), 950.f, 480.f, 180.f) });
 	Map.Fight(TEXT("Encounter.Court.Storm"), Finishing, { Map.At(TEXT("MalivarUnbound"), 1100.f, 0.f, 180.f) });
 	Map.Prop(TEXT("Prop_Throne"), FVector(1730.f, -50.f, 78.f), FVector(1840.f, 50.f, 90.f), P.Cloth, LOCTEXT("Seat", "Go to the throne"), TEXT("CourtThroneTaken"), { AtStage(Shadow, TEXT("Shadow")) });
+	FilmSithEnding(Map);
 	return Map.Save();
 }
 

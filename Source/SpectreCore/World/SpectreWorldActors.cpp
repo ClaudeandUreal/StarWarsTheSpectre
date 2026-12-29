@@ -7,6 +7,7 @@
 #include "Engine/GameInstance.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "Kismet/GameplayStatics.h"
 #include "Quests/SpectreQuestSubsystem.h"
 #include "Story/SpectreStorySubsystem.h"
@@ -32,6 +33,18 @@ void ASpectreNPC::PostInitializeComponents()
 
 void ASpectreNPC::SetPresent(bool bPresent)
 {
+	if (bPresent && !Beside.IsNone())
+	{
+		for (TActorIterator<ASpectreNPC> Person(GetWorld()); Person; ++Person)
+		{
+			if (Person->CharacterId != Beside) { continue; }
+			// Towards the place where they would have been, which is where there is room.
+			const FVector There = Person->GetActorLocation();
+			const FVector Way = (GetActorLocation() - There).GetSafeNormal2D(1.0, Person->GetActorForwardVector());
+			const float Apart = Person->GetSimpleCollisionRadius() + 130.f;
+			SetActorLocationAndRotation(FVector(There.X + Way.X * Apart, There.Y + Way.Y * Apart, GetActorLocation().Z), (-Way).Rotation(), false, nullptr, ETeleportType::TeleportPhysics);
+		}
+	}
 	SetActorHiddenInGame(!bPresent || bAway);
 	SetActorEnableCollision(bPresent && !bAway);
 }

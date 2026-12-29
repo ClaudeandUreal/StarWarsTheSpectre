@@ -83,6 +83,22 @@ void USpectreFigureComponent::Add(EPart Part, int32 Shape, const FVector& Size, 
 	Meshes.Add(New.Mesh);
 }
 
+void USpectreFigureComponent::AddSculpted(EPart Part, const TCHAR* Mesh, const FLinearColor& Colour, const FLinearColor& Horn, float Metal)
+{
+	Add(Part, static_cast<int32>(EShape::Sphere), FVector(100.f), Colour, 0.f, 0.8f);
+	UStaticMeshComponent* Body = Parts[Part].Mesh;
+	if (UStaticMesh* Sculpted = LoadObject<UStaticMesh>(nullptr, Mesh)) { Body->SetStaticMesh(Sculpted); }
+	else { Parts[Part].Size = FVector(40.f, 40.f, 60.f); }
+	UMaterialInterface* Hide = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Surfaces/M_Hide.M_Hide"), nullptr, LOAD_NoWarn);
+	if (UMaterialInstanceDynamic* Look = Hide ? UMaterialInstanceDynamic::Create(Hide, Body) : nullptr)
+	{
+		Look->SetVectorParameterValue(TEXT("Color"), Colour);
+		Look->SetVectorParameterValue(TEXT("Horn"), Horn);
+		Look->SetScalarParameterValue(TEXT("Metal"), Metal);
+		Body->SetMaterial(0, Look);
+	}
+}
+
 void USpectreFigureComponent::Clear()
 {
 	for (UStaticMeshComponent* Mesh : Meshes)
@@ -200,6 +216,28 @@ void USpectreFigureComponent::Build(ESpectreFigure InFigure, const FLinearColor&
 		}
 		break;
 	}
+	case ESpectreFigure::Rancor:
+	{
+		AddSculpted(EPart::Chest, TEXT("/Game/Kit/SM_RancorTorso.SM_RancorTorso"), Colour);
+		AddSculpted(EPart::Head, TEXT("/Game/Kit/SM_RancorSkull.SM_RancorSkull"), Colour, FLinearColor(0.f, 0.f, -1.f, 5.6f));
+		AddSculpted(EPart::Neck, TEXT("/Game/Kit/SM_RancorJaw.SM_RancorJaw"), Colour, FLinearColor(0.f, 0.f, 1.f, 1.8f));
+		for (const auto& Piece : { TTuple<EPart, EPart, const TCHAR*, FLinearColor>(EPart::UpperArmLeft, EPart::UpperArmRight, TEXT("/Game/Kit/SM_RancorUpperArm.SM_RancorUpperArm"), FLinearColor(0.f, 0.f, 0.f, 1000.f)),
+			TTuple<EPart, EPart, const TCHAR*, FLinearColor>(EPart::ForearmLeft, EPart::ForearmRight, TEXT("/Game/Kit/SM_RancorForearm.SM_RancorForearm"), FLinearColor(-1.f, 0.f, 0.f, 15.f)),
+			TTuple<EPart, EPart, const TCHAR*, FLinearColor>(EPart::HandLeft, EPart::HandRight, TEXT("/Game/Kit/SM_RancorHand.SM_RancorHand"), FLinearColor(1.f, 0.f, 0.f, 34.f)),
+			TTuple<EPart, EPart, const TCHAR*, FLinearColor>(EPart::ThighLeft, EPart::ThighRight, TEXT("/Game/Kit/SM_RancorHaunch.SM_RancorHaunch"), FLinearColor(0.f, 0.f, 0.f, 1000.f)),
+			TTuple<EPart, EPart, const TCHAR*, FLinearColor>(EPart::ShinLeft, EPart::ShinRight, TEXT("/Game/Kit/SM_RancorShank.SM_RancorShank"), FLinearColor(0.f, 0.f, 0.f, 1000.f)),
+			TTuple<EPart, EPart, const TCHAR*, FLinearColor>(EPart::FootLeft, EPart::FootRight, TEXT("/Game/Kit/SM_RancorFoot.SM_RancorFoot"), FLinearColor(1.f, 0.f, 0.f, 26.f)) })
+		{
+			AddSculpted(Piece.Get<0>(), Piece.Get<2>(), Colour, Piece.Get<3>());
+			AddSculpted(Piece.Get<1>(), Piece.Get<2>(), Colour, Piece.Get<3>());
+		}
+		AddSculpted(EPart::Dress, TEXT("/Game/Kit/SM_RancorSaddle.SM_RancorSaddle"), FLinearColor(0.34f, 0.25f, 0.13f), FLinearColor(0.f, 0.f, 0.f, 1000.f), 1.f);
+		Add(EPart::EyeLeft, Sphere, FVector(2.6f), FLinearColor(5.f, 2.6f, 0.4f), 0.f, 1.f, true);
+		Add(EPart::EyeRight, Sphere, FVector(2.6f), FLinearColor(5.f, 2.6f, 0.4f), 0.f, 1.f, true);
+		// The box behind the pulpit that drives the harness.
+		Add(EPart::HairBack, Cube, FVector(1.f, 11.f, 3.f), FLinearColor(9.f, 0.7f, 0.2f), 0.f, 1.f, true);
+		break;
+	}
 	case ESpectreFigure::BodyguardDroid:
 	{
 		const FLinearColor Joint(0.09f, 0.09f, 0.1f);
@@ -289,6 +327,11 @@ void USpectreFigureComponent::Animate(const FTransform& Space, const FSpectrePos
 	if (Figure == ESpectreFigure::SpiderDroid)
 	{
 		AnimateSpider(Local, DeltaTime);
+		return;
+	}
+	if (Figure == ESpectreFigure::Rancor)
+	{
+		AnimateRancor(Local, Motion, DeltaTime);
 		return;
 	}
 
@@ -437,6 +480,69 @@ void USpectreFigureComponent::AnimateSpider(const FVector& Local, float DeltaTim
 	FadeFlash(DeltaTime);
 }
 
+void USpectreFigureComponent::AnimateRancor(const FVector& Local, const FSpectreBodyMotion& Motion, float DeltaTime)
+{
+	// Everything hangs from the shoulders: the hands lead, and the rest of the animal follows them.
+	const float Speed = Local.Size2D();
+	const float Tread = FMath::Sin(StepCycle * UE_TWO_PI) * WalkAmount;
+	const float Bob = FMath::Abs(FMath::Cos(StepCycle * UE_TWO_PI)) * 3.f * WalkAmount + FMath::Sin(Breath * 1.3f) * 1.1f;
+	const FQuat Trunk = FQuat(FVector::UpVector, FMath::DegreesToRadians(CurrentPose.Twist * 0.55f)) * FQuat(FVector::RightVector, FMath::DegreesToRadians(CurrentPose.Bend * 0.6f - 4.f)) * FQuat(FVector::ForwardVector, Tread * 0.05f);
+	const FVector Hips(-14.f, 0.f, SpectreBody::FeetZ + 62.f - 24.f * CurrentPose.Crouch + Bob);
+	auto OnTrunk = [&](double X, double Y, double Z) { return Hips + Trunk.RotateVector(FVector(X, Y, Z)); };
+	Place(EPart::Chest, Hips, Trunk);
+
+	float WantedYaw = CurrentPose.Twist * 0.2f;
+	if (Motion.LookAt.IsSet())
+	{
+		const FVector Look = CurrentSpace.InverseTransformPosition(Motion.LookAt.GetValue());
+		WantedYaw = FMath::Clamp(FMath::RadiansToDegrees(FMath::Atan2(Look.Y, Look.X)), -50.f, 50.f);
+	}
+	LookYaw = FMath::FInterpTo(LookYaw, WantedYaw, DeltaTime, 4.f);
+	// It roars when it raises its hands, and pants in between.
+	const float Raised = FMath::Clamp((FMath::Max(CurrentPose.Grip.Z, CurrentPose.OffHand.Z) - 20.f) / 50.f, 0.f, 1.f);
+	Gape = FMath::FInterpTo(Gape, 7.f + 4.f * FMath::Sin(Breath * 2.6f) + 34.f * Raised, DeltaTime, 7.f);
+	const FQuat Gaze(FRotator(-6.f + 14.f * Raised, LookYaw + CurrentPose.Twist * 0.3f, Tread * 3.f));
+	const FVector Neck = OnTrunk(50.f, 0.f, 50.f);
+	const FVector Skull = Neck + Gaze.RotateVector(FVector(8.f, 0.f, 3.f));
+	Place(EPart::Head, Skull, Gaze);
+	const FQuat Hinge = Gaze * FQuat(FVector::RightVector, FMath::DegreesToRadians(Gape));
+	Place(EPart::Neck, Skull + Gaze.RotateVector(FVector(3.f, 0.f, -8.f)), Hinge);
+	for (const float Side : { -1.f, 1.f }) { Place(Side < 0.f ? EPart::EyeLeft : EPart::EyeRight, Skull + Gaze.RotateVector(FVector(20.f, 10.4f * Side, 7.5f)), Gaze); }
+
+	for (const float Side : { -1.f, 1.f })
+	{
+		const bool bRight = Side > 0.f;
+		const FVector Shoulder = OnTrunk(24.f, 47.f * Side, 52.f);
+		// Knuckles swing along with the opposite foot while it walks.
+		FVector Hand = (bRight ? CurrentPose.Grip : CurrentPose.OffHand) * FVector(1.15f, 1.2f, 1.f) + FVector(-Side * Tread * 20.f, 0.f, FMath::Max(Side * Tread, 0.f) * 8.f);
+		const FVector Elbow = SolveJoint(Shoulder, Hand, 52.f, 56.f, FVector(-0.7f, Side * 0.9f, 0.25f));
+		const FVector Out = FVector(0.f, Side, 0.f);
+		PlaceBone(bRight ? EPart::UpperArmRight : EPart::UpperArmLeft, Shoulder, Elbow, FVector::ForwardVector);
+		PlaceBone(bRight ? EPart::ForearmRight : EPart::ForearmLeft, Elbow, Hand, FVector::ForwardVector);
+		const FVector Reach = ((Hand - Elbow).GetSafeNormal() + FVector(0.45f, 0.f, -0.1f)).GetSafeNormal();
+		Place(bRight ? EPart::HandRight : EPart::HandLeft, Hand, FRotationMatrix::MakeFromXY(Reach, Out * Side).ToQuat());
+
+		const FVector Hip = OnTrunk(-2.f, 21.f * Side, -6.f);
+		const float Phase = FMath::Frac(StepCycle + (bRight ? 0.5f : 0.f));
+		const float Stride = FMath::Clamp(18.f + Speed * 0.05f, 18.f, 46.f) * WalkAmount;
+		const float Along = Phase >= 0.5f ? FMath::Lerp(-0.5f, 0.5f, FMath::SmoothStep(0.f, 1.f, (Phase - 0.5f) * 2.f)) : 0.5f - Phase * 2.f;
+		const float Lift = Phase >= 0.5f ? FMath::Sin((Phase - 0.5f) * UE_TWO_PI) * 11.f * WalkAmount : 0.f;
+		FVector Ankle = FVector(-10.f, 27.f * Side, SpectreBody::FeetZ + 8.f + Lift) + Local.GetSafeNormal2D() * Stride * Along;
+		const FVector Knee = SolveJoint(Hip, Ankle, 32.f, 32.f, FVector(1.f, Side * 0.5f, 0.f));
+		PlaceBone(bRight ? EPart::ThighRight : EPart::ThighLeft, Hip, Knee, FVector::ForwardVector);
+		PlaceBone(bRight ? EPart::ShinRight : EPart::ShinLeft, Knee, Ankle, FVector::ForwardVector);
+		Place(bRight ? EPart::FootRight : EPart::FootLeft, Ankle, FQuat(FVector::UpVector, Side * 0.2f));
+	}
+
+	const FVector Seat = OnTrunk(-2.f, 0.f, 80.f);
+	const FQuat Level = Trunk * FQuat(FVector::RightVector, FMath::DegreesToRadians(-CurrentPose.Bend * 0.4f));
+	Place(EPart::Dress, Seat, Level);
+	Place(EPart::HairBack, Seat + Level.RotateVector(FVector(-25.8f, 0.f, 4.f)), Level);
+	const FQuat Tilted = FQuat(FVector::RightVector, FMath::DegreesToRadians(CurrentPose.Tilt)) * Level;
+	Saddle = FTransform(CurrentSpace.GetRotation() * Tilted, USpectreCombatComponent::ToWorld(CurrentSpace, CurrentPose, Seat + Level.RotateVector(FVector(-1.f, 0.f, 1.5f))));
+	FadeFlash(DeltaTime);
+}
+
 void USpectreFigureComponent::FadeFlash(float DeltaTime)
 {
 	if (FlashLeft > 0.f)
@@ -456,6 +562,12 @@ void USpectreFigureComponent::Shatter(const FVector& Velocity)
 		return;
 	}
 	bShattered = true;
+	if (Figure == ESpectreFigure::Rancor)
+	{
+		// An animal does not come apart. It is lowered to the ground by its own weight; see Tick.
+		bShattered = false;
+		return;
+	}
 	for (const auto& Entry : Parts)
 	{
 		UStaticMeshComponent* Mesh = Entry.Value.Mesh;

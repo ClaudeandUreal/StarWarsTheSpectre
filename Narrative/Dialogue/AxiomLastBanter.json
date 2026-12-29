@@ -1,0 +1,29 @@
+{
+	"DialogueId": "AxiomLastBanter",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "AXIOM-0",
+			"Line": "I beg to differ.",
+			"NextNodeId": "Two"
+		},
+		{
+			"NodeId": "Two",
+			"SpeakerId": "AXIOM-0",
+			"Line": "Your left foot. It was the same at the asteroid.",
+			"NextNodeId": "Three"
+		},
+		{
+			"NodeId": "Three",
+			"SpeakerId": "AXIOM-0",
+			"Line": "If I stop, the ship stops. I mention it out of courtesy.",
+			"NextNodeId": "Four"
+		},
+		{
+			"NodeId": "Four",
+			"SpeakerId": "AXIOM-0",
+			"Line": "Forty-one seconds. You have already done better."
+		}
+	]
+}

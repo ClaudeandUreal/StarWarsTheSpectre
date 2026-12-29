@@ -65,6 +65,9 @@ bool FSpectreCondition::Evaluate(const FSpectreStoryState& Story, const FSpectre
 	case ESpectreConditionType::CanHandInEvidence:		bPassed = FSpectreStoryRules::CanHandInEvidence(Story).bAllowed; break;
 	case ESpectreConditionType::CanJoinSenateAlliance:	bPassed = FSpectreStoryRules::CanJoinSenateAlliance(Story).bAllowed; break;
 	case ESpectreConditionType::RevengePending:			bPassed = Id.IsNone() ? !Story.PendingRevengeTargets.IsEmpty() : Story.PendingRevengeTargets.Contains(Id); break;
+	case ESpectreConditionType::Ending:					bPassed = StaticEnum<ESpectreEnding>()->GetNameStringByValue(static_cast<int64>(FSpectreStoryRules::DetermineEnding(Story))) == Id.ToString(); break;
+	case ESpectreConditionType::LoneSpectre:			bPassed = FSpectreStoryRules::IsLoneSpectreVariant(Story); break;
+	case ESpectreConditionType::VeyrKilledBy:			bPassed = !Story.IsAlive(SpectreCharacters::Veyr) && Story.VeyrKiller == Id; break;
 	}
 	return bPassed != bNot;
 }
@@ -108,6 +111,7 @@ void FSpectreAction::Execute(UGameInstance& GameInstance) const
 	case ESpectreActionType::ResolveKorribanCampaign:	Story->ResolveKorribanCampaign(); break;
 	case ESpectreActionType::ResolveTempleSiege:	Story->ResolveTempleSiege(); break;
 	case ESpectreActionType::Expel:					Story->ExpelFromFaction(Faction); break;
+	case ESpectreActionType::ResolveVeyr:			Story->ResolveVeyr(Id == TEXT("Spare")); break;
 	case ESpectreActionType::QuestEvent:			Quests->DispatchEvent(Id, Value); break;
 	case ESpectreActionType::ChangeReputation:		Story->ChangeReputation(Faction, Value); break;
 	case ESpectreActionType::Initiate:				Story->Initiate(Faction); break;

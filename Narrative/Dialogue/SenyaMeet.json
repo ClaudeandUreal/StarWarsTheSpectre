@@ -1,0 +1,53 @@
+{
+	"DialogueId": "SenyaMeet",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Senya",
+			"Line": "Senya Vek. I look after the ones who got out. There were eleven of us. We hide in the trees and cut cables, and he sends somebody to mend them, and we cut them again. It's not much of a war. It's got regular hours.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestCompleted", "Id": "S18_FoundrysHeart" } ], "NodeId": "After" },
+				{ "Conditions": [ { "Type": "QuestActive", "Id": "S18_FoundrysHeart" } ], "NodeId": "Busy" }
+			],
+			"Choices": [
+				{ "ChoiceId": "He", "Text": "Who's he?", "NextNodeId": "He" },
+				{ "ChoiceId": "Help", "Text": "What would hurt them most?", "NextNodeId": "Heart" },
+				{ "ChoiceId": "Bye", "Text": "(Go.)" }
+			]
+		},
+		{
+			"NodeId": "He",
+			"SpeakerId": "Senya",
+			"Line": "Nobody has a name for him. He comes in the evening, in a good coat, and he asks the foremen whether everybody has had enough to eat. That's the worst of it. He really wants to know.",
+			"Choices": [
+				{ "ChoiceId": "Help", "Text": "What would hurt them most?", "NextNodeId": "Heart" },
+				{ "ChoiceId": "Bye", "Text": "(Go.)" }
+			]
+		},
+		{
+			"NodeId": "Heart",
+			"SpeakerId": "Senya",
+			"Line": "The heart. That's what they call the big press in the north shed: it stamps the droids' minds, all of them, from one plate. Break the plate, and whatever comes off the line after that is only furniture. I've never got nearer than the door.",
+			"Choices": [
+				{ "ChoiceId": "Take", "Text": "(The Foundry's Heart) I'll get nearer.", "Actions": [ { "Type": "StartQuest", "Id": "S18_FoundrysHeart" } ], "NextNodeId": "Taken" },
+				{ "ChoiceId": "Bye", "Text": "Not now." }
+			]
+		},
+		{
+			"NodeId": "Taken",
+			"SpeakerId": "Senya",
+			"Line": "I'd better give you the drawing, then. That's the door. I know that part very well."
+		},
+		{
+			"NodeId": "Busy",
+			"SpeakerId": "Senya",
+			"Line": "The north shed, behind the foundry. You'll hear it. It sounds as if it were thinking."
+		},
+		{
+			"NodeId": "After",
+			"SpeakerId": "Senya",
+			"Line": "It's stopped. You can hear the birds. I didn't know that we had birds."
+		}
+	]
+}

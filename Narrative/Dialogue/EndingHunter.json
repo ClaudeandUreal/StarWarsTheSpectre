@@ -1,0 +1,61 @@
+{
+	"DialogueId": "EndingHunter",
+	"bMainStory": true,
+	"StartNodeId": "Open",
+	"Nodes": [
+		{
+			"NodeId": "Open",
+			"SpeakerId": "Narrator",
+			"Line": "The registers of the Bounty Hunters' Guild have been kept for nine hundred years. They've got a column for \"Remarks\". It's nearly always empty.",
+			"NextNodeId": "Road"
+		},
+		{
+			"NodeId": "Road",
+			"SpeakerId": "Narrator",
+			"Line": "The one who'd killed Varnak Veyr left Dathomir the same night, on a freighter that was carrying onions. Nobody said goodbye. There wasn't anybody to say it.",
+			"NextNodeId": "Ledger"
+		},
+		{
+			"NodeId": "Ledger",
+			"SpeakerId": "Narrator",
+			"Line": "There was a list. Vorn Kade. Ghakko. Tarin Vale. Varko Senn, Kell Rusk, Marren Koth, Drel Vanto. Next to each of them stood what had become of them, in one word, in very small writing. The last name on it had no price beside it.",
+			"NextNodeId": "Free"
+		},
+		{
+			"NodeId": "Free",
+			"SpeakerId": "Narrator",
+			"Line": "No Senate gave them a medal, and no Emperor gave them an order. They were offered both. The letters came back unopened, with the stamps cut off. It's thought that they collected them.",
+			"NextNodeId": "Name"
+		},
+		{
+			"NodeId": "Name",
+			"SpeakerId": "Narrator",
+			"Line": "In eleven systems, mothers told their children to be in by dark. In the twelfth there's a village where they left a plate out, every night, for years. They'd been told that somebody had come through there once, and had needed it.",
+			"NextNodeId": "Dathomir"
+		},
+		{
+			"NodeId": "Dathomir",
+			"SpeakerId": "Narrator",
+			"Line": "On Dathomir they put up a stone for whoever had opened the gates. There isn't a name on it. They'd asked. They'd been told that it didn't matter, and they've written that down instead.",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "bNot": true, "Flag": "Story.Dathomir_Slaves_Freed" } ], "NodeId": "Silent" } ],
+			"NextNodeId": "Port"
+		},
+		{
+			"NodeId": "Silent",
+			"SpeakerId": "Narrator",
+			"Line": "On Dathomir somebody found the gates still locked, and a dead man in the arena. They worked out the rest for themselves. There's no stone.",
+			"NextNodeId": "Port"
+		},
+		{
+			"NodeId": "Port",
+			"SpeakerId": "Narrator",
+			"Line": "This is a port. It doesn't matter which. There's a bench here, and a noodle stall, and a board with a new sheet of paper on it. It's got a face on it, and a figure, and four neat pins.",
+			"NextNodeId": "Last"
+		},
+		{
+			"NodeId": "Last",
+			"SpeakerId": "Narrator",
+			"Line": "The hunter reads it. Then they sit down on the bench, and look at their hands, and for the first time that anybody can remember, they let the ship go without them."
+		}
+	]
+}

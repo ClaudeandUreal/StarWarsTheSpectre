@@ -56,7 +56,7 @@ bool SpectreGreybox::BuildMandalore(const FPalette& Base)
 	Map.Lamp(FVector(-2380.f, 640.f, 215.f), Forge, 6.f, 460.f);
 	Map.Prop(TEXT("Prop_Word"), FVector(-2440.f, 884.f, 110.f), FVector(-2300.f, 896.f, 200.f), P.Black, LOCTEXT("Word", "Read the chalk on the wall"), TEXT("MandoRoadHut"), Passing);
 	Map.Prop(TEXT("Prop_Lever"), FVector(-2180.f, 560.f, 70.f), FVector(-2160.f, 640.f, 170.f), P.GlowOrange, LOCTEXT("Lever", "Look at the levers"), TEXT("MandoRoadLever"), { AtStage(Road, TEXT("Checkpoints")), Flagged(TEXT("Mando_RoadOpen"), true) });
-	Map.Door(TEXT("Door_Road"), FVector(-2140.f, -150.f, 0.f), FVector(-2110.f, 150.f, 300.f), FVector(0.f, 0.f, -295.f), { Flagged(TEXT("Mando_RoadOpen")) });
+	Map.DoorForAny(TEXT("Door_Road"), FVector(-2140.f, -150.f, 0.f), FVector(-2110.f, 150.f, 300.f), FVector(0.f, 0.f, -295.f), { Flagged(TEXT("Mando_RoadOpen")) }, { Finished(Road) });
 
 	// --- The bridge ---
 	Map.Room(TEXT("Bank"), FVector2D(-2100.f, -600.f), FVector2D(-1500.f, 600.f), 380.f, { { ESide::West, 0.f, 300.f, 300.f } }, { ESide::East }, false);
@@ -73,7 +73,7 @@ bool SpectreGreybox::BuildMandalore(const FPalette& Base)
 	Map.FightWhile(TEXT("Encounter.Mando.Bridge"), { AtStage(Road, TEXT("Checkpoints")), Flagged(TEXT("Mando_BridgeAlarm")) },
 		{ Map.At(TEXT("MandoBlade"), -1650.f, 160.f, 180.f), Map.At(TEXT("MandoLancer"), -1350.f, 0.f, 180.f), Map.At(TEXT("MandoGunner"), -1050.f, 0.f, 180.f) },
 		{ Map.At(TEXT("MandoBlade"), -1150.f, 50.f, 180.f), Map.At(TEXT("MandoBlade"), -1000.f, -50.f, 180.f) });
-	Map.DoorForAny(TEXT("Door_House"), FVector(-890.f, -150.f, 0.f), FVector(-860.f, 150.f, 300.f), FVector(0.f, 0.f, -295.f), { Flagged(TEXT("Mando_BridgeOpen")) }, { Condition(ESpectreConditionType::ObjectiveCompleted, Road, TEXT("BridgeGuards")) });
+	Map.DoorForAny(TEXT("Door_House"), FVector(-890.f, -150.f, 0.f), FVector(-860.f, 150.f, 300.f), FVector(0.f, 0.f, -295.f), { Flagged(TEXT("Mando_BridgeOpen")) }, { Condition(ESpectreConditionType::ObjectiveCompleted, Road, TEXT("BridgeGuards")), Finished(Road) });
 
 	// --- The yard with the beasts. Everything that ever killed one of them stands here, and nothing is said about any of it. ---
 	Map.Room(TEXT("Yard"), FVector2D(-850.f, -650.f), FVector2D(0.f, 650.f), 380.f, { { ESide::West, 0.f, 300.f, 300.f }, { ESide::East, 0.f, 260.f, 280.f } }, {}, false);
@@ -126,6 +126,13 @@ bool SpectreGreybox::BuildMandalore(const FPalette& Base)
 	Map.Scene(TEXT("KadrRing"), { AtStage(Second, TEXT("Ring")), Flagged(TEXT("Kadr_Met"), true) }, FBox(FVector(1500.f, -500.f, 0.f), FVector(2500.f, 500.f, 300.f)));
 	Map.FightWhile(TEXT("Encounter.Mando.Kadr"), { AtStage(Second, TEXT("Ring")), Flagged(TEXT("Kadr_Met")) }, { Map.At(TEXT("KadrRival"), 2250.f, 0.f, 180.f) });
 	Map.Talker(TEXT("Kadr"), FVector2D(2000.f, 60.f), 180.f, FLinearColor(0.16f, 0.2f, 0.24f), TEXT("KadrFate"), { AtStage(Second, TEXT("Fate")) });
+
+	const FSpectreCondition KadrLives = Condition(ESpectreConditionType::CharacterAlive, TEXT("Kadr"));
+	Map.Npc(TEXT("Kadr"), FVector2D(2150.f, 0.f), 180.f, FLinearColor(0.16f, 0.2f, 0.24f), { AtStage(TEXT("B4_NoLooseEnds"), TEXT("Targets")), KadrLives }, {
+		{ { Flagged(TEXT("Loose_KadrMet"), true) }, TEXT("LooseKadr") }, { { Flagged(TEXT("Loose_KadrBeaten")) }, TEXT("LooseKadrEnd") } });
+	Map.LooseEnd(TEXT("Kadr"), { Map.At(TEXT("KadrRival"), 2150.f, 0.f, 180.f), Map.If(Flagged(TEXT("Loose_KadrQuiet"), true), Map.At(TEXT("MandoBlade"), 2450.f, 350.f, 180.f)) });
+	// Whoever comes back this way does not want to walk to the landing field again.
+	Map.Prop(TEXT("Prop_Terminal"), FVector(2530.f, -130.f, 0.f), FVector(2590.f, -70.f, 130.f), P.Black, LOCTEXT("Leave", "Call the ship"), TEXT("TravelTerminal"), { Finished(Hand) });
 
 	Map.Prop(TEXT("Prop_Leave"), FVector(-60.f, -330.f, 60.f), FVector(-10.f, -190.f, 160.f), P.GlowGreen, LOCTEXT("Leave", "Call the ship"), TEXT("MandoExit"), { AtStage(Hand, TEXT("Leave")) });
 	return Map.Save();

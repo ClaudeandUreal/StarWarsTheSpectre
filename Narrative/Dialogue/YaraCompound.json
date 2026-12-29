@@ -1,0 +1,93 @@
+{
+	"DialogueId": "YaraCompound",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Yara",
+			"Line": "Don't stop walking. If you stop, they look. You're not from the city, your shoes are wrong. Are you here to buy something?",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Dathomir_Slaves_Freed" } ], "NodeId": "Free" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Dathomir_ChoseSilence" }, { "Type": "QuestAtStage", "Id": "M11_2_TheSource", "SubId": "Compound" } ], "NodeId": "Again" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Dathomir_ChoseSilence" } ], "NodeId": "Silent" }
+			],
+			"Choices": [
+				{ "ChoiceId": "What", "Text": "What is this place?", "NextNodeId": "What" },
+				{ "ChoiceId": "No", "Text": "I'm here for whoever runs this.", "NextNodeId": "What" }
+			]
+		},
+		{
+			"NodeId": "Again",
+			"SpeakerId": "Yara",
+			"Line": "You came back. Nobody comes back. You left by the duct, and I said to my girl, well, that was a nice visit. ...I kept the plan. It's still nearly good.",
+			"NextNodeId": "Plan"
+		},
+		{
+			"NodeId": "What",
+			"SpeakerId": "Yara",
+			"Line": "It's the Works. Nine thousand of us. They came to the villages with a paper. It said \"relocation\", and it had a very nice drawing of a house on it. That was three years ago. Some of us did build the houses. We just don't live in them.",
+			"NextNodeId": "Plan"
+		},
+		{
+			"NodeId": "Plan",
+			"SpeakerId": "Yara",
+			"Line": "I'm Yara Kesh. I've got a plan, and it's nearly good. There are four overseers with the keys to the collars. If all four go down at once, the gates open, and then the droids have nine thousand people to look at instead of you. If they don't, well. Then I had a plan.",
+			"Interjections": [
+				{ "CompanionId": "Mira", "Line": "We're not going to walk past this. Tell me that we're not.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Mira" } ] },
+				{ "CompanionId": "Tovan", "Line": "They've got numbers on their collars. Children, too.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Tovan" } ] },
+				{ "CompanionId": "Raxen", "Line": "I could do the collars! It's only a frequency. I'd need the overseers to, um, lie down.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Raxen" } ] }
+			],
+			"Choices": [
+				{ "ChoiceId": "Free", "Text": "We'll take the four. Tell your people to be ready.", "NextNodeId": "FreeSure" },
+				{ "ChoiceId": "Chain", "Text": "(Broken Chain) What would make it a good plan?", "Conditions": [ { "Type": "QuestActive", "bNot": true, "Id": "S17_BrokenChain" }, { "Type": "QuestCompleted", "bNot": true, "Id": "S17_BrokenChain" } ], "NextNodeId": "Chain" },
+				{ "ChoiceId": "Leave", "Text": "I can't help you. I need to get in quietly.", "NextNodeId": "LeaveSure" },
+				{ "ChoiceId": "Wait", "Text": "I need to look round first." }
+			]
+		},
+		{
+			"NodeId": "Chain",
+			"SpeakerId": "Yara",
+			"Line": "Knowing which way they'll run. The overseers change over at the water tower, the lamp post and the gate, and somebody's got to loosen three grates, or it'll all jam. It has to be somebody with the wrong shoes. We get counted.",
+			"OnEnter": [ { "Type": "StartQuest", "Id": "S17_BrokenChain" } ]
+		},
+		{
+			"NodeId": "FreeSure",
+			"SpeakerId": "Yara",
+			"Line": "You mean it. ...Sorry. Nobody's said that before, and then gone on standing there.",
+			"Choices": [
+				{ "ChoiceId": "Do", "Text": "(Give the signal.)", "bIrreversible": true, "ConfirmText": "The whole Works will hear it. There will be no quiet way in after this.", "Actions": [ { "Type": "SetFlag", "Flag": "Story.Dathomir_Slaves_Freed" }, { "Type": "QuestEvent", "Id": "Compound.Decided" }, { "Type": "RecordDecision", "Text": "You freed the workers of Dathomir." } ], "NextNodeId": "Signal" },
+				{ "ChoiceId": "Back", "Text": "One moment.", "NextNodeId": "Plan" }
+			]
+		},
+		{
+			"NodeId": "Signal",
+			"SpeakerId": "Yara",
+			"Line": "She puts two fingers in her mouth and whistles. It's three notes. All over the Works the hammers stop. You hadn't known how loud they were."
+		},
+		{
+			"NodeId": "LeaveSure",
+			"SpeakerId": "Yara",
+			"Line": "Right. No, I see. There's a duct behind the registry, with a loose cover. We found it for ourselves. We're too many for it.",
+			"Choices": [
+				{ "ChoiceId": "Do", "Text": "(Take the duct.)", "bIrreversible": true, "ConfirmText": "Nobody will come back for them. The droids will not know that you are here.", "Actions": [ { "Type": "SetFlag", "Flag": "Story.Dathomir_ChoseSilence" }, { "Type": "QuestEvent", "Id": "Compound.Decided" }, { "Type": "RecordDecision", "Text": "You left the workers of Dathomir where they were, and went in quietly." } ], "NextNodeId": "Gone" },
+				{ "ChoiceId": "Back", "Text": "One moment.", "NextNodeId": "Plan" }
+			]
+		},
+		{
+			"NodeId": "Gone",
+			"SpeakerId": "Yara",
+			"Line": "Mind the third step. It's not a third step any more."
+		},
+		{
+			"NodeId": "Free",
+			"SpeakerId": "Yara",
+			"Line": "They won't stop singing. I've asked them. It's all right. The droids can't tell where it's coming from."
+		},
+		{
+			"NodeId": "Silent",
+			"SpeakerId": "Yara",
+			"Line": "Go on, then. We didn't see you. We're good at that."
+		}
+	]
+}

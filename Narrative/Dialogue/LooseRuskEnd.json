@@ -1,0 +1,18 @@
+{
+	"DialogueId": "LooseRuskEnd",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Rusk",
+			"Line": "It was a good winter, this one. I'd not expected to have it. Would you mind very much ... there are eleven letters in that drawer. I've not posted them. I couldn't think how to end them.",
+			"Choices": [ { "ChoiceId": "End", "Text": "(Finish it.)", "Actions": [ { "Type": "KillCharacter", "Id": "Rusk", "SubId": "LooseEnds" }, { "Type": "QuestEvent", "Id": "Loose.Rusk" }, { "Type": "RecordDecision", "Text": "You killed General Rusk Talven, whom you had carried down from the listening post." } ], "NextNodeId": "End" } ]
+		},
+		{
+			"NodeId": "End",
+			"SpeakerId": "Narrator",
+			"Line": "You post the letters. You don't read them. You notice that they've all got the same first line."
+		}
+	]
+}

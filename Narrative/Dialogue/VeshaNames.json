@@ -1,0 +1,61 @@
+{
+	"DialogueId": "VeshaNames",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Vesha",
+			"Line": "You walk as if you were being quiet. I heard you in the forest. I've been listening since before they cut down the good part of it. Vesha Noll. I was a Sister. There were forty of us in the house, and now I've got a very big kitchen.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestCompleted", "Id": "S19_NamesOfTheTaken" } ], "NodeId": "Done" },
+				{ "Conditions": [ { "Type": "QuestAtStage", "Id": "S19_NamesOfTheTaken", "SubId": "Return" } ], "NodeId": "Return" },
+				{ "Conditions": [ { "Type": "QuestActive", "Id": "S19_NamesOfTheTaken" } ], "NodeId": "Waiting" }
+			],
+			"Choices": [
+				{ "ChoiceId": "What", "Text": "What are you listening for?", "NextNodeId": "What" },
+				{ "ChoiceId": "Bye", "Text": "(Leave her to it.)" }
+			]
+		},
+		{
+			"NodeId": "What",
+			"SpeakerId": "Vesha",
+			"Line": "Names. When they bring people in, they take the name off them and put it in the registry, with whatever was in their pockets. Then they get a number. I've been saying the ones that I know, every night, so that they don't dry out. I've got to six hundred. There are more.",
+			"Choices": [
+				{ "ChoiceId": "Take", "Text": "(The Names of the Taken) I'll bring them to you.", "Actions": [ { "Type": "StartQuest", "Id": "S19_NamesOfTheTaken" } ], "NextNodeId": "Taken" },
+				{ "ChoiceId": "Bye", "Text": "I can't promise that." }
+			]
+		},
+		{
+			"NodeId": "Taken",
+			"SpeakerId": "Vesha",
+			"Line": "The registry's in the yard. Three drawers, and one big book. Take the book last. It's the one that they'd miss."
+		},
+		{
+			"NodeId": "Waiting",
+			"SpeakerId": "Vesha",
+			"Line": "Three drawers, and the book. I'm on six hundred and twelve."
+		},
+		{
+			"NodeId": "Return",
+			"SpeakerId": "Vesha",
+			"Line": "Give it to me. Oh, it's heavy. That's good. ...Nine thousand, two hundred and six. He wrote down what they had with them. \"One spoon.\" \"One whistle, child's.\" \"A stone, says it is lucky.\" He's got such lovely handwriting.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "Names.Returned" },
+				{ "Type": "SetFlag", "Flag": "Story.Dathomir_NamesRecovered" },
+				{ "Type": "RecordDecision", "Text": "You brought the names of the taken out of the registry: nine thousand, two hundred and six." }
+			],
+			"Interjections": [ { "CompanionId": "Mira", "Line": "I'll read, if your voice gives out. I've got time. I'll make time.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Mira" } ] } ],
+			"Choices": [ { "ChoiceId": "Read", "Text": "(Read the first one aloud.)", "NextNodeId": "Read" } ]
+		},
+		{
+			"NodeId": "Read",
+			"SpeakerId": "Vesha",
+			"Line": "Ama Tesh, one comb. Yes. That's how you do it. Come and help me when it's over. If there are two of us we'll be through by the spring."
+		},
+		{
+			"NodeId": "Done",
+			"SpeakerId": "Vesha",
+			"Line": "Two thousand and forty. Sit down, if you like. You needn't say anything. It's just nice when there's somebody for them to be read to."
+		}
+	]
+}

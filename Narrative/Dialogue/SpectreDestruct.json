@@ -1,0 +1,17 @@
+{
+	"DialogueId": "SpectreDestruct",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The red eye goes out. It takes its time, like somebody shutting up a shop. Then every door on the ship opens at once, and a calm voice says that all crew should now be elsewhere.",
+			"Interjections": [
+				{ "CompanionId": "Raxen", "Line": "That's a countdown. That's a countdown! Follow the green lights, they're the crew's way out. They never needed it before!", "Conditions": [ { "Type": "CompanionInParty", "Id": "Raxen" } ] },
+				{ "CompanionId": "Sella", "Line": "Green lights, right-hand side. Don't stop for anything shiny. I'm talking to myself.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Sella" } ] }
+			],
+			"Choices": [ { "ChoiceId": "Run", "Text": "(Run.)" } ]
+		}
+	]
+}

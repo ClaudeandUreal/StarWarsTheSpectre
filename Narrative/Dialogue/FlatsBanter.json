@@ -1,0 +1,29 @@
+{
+	"DialogueId": "FlatsBanter",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "JINX-7",
+			"Line": "Who said \"form a line\"? I said \"form a line\". Who formed a circle?",
+			"NextNodeId": "Two"
+		},
+		{
+			"NodeId": "Two",
+			"SpeakerId": "JINX-7",
+			"Line": "He'd have known what to do. He'd have had a number for it!",
+			"NextNodeId": "Three"
+		},
+		{
+			"NodeId": "Three",
+			"SpeakerId": "JINX-7",
+			"Line": "Can somebody on the left please be on the right!",
+			"NextNodeId": "Four"
+		},
+		{
+			"NodeId": "Four",
+			"SpeakerId": "JINX-7",
+			"Line": "All right! That was the good half!"
+		}
+	]
+}

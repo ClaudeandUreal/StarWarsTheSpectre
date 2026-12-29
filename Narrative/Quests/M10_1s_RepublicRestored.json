@@ -92,6 +92,7 @@
 		}
 	],
 	"Rewards": [
+		{ "Type": "OfferQuest", "Id": "M11_1_TheSpectre" },
 		{ "Type": "ChangeReputation", "Faction": "Jedi", "Value": -30 },
 		{ "Type": "ChangeReputation", "Faction": "RepublicStrategicCommand", "Value": 15 },
 		{ "Type": "Autosave" }

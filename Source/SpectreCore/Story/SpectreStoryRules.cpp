@@ -717,6 +717,7 @@ FSpectreRuleResult FSpectreStoryRules::ResolveVeyr(FSpectreStoryState& State, bo
 	{
 		SetFlag(State, bSpare ? SpectreTags::VarnakVeyr_KilledByCompanion : SpectreTags::VarnakVeyr_KilledByPlayer);
 		OutExecutioner = Executioner;
+		State.VeyrKiller = Executioner;
 	}
 	return Killed;
 }

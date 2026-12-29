@@ -1,0 +1,47 @@
+{
+	"DialogueId": "FactoryHood",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "HoodedFigure",
+			"Line": "You are late. I dislike saying so. You have never been late.",
+			"Choices": [ { "ChoiceId": "Listen", "Text": "(Hold your breath, and listen.)", "NextNodeId": "Report" } ]
+		},
+		{
+			"NodeId": "Report",
+			"SpeakerId": "AXIOM-0",
+			"Line": "There was a delay at the asteroid. An individual. I have a file.",
+			"NextNodeId": "Hood"
+		},
+		{
+			"NodeId": "Hood",
+			"SpeakerId": "HoodedFigure",
+			"Line": "There's always an individual. That's the trouble with them. Is the ship ready? I want one more fleet, one from each side, in the same week. After that they'll ask for peace themselves. I should like them to ask nicely.",
+			"NextNodeId": "Axiom"
+		},
+		{
+			"NodeId": "Axiom",
+			"SpeakerId": "AXIOM-0",
+			"Line": "And the workers?",
+			"NextNodeId": "Food"
+		},
+		{
+			"NodeId": "Food",
+			"SpeakerId": "HoodedFigure",
+			"Line": "Give them the Thursday meal on Wednesday as well. It isn't much, I know. I do think about it.",
+			"NextNodeId": "End"
+		},
+		{
+			"NodeId": "End",
+			"SpeakerId": "Narrator",
+			"Line": "He turns to go. For a moment the lamp's behind him, and all that you can see is the edge of a hood, and a hand in a grey glove, straightening a pipe that was hanging crooked. Then the lift takes him up, and AXIOM-0 is standing there alone.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "Factory.HoodSeen" },
+				{ "Type": "SetFlag", "Flag": "Story.Factory_HoodSeen" },
+				{ "Type": "RecordDecision", "Text": "You saw AXIOM-0 take its orders from a man in a hood. You didn't see his face." }
+			]
+		}
+	]
+}

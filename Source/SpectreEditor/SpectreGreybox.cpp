@@ -1,6 +1,8 @@
 // Star Wars: The Spectre - greybox materials and the Jedi Temple (GDD 19, phase 1).
 
 #include "SpectreGreyboxMap.h"
+#include "SpectreCreature.h"
+#include "SpectrePeople.h"
 #include "Story/SpectreGameplayTags.h"
 
 #include "Materials/MaterialExpressionConstant.h"
@@ -57,10 +59,11 @@ namespace
 			Palette.Glow = Glow;
 		}
 		// Star fields draw many copies of one mesh.
-		if (UMaterial* GlowBase = Palette.Glow->GetMaterial(); !GlowBase->GetUsageByFlag(MATUSAGE_InstancedStaticMeshes))
+		if (UMaterial* GlowBase = Palette.Glow->GetMaterial(); !GlowBase->GetUsageByFlag(MATUSAGE_InstancedStaticMeshes) || !GlowBase->GetUsageByFlag(MATUSAGE_Nanite))
 		{
 			bool bRecompile = false;
 			UMaterialEditingLibrary::SetMaterialUsage(GlowBase, MATUSAGE_InstancedStaticMeshes, bRecompile);
+			UMaterialEditingLibrary::SetMaterialUsage(GlowBase, MATUSAGE_Nanite, bRecompile);
 			UMaterialEditingLibrary::RecompileMaterial(GlowBase);
 			SpectreContentPipeline::SaveAsset(*GlowBase);
 		}
@@ -70,6 +73,13 @@ namespace
 		Palette.GlowWhite = Tint(TEXT("MI_GlowWhite"), FLinearColor(2.6f, 2.7f, 3.f), Palette.Glow);
 
 		Palette.Glass = Existing(Folder + TEXT("M_Glass"));
+		if (UMaterial* Pane = Palette.Glass ? Palette.Glass->GetMaterial() : nullptr; Pane && !Pane->GetUsageByFlag(MATUSAGE_InstancedStaticMeshes))
+		{
+			bool bRecompile = false;
+			for (const EMaterialUsage Usage : { MATUSAGE_InstancedStaticMeshes, MATUSAGE_Nanite }) { UMaterialEditingLibrary::SetMaterialUsage(Pane, Usage, bRecompile); }
+			UMaterialEditingLibrary::RecompileMaterial(Pane);
+			SpectreContentPipeline::SaveAsset(*Pane);
+		}
 		if (!Palette.Glass)
 		{
 			UMaterial* Glass = NewAsset<UMaterial>(Folder + TEXT("M_Glass"));
@@ -249,7 +259,11 @@ bool SpectreContentPipeline::BuildGreybox(bool bRebuild, const TArray<FString>& 
 	};
 
 	const SpectreGreybox::FPalette Palette = BuildPalette();
-	bool bSaved = true;
+	bool bSaved = SpectreSurfaces::Build(FParse::Param(FCommandLine::Get(), TEXT("Surfaces")));
+	// "-Surfaces" also computes the textures, materials and models anew.
+	if (FParse::Param(FCommandLine::Get(), TEXT("Surfaces"))) { SpectreMeshKit::ForgetSaved(); }
+	bSaved &= SpectrePeople::Build(FParse::Param(FCommandLine::Get(), TEXT("Surfaces")) || FParse::Param(FCommandLine::Get(), TEXT("People")));
+	bSaved &= SpectreCreature::Build(FParse::Param(FCommandLine::Get(), TEXT("Surfaces")) || FParse::Param(FCommandLine::Get(), TEXT("Creatures")));
 	if (Wanted(TEXT("/Game/Levels/Coruscant/L_JediTemple"))) { bSaved &= SpectreGreybox::BuildJediTemple(Palette); }
 	if (Wanted(TEXT("/Game/Levels/Testing/L_CombatArena"))) { bSaved &= SpectreGreybox::BuildCombatArena(Palette); }
 	if (Wanted(TEXT("/Game/Levels/Prologue/L_Harrower"))) { bSaved &= SpectreGreybox::BuildHarrower(Palette); }
@@ -288,6 +302,11 @@ bool SpectreContentPipeline::BuildGreybox(bool bRebuild, const TArray<FString>& 
 	if (Wanted(TEXT("/Game/Levels/NewOrder/L_SecondPage"))) { bSaved &= SpectreGreybox::BuildSecondPage(Palette); }
 	if (Wanted(TEXT("/Game/Levels/Hunter/L_ServiceLevels"))) { bSaved &= SpectreGreybox::BuildServiceLevels(Palette); }
 	if (Wanted(TEXT("/Game/Levels/Coruscant/L_TempleHalls"))) { bSaved &= SpectreGreybox::BuildTempleHalls(Palette); }
+	if (Wanted(TEXT("/Game/Levels/Spectre/L_Spectre"))) { bSaved &= SpectreGreybox::BuildSpectre(Palette); }
+	if (Wanted(TEXT("/Game/Levels/Dathomir/L_Dathomir"))) { bSaved &= SpectreGreybox::BuildDathomir(Palette); }
+	if (Wanted(TEXT("/Game/Levels/Dathomir/L_DathomirCity"))) { bSaved &= SpectreGreybox::BuildDathomirCity(Palette); }
+	if (Wanted(TEXT("/Game/Levels/Hunter/L_NalHutta"))) { bSaved &= SpectreGreybox::BuildNalHutta(Palette); }
+	if (Wanted(TEXT("/Game/Levels/Hunter/L_SaltFlats"))) { bSaved &= SpectreGreybox::BuildSaltFlats(Palette); }
 	return bSaved;
 }
 

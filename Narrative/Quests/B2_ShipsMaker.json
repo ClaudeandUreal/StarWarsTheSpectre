@@ -1,0 +1,76 @@
+{
+	"QuestId": "B2_ShipsMaker",
+	"DisplayName": "The Ship's Maker",
+	"ShortDescription": "Follow the map to where The Spectre was built.",
+	"LongDescription": "A slipway on Dathomir. Nobody else knows about it. That's rather restful.",
+	"ChapterId": "Chapter9",
+	"bMainStory": true,
+	"StartConditions": [ { "Type": "HasFlag", "Flag": "Story.BountyHunter_AlternativeRoute" } ],
+	"CompatiblePaths": [ "BountyHunter" ],
+	"Stages": [
+		{
+			"StageId": "Travel",
+			"JournalText": "There's no line to Dathomir. There's only a man who'll take me, if I don't tell him where it is.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Arrive", "Description": "Travel to Dathomir from any travel terminal", "EventId": "Dathomir.Landed" }
+			]
+		},
+		{
+			"StageId": "Compound",
+			"JournalText": "They wear numbers. I counted them. It's a habit.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Decide", "Description": "Talk to Yara Kesh in the workers' yard, and decide: free the workers, or go in quietly", "EventId": "Compound.Decided" }
+			],
+			"Branches": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Dathomir_Slaves_Freed" } ], "NextStageId": "Through" },
+				{ "NextStageId": "Quiet" }
+			]
+		},
+		{
+			"StageId": "Through",
+			"JournalText": "I hadn't come for them. Then they stopped hammering.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Through", "Description": "Fight through the foundry", "EventId": "Encounter.Dathomir.EarlyFoundry" }
+			],
+			"Branches": [
+				{ "NextStageId": "Axiom" }
+			]
+		},
+		{
+			"StageId": "Quiet",
+			"JournalText": "A duct with a loose cover. I'm not too many for it.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Duct", "Description": "Go into the duct behind the registry", "EventId": "Dathomir.IntoDuct" },
+				{ "ObjectiveId": "Ducts", "Description": "Get past the foundry's guards without being seen", "EventId": "Dathomir.ThroughDucts" }
+			]
+		},
+		{
+			"StageId": "Listen",
+			"JournalText": "Somebody's talking. One of them's got a voice that I know.",
+			"Objectives": [
+				{ "ObjectiveId": "Listen", "Description": "Listen", "EventId": "Factory.HoodSeen" }
+			]
+		},
+		{
+			"StageId": "Axiom",
+			"JournalText": "The one with the red eye. By itself.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Axiom", "Description": "Destroy AXIOM-0", "EventId": "Encounter.Dathomir.Axiom" }
+			],
+			"OnComplete": [ { "Type": "KillCharacter", "Id": "AXIOM-0", "SubId": "EarlyDathomir" } ]
+		},
+		{
+			"StageId": "Leave",
+			"JournalText": "Nobody's come to see what the noise was.",
+			"Objectives": [
+				{ "ObjectiveId": "Leave", "Description": "Go", "EventId": "Dathomir.AxiomSeen" }
+			]
+		}
+	],
+	"Rewards": [ { "Type": "StartQuest", "Id": "B3_LastCrew" }, { "Type": "Autosave" } ]
+}

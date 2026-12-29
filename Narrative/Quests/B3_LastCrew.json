@@ -1,0 +1,62 @@
+{
+	"QuestId": "B3_LastCrew",
+	"DisplayName": "The Last of the Crew",
+	"ShortDescription": "Take The Spectre from what is left of her crew.",
+	"LongDescription": "They've lost the one that did the thinking. They've got her standing out on the salt, in broad daylight, and they're arguing.",
+	"ChapterId": "Chapter9",
+	"bMainStory": true,
+	"CompatiblePaths": [ "BountyHunter" ],
+	"Stages": [
+		{
+			"StageId": "Travel",
+			"JournalText": "Mandalore again. The other side of it, where there's nothing.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Land", "Description": "Travel to the salt flats of Mandalore from any travel terminal", "EventId": "Flats.Landed" }
+			]
+		},
+		{
+			"StageId": "Crew",
+			"JournalText": "All of them. It's all of them.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Crew", "Description": "Beat the whole crew", "EventId": "Encounter.Flats.Crew" }
+			]
+		},
+		{
+			"StageId": "Jinx",
+			"JournalText": "It's always so pleased to see me.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Jinx", "Description": "Destroy JINX-7", "EventId": "Encounter.Flats.Jinx" }
+			],
+			"OnComplete": [ { "Type": "KillCharacter", "Id": "JINX-7", "SubId": "SaltFlats" } ]
+		},
+		{
+			"StageId": "Ramp",
+			"JournalText": "There's a door. It says PUSH.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Board", "Description": "Go aboard", "EventId": "Flats.Boarded" }
+			]
+		},
+		{
+			"StageId": "Hold",
+			"JournalText": "Something's still sweeping the floor in there.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Aboard", "Description": "Look round", "EventId": "Spectre.Aboard" },
+				{ "ObjectiveId": "Stowaways", "Description": "Clear the ship", "EventId": "Encounter.Spectre.Stowaways" }
+			]
+		},
+		{
+			"StageId": "Helm",
+			"JournalText": "She's mine if I say so. There's nobody here to say anything else.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Helm", "Description": "Take the helm", "EventId": "Spectre.Claimed" }
+			]
+		}
+	],
+	"Rewards": [ { "Type": "OfferQuest", "Id": "B4_NoLooseEnds" }, { "Type": "Autosave" } ]
+}

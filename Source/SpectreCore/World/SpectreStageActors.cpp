@@ -70,6 +70,14 @@ void ASpectreExtra::BeginPlay()
 	LastLocation = GetActorLocation();
 }
 
+void ASpectreExtra::Double(const ASpectreCharacterBase& Player)
+{
+	Borrowed = Player.GetLook();
+	PlaceholderColour = Player.PlaceholderColour;
+	if (!SkeletalBody.IsNull()) { SkeletalBody = GetDefault<ASpectreCharacterBase>()->SkeletalBody; }
+	ApplyBody();
+}
+
 void ASpectreExtra::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
@@ -77,7 +85,7 @@ void ASpectreExtra::Tick(float DeltaSeconds)
 	const FVector Moved = (GetActorLocation() - LastLocation) / FMath::Max(DeltaSeconds, UE_KINDA_SMALL_NUMBER);
 	LastLocation = GetActorLocation();
 	// A cut puts figures somewhere else at once; that is not running.
-	const FVector Motion = Moved.Size() < 4000.0 ? Moved : FVector::ZeroVector;
+	const FVector Motion = !bCarried && Moved.Size() < 4000.0 ? Moved : FVector::ZeroVector;
 	const bool bUpright = GetActorUpVector().Z > 0.8;
 	CastChecked<USpectreStageMovement>(GetCharacterMovement())->ShowMotion(Motion, !bUpright);
 	// Whoever has fallen and stopped lies still.
@@ -167,6 +175,17 @@ void ASpectreCountdown::Tick(float DeltaSeconds)
 	if (GetRemaining() <= 0.f)
 	{
 		bSent = true;
+		if (bFatal)
+		{
+			// The clock starts again with the next attempt.
+			bSent = bWarned = false;
+			Elapsed = 0.f;
+			if (const ACharacter* Player = GetWorld()->GetFirstPlayerController()->GetCharacter())
+			{
+				if (USpectreCombatComponent* Combat = Player->FindComponentByClass<USpectreCombatComponent>()) { Combat->Burn(100000.f); }
+			}
+			return;
+		}
 		if (Flag.IsValid()) { GetGameInstance()->GetSubsystem<USpectreStorySubsystem>()->SetFlag(Flag); }
 		if (!EventId.IsNone()) { GetGameInstance()->GetSubsystem<USpectreQuestSubsystem>()->DispatchEvent(EventId); }
 	}

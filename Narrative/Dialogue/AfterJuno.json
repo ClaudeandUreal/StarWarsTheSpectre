@@ -1,0 +1,24 @@
+{
+	"DialogueId": "AfterJuno",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Juno",
+			"Line": "I've had a look at the landing field. Nine thousand, two hundred and some. I can get forty in the back, if they breathe in. That's two hundred and thirty trips. I've done stupider things for money, so I may as well do one for nothing.",
+			"Redirects": [ { "Conditions": [ { "Type": "VeyrKilledBy", "Id": "Juno" } ], "NodeId": "Killer" } ],
+			"NextNodeId": "Next"
+		},
+		{
+			"NodeId": "Killer",
+			"SpeakerId": "Juno",
+			"Line": "You haven't asked. Thank you. I'll tell you some time, when we're both very old, and it's raining.",
+			"NextNodeId": "Next"
+		},
+		{
+			"NodeId": "Next",
+			"SpeakerId": "Juno",
+			"Line": "If you ever need to be somewhere else in a hurry, you know my knock. If you ever just want a cup of tea, it's the same knock."
+		}
+	]
+}

@@ -1,0 +1,22 @@
+{
+	"DialogueId": "DathomirGate",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "Behind the gate the road is white. It's been swept. There are lamps along it, in pairs, and little trees in tubs, all of the same height. You can't hear the hammers from here. Somebody must have measured it.",
+			"Redirects": [ { "Conditions": [ { "Type": "QuestActive", "Id": "B2_ShipsMaker" } ], "NodeId": "Early" } ],
+			"Choices": [
+				{ "ChoiceId": "Go", "Text": "(Take the road into the city.)", "Actions": [ { "Type": "QuestEvent", "Id": "Dathomir.RoadTaken" }, { "Type": "Travel", "Id": "/Game/Levels/Dathomir/L_DathomirCity" } ] },
+				{ "ChoiceId": "Wait", "Text": "(Not yet.)" }
+			]
+		},
+		{
+			"NodeId": "Early",
+			"SpeakerId": "Narrator",
+			"Line": "The gate is shut, and there's nothing on it to knock with. Whoever he was, he's gone home."
+		}
+	]
+}

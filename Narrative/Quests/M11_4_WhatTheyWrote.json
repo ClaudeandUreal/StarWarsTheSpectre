@@ -1,0 +1,21 @@
+{
+	"QuestId": "M11_4_WhatTheyWrote",
+	"DisplayName": "What They Wrote",
+	"ShortDescription": "See what became of it.",
+	"LongDescription": "It'll all be written down by people who weren't there.",
+	"ChapterId": "Chapter12",
+	"bMainStory": true,
+	"Stages": [
+		{
+			"StageId": "Ending",
+			"JournalText": "I'm told that there's going to be a chapter.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Ending", "Description": "Go where you are expected", "EventId": "Cinematic.Ending" }
+			],
+			"OnEnter": [ { "Type": "SetChapter", "Id": "Chapter12", "SubId": "Coruscant" } ],
+			"OnComplete": [ { "Type": "SetFlag", "Flag": "Story.Ending_Seen" }, { "Type": "RecordDecision", "Text": "Your story has been told." } ]
+		}
+	],
+	"Rewards": [ { "Type": "Autosave" } ]
+}

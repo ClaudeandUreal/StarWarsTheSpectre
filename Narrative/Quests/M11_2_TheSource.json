@@ -1,0 +1,82 @@
+{
+	"QuestId": "M11_2_TheSource",
+	"DisplayName": "The Source",
+	"ShortDescription": "Get through the works of Dathomir, to whoever built them.",
+	"LongDescription": "The mud, the clay, the whistle. It has all come from here. It isn't on any map, and it's the busiest place I've ever seen.",
+	"ChapterId": "Chapter11",
+	"bMainStory": true,
+	"Stages": [
+		{
+			"StageId": "Landing",
+			"JournalText": "A red wood, and hammers.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Arrive", "Description": "Land on Dathomir", "EventId": "Dathomir.Landed" },
+				{ "ObjectiveId": "Landing", "Description": "Fight your way out of the wood", "EventId": "Encounter.Dathomir.Landing" }
+			]
+		},
+		{
+			"StageId": "Compound",
+			"JournalText": "They wear numbers. One of them told me that my shoes were wrong.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Decide", "Description": "Talk to Yara Kesh in the workers' yard, and decide: free the workers, or go in quietly", "EventId": "Compound.Decided", "SatisfiedWhen": [ { "Type": "HasFlag", "Flag": "Story.Dathomir_Slaves_Freed" } ] }
+			],
+			"Branches": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Dathomir_Slaves_Freed" } ], "NextStageId": "Rising" },
+				{ "NextStageId": "Quiet" }
+			]
+		},
+		{
+			"StageId": "Rising",
+			"JournalText": "You could hear the hammers stop. I'd never known that quiet could be so loud.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Overseers", "Description": "Beat the overseers in the yard", "EventId": "Encounter.Dathomir.Overseers" }
+			],
+			"Branches": [
+				{ "NextStageId": "Foundry" }
+			]
+		},
+		{
+			"StageId": "Foundry",
+			"JournalText": "Nine thousand people at the front door, and me.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Foundry", "Description": "Fight through the foundry, with the workers beside you", "EventId": "Encounter.Dathomir.Foundry" }
+			],
+			"Branches": [
+				{ "NextStageId": "Gate" }
+			]
+		},
+		{
+			"StageId": "Quiet",
+			"JournalText": "Behind the registry there's a duct with a loose cover. They'd found it for themselves. They were too many for it.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Duct", "Description": "Go into the duct behind the registry", "EventId": "Dathomir.IntoDuct" },
+				{ "ObjectiveId": "Through", "Description": "Get past the foundry's guards without being seen", "EventId": "Dathomir.ThroughDucts" }
+			],
+			"Branches": [
+				{ "NextStageId": "Gate" }
+			]
+		},
+		{
+			"StageId": "Gate",
+			"JournalText": "There's one gate between the works and the city. It's got flowers on it.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Gate", "Description": "Beat the guards at the gate", "EventId": "Encounter.Dathomir.Gate" }
+			]
+		},
+		{
+			"StageId": "Road",
+			"JournalText": "A white road. I've got mud on it already.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Road", "Description": "Take the road into the city", "EventId": "Dathomir.RoadTaken" }
+			]
+		}
+	],
+	"Rewards": [ { "Type": "StartQuest", "Id": "M11_3_EmptyCircle" }, { "Type": "Autosave" } ]
+}

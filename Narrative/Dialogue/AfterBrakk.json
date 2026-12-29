@@ -1,0 +1,24 @@
+{
+	"DialogueId": "AfterBrakk",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Brakk",
+			"Line": "Big animal. Good fighter. I put a stone on it. It didn't ask to be here.",
+			"Redirects": [ { "Conditions": [ { "Type": "VeyrKilledBy", "Id": "Brakk" } ], "NodeId": "Killer" } ],
+			"NextNodeId": "Next"
+		},
+		{
+			"NodeId": "Killer",
+			"SpeakerId": "Brakk",
+			"Line": "You're quiet. You think I did wrong. Maybe. I've thought about it as well. It took me a while, I'm not fast. I'd do it again, and I'd let you be angry again. That's friends.",
+			"NextNodeId": "Next"
+		},
+		{
+			"NodeId": "Next",
+			"SpeakerId": "Brakk",
+			"Line": "There's a bench by the fountain. I tried it. It's a good bench. We could sit on it, and nobody has to say anything."
+		}
+	]
+}

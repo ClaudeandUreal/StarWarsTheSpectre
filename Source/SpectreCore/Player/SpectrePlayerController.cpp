@@ -3,9 +3,11 @@
 #include "Player/SpectrePlayerController.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
+#include "Components/RectLightComponent.h"
 #include "Combat/SpectreCombatComponent.h"
 #include "Dialogue/SpectreDialogueSubsystem.h"
 #include "Engine/GameInstance.h"
+#include "EngineUtils.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
 #include "EnhancedInputComponent.h"
@@ -14,6 +16,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Interaction/SpectreInteractable.h"
 #include "Player/SpectreCharacter.h"
+#include "Player/SpectreFaceComponent.h"
 #include "Player/SpectreGameMode.h"
 #include "Player/SpectreInputConfig.h"
 #include "SaveGame/SpectreSaveSubsystem.h"
@@ -267,6 +270,7 @@ void ASpectrePlayerController::HandleDialogueChanged()
 	{
 		SetControlMode(ESpectreControlMode::Dialogue);
 	}
+	FrameSpeaker();
 	if (ASpectreHUD* HUD = GetSpectreHUD())
 	{
 		HUD->RefreshDialogue();
@@ -275,6 +279,7 @@ void ASpectrePlayerController::HandleDialogueChanged()
 
 void ASpectrePlayerController::HandleDialogueEnded(FName DialogueId)
 {
+	EndShot();
 	ChoiceToConfirm = NAME_None;
 	if (ASpectreHUD* HUD = GetSpectreHUD())
 	{
@@ -474,6 +479,95 @@ void ASpectrePlayerController::StartNewGame(const FString& PlayerName, const FSp
 	CloseMenu();
 }
 
+namespace
+{
+	/** What a film crew would bring: a large soft light beside the lens, and one behind that draws the edge of hair and shoulders. */
+	void LightFace(ACameraActor& Camera, const FVector& Face, float Side)
+	{
+		const FVector Ahead = FVector(Face - Camera.GetActorLocation()).GetSafeNormal2D();
+		const FVector Right = FVector::CrossProduct(FVector::UpVector, Ahead) * Side;
+		auto Add = [&](const FVector& At, float Candelas, const FLinearColor& Colour, float Size)
+		{
+			URectLightComponent* Light = NewObject<URectLightComponent>(&Camera);
+			Light->SetupAttachment(Camera.GetRootComponent());
+			Light->SetMobility(EComponentMobility::Movable);
+			Light->SetIntensityUnits(ELightUnits::Candelas);
+			Light->SetIntensity(Candelas);
+			Light->SetLightColor(Colour);
+			Light->SetSourceWidth(Size);
+			Light->SetSourceHeight(Size);
+			Light->SetAttenuationRadius(330.f);
+			Light->SetVolumetricScatteringIntensity(0.f);
+			Light->SetCastShadows(false);
+			Light->RegisterComponent();
+			Light->SetWorldLocationAndRotation(At, (Face - At).Rotation());
+		};
+		Add(Face - Ahead * 95.0 + Right * 100.0 + FVector(0.0, 0.0, 55.0), 4.2f, FLinearColor(1.f, 0.9f, 0.78f), 70.f);
+		Add(Face + Ahead * 85.0 - Right * 95.0 + FVector(0.0, 0.0, 70.0), 6.5f, FLinearColor(0.68f, 0.82f, 1.f), 40.f);
+	}
+}
+
+void ASpectrePlayerController::FrameSpeaker()
+{
+	APawn* Body = GetPawn();
+	const FSpectreDialogueNode* Node = GetDialogue()->GetCurrentNode();
+	if (!Body || !Node || (GetViewTarget() != Body && GetViewTarget() != TalkCamera)) { return; }
+	constexpr double Farthest = 700.0;
+	ASpectreCharacterBase* Speaker = nullptr;
+	double Best = Farthest;
+	for (TActorIterator<ASpectreCharacterBase> It(GetWorld()); It; ++It)
+	{
+		const double Distance = FVector::Dist(It->GetActorLocation(), Body->GetActorLocation());
+		if (*It != Body && It->CharacterId == Node->SpeakerId && !It->IsHidden() && Distance < Best)
+		{
+			Best = Distance;
+			Speaker = *It;
+		}
+	}
+	if (Speaker && Speaker->GetFace()) { Speaker->GetFace()->Speak(Node->Line.ToString().Len()); }
+	// Somebody on a holocomm, or the player's own thoughts: whoever is in the picture stays there.
+	if (!Speaker || Speaker == Shown || Best < 60.0) { return; }
+
+	const FVector Eyes = Body->GetActorLocation() + FVector(0.0, 0.0, 66.0);
+	const FVector Face = Speaker->GetActorLocation() + FVector(0.0, 0.0, 62.0);
+	const FVector Ahead = FVector(Face.X - Eyes.X, Face.Y - Eyes.Y, 0.0).GetSafeNormal();
+	const FVector Right = FVector::CrossProduct(FVector::UpVector, Ahead);
+	FCollisionQueryParams Query(NAME_None, false, Body);
+	Query.AddIgnoredActor(Speaker);
+	for (const double Side : { 1.0, -1.0 })
+	{
+		// Closer to the speaker when they stand far apart.
+		const FVector From = Eyes + Ahead * FMath::Clamp(Best - 230.0, -62.0, 320.0) + Right * Side * 72.0 + FVector(0.0, 0.0, 9.0);
+		const FVector Aim = Face - Right * Side * 14.0 - FVector(0.0, 0.0, 17.0);
+		const FCollisionShape Ball = FCollisionShape::MakeSphere(14.f);
+		if (GetWorld()->SweepTestByChannel(Eyes, From, FQuat::Identity, ECC_Camera, Ball, Query) || GetWorld()->LineTraceTestByChannel(From, Face, ECC_Camera, Query)) { continue; }
+		ACameraActor* Before = TalkCamera;
+		TalkCamera = GetWorld()->SpawnActor<ACameraActor>(From, (Aim - From).Rotation());
+		UCameraComponent* Lens = TalkCamera->GetCameraComponent();
+		Lens->SetFieldOfView(46.f);
+		Lens->SetConstraintAspectRatio(false);
+		Lens->PostProcessBlendWeight = 1.f;
+		Lens->PostProcessSettings.bOverride_DepthOfFieldFstop = true;
+		Lens->PostProcessSettings.DepthOfFieldFstop = 2.2f;
+		Lens->PostProcessSettings.bOverride_DepthOfFieldFocalDistance = true;
+		Lens->PostProcessSettings.DepthOfFieldFocalDistance = FVector::Dist(From, Face);
+		LightFace(*TalkCamera, Face, static_cast<float>(Side));
+		Shown = Speaker;
+		SetViewTargetWithBlend(TalkCamera, 0.6f, VTBlend_EaseInOut, 2.f);
+		if (Before) { Before->SetLifeSpan(1.f); }
+		return;
+	}
+}
+
+void ASpectrePlayerController::EndShot()
+{
+	Shown = nullptr;
+	if (!TalkCamera) { return; }
+	if (GetViewTarget() == TalkCamera) { SetViewTargetWithBlend(GetPawn(), 0.5f, VTBlend_EaseInOut, 2.f); }
+	TalkCamera->SetLifeSpan(1.f);
+	TalkCamera = nullptr;
+}
+
 void ASpectrePlayerController::ShowPortrait(bool bShow)
 {
 	APawn* Body = GetPawn();
@@ -491,7 +585,14 @@ void ASpectrePlayerController::ShowPortrait(bool bShow)
 	const FVector Ahead = Body->GetActorForwardVector();
 	const FRotator View(-4.f, (-Ahead).Rotation().Yaw - 24.f, 0.f);
 	Portrait = GetWorld()->SpawnActor<ACameraActor>(Body->GetActorLocation() + Ahead * 235.0 + FVector(0.f, 0.f, 38.f), View);
-	Portrait->GetCameraComponent()->SetFieldOfView(70.f);
+	UCameraComponent* Lens = Portrait->GetCameraComponent();
+	Lens->SetFieldOfView(70.f);
+	Lens->PostProcessBlendWeight = 1.f;
+	Lens->PostProcessSettings.bOverride_DepthOfFieldFstop = true;
+	Lens->PostProcessSettings.DepthOfFieldFstop = 1.8f;
+	Lens->PostProcessSettings.bOverride_DepthOfFieldFocalDistance = true;
+	Lens->PostProcessSettings.DepthOfFieldFocalDistance = 240.f;
+	LightFace(*Portrait, Body->GetActorLocation() + FVector(0.0, 0.0, 62.0), 1.f);
 	Portrait->GetCameraComponent()->SetConstraintAspectRatio(false);
 	SetViewTarget(Portrait);
 }

@@ -440,7 +440,7 @@ public:
 		Check(DialogueId.ToString() + TEXT(" returns control to the player"), [this, DialogueId]
 		{
 			if (Dialogue().IsActive()) { return Dialogue().GetCurrentDialogue() != DialogueId; }
-			return (Controller().GetControlMode() == ESpectreControlMode::Exploration || !Controller().GetOpenPanel().IsNone());
+			return (FindCinematic() || Controller().GetControlMode() == ESpectreControlMode::Exploration || !Controller().GetOpenPanel().IsNone());
 		});
 	}
 

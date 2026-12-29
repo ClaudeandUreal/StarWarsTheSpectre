@@ -88,7 +88,24 @@
 			]
 		},
 		{ "NodeId": "Signed", "SpeakerId": "Narrator", "Line": "The ledger slides back. The third payment lands. Nobody congratulates you, and the man next to you moves a little further along the rail." },
-		{ "NodeId": "Hunter", "SpeakerId": "Narrator", "Line": "The board is empty. Your name is on the register. The space beside it, for next of kin, was already crossed out when it reached you." },
+		{
+			"NodeId": "Hunter",
+			"SpeakerId": "Narrator",
+			"Line": "The board is empty. Your name is on the register. The space beside it, for next of kin, was already crossed out when it reached you.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestActive", "bNot": true, "Id": "B1_HuttsBounty" }, { "Type": "QuestCompleted", "bNot": true, "Id": "B1_HuttsBounty" }, { "Type": "QuestActive", "bNot": true, "Id": "M11_1_TheSpectre" }, { "Type": "QuestCompleted", "bNot": true, "Id": "M11_1_TheSpectre" } ], "NodeId": "Hutt" }
+			]
+		},
+		{
+			"NodeId": "Hutt",
+			"SpeakerId": "Narrator",
+			"Line": "One notice, on wet paper. BORGA, a Hutt. Owes everybody. Nal Hutta, the big house on the mud. The figure at the bottom is much too high, and there's no name under it.",
+			"Choices": [
+				{ "ChoiceId": "Take", "Text": "(Take the contract.)", "Actions": [ { "Type": "StartQuest", "Id": "B1_HuttsBounty" } ], "NextNodeId": "HuttTaken" },
+				{ "ChoiceId": "Leave", "Text": "(Leave it.)" }
+			]
+		},
+		{ "NodeId": "HuttTaken", "SpeakerId": "Narrator", "Line": "Four pins again, very neat. You've begun to recognise them." },
 		{ "NodeId": "Closed", "SpeakerId": "Narrator", "Line": "Three notices, and a line of small print: independent operators only. The board has already read your face, and it doesn't light up." }
 	]
 }

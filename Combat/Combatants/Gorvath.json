@@ -1,0 +1,38 @@
+{
+	"CombatantId": "Gorvath",
+	"RiderId": "Veyr",
+	"bYields": true,
+	"CharacterId": "Gorvath",
+	"DisplayName": "Gorvath",
+	"bElite": true,
+	"MovesetId": "RancorClaws",
+	"Attributes": {
+		"FinisherDamage": 0.5,
+		"ForceResistance": 1,
+		"MaxHealth": 400,
+		"MaxPosture": 220,
+		"MeleeDamage": 11,
+		"StaggerResistance": 90
+	},
+	"Behaviour": {
+		"FlankChance": 0,
+		"MaxDistance": 560,
+		"MaxPause": 2.4,
+		"MinDistance": 300,
+		"MinPause": 1.3,
+		"RunSpeed": 560,
+		"SightAngle": 130,
+		"SightRange": 5000,
+		"WalkSpeed": 260,
+		"WoundedSpeed": 1.12,
+		"Attacks": [
+			{ "MoveId": "Swipe", "MaxRange": 400, "Weight": 3 },
+			{ "MoveId": "Hammer", "MaxRange": 400, "Weight": 1.8, "Cooldown": 5 },
+			{ "MoveId": "Trample", "MinRange": 520, "MaxRange": 1470, "Weight": 2, "Cooldown": 8 }
+		]
+	},
+	"Figure": "Rancor",
+	"Weapon": "BareHands",
+	"Height": 500,
+	"BodyColour": { "R": 0.2, "G": 0.12, "B": 0.085, "A": 1 }
+}

@@ -35,6 +35,15 @@ struct FSpectreFightTally
 	/** Most enemies in the middle of a melee attack at the same time. */
 	int32 AttackersAtOnce = 0;
 	float DamageTaken = 0.f;
+	/** Who did it, and with what. */
+	TMap<FString, float> DamageBy;
+
+	FString Blame() const
+	{
+		FString Result;
+		for (const TPair<FString, float>& One : DamageBy) { Result += FString::Printf(TEXT(" %s %.0f"), *One.Key, One.Value); }
+		return Result;
+	}
 };
 
 /** Watches and acts for the player. Everything it does goes through keys and the camera. */
@@ -291,6 +300,7 @@ private:
 			Tally.Dodges += Outcome == ESpectreHitOutcome::Avoided ? 1 : 0;
 			Tally.HitsTaken += Outcome == ESpectreHitOutcome::Hit || Outcome == ESpectreHitOutcome::GuardBroken || Outcome == ESpectreHitOutcome::Killed ? 1 : 0;
 			Tally.DamageTaken += Impact.Result.Damage;
+			if (Impact.Result.Damage > 0.f) { Tally.DamageBy.FindOrAdd((Impact.Attacker ? Impact.Attacker->CombatantId : FName(TEXT("Nobody"))).ToString() + TEXT(".") + Impact.MoveId.ToString()) += Impact.Result.Damage; }
 		}
 		else if (Impact.Defender)
 		{
@@ -429,8 +439,8 @@ inline void WinFight(FSpectreAutopilot& Pilot, FName CompletedEvent)
 		{
 			const FSpectreFightTally& Tally = Bot->Tally;
 			const ASpectreEncounter* Encounter = FindStoryFight(*P, CompletedEvent);
-			P->GetTest().AddInfo(FString::Printf(TEXT("[SPECTRE] %s: %s after %.1f s, health %.0f, parries %d, blocks %d, hits dealt %d, taken %d for %.0f, finishers %d, Force %d, left standing %d"),
-				*Name, Outcome, Elapsed, P->Player().GetCombat()->GetState().Health, Tally.Parries + Tally.Deflections, Tally.Blocks, Tally.HitsDealt, Tally.HitsTaken, Tally.DamageTaken, Tally.Finishers, Tally.ForceUses, Encounter ? Encounter->CountAlive() : 0));
+			P->GetTest().AddInfo(FString::Printf(TEXT("[SPECTRE] %s: %s after %.1f s, health %.0f, parries %d, blocks %d, hits dealt %d, taken %d for %.0f, finishers %d, Force %d, left standing %d, hurt by%s"),
+				*Name, Outcome, Elapsed, P->Player().GetCombat()->GetState().Health, Tally.Parries + Tally.Deflections, Tally.Blocks, Tally.HitsDealt, Tally.HitsTaken, Tally.DamageTaken, Tally.Finishers, Tally.ForceUses, Encounter ? Encounter->CountAlive() : 0, *Tally.Blame()));
 		};
 		if (*bWon)
 		{

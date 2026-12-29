@@ -1,0 +1,72 @@
+{
+	"QuestId": "M11_1_TheSpectre",
+	"DisplayName": "The Ghost at Anchor",
+	"ShortDescription": "Find The Spectre while she is asleep, and board her.",
+	"LongDescription": "She has come out of nothing, every time, and we were never ready. I'd like to know what she looks like when it's the other way round.",
+	"ChapterId": "Chapter11",
+	"bMainStory": true,
+	"StartConditions": [ { "Type": "HasFlag", "Flag": "Story.Alignment_Completed" }, { "Type": "HasFlag", "bNot": true, "Flag": "Story.BountyHunter_AlternativeRoute" }, { "Type": "QuestActive", "bNot": true, "Id": "B1_HuttsBounty" } ],
+	"Stages": [
+		{
+			"StageId": "Lead",
+			"JournalText": "Somebody will have noticed something. Somebody always has. It's only that nobody asks them.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Lead", "Description": "Go to the Crossroads on Coruscant, and hear what has been found", "EventId": "Finale.Lead" }
+			],
+			"OnEnter": [ { "Type": "SetChapter", "Id": "Chapter11", "SubId": "Coruscant" } ]
+		},
+		{
+			"StageId": "Board",
+			"JournalText": "There's a berth above Tell that is always paid for, and always empty.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Board", "Description": "Travel to the berth above Tell from any travel terminal", "EventId": "Spectre.Boarded" }
+			]
+		},
+		{
+			"StageId": "Engines",
+			"JournalText": "No chairs. It's the chairs that I keep noticing.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Engines", "Description": "Fight your way through the engine section", "EventId": "Encounter.Spectre.Engines" }
+			]
+		},
+		{
+			"StageId": "Weapons",
+			"JournalText": "The gun has got a room to itself. It's the only one that's been painted.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Weapons", "Description": "Clear the weapons section", "EventId": "Encounter.Spectre.Weapons" },
+				{ "ObjectiveId": "Guns", "Description": "Cut the cable of the long gun", "EventId": "Spectre.GunsCut" }
+			]
+		},
+		{
+			"StageId": "Maintenance",
+			"JournalText": "It's dark, and there are pipes, and something is running about in them.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Maintenance", "Description": "Get through the maintenance section", "EventId": "Encounter.Spectre.Maintenance" }
+			]
+		},
+		{
+			"StageId": "Axiom",
+			"JournalText": "It's on the bridge. It hasn't sent anybody. I think it's tidying up.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Axiom", "Description": "Destroy AXIOM-0", "EventId": "Encounter.Spectre.Axiom" }
+			],
+			"OnComplete": [ { "Type": "KillCharacter", "Id": "AXIOM-0", "SubId": "DathomirFinale" } ]
+		},
+		{
+			"StageId": "Escape",
+			"JournalText": "She's counting. She does it in a very pleasant voice.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Escape", "Description": "Follow the green lights to the tender before the ship blows up", "EventId": "Spectre.Escaped" }
+			]
+		}
+	],
+	"Rewards": [ { "Type": "GrantCredits", "Value": 1500 }, { "Type": "StartQuest", "Id": "M11_2_TheSource" }, { "Type": "Autosave" } ],
+	"CompanionReactions": [ { "CompanionId": "Tovan", "LoyaltyDelta": 5 }, { "CompanionId": "Raxen", "LoyaltyDelta": 5 }, { "CompanionId": "Kadr", "LoyaltyDelta": 5 } ]
+}

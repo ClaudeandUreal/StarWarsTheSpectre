@@ -1,0 +1,67 @@
+{
+	"DialogueId": "LooseSpared",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "Somebody has hung a lamp in the wreck, and put boxes round it for chairs. There's a pot of soup. The ones you let go have found each other. It's what they had in common.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "CharacterAlive", "Id": "Varko" } ], "NodeId": "Varko" },
+				{ "Conditions": [ { "Type": "CharacterAlive", "Id": "Kell" } ], "NodeId": "Kell" },
+				{ "Conditions": [ { "Type": "CharacterAlive", "Id": "Marren" } ], "NodeId": "Marren" },
+				{ "Conditions": [ { "Type": "CharacterAlive", "Id": "Drel" } ], "NodeId": "Drel" }
+			],
+			"NextNodeId": "Empty"
+		},
+		{
+			"NodeId": "Varko",
+			"SpeakerId": "Varko",
+			"Line": "Oh, look. It's our founder. We've been having a talk about you. We each thought that we were the only one. It's been rather good for us, in a way.",
+			"NextNodeId": "Choice"
+		},
+		{
+			"NodeId": "Kell",
+			"SpeakerId": "Kell",
+			"Line": "It's you! Don't get up, anyone. We were just saying. You let us go, and you never said why. We've got a sort of bet on.",
+			"NextNodeId": "Choice"
+		},
+		{
+			"NodeId": "Marren",
+			"SpeakerId": "Marren",
+			"Line": "There you are. I did say that they'd come. I said, nobody leaves a door open for ever. Not even somebody with manners.",
+			"NextNodeId": "Choice"
+		},
+		{
+			"NodeId": "Drel",
+			"SpeakerId": "Drel",
+			"Line": "Please wipe your feet. We've made it quite nice here.",
+			"NextNodeId": "Choice"
+		},
+		{
+			"NodeId": "Choice",
+			"SpeakerId": "Narrator",
+			"Line": "There's an empty box, with a bowl in front of it. You think it might have been for you.",
+			"Choices": [
+				{ "ChoiceId": "Open", "Text": "(Kick the pot over.)", "Actions": [ { "Type": "SetFlag", "Flag": "Story.Loose_SparedMet" } ], "NextNodeId": "Ready" },
+				{ "ChoiceId": "Quiet", "Text": "(Shoot out the lamp first.)", "Actions": [ { "Type": "SetFlag", "Flag": "Story.Loose_SparedQuiet" }, { "Type": "SetFlag", "Flag": "Story.Loose_SparedMet" } ], "NextNodeId": "Ready" },
+				{ "ChoiceId": "Wait", "Text": "(Go away again.)" }
+			]
+		},
+		{
+			"NodeId": "Ready",
+			"SpeakerId": "Narrator",
+			"Line": "Nobody looks very surprised. That's the part that you remember afterwards."
+		},
+		{
+			"NodeId": "Empty",
+			"SpeakerId": "Narrator",
+			"Line": "Four boxes, round a cold lamp. You didn't let anybody go. You'd forgotten that. It's hard to keep them apart.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Loose_SparedDone" },
+				{ "Type": "QuestEvent", "Id": "Loose.Spared" }
+			]
+		}
+	]
+}

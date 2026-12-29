@@ -1,0 +1,22 @@
+{
+	"DialogueId": "SiraStep",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Sira",
+			"Line": "Well. That's both of them. I'd worked with Korga for three years. He never once remembered my name. ...I've been watching how you fight. Somebody taught you that very carefully. I don't suppose you'd put that away, and talk?",
+			"Choices": [
+				{ "ChoiceId": "No", "Text": "No.", "NextNodeId": "No" },
+				{ "ChoiceId": "Late", "Text": "You should have said so earlier.", "NextNodeId": "No" }
+			]
+		},
+		{
+			"NodeId": "No",
+			"SpeakerId": "Sira",
+			"Line": "No. I wouldn't either.",
+			"OnEnter": [ { "Type": "SetFlag", "Flag": "Story.Hutta_SiraReady" } ]
+		}
+	]
+}

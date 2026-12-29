@@ -1,0 +1,84 @@
+{
+	"QuestId": "M11_3_EmptyCircle",
+	"DisplayName": "The Empty Circle",
+	"ShortDescription": "Find out who stands in the middle.",
+	"LongDescription": "I drew a circle on Mandalore, and I left it empty. I've been carrying it about ever since. There's a white house at the end of the road, and somebody's left the lamp on.",
+	"ChapterId": "Chapter11",
+	"bMainStory": true,
+	"Stages": [
+		{
+			"StageId": "Avenue",
+			"JournalText": "A whole city, and nobody in it but the ones who polish it.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Arrive", "Description": "Go into the city", "EventId": "City.Arrived" },
+				{ "ObjectiveId": "Avenue", "Description": "Fight your way up the avenue", "EventId": "Encounter.City.Avenue" }
+			]
+		},
+		{
+			"StageId": "Hall",
+			"JournalText": "The door's open. There's a mat.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Hear", "Description": "Hear what the man in the white house has to say", "EventId": "Veyr.Heard" }
+			]
+		},
+		{
+			"StageId": "Gorvath",
+			"JournalText": "He's never felt the Force, he says. He's had to manage with an animal.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Gorvath", "Description": "Bring Gorvath to his knees", "EventId": "Encounter.City.Gorvath" }
+			]
+		},
+		{
+			"StageId": "Plates",
+			"JournalText": "He's getting up.",
+			"Objectives": [
+				{ "ObjectiveId": "Plates", "Description": "Look for what is holding the plates on", "EventId": "Veyr.PlatesDown" }
+			]
+		},
+		{
+			"StageId": "Harness",
+			"JournalText": "Plates in front, straps behind. It wasn't built to be looked at from behind.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Harness", "Description": "Break Gorvath's harness: strike from behind, or from the side", "EventId": "Encounter.City.Harness" },
+				{ "ObjectiveId": "Masts", "Description": "Pull down the two masts that call for more droids", "EventId": "Arena.MastDown", "RequiredCount": 2, "bOptional": true }
+			]
+		},
+		{
+			"StageId": "Falls",
+			"JournalText": "It's a long way down, from up there.",
+			"Objectives": [
+				{ "ObjectiveId": "Falls", "Description": "Go to the fallen pulpit", "EventId": "Veyr.OnFoot" }
+			]
+		},
+		{
+			"StageId": "Veyr",
+			"JournalText": "He's turned the floor on.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Veyr", "Description": "Beat Varnak Veyr and his last guards", "EventId": "Encounter.City.Veyr" }
+			]
+		},
+		{
+			"StageId": "Fate",
+			"JournalText": "He wants to stand up for it.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Fate", "Description": "Decide what happens to Varnak Veyr", "EventId": "Veyr.Decided" }
+			]
+		},
+		{
+			"StageId": "After",
+			"JournalText": "It's evening. People are coming out to look at their houses.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Leave", "Description": "Speak to whoever is here, and then take the road home", "EventId": "City.Left" }
+			],
+			"OnComplete": [ { "Type": "SetFlag", "Flag": "Story.Dathomir_FinaleSurvived" } ]
+		}
+	],
+	"Rewards": [ { "Type": "StartQuest", "Id": "M11_4_WhatTheyWrote" }, { "Type": "Autosave" } ]
+}

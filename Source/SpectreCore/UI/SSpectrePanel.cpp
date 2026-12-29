@@ -10,6 +10,7 @@
 #include "Story/SpectreStorySubsystem.h"
 #include "UI/SpectreStyle.h"
 #include "Widgets/Input/SButton.h"
+#include "Widgets/Layout/SBackgroundBlur.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SScrollBox.h"
@@ -31,25 +32,24 @@ void SSpectrePanel::Construct(const FArguments& Args, ASpectrePlayerController* 
 
 	ChildSlot
 	[
+		SNew(SBackgroundBlur).BlurStrength(8.f).HAlign(HAlign_Fill).VAlign(VAlign_Fill).Padding(0.f)
+		[
 		SNew(SBorder)
 		.BorderImage(SpectreStyle::Solid())
-		.BorderBackgroundColor(FLinearColor(0.f, 0.f, 0.f, 0.6f))
+		.BorderBackgroundColor(FLinearColor(0.002f, 0.006f, 0.012f, 0.55f))
 		.HAlign(HAlign_Center)
 		.VAlign(VAlign_Center)
 		[
-			SNew(SBox).WidthOverride(980.f).HeightOverride(780.f)
+			SNew(SBox).WidthOverride(1400.f).HeightOverride(900.f)
 			[
-				SNew(SBorder)
-				.BorderImage(SpectreStyle::Solid())
-				.BorderBackgroundColor(SpectreStyle::Panel)
-				.Padding(32.f)
+				SNew(SSpectreFrame).Cut(28.f).Padding(FMargin(44.f, 36.f, 44.f, 30.f))
 				[
 					SNew(SVerticalBox)
 					+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 18.f)[SAssignNew(Header, SVerticalBox)]
 					+ SVerticalBox::Slot().FillHeight(1.f)
 					[
 						SNew(SScrollBox)
-						+ SScrollBox::Slot()[SAssignNew(Page, SVerticalBox)]
+						+ SScrollBox::Slot().Padding(0.f, 0.f, 16.f, 0.f)[SAssignNew(Page, SVerticalBox)]
 					]
 					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 14.f, 0.f, 0.f)
 					[
@@ -57,6 +57,7 @@ void SSpectrePanel::Construct(const FArguments& Args, ASpectrePlayerController* 
 					]
 				]
 			]
+		]
 		]
 	];
 	Refresh();
@@ -121,11 +122,11 @@ void SSpectrePanel::SetHeading(const FText& Heading, const FText& Under)
 	Header->ClearChildren();
 	Header->AddSlot().AutoHeight()
 	[
-		SNew(STextBlock).Font(SpectreStyle::Bold(26)).ColorAndOpacity(SpectreStyle::Text).Text(Heading)
+		SNew(STextBlock).Font(SpectreStyle::Display(34, 130)).ColorAndOpacity(SpectreStyle::Text).Text(SpectreStyle::Upper(Heading))
 	];
 	Header->AddSlot().AutoHeight().Padding(0.f, 6.f, 0.f, 0.f)
 	[
-		SNew(STextBlock).Font(SpectreStyle::Body(15)).ColorAndOpacity(SpectreStyle::Accent).AutoWrapText(true).Text(Under)
+		SNew(STextBlock).Font(SpectreStyle::Body(15)).ColorAndOpacity(SpectreStyle::Warm).AutoWrapText(true).Text(Under)
 	];
 }
 
@@ -139,21 +140,14 @@ void SSpectrePanel::AddParagraph(const FText& Paragraph, bool bMuted)
 
 TSharedRef<SWidget> SSpectrePanel::MakeButton(const FText& Label, TFunction<void()> OnClick, bool bEnabled)
 {
-	const TSharedRef<SButton> Button = SNew(SButton)
-		.ButtonColorAndOpacity(SpectreStyle::PanelLight)
-		.ContentPadding(FMargin(16.f, 8.f))
-		.IsEnabled(bEnabled)
-		.OnClicked_Lambda([this, Index = Buttons.Num(), OnClick = MoveTemp(OnClick)]
-		{
-			// The page is about to be built again, and this button with it.
-			const TFunction<void()> Action = OnClick;
-			LastPressed = Index;
-			Action();
-			return FReply::Handled();
-		})
-		[
-			SNew(STextBlock).Font(SpectreStyle::Body(15)).ColorAndOpacity(bEnabled ? SpectreStyle::Text : SpectreStyle::Muted).Text(Label)
-		];
+	const TSharedRef<SButton> Button = SpectreStyle::MakeButton(Label, [this, Index = Buttons.Num(), OnClick = MoveTemp(OnClick)]
+	{
+		// The page is about to be built again, and this button with it.
+		const TFunction<void()> Action = OnClick;
+		LastPressed = Index;
+		Action();
+		return FReply::Handled();
+	}, bEnabled, true);
 	Buttons.Add(Button);
 	return Button;
 }
@@ -166,12 +160,12 @@ void SSpectrePanel::AddCycle(const FText& Name, const FText& Value, const FText&
 		SNew(SHorizontalBox)
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 		[
-			SNew(SBox).WidthOverride(150.f)[SNew(STextBlock).Font(SpectreStyle::Body(15)).ColorAndOpacity(SpectreStyle::Muted).Text(Name)]
+			SNew(SBox).WidthOverride(190.f)[SNew(STextBlock).Font(SpectreStyle::Label(14, 130)).ColorAndOpacity(SpectreStyle::Muted).Text(SpectreStyle::Upper(Name))]
 		]
 		+ SHorizontalBox::Slot().AutoWidth()[MakeButton(INVTEXT("<"), Step(-1), Count > 1)]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 		[
-			SNew(SBox).WidthOverride(230.f).HAlign(HAlign_Center)[SNew(STextBlock).Font(SpectreStyle::Bold(16)).ColorAndOpacity(SpectreStyle::Text).Text(Value)]
+			SNew(SBox).WidthOverride(290.f).HAlign(HAlign_Center)[SNew(STextBlock).Font(SpectreStyle::Bold(16)).ColorAndOpacity(SpectreStyle::Text).Text(Value)]
 		]
 		+ SHorizontalBox::Slot().AutoWidth()[MakeButton(INVTEXT(">"), Step(1), Count > 1)]
 		+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(20.f, 0.f, 0.f, 0.f)
@@ -212,6 +206,8 @@ void SSpectrePanel::ShowShop()
 			: FText::Format(LOCTEXT("Buy", "Buy for {0}"), Price);
 		Page->AddSlot().AutoHeight().Padding(0.f, 5.f)
 		[
+			SNew(SSpectreFrame).Cut(9.f).Ticks(false).Padding(FMargin(20.f, 11.f, 12.f, 11.f)).Fill(SpectreStyle::PanelLight.CopyWithNewOpacity(0.45f)).Edge(SpectreStyle::Line.CopyWithNewOpacity(0.14f))
+			[
 			SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
 			[
@@ -228,7 +224,7 @@ void SSpectrePanel::ShowShop()
 			]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(16.f, 0.f, 0.f, 0.f)
 			[
-				SNew(SBox).WidthOverride(170.f)
+				SNew(SBox).WidthOverride(210.f)
 				[
 					MakeButton(Label, [this, ItemId = Offer.ItemId]
 					{
@@ -236,6 +232,7 @@ void SSpectrePanel::ShowShop()
 						Update();
 					}, Armoury->CanBuy(SubId, Offer.ItemId).bAllowed)
 				]
+			]
 			]
 		];
 	}
@@ -358,6 +355,8 @@ void SSpectrePanel::ShowCompanions()
 		const FText Feeling = !bWilling ? LOCTEXT("Refuses", "Will not follow you down this path.") : Loyalty >= 10 ? LOCTEXT("Trusts", "Trusts you.") : Loyalty >= 0 ? LOCTEXT("Willing", "Willing, for now.") : LOCTEXT("Doubts", "Has doubts about you.");
 		Page->AddSlot().AutoHeight().Padding(0.f, 6.f)
 		[
+			SNew(SSpectreFrame).Cut(9.f).Ticks(false).Padding(FMargin(20.f, 11.f, 12.f, 11.f)).Fill(SpectreStyle::PanelLight.CopyWithNewOpacity(0.45f)).Edge(SpectreStyle::Line.CopyWithNewOpacity(0.14f))
+			[
 			SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
 			[
@@ -367,7 +366,7 @@ void SSpectrePanel::ShowCompanions()
 			]
 			+ SHorizontalBox::Slot().AutoWidth()
 			[
-				SNew(SBox).WidthOverride(200.f)
+				SNew(SBox).WidthOverride(250.f)
 				[
 					MakeButton(bActive ? LOCTEXT("Stay", "Stay here") : LOCTEXT("Come", "Come with me"), [this, bActive, Id = Member.CharacterId]
 					{
@@ -377,6 +376,7 @@ void SSpectrePanel::ShowCompanions()
 						Update();
 					}, bActive || (bWilling && State.ActiveParty.Num() < FSpectreStoryRules::MaxActiveParty))
 				]
+			]
 			]
 		];
 	}
@@ -402,16 +402,19 @@ void SSpectrePanel::ShowPaths()
 			: Standing.Outlook == ESpectrePathOutlook::Committed ? LOCTEXT("PathYours", "YOURS") : LOCTEXT("PathNotYet", "NOT YET");
 		Page->AddSlot().AutoHeight().Padding(0.f, 9.f)
 		[
+			SNew(SSpectreFrame).Cut(9.f).Ticks(false).Padding(FMargin(20.f, 11.f, 12.f, 11.f)).Fill(SpectreStyle::PanelLight.CopyWithNewOpacity(0.45f)).Edge(SpectreStyle::Line.CopyWithNewOpacity(0.14f))
+			[
 			SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth()
 			[
-				SNew(SBox).WidthOverride(120.f)[SNew(STextBlock).Font(SpectreStyle::Bold(13)).ColorAndOpacity(bGone ? SpectreStyle::Muted : SpectreStyle::Accent).Text(Mark)]
+				SNew(SBox).WidthOverride(150.f)[SNew(STextBlock).Font(SpectreStyle::Label(14, 160)).ColorAndOpacity(bGone ? SpectreStyle::Muted : SpectreStyle::Accent).Text(Mark)]
 			]
 			+ SHorizontalBox::Slot().FillWidth(1.f)
 			[
 				SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Font(SpectreStyle::Bold(17)).ColorAndOpacity(bGone ? SpectreStyle::Muted : SpectreStyle::Text).Text(FSpectreCommitment::GetName(Path))]
 				+ SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Font(SpectreStyle::Body(14)).AutoWrapText(true).ColorAndOpacity(SpectreStyle::Muted).Text(Standing.Reason)]
+			]
 			]
 		];
 	}
@@ -423,7 +426,7 @@ void SSpectrePanel::AddSection(const FText& Name)
 {
 	Page->AddSlot().AutoHeight().Padding(0.f, 16.f, 0.f, 4.f)
 	[
-		SNew(STextBlock).Font(SpectreStyle::Bold(13)).ColorAndOpacity(SpectreStyle::Accent).Text(Name)
+		SpectreStyle::Rule(SpectreStyle::Upper(Name))
 	];
 }
 
@@ -431,6 +434,8 @@ void SSpectrePanel::AddEntry(const FText& Name, const FText& Description, const 
 {
 	Page->AddSlot().AutoHeight().Padding(0.f, 4.f)
 	[
+		SNew(SSpectreFrame).Cut(9.f).Ticks(false).Padding(FMargin(20.f, 11.f, 12.f, 11.f)).Fill(SpectreStyle::PanelLight.CopyWithNewOpacity(0.45f)).Edge(SpectreStyle::Line.CopyWithNewOpacity(0.14f))
+		[
 		SNew(SHorizontalBox)
 		+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
 		[
@@ -440,7 +445,8 @@ void SSpectrePanel::AddEntry(const FText& Name, const FText& Description, const 
 		]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(16.f, 0.f, 0.f, 0.f)
 		[
-			SNew(SBox).WidthOverride(230.f)[MakeButton(Label, MoveTemp(OnClick), bEnabled)]
+			SNew(SBox).WidthOverride(290.f)[MakeButton(Label, MoveTemp(OnClick), bEnabled)]
+		]
 		]
 	];
 }

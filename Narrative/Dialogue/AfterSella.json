@@ -1,0 +1,24 @@
+{
+	"DialogueId": "AfterSella",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Sella",
+			"Line": "I've been through the offices. I didn't take anything. I know! I had it in my hand, it was a lovely clock. Then I put it back, and I put it back straight.",
+			"Redirects": [ { "Conditions": [ { "Type": "VeyrKilledBy", "Id": "Sella" } ], "NodeId": "Killer" } ],
+			"NextNodeId": "Next"
+		},
+		{
+			"NodeId": "Killer",
+			"SpeakerId": "Sella",
+			"Line": "I'm fine. I'm always fine, it's sort of my job. Only I keep doing sums. How many drains I've been down, to not be the person who does that. It's a lot of drains.",
+			"NextNodeId": "Next"
+		},
+		{
+			"NodeId": "Next",
+			"SpeakerId": "Sella",
+			"Line": "There's a kid here who picks pockets. She's terrible at it. I'm going to stay for a couple of days. It's embarrassing, watching her."
+		}
+	]
+}

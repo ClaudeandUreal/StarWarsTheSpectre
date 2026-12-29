@@ -1,0 +1,31 @@
+{
+	"DialogueId": "LooseMeli",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Meli",
+			"Line": "I knew it'd be you, dear. I've sold that story to four people today: a black ship, and one captain. I didn't say who. I said that it'd cost them extra. So here you are, and I expect you're the extra.",
+			"Choices": [
+				{ "ChoiceId": "Told", "Text": "You left me a cup of tea, once.", "NextNodeId": "Tea" },
+				{ "ChoiceId": "Four", "Text": "Which four?", "NextNodeId": "Tea" }
+			]
+		},
+		{
+			"NodeId": "Tea",
+			"SpeakerId": "Meli",
+			"Line": "I leave everybody a cup of tea. It's how I find out what they take in it. Those are my nephews over there. I haven't got any nephews. They're quite expensive.",
+			"Choices": [
+				{ "ChoiceId": "Open", "Text": "Call them.", "Actions": [ { "Type": "SetFlag", "Flag": "Story.Loose_MeliMet" } ], "NextNodeId": "Ready" },
+				{ "ChoiceId": "Quiet", "Text": "(Pay the nephews. They go for a walk.)", "Actions": [ { "Type": "SetFlag", "Flag": "Story.Loose_MeliQuiet" }, { "Type": "SetFlag", "Flag": "Story.Loose_MeliMet" } ], "NextNodeId": "Ready" },
+				{ "ChoiceId": "Wait", "Text": "(Finish the tea.)" }
+			]
+		},
+		{
+			"NodeId": "Ready",
+			"SpeakerId": "Meli",
+			"Line": "Nobody's ever going to believe this one. That's what annoys me."
+		}
+	]
+}

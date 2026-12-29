@@ -1,5 +1,6 @@
 // Star Wars: The Spectre - greybox levels for the Keizar-Volvec prison and the Council chamber (GDD 3.2 to 4.1).
 
+#include "SpectreGreyboxEndings.h"
 #include "SpectreGreyboxStage.h"
 
 #define LOCTEXT_NAMESPACE "SpectreGreyboxKeizar"
@@ -13,8 +14,8 @@ namespace
 	const FName Council(TEXT("M4_1_CouncilsQuestions"));
 
 	const FLinearColor GuardColour(0.12f, 0.11f, 0.13f);
-	const FLinearColor TovanColour(0.45f, 0.36f, 0.24f);
-	const FLinearColor SellaColour(0.16f, 0.3f, 0.34f);
+	const FLinearColor KeizarTovanColour(0.45f, 0.36f, 0.24f);
+	const FLinearColor KeizarSellaColour(0.16f, 0.3f, 0.34f);
 	const FLinearColor CouncilColour(0.38f, 0.29f, 0.2f);
 
 	/** A small craft the player leaves on. */
@@ -78,8 +79,8 @@ bool SpectreGreybox::BuildKeizarVolvec(const FPalette& Base)
 	Map.Prop(TEXT("Prop_Soldiers"), FVector(430.f, 490.f, 125.f), FVector(490.f, 500.f, 165.f), P.Metal, LOCTEXT("Soldiers", "Call across the corridor"), TEXT("SoldiersSlot"), { Choosing });
 	Map.Prop(TEXT("Prop_Vent"), FVector(365.f, 0.f, 40.f), FVector(395.f, 10.f, 110.f), P.Metal, LOCTEXT("Vent", "Look at the loose vent cover"), TEXT("ServiceVent"), { Choosing });
 	Map.Prop(TEXT("Prop_CellControls"), FVector(50.f, 488.f, 100.f), FVector(115.f, 500.f, 180.f), P.GlowGreen, LOCTEXT("Controls", "Slice the cell controls"), TEXT("CellControls"), { AtStage(PrisonBreak, TEXT("Criminal_Controls")) });
-	Map.Npc(TEXT("Tovan"), FVector2D(-170.f, 250.f), 0.f, TovanColour, { Flagged(TEXT("KeizarRoute_JediPrisoner"), true) }, {});
-	Map.Npc(TEXT("Sella"), FVector2D(680.f, 250.f), 180.f, SellaColour, { StageDone(PrisonBreak, TEXT("Criminal_Controls"), true) }, {});
+	Map.Npc(TEXT("Tovan"), FVector2D(-170.f, 250.f), 0.f, KeizarTovanColour, { Flagged(TEXT("KeizarRoute_JediPrisoner"), true) }, {});
+	Map.Npc(TEXT("Sella"), FVector2D(680.f, 250.f), 180.f, KeizarSellaColour, { StageDone(PrisonBreak, TEXT("Criminal_Controls"), true) }, {});
 
 	// --- Cell block corridor ---
 	Map.Deck(TEXT("Block"), FVector2D(-650.f, 550.f), FVector2D(1150.f, 950.f), 320.f);
@@ -166,7 +167,7 @@ bool SpectreGreybox::BuildKeizarVolvec(const FPalette& Base)
 	AddBoat(Map, TEXT("Shuttle_Service"), FVector2D(-3350.f, 725.f), 500.f, P.Hull);
 	Map.Lamp(FVector(-3200.f, 725.f, 500.f), Cold, 55.f, 1300.f);
 
-	Map.Npc(TEXT("Tovan"), FVector2D(-2900.f, 480.f), 45.f, TovanColour, { AtStage(PrisonBreak, TEXT("Jedi_Shuttle")) }, {});
+	Map.Npc(TEXT("Tovan"), FVector2D(-2900.f, 480.f), 45.f, KeizarTovanColour, { AtStage(PrisonBreak, TEXT("Jedi_Shuttle")) }, {});
 	Map.Switch(TEXT("Prop_BoardService"), FVector(-3300.f, 565.f, 50.f), FVector(-3200.f, 593.f, 200.f), P.GlowWhite, LOCTEXT("BoardService", "Board the service shuttle with Tovan"), TEXT("Keizar.Jedi.Boarded"), { AtStage(PrisonBreak, TEXT("Jedi_Shuttle")) });
 
 	// --- Route D: with Sella, east and unseen through the lower decks ---
@@ -184,9 +185,9 @@ bool SpectreGreybox::BuildKeizarVolvec(const FPalette& Base)
 	Map.Watcher(FVector(1900.f, 400.f, 0.f), 90.f, FVector2D(0.f, 700.f), FVector2D(1230.f, 725.f), 0.f, { AtStage(PrisonBreak, TEXT("Criminal_Decks")) });
 	Map.Watcher(FVector(2430.f, 1100.f, 0.f), -90.f, FVector2D(0.f, -700.f), FVector2D(1230.f, 725.f), 0.f, { AtStage(PrisonBreak, TEXT("Criminal_Decks")) });
 	Map.Trigger(TEXT("Keizar.LowerDeckCrossed"), FVector(2980.f, 250.f, 0.f), FVector(3290.f, 1250.f, 300.f));
-	Map.Npc(TEXT("Sella"), FVector2D(980.f, 640.f), 0.f, SellaColour, { AtStage(PrisonBreak, TEXT("Criminal_Decks")) }, {});
-	Map.Npc(TEXT("Sella"), FVector2D(3190.f, 960.f), 0.f, SellaColour, { AtStage(PrisonBreak, TEXT("Criminal_Hatch")) }, {});
-	Map.Npc(TEXT("Sella"), FVector2D(3480.f, 960.f), 0.f, SellaColour, { AtStage(PrisonBreak, TEXT("Criminal_Boat")) }, {});
+	Map.Npc(TEXT("Sella"), FVector2D(980.f, 640.f), 0.f, KeizarSellaColour, { AtStage(PrisonBreak, TEXT("Criminal_Decks")) }, {});
+	Map.Npc(TEXT("Sella"), FVector2D(3190.f, 960.f), 0.f, KeizarSellaColour, { AtStage(PrisonBreak, TEXT("Criminal_Hatch")) }, {});
+	Map.Npc(TEXT("Sella"), FVector2D(3480.f, 960.f), 0.f, KeizarSellaColour, { AtStage(PrisonBreak, TEXT("Criminal_Boat")) }, {});
 	Map.Prop(TEXT("Prop_Hatch"), FVector(3288.f, 520.f, 100.f), FVector(3300.f, 590.f, 180.f), P.GlowGreen, LOCTEXT("Hatch", "Slice the smuggling hatch"), TEXT("SmugglingHatch"), { AtStage(PrisonBreak, TEXT("Criminal_Hatch")) });
 	Map.Door(TEXT("Door_Hatch"), FVector(3310.f, 625.f, 0.f), FVector(3340.f, 825.f, 250.f), FVector(0.f, -195.f, 0.f), { StageDone(PrisonBreak, TEXT("Criminal_Hatch")) });
 	Map.Deck(TEXT("BoatBay"), FVector2D(3350.f, 250.f), FVector2D(4300.f, 1150.f), 420.f);
@@ -352,6 +353,7 @@ bool SpectreGreybox::BuildCouncilChamber(const FPalette& P)
 	Map.Npc(TEXT("CouncilMaster"), FVector2D(1330.f, 110.f), 180.f, CouncilColour, {}, { { { AtStage(TEXT("M10_1_EmptyChair"), TEXT("Report")) }, TEXT("ChairReport") }, { { StageDone(Valley, TEXT("LastStand")) }, TEXT("CouncilAfterWar") } });
 	Map.Prop(TEXT("Prop_Terminal"), FVector(-985.f, 230.f, 0.f), FVector(-915.f, 300.f, 150.f), P.Black, NSLOCTEXT("SpectreGreybox", "Terminal", "Use the travel terminal"), TEXT("TravelReturn"), { Condition(ESpectreConditionType::QuestCompleted, Investigation) });
 	Map.Npc(TEXT("Mira"), FVector2D(-420.f, 210.f), 200.f, FLinearColor(0.42f, 0.46f, 0.4f), { AtStage(Council, TEXT("Report")) }, { { {}, TEXT("MiraAntechamber") } });
+	FilmJediEnding(Map);
 	return Map.Save();
 }
 

@@ -58,6 +58,9 @@ public:
 	/** Lights up briefly when hit. */
 	void Flash() { FlashLeft = 1.f; }
 
+	/** Where somebody could ride, in the world. Only a rancor has such a place. */
+	FTransform GetSaddle() const { return Saddle; }
+
 private:
 	enum class EPart : uint8
 	{
@@ -99,6 +102,9 @@ private:
 	};
 
 	void Add(EPart Part, int32 Shape, const FVector& Size, const FLinearColor& Colour, float Metallic, float Roughness, bool bGlows = false);
+	/** A part with a shape of its own, in centimetres of the reference body. Beyond a distance along a direction it is horn. */
+	void AddSculpted(EPart Part, const TCHAR* Mesh, const FLinearColor& Colour, const FLinearColor& Horn = FLinearColor(0.f, 0.f, 0.f, 1000.f), float Metal = 0.f);
+	void AnimateRancor(const FVector& Local, const FSpectreBodyMotion& Motion, float DeltaTime);
 	/** Centred on a point, with the body's orientation. */
 	void Place(EPart Part, const FVector& Centre, const FQuat& Rotation);
 	/** Stretched between two joints. */
@@ -106,6 +112,9 @@ private:
 	FVector FootTarget(float Side, const FSpectrePose& Pose, const FVector& LocalVelocity, const FSpectreBodyMotion& Motion) const;
 
 	TMap<EPart, FPart> Parts;
+	FTransform Saddle;
+	/** How far the jaw hangs open, in degrees. */
+	float Gape = 4.f;
 
 	UPROPERTY(Transient, DuplicateTransient)
 	TArray<TObjectPtr<UStaticMeshComponent>> Meshes;

@@ -1,0 +1,16 @@
+{
+	"DialogueId": "FlatsRamp",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The ramp's down. The door at the top says PUSH. You push it, and then you pull it. The last thing that JINX-7 said is still going round in the speakers on the hull, very small. It's a joke about two droids who walk into a bar. It doesn't get to the end.",
+			"Choices": [
+				{ "ChoiceId": "In", "Text": "(Go aboard.)", "Actions": [ { "Type": "QuestEvent", "Id": "Flats.Boarded" }, { "Type": "Travel", "Id": "/Game/Levels/Spectre/L_Spectre" } ] },
+				{ "ChoiceId": "Wait", "Text": "(Not yet.)" }
+			]
+		}
+	]
+}

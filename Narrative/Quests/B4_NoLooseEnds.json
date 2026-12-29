@@ -1,0 +1,35 @@
+{
+	"QuestId": "B4_NoLooseEnds",
+	"DisplayName": "No Loose Ends",
+	"ShortDescription": "Nobody may know whose ship it is.",
+	"LongDescription": "I've written a list. The last list that had names on it was somebody else's, and I burned it. I remember that I was angry.",
+	"ChapterId": "Chapter10",
+	"bMainStory": true,
+	"StartConditions": [ { "Type": "HasFlag", "Flag": "Story.Spectre_PlayerOwned" }, { "Type": "HasFlag", "Flag": "Story.Alignment_Completed" } ],
+	"CompatiblePaths": [ "BountyHunter" ],
+	"Stages": [
+		{
+			"StageId": "Targets",
+			"JournalText": "It's written on the inside of the hatch. I've put them in order, by how much they'd mind.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Sira", "Description": "Sira Venn, on Nal Hutta: she found the ship before you did", "EventId": "Loose.Sira", "SatisfiedWhen": [ { "Type": "CharacterDead", "Id": "Sira" } ] },
+				{ "ObjectiveId": "Kadr", "Description": "Kadr Vhett, on Mandalore: he knows how you fight", "EventId": "Loose.Kadr", "SatisfiedWhen": [ { "Type": "CharacterDead", "Id": "Kadr" } ] },
+				{ "ObjectiveId": "Rusk", "Description": "General Rusk Talven, on Vanguard Station: he has begun to ask questions", "EventId": "Loose.Rusk", "SatisfiedWhen": [ { "Type": "CharacterDead", "Id": "Rusk" } ] },
+				{ "ObjectiveId": "Tern", "Description": "Commander Raal Tern, in the delegation's hall: he writes everything down", "EventId": "Loose.Tern", "SatisfiedWhen": [ { "Type": "CharacterDead", "Id": "RaalTern" } ] },
+				{ "ObjectiveId": "Meli", "Description": "Meli Sorn, at the Crossroads: she talks for a living", "EventId": "Loose.Meli", "SatisfiedWhen": [ { "Type": "CharacterDead", "Id": "Meli" } ] },
+				{ "ObjectiveId": "Spared", "Description": "The ones you once let go, in the scrapyard on Tell", "EventId": "Loose.Spared", "SatisfiedWhen": [ { "Type": "CharacterDead", "Id": "Varko" }, { "Type": "CharacterDead", "Id": "Kell" }, { "Type": "CharacterDead", "Id": "Marren" }, { "Type": "CharacterDead", "Id": "Drel" } ] }
+			],
+			"OnComplete": [ { "Type": "SetFlag", "Flag": "Story.NoLooseEnds_Completed" } ]
+		},
+		{
+			"StageId": "Burn",
+			"JournalText": "They've all got a line through them.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Burn", "Description": "Get rid of the list, at the helm of The Spectre", "EventId": "Loose.ListBurned" }
+			]
+		}
+	],
+	"Rewards": [ { "Type": "StartQuest", "Id": "M11_2_TheSource" }, { "Type": "Autosave" } ]
+}

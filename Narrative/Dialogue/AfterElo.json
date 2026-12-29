@@ -1,0 +1,30 @@
+{
+	"DialogueId": "AfterElo",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Elo",
+			"Line": "I'm going to write it all down. The dates, the ships, who paid. He'd left such good records. That's the frightening thing, he was so proud of them.",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Dathomir_NamesRecovered" } ], "NodeId": "Names" } ],
+			"NextNodeId": "Next"
+		},
+		{
+			"NodeId": "Names",
+			"SpeakerId": "Elo",
+			"Line": "She let me hold the book. Vesha did. I've handled things that were four thousand years old, and I've never been so afraid of dropping something.",
+			"NextNodeId": "Next"
+		},
+		{
+			"NodeId": "Next",
+			"SpeakerId": "Elo",
+			"Line": "I'll need to know how it ends. For the last page. You needn't tell me now. Only don't leave it out.",
+			"Redirects": [ { "Conditions": [ { "Type": "VeyrKilledBy", "Id": "Elo" } ], "NodeId": "Killer" } ]
+		},
+		{
+			"NodeId": "Killer",
+			"SpeakerId": "Elo",
+			"Line": "I'll put my own name in, too. In the right place, on the right day. An archivist who leaves herself out is only a different sort of liar."
+		}
+	]
+}

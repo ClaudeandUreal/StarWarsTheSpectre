@@ -1,0 +1,68 @@
+{
+	"DialogueId": "FinaleLead",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "Somebody has left a cup of tea on the bench by the terminal. It's still hot. Under it there's a slip of paper with your name on it.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "CommittedPath", "Path": "BountyHunter" } ], "NodeId": "Hunter" },
+				{ "Conditions": [ { "Type": "CompanionRecruited", "Id": "Kadr" } ], "NodeId": "Kadr" },
+				{ "Conditions": [ { "Type": "CompanionRecruited", "Id": "Raxen" } ], "NodeId": "Raxen" },
+				{ "Conditions": [ { "Type": "CompanionRecruited", "Id": "Elo" } ], "NodeId": "Elo" }
+			],
+			"NextNodeId": "Meli"
+		},
+		{
+			"NodeId": "Hunter",
+			"SpeakerId": "Selka",
+			"Line": "\"Note to self, again. I worked out the harbour fee. It's paid twice a year, by a ship that nobody has ever seen, for a berth above Tell. Isn't that sweet? It has no name and no crew, and it pays its bills. The clay comes from Dathomir, so I should think that's where it goes home to. Oh, I do hope somebody listens to these.\"",
+			"NextNodeId": "Chart"
+		},
+		{
+			"NodeId": "Kadr",
+			"SpeakerId": "Kadr",
+			"Line": "My people counted the droids that came through our valley. Then they counted the ones that went back. They all went up to the same bit of sky, over Tell. And there's red mud in their feet. That's Dathomir mud. I've had it in my own boots.",
+			"NextNodeId": "Chart"
+		},
+		{
+			"NodeId": "Raxen",
+			"SpeakerId": "Raxen",
+			"Line": "Okay, so don't be cross. I kept one of the droids' heads. As a lamp. And last night the lamp started asking for a berth above Tell. It's their ship! It parks! It's got a home port as well, and it's Dathomir, and I haven't slept.",
+			"NextNodeId": "Chart"
+		},
+		{
+			"NodeId": "Elo",
+			"SpeakerId": "Elo",
+			"Line": "I put all the dates in a row. That's all I did. Every time that a fleet vanished, a ship without a name had paid a harbour fee, two days before. Always the same berth, above Tell. And it's always come from Dathomir. I checked it four times. I wanted to be wrong.",
+			"NextNodeId": "Chart"
+		},
+		{
+			"NodeId": "Meli",
+			"SpeakerId": "Meli",
+			"Line": "It's from me, dear. The tea, too. A man who sweeps the harbour office tells me that there's a berth above Tell which is always paid for, and always empty. Only it isn't empty. He's bumped into it. And whatever is in it goes home to Dathomir, he says, because of the mud.",
+			"NextNodeId": "Chart"
+		},
+		{
+			"NodeId": "Chart",
+			"SpeakerId": "Narrator",
+			"Line": "You find it on the chart: a small round nothing, with a price next to it. The Spectre is lying there with her engines cold. For once she doesn't know that anybody is coming.",
+			"OnEnter": [
+				{ "Type": "SetFlag", "Flag": "Story.Spectre_Located" },
+				{ "Type": "QuestEvent", "Id": "Finale.Lead" },
+				{ "Type": "RecordDecision", "Text": "You found out where The Spectre lies between her raids." }
+			],
+			"Interjections": [
+				{ "CompanionId": "Juno", "Line": "I can put us on her back before she's awake. I've parked in worse places. I was married in a worse place.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Juno" } ] },
+				{ "CompanionId": "Tovan", "Line": "We go in, we find the one with the red eye, and we don't stop to talk to it this time.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Tovan" } ] },
+				{ "CompanionId": "Nira", "Line": "A ghost with a parking space. I'm almost disappointed.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Nira" } ] }
+			],
+			"Choices": [
+				{ "ChoiceId": "Go", "Text": "(Go there now.)", "Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Spectre/L_Spectre" } ] },
+				{ "ChoiceId": "Wait", "Text": "(Drink the tea first.)" }
+			]
+		}
+	]
+}

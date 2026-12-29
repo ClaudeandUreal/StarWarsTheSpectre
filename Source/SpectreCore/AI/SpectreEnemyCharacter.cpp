@@ -11,6 +11,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Player/SpectreFigureComponent.h"
+#include "World/SpectreStageActors.h"
 
 namespace
 {
@@ -64,6 +65,7 @@ void ASpectreEnemyCharacter::BeginPlay()
 		if (!Data.CharacterId.IsNone()) { CharacterId = Data.CharacterId; }
 		Combat->Team = Data.bAlly ? ESpectreTeam::Heroes : ESpectreTeam::Enemies;
 		FigureKind = Data.Figure;
+		RiderId = Data.RiderId;
 		PlaceholderColour = Data.BodyColour;
 		if (FigureKind == ESpectreFigure::Person)
 		{
@@ -87,6 +89,7 @@ void ASpectreEnemyCharacter::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	if (IsHanging()) { Creep(DeltaSeconds); }
 	StepOutOfPicture();
+	if (GetRider()) { GetRider()->SetActorHiddenInGame(bOutOfPicture || IsHidden()); }
 }
 
 void ASpectreEnemyCharacter::Hang()

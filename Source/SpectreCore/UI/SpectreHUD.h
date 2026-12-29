@@ -45,8 +45,6 @@ private:
 	void EnsureOverlay();
 	void ShowMenuWidget(bool bTitleScreen, bool bOnJournal);
 	void AddMenuRoot(TSharedRef<SWidget> Content);
-	/** Matches the DPI scaling that UMG applies on its own. */
-	TSharedRef<SWidget> Scaled(TSharedRef<SWidget> Content) const;
 
 	void HandleStoryChanged();
 	void HandleQuestUpdated(FName QuestId);

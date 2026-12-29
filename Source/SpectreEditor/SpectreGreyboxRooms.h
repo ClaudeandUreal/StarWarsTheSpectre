@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "Components/CapsuleComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Engine/TextRenderActor.h"
 #include "EngineUtils.h"
@@ -57,16 +58,7 @@ namespace SpectreGreybox
 		/** For places without a sky: lamps only, and an exposure that keeps dark corners dark. */
 		void Indoors(float Darkest, float Brightest, float Bias)
 		{
-			APostProcessVolume* Post = Spawn<APostProcessVolume>(TEXT("PostProcess"), FVector::ZeroVector);
-			Post->bUnbound = true;
-			Post->Settings.bOverride_AutoExposureMinBrightness = true;
-			Post->Settings.AutoExposureMinBrightness = Darkest;
-			Post->Settings.bOverride_AutoExposureMaxBrightness = true;
-			Post->Settings.AutoExposureMaxBrightness = Brightest;
-			Post->Settings.bOverride_AutoExposureBias = true;
-			Post->Settings.AutoExposureBias = Bias;
-			Post->Settings.bOverride_BloomIntensity = true;
-			Post->Settings.BloomIntensity = 0.6f;
+			Lens(Darkest, Brightest, Bias);
 		}
 
 		/** Something small to look at. It has no collision, so it never hides the thing it decorates from the player. */
@@ -181,6 +173,17 @@ namespace SpectreGreybox
 			Sign(TEXT("TRAVEL"), At + Front * 20.0 + FVector(0.f, 0.f, 185.f), Yaw, 26.f, FColor(120, 190, 255));
 		}
 
+		/** Where the player came in and gets out again: a small ship behind the wall, and a post to call it with. */
+		ASpectreInteractableProp* Berth(const FVector2D& Post, const FVector2D& Ship2D, float Yaw, const FText& Text, FName DialogueId, TArray<FSpectreCondition> When)
+		{
+			const FVector At(Post, 0.f);
+			const FVector Front = FRotator(0.f, Yaw, 0.f).Vector();
+			const FVector Wide(FMath::Abs(Front.Y) * 20.0, FMath::Abs(Front.X) * 20.0, 0.0);
+			Decor(TEXT("Terminal_Screen"), At + Front * 32.0 + FVector(-3.f, -3.f, 88.f) - Wide, At + Front * 32.0 + FVector(3.f, 3.f, 122.f) + Wide, Palette.GlowGreen);
+			Ship(TEXT("Berth_Ship"), Ship2D, 380.f, Palette.Hull, Yaw);
+			return Prop(TEXT("Prop_Terminal"), At + FVector(-30.f, -30.f, 0.f), At + FVector(30.f, 30.f, 130.f), Palette.Black, Text, DialogueId, MoveTemp(When));
+		}
+
 		ASpectreTrainingRemotes* Droids(const FVector2D& Centre, float RingRadius, float FloorRadius, FName StartEvent, FName EventId, TArray<FSpectreCondition> When)
 		{
 			ASpectreTrainingRemotes* Actor = Spawn<ASpectreTrainingRemotes>(TEXT("TrainingRemotes"), FVector(Centre, 0.f));
@@ -204,6 +207,31 @@ namespace SpectreGreybox
 			{
 				if (It->GetActorLabel() == Label) { It->OpenWhen->Alternatives = Alternatives; }
 			}
+		}
+
+		/** Somebody who knows whose ship it is, once they know why the player has come (GDD 12.1). */
+		ASpectreEncounter* LooseEnd(const TCHAR* Who, TArray<FSpectreSpawn> Fighters)
+		{
+			const FString Name(Who);
+			ASpectreEncounter* Actor = FightWhile(FName(TEXT("Encounter.Loose.") + Name), { AtStage(TEXT("B4_NoLooseEnds"), TEXT("Targets")), Flagged(*(TEXT("Loose_") + Name + TEXT("Met"))), Flagged(*(TEXT("Loose_") + Name + TEXT("Beaten")), true) }, MoveTemp(Fighters));
+			Actor->WonFlag = FGameplayTag::RequestGameplayTag(FName(TEXT("Story.Loose_") + Name + TEXT("Beaten")));
+			return Actor;
+		}
+
+		/** The senator's rancor when it is not fighting. */
+		ASpectreNPC* Beast(const FVector2D& Location, float Yaw, FName Rider, TArray<FSpectreCondition> When)
+		{
+			constexpr float Size = 500.f / 184.f;
+			ASpectreNPC* Animal = Npc(TEXT("Gorvath"), Location, Yaw, FLinearColor(0.2f, 0.12f, 0.085f), MoveTemp(When), {});
+			Animal->SkeletalBody = nullptr;
+			Animal->FigureKind = ESpectreFigure::Rancor;
+			Animal->BodyScale = Size;
+			Animal->bKneels = true;
+			Animal->RiderId = Rider;
+			Animal->GetCapsuleComponent()->SetCapsuleSize(38.f * Size, 92.f * Size);
+			Animal->SetActorLocation(FVector(Location, 92.f * Size + 2.f));
+			Animal->RerunConstructionScripts();
+			return Animal;
 		}
 
 	private:

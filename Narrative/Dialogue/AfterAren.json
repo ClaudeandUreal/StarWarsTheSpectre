@@ -1,0 +1,24 @@
+{
+	"DialogueId": "AfterAren",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Aren",
+			"Line": "Clean operation. In and out, no alarm. ...I walked past nine thousand people today, and I kept in step. I'm going to be thinking about that for longer than I'd like.",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Dathomir_Slaves_Freed" } ], "NodeId": "Freed" } ],
+			"NextNodeId": "Next"
+		},
+		{
+			"NodeId": "Freed",
+			"SpeakerId": "Aren",
+			"Line": "I counted them as they came through the gate. It's a habit. For once the number went up. I've been doing this for twenty-two years, and I don't think I've ever seen the number go up.",
+			"NextNodeId": "Next"
+		},
+		{
+			"NodeId": "Next",
+			"SpeakerId": "Aren",
+			"Line": "I'll need somebody to report to. I know, I resigned. It turns out that you can take the uniform off, and it's still got its hand on your shoulder."
+		}
+	]
+}

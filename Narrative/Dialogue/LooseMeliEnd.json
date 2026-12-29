@@ -1,0 +1,18 @@
+{
+	"DialogueId": "LooseMeliEnd",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Meli",
+			"Line": "Don't make a face, dear. I've had seventy-one years, and I was bored for none of them. You'll want to know what they all say about you. Nothing! They don't say anything. They stop talking. I've never been able to sell that.",
+			"Choices": [ { "ChoiceId": "End", "Text": "(Finish it.)", "Actions": [ { "Type": "KillCharacter", "Id": "Meli", "SubId": "LooseEnds" }, { "Type": "QuestEvent", "Id": "Loose.Meli" }, { "Type": "RecordDecision", "Text": "You killed Meli Sorn at the Crossroads. Nobody saw anything. Nobody has said a word." } ], "NextNodeId": "End" } ]
+		},
+		{
+			"NodeId": "End",
+			"SpeakerId": "Narrator",
+			"Line": "By the next morning somebody has washed the bench. The cup's still there."
+		}
+	]
+}

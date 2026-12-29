@@ -109,6 +109,25 @@ bool SpectreGreybox::BuildScrapyard(const FPalette& P)
 	Map.Talker(TEXT("Kell"), FVector2D(1800.f, -60.f), 180.f, Jacket, TEXT("ScrapKell"), { AtStage(Quest, TEXT("Kell")), Flagged(TEXT("Kell_Met"), true) });
 	Map.FightWhile(TEXT("Encounter.Scrap.Kell"), { AtStage(Quest, TEXT("Kell")), Flagged(TEXT("Kell_Met")) }, { Map.At(TEXT("KellRusk"), 1800.f, 0.f, 180.f) });
 	Map.Talker(TEXT("Kell"), FVector2D(1700.f, 60.f), 180.f, Jacket, TEXT("ScrapKellFate"), { AtStage(Quest, TEXT("Fate")) });
+
+	// Much later: four boxes round a lamp, and a pot of soup (GDD 12.1).
+	const FSpectreCondition Settling = AtStage(TEXT("B4_NoLooseEnds"), TEXT("Targets"));
+	const FSpectreCondition Sitting = Flagged(TEXT("Loose_SparedMet"), true);
+	const FSpectreCondition Loud = Flagged(TEXT("Loose_SparedQuiet"), true);
+	struct FGuest { const TCHAR* Who; const TCHAR* Fighter; FVector2D At; float Yaw; FLinearColor Colour; };
+	const FGuest Guests[] = { { TEXT("Varko"), TEXT("VarkoLast"), { 1750.f, 250.f }, 180.f, { 0.3f, 0.26f, 0.2f } }, { TEXT("Kell"), TEXT("KellLast"), { 1560.f, 60.f }, 90.f, Jacket }, { TEXT("Marren"), TEXT("MarrenLast"), { 1560.f, 420.f }, -90.f, { 0.4f, 0.4f, 0.42f } }, { TEXT("Drel"), TEXT("DrelLast"), { 1880.f, 430.f }, -130.f, { 0.24f, 0.2f, 0.3f } } };
+	TArray<FSpectreSpawn> First, Second;
+	for (const FGuest& Guest : Guests)
+	{
+		const FSpectreCondition Lives = Condition(ESpectreConditionType::CharacterAlive, Guest.Who);
+		Map.Npc(Guest.Who, Guest.At, Guest.Yaw, Guest.Colour, { Settling, Lives }, { { { Sitting }, TEXT("LooseSpared") }, { { Flagged(TEXT("Loose_SparedBeaten")) }, TEXT("LooseSparedEnd") } });
+		(First.Num() < 2 ? First : Second).Add(Map.If(Lives, Map.At(Guest.Fighter, Guest.At.X + 200.f, Guest.At.Y, 180.f)));
+	}
+	First.Add(Map.If(Loud, Map.At(TEXT("ContractGun"), 2100.f, -200.f, 180.f)));
+	Map.LooseEnd(TEXT("Spared"), First)->Waves.Add(FSpectreWave{ Second });
+	Map.Scenery(TEXT("Soup"), FVector(1680.f, 220.f, 0.f), FVector(1730.f, 270.f, 42.f), P.GlowOrange, { Settling, Sitting });
+	// For whoever has nobody left to look for.
+	Map.Prop(TEXT("Prop_ColdLamp"), FVector(1960.f, 180.f, 0.f), FVector(2010.f, 230.f, 60.f), P.Rust, LOCTEXT("ColdLamp", "Look at the lamp and the four boxes"), TEXT("LooseSpared"), { Settling, Sitting });
 	// Whoever came for a friend. There are three of them in the trade who do that kind of thing.
 	Map.Fight(TEXT("Encounter.Scrap.Friends"), AtStage(Friends, TEXT("Hunt")), {
 		Map.If(Flagged(TEXT("Friends_RosterVale")), Map.At(TEXT("HunterVale"), 1800.f, 0.f, 180.f)),

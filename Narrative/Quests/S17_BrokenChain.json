@@ -1,0 +1,19 @@
+{
+	"QuestId": "S17_BrokenChain",
+	"DisplayName": "The Broken Chain",
+	"ShortDescription": "Clear the way for nine thousand people.",
+	"LongDescription": "Yara Kesh has a plan, and it's nearly good. It wants three grates loosened by somebody with the wrong shoes.",
+	"ChapterId": "Chapter11",
+	"Stages": [
+		{
+			"StageId": "Grates",
+			"JournalText": "The water tower, the lamp post, the gate. I'm to look as if I'd lost something.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Grates", "Description": "Loosen the three grates in the workers' yard", "EventId": "Chain.GrateLoose", "RequiredCount": 3 }
+			]
+		}
+	],
+	"Rewards": [ { "Type": "SetFlag", "Flag": "Story.Dathomir_ChainBroken" }, { "Type": "RecordDecision", "Text": "You cleared the way out for the workers of Dathomir before the fight for it." }, { "Type": "Autosave" } ],
+	"CompanionReactions": [ { "CompanionId": "Mira", "LoyaltyDelta": 5 }, { "CompanionId": "Sella", "LoyaltyDelta": 4 }, { "CompanionId": "Tovan", "LoyaltyDelta": 3 } ]
+}

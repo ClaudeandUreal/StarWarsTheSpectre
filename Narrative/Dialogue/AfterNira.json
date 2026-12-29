@@ -1,0 +1,30 @@
+{
+	"DialogueId": "AfterNira",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Nira",
+			"Line": "A quiet little man in a good coat. All that fear, and it was a quiet little man. I was brought up to become something like him. I'd have been better dressed.",
+			"Redirects": [ { "Conditions": [ { "Type": "VeyrKilledBy", "Id": "Nira" } ], "NodeId": "Killer" } ],
+			"NextNodeId": "Next"
+		},
+		{
+			"NodeId": "Killer",
+			"SpeakerId": "Nira",
+			"Line": "You're wondering whether I enjoyed it. I looked, afterwards. I went right down and looked. No. There was nobody at home. I found that rather encouraging.",
+			"NextNodeId": "Next"
+		},
+		{
+			"NodeId": "Next",
+			"SpeakerId": "Nira",
+			"Line": "What will you do now? No, don't tell me. I'd only find fault with it.",
+			"Redirects": [ { "Conditions": [ { "Type": "CommittedPath", "Path": "Sith" } ], "NodeId": "Sith" } ]
+		},
+		{
+			"NodeId": "Sith",
+			"SpeakerId": "Nira",
+			"Line": "So it's you in the chair, then. I'll come. Somebody has to stand behind it, and tell you when you're being ridiculous. They had a man for that, once. They killed him. I'm harder to kill."
+		}
+	]
+}

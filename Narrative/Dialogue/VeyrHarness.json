@@ -1,0 +1,19 @@
+{
+	"DialogueId": "VeyrHarness",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Veyr",
+			"Line": "Up. Up, Gorvath! ...He's not hurt. He's thinking it over. I'll put his plates down. You won't get through those from the front, I'm afraid, they're from a cruiser.",
+			"Choices": [ { "ChoiceId": "Look", "Text": "(Look for what's holding the plates.)", "NextNodeId": "Look" } ]
+		},
+		{
+			"NodeId": "Look",
+			"SpeakerId": "Narrator",
+			"Line": "There are straps under the arms, and a box behind the pulpit, with a red light on it. Two masts at the sides of the arena blink in time with it. None of it was built to be looked at from behind.",
+			"OnEnter": [ { "Type": "QuestEvent", "Id": "Veyr.PlatesDown" } ]
+		}
+	]
+}

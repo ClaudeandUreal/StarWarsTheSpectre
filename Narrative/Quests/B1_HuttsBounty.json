@@ -1,0 +1,62 @@
+{
+	"QuestId": "B1_HuttsBounty",
+	"DisplayName": "One Hutt, Overdue",
+	"ShortDescription": "Collect on a Hutt whom somebody wants gone.",
+	"LongDescription": "The figure's too high, the pins are too neat, and there isn't a name. I took it anyway. There isn't anybody left to ask me why.",
+	"ChapterId": "Chapter9",
+	"bMainStory": true,
+	"StartConditions": [ { "Type": "CommittedPath", "Path": "BountyHunter" }, { "Type": "QuestActive", "bNot": true, "Id": "M11_1_TheSpectre" }, { "Type": "QuestCompleted", "bNot": true, "Id": "M11_1_TheSpectre" } ],
+	"CompatiblePaths": [ "BountyHunter" ],
+	"Stages": [
+		{
+			"StageId": "Travel",
+			"JournalText": "Nal Hutta. I've packed a second pair of boots.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Land", "Description": "Travel to Nal Hutta from any travel terminal", "EventId": "Hutta.Landed" }
+			]
+		},
+		{
+			"StageId": "Palace",
+			"JournalText": "The front door has been shot off. I hadn't done that.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Find", "Description": "Find Borga the Hutt", "EventId": "Hutta.HuttFound" }
+			]
+		},
+		{
+			"StageId": "Hunters",
+			"JournalText": "He's dead already. There are three others here for the money, and only one of them has manners.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Hunters", "Description": "Beat Korga Vex and Dax Rell", "EventId": "Encounter.Hutta.Hunters" }
+			],
+			"OnComplete": [ { "Type": "KillCharacter", "Id": "Korga", "SubId": "NalHutta" }, { "Type": "KillCharacter", "Id": "Dax", "SubId": "NalHutta" } ]
+		},
+		{
+			"StageId": "Sira",
+			"JournalText": "The third one waited. She's been watching my feet.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Sira", "Description": "Beat Sira Venn", "EventId": "Encounter.Hutta.Sira" }
+			]
+		},
+		{
+			"StageId": "Fate",
+			"JournalText": "She wants to tell me something.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Fate", "Description": "Decide what happens to Sira Venn", "EventId": "Sira.Decided" }
+			]
+		},
+		{
+			"StageId": "Leave",
+			"JournalText": "I ought to go before the boat has sunk.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Leave", "Description": "Leave Nal Hutta", "EventId": "Hutta.Left" }
+			]
+		}
+	],
+	"Rewards": [ { "Type": "GrantCredits", "Value": 2500 }, { "Type": "OfferQuest", "Id": "B2_ShipsMaker" }, { "Type": "OfferQuest", "Id": "M11_1_TheSpectre" }, { "Type": "Autosave" } ]
+}

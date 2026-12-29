@@ -75,7 +75,13 @@ enum class ESpectreConditionType : uint8
 	CanHandInEvidence,
 	CanJoinSenateAlliance,
 	/** Id = character, or None for anybody: somebody who still has to be avenged (GDD 10.5) */
-	RevengePending
+	RevengePending,
+	/** Id = the name of an ending in ESpectreEnding: the one that this story leads to (GDD chapter 12) */
+	Ending,
+	/** The bounty hunter's other ending, with The Spectre (GDD 12.1) */
+	LoneSpectre,
+	/** Id = who killed Varnak Veyr */
+	VeyrKilledBy
 };
 
 /** One test against the story. Which fields matter depends on Type; see ESpectreConditionType. */
@@ -188,7 +194,9 @@ enum class ESpectreActionType : uint8
 	ResolveKorribanCampaign,
 	ResolveTempleSiege,
 	/** Faction */
-	Expel
+	Expel,
+	/** Id = Spare or Kill. Spared, Veyr dies by somebody else's hand (GDD 11.4) */
+	ResolveVeyr
 };
 
 /** One change to the story. Which fields matter depends on Type; see ESpectreActionType. */

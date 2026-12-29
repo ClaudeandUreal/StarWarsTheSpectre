@@ -1,0 +1,38 @@
+{
+	"DialogueId": "DathomirLanding",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The trees are red, all the way up, and they lean away from something. It takes you a moment to notice the noise. It's hammers, a great many of them, all in time.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "Dathomir.Landed" },
+				{ "Type": "SetChapter", "Id": "Chapter11", "SubId": "Dathomir" }
+			],
+			"Interjections": [
+				{ "CompanionId": "Elo", "Line": "There's nothing about this in the archive. Not even a gap. Somebody had tidied up the gap.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Elo" } ] },
+				{ "CompanionId": "Kadr", "Line": "Red mud. Told you.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Kadr" } ] },
+				{ "CompanionId": "Mira", "Line": "Those are people hammering. A machine doesn't stop to cough.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Mira" } ] }
+			],
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Spectre_PlayerOwned" } ], "NodeId": "Ship" } ],
+			"NextNodeId": "Post"
+		},
+		{
+			"NodeId": "Ship",
+			"SpeakerId": "Narrator",
+			"Line": "The Spectre has put herself down exactly where she always does. There's a flat place there, in her shape. The droids on the landing ground have started to line up for her. Then one of them looks at you.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "Dathomir.Landed" },
+				{ "Type": "SetChapter", "Id": "Chapter11", "SubId": "Dathomir" }
+			],
+			"NextNodeId": "Post"
+		},
+		{
+			"NodeId": "Post",
+			"SpeakerId": "Narrator",
+			"Line": "Somebody has polished the droids here. They're taller than the ones you know, they're pale and gold, and they're already coming."
+		}
+	]
+}

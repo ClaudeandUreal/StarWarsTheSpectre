@@ -1,0 +1,18 @@
+{
+	"DialogueId": "LooseSiraEnd",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Sira",
+			"Line": "It was two sugars. Your tea. I noticed that, the first time. I notice everything, it's been a great nuisance.",
+			"Choices": [ { "ChoiceId": "End", "Text": "(Finish it.)", "Actions": [ { "Type": "KillCharacter", "Id": "Sira", "SubId": "LooseEnds" }, { "Type": "QuestEvent", "Id": "Loose.Sira" }, { "Type": "RecordDecision", "Text": "You went back to Nal Hutta for Sira Venn, whom you had once let go." } ], "NextNodeId": "End" } ]
+		},
+		{
+			"NodeId": "End",
+			"SpeakerId": "Narrator",
+			"Line": "You wash up both cups, and you put them back where they were."
+		}
+	]
+}

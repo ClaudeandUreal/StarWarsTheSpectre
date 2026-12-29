@@ -52,5 +52,5 @@
 			]
 		}
 	],
-	"Rewards": [ { "Type": "Autosave" } ]
+	"Rewards": [ { "Type": "OfferQuest", "Id": "M11_1_TheSpectre" }, { "Type": "OfferQuest", "Id": "B4_NoLooseEnds" }, { "Type": "Autosave" } ]
 }

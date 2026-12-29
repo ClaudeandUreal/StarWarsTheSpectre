@@ -1,0 +1,18 @@
+{
+	"DialogueId": "LooseTernEnd",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "RaalTern",
+			"Line": "I'd got you down as \"reliable\". I ought to correct that. Would you hand me the pen?",
+			"Choices": [ { "ChoiceId": "End", "Text": "(Finish it.)", "Actions": [ { "Type": "KillCharacter", "Id": "RaalTern", "SubId": "LooseEnds" }, { "Type": "QuestEvent", "Id": "Loose.Tern" }, { "Type": "RecordDecision", "Text": "You killed Commander Raal Tern, and you burned what was in his cupboard." } ], "NextNodeId": "End" } ]
+		},
+		{
+			"NodeId": "End",
+			"SpeakerId": "Narrator",
+			"Line": "You look in the cupboard. It's full of notebooks. In the last one, under today, it says \"Supper: fish.\""
+		}
+	]
+}

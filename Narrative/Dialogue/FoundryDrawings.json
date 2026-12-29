@@ -1,0 +1,12 @@
+{
+	"DialogueId": "FoundryDrawings",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "Drawings, in a cabinet, in order. The first is thirty years old. It's a farm machine, for lifting stones. Next to it somebody has written \"What if it need never be tired?\", and then, years later, in the same hand, \"What if it need never be asked?\"",
+			"OnEnter": [ { "Type": "QuestEvent", "Id": "Foundry.DrawingsRead" } ]
+		}
+	]
+}

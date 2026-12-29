@@ -1,0 +1,39 @@
+{
+	"DialogueId": "AfterSenya",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Senya",
+			"Line": "It's so quiet. I keep waiting for the shift bell.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "VeyrKilledBy", "Id": "Senya" } ], "NodeId": "Mine" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Dathomir_Slaves_Freed" } ], "NodeId": "Freed" }
+			],
+			"NextNodeId": "Kept"
+		},
+		{
+			"NodeId": "Mine",
+			"SpeakerId": "Senya",
+			"Line": "I thought that it'd feel like something. It felt like shutting a drawer. ...I've washed my hands twice. I'm going to go and cut the cables now. All of them. Nobody's going to come and mend them.",
+			"NextNodeId": "Next"
+		},
+		{
+			"NodeId": "Freed",
+			"SpeakerId": "Senya",
+			"Line": "They've gone into the houses. They're only looking. One man's turned on a tap, and he's been standing there for a quarter of an hour, turning it on and off.",
+			"NextNodeId": "Next"
+		},
+		{
+			"NodeId": "Kept",
+			"SpeakerId": "Senya",
+			"Line": "The gates are still locked, you know. You had to get past them, I understand. You did have to. I'm going down there now with a big pair of cutters. It'll take about a week. You'll be busy, I expect.",
+			"NextNodeId": "Next"
+		},
+		{
+			"NodeId": "Next",
+			"SpeakerId": "Senya",
+			"Line": "We'll need somebody to speak for us, out there. Somebody who's got shoes. Don't look at me, I live in a tree."
+		}
+	]
+}

@@ -1,0 +1,75 @@
+{
+	"DialogueId": "EndingSith",
+	"bMainStory": true,
+	"StartNodeId": "Open",
+	"Nodes": [
+		{
+			"NodeId": "Open",
+			"SpeakerId": "Narrator",
+			"Line": "There have been forty-four Emperors of the Sith. The chronicles describe forty-three of them as inevitable.",
+			"NextNodeId": "Banners"
+		},
+		{
+			"NodeId": "Banners",
+			"SpeakerId": "Narrator",
+			"Line": "Darth Malivar's banners came down on a Tuesday. The new ones weren't ready. So for nine days the hall of Korriban had bare walls, and people who'd worked there all their lives saw that it had windows.",
+			"NextNodeId": "Fleet"
+		},
+		{
+			"NodeId": "Fleet",
+			"SpeakerId": "Narrator",
+			"Line": "The fleet came to swear, ship after ship, until you couldn't see the sky for it. Admiral Morrow brought all of his. He'd been told that there would be ninety. There were sixty. For the first time in his life he said so.",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Court_VaneWon" } ], "NodeId": "Vane" } ],
+			"NextNodeId": "Throne"
+		},
+		{
+			"NodeId": "Vane",
+			"SpeakerId": "Narrator",
+			"Line": "The fleet came to swear, ship after ship, until you couldn't see the sky for it. General Vane didn't look up. She was reading out the list of those who'd stayed in the valley, and she had asked for it to be done first.",
+			"NextNodeId": "Throne"
+		},
+		{
+			"NodeId": "Throne",
+			"SpeakerId": "Narrator",
+			"Line": "And the Emperor sat down, with a red blade across their knees, and looked at them all for some time. Accounts agree that this was the worst part.",
+			"NextNodeId": "Rivals"
+		},
+		{
+			"NodeId": "Rivals",
+			"SpeakerId": "Narrator",
+			"Line": "Those who had wanted the chair for themselves went home, and were very careful about their food. One or two fled. It's from them that the next rebellion will come. It always has. They're quite young now.",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Court_VorunRecruited" } ], "NodeId": "Vorun" } ],
+			"NextNodeId": "Empire"
+		},
+		{
+			"NodeId": "Vorun",
+			"SpeakerId": "Narrator",
+			"Line": "Darth Vorun Kess, who'd wanted the chair more than anyone, stood next to it instead. He's supposed to have said that the view was better. Nobody has ever dared to ask him whether that was a joke.",
+			"NextNodeId": "Empire"
+		},
+		{
+			"NodeId": "Empire",
+			"SpeakerId": "Narrator",
+			"Line": "The Empire became one thing, with one voice. It had never been so strong. The Republic lost eleven worlds in the first year, and then, to everybody's surprise, it was offered a treaty.",
+			"NextNodeId": "Dathomir"
+		},
+		{
+			"NodeId": "Dathomir",
+			"SpeakerId": "Narrator",
+			"Line": "Dathomir was left alone. There's a decree about it, in the Emperor's own hand. It's the shortest one that they ever signed. It says: \"Not those.\"",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "bNot": true, "Flag": "Story.Dathomir_Slaves_Freed" } ], "NodeId": "Silent" } ],
+			"NextNodeId": "Last"
+		},
+		{
+			"NodeId": "Silent",
+			"SpeakerId": "Narrator",
+			"Line": "The works of Dathomir went on working. The Emperor is known to have visited them once, and to have come out again very quickly. The next day the hammers had stopped. Nobody was told why, and nobody asked.",
+			"NextNodeId": "Last"
+		},
+		{
+			"NodeId": "Last",
+			"SpeakerId": "Narrator",
+			"Line": "It's often asked whether they were happy. It isn't a question that the chronicles of Korriban have got a column for."
+		}
+	]
+}

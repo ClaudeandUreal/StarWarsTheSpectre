@@ -1,0 +1,18 @@
+{
+	"DialogueId": "LooseKadrEnd",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Kadr",
+			"Line": "There. That's the visor. It'd only just been mended. ...The front door's that way. Use it. Let them see you.",
+			"Choices": [ { "ChoiceId": "End", "Text": "(Finish it.)", "Actions": [ { "Type": "KillCharacter", "Id": "Kadr", "SubId": "LooseEnds" }, { "Type": "QuestEvent", "Id": "Loose.Kadr" }, { "Type": "RecordDecision", "Text": "You killed Kadr Vhett in his own ring, because he knew whose ship it had been." } ], "NextNodeId": "End" } ]
+		},
+		{
+			"NodeId": "End",
+			"SpeakerId": "Narrator",
+			"Line": "You use the back door."
+		}
+	]
+}

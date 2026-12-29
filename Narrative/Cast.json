@@ -142,6 +142,12 @@
 		{ "CharacterId": "DownedPilot", "DisplayName": "Pilot", "DesignRole": "Hurt in the scrapyard on Tell (R2)." },
 		{ "CharacterId": "RugSeller", "DisplayName": "Carpet Seller", "DesignRole": "Has a stall in the antiquities market (R4)." },
 		{ "CharacterId": "ClockSeller", "DisplayName": "Clock Seller", "DesignRole": "Has a stall in the antiquities market (R4)." },
-		{ "CharacterId": "MaskSeller", "DisplayName": "Mask Seller", "DesignRole": "Has a stall in the antiquities market (R4)." }
+		{ "CharacterId": "MaskSeller", "DisplayName": "Mask Seller", "DesignRole": "Has a stall in the antiquities market (R4)." },
+		{ "CharacterId": "Gorvath", "DisplayName": "Gorvath", "DesignRole": "Varnak Veyr's rancor (M11.3). It has never been asked." },
+		{ "CharacterId": "HoodedFigure", "DisplayName": "Hooded Figure", "DesignRole": "Seen in the factory on Dathomir. Nobody is told who it is (GDD 12.1)." },
+		{ "CharacterId": "HuttCook", "DisplayName": "Palace Cook", "DesignRole": "Cooked for Borga the Hutt on Nal Hutta (B1)." },
+		{ "CharacterId": "DathomirWorker", "DisplayName": "Worker", "DesignRole": "One of nine thousand who wear collars on Dathomir (M11.2)." },
+		{ "CharacterId": "UnderworldLeader", "DisplayName": "Leader", "DesignRole": "Runs the docks, the tables, the water or the spice (criminal ending)." },
+		{ "CharacterId": "CruiserCrew", "DisplayName": "Crew", "DesignRole": "Serves aboard the cruiser Steadfast (alternate ending)." }
 	]
 }

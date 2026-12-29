@@ -1,0 +1,34 @@
+{
+	"DialogueId": "JinxLastWords",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "JINX-7",
+			"Line": "Oh, it's YOU. It's always you! Do you know what it's been like? He goes off to one meeting, ONE meeting, and he doesn't come back, and suddenly it's \"JINX-7, what do we do?\", \"JINX-7, who do we shoot?\" I don't know! I was the funny one!",
+			"Choices": [
+				{ "ChoiceId": "Dead", "Text": "He's dead. I killed him.", "NextNodeId": "Dead" },
+				{ "ChoiceId": "Ship", "Text": "I want the ship.", "NextNodeId": "Ship" }
+			]
+		},
+		{
+			"NodeId": "Dead",
+			"SpeakerId": "JINX-7",
+			"Line": "...You did not. ...He said that it was a statistical outlier. When you got away, the last time. He never said that about anyone. I think that he liked you.",
+			"NextNodeId": "Fight"
+		},
+		{
+			"NodeId": "Ship",
+			"SpeakerId": "JINX-7",
+			"Line": "She's not a ship, she's HER. You don't even know about her door. You've got to push it and then pull it. I'm not telling you which door.",
+			"NextNodeId": "Fight"
+		},
+		{
+			"NodeId": "Fight",
+			"SpeakerId": "JINX-7",
+			"Line": "Right! No running away this time! I've had them take it out, the running-away bit, so that I'd be a better leader! I regret that! I regret it already!",
+			"OnEnter": [ { "Type": "SetFlag", "Flag": "Story.Flats_JinxReady" } ]
+		}
+	]
+}

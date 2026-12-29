@@ -130,6 +130,10 @@ struct SPECTRECORE_API FSpectreMoveset
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon")
 	float BladeRadius = 12.f;
 
+	/** How far from the shoulder a hand can be. A person's arm unless the moves belong to something larger. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
+	float ArmReach = 72.f;
+
 	/** True if a bolt can be sent back where it came from (GDD 5.4). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon")
 	bool bDeflectsBolts = false;
@@ -260,6 +264,10 @@ struct SPECTRECORE_API FSpectreAttributes
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Attributes")
 	float FinisherDamage = 1.f;
 
+	/** Part of the damage that plates over its front take away on top of that. Its sides and its back are open. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Attributes")
+	float FrontDefence = 0.f;
+
 	/** Health given back by a parry. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Attributes")
 	float ParryHeal = 0.f;
@@ -378,7 +386,9 @@ enum class ESpectreFigure : uint8
 	/** Low, on six legs. */
 	SpiderDroid,
 	/** Broad, bent, and with four arms. */
-	Gundark
+	Gundark,
+	/** A tower of an animal, all arms and jaw, with a saddle on its shoulders. */
+	Rancor
 };
 
 UENUM(BlueprintType)
@@ -428,6 +438,10 @@ struct SPECTRECORE_API FSpectreCombatantData
 	/** Who this is in the story, or none. The person with this name steps aside for the fight and takes over afterwards. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combatant")
 	FName CharacterId;
+
+	/** Somebody who stands on its shoulders and gives directions. Only a rancor carries anybody. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combatant")
+	FName RiderId;
 
 	/** What a companion does for the player besides fighting. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combatant")

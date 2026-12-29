@@ -1,0 +1,34 @@
+{
+	"DialogueId": "HuttaExit",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "Your ship has sunk about a hand's breadth since you landed.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestAtStage", "Id": "B1_HuttsBounty", "SubId": "Leave" } ], "NodeId": "Done" },
+				{ "Conditions": [ { "Type": "QuestActive", "Id": "B1_HuttsBounty" } ], "NodeId": "Not" }
+			],
+			"NextNodeId": "Done"
+		},
+		{
+			"NodeId": "Done",
+			"SpeakerId": "Narrator",
+			"Line": "It comes out of the mud with a noise that you'd rather not have heard.",
+			"Choices": [
+				{ "ChoiceId": "Go", "Text": "(Leave.)", "Actions": [ { "Type": "QuestEvent", "Id": "Hutta.Left" }, { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_Crossroads" } ] },
+				{ "ChoiceId": "Stay", "Text": "(Not yet.)" }
+			]
+		},
+		{
+			"NodeId": "Not",
+			"SpeakerId": "Narrator",
+			"Line": "You could go. There's a dead Hutt in there, and nobody's been paid.",
+			"Choices": [
+				{ "ChoiceId": "Go", "Text": "(Leave for now.)", "Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_Crossroads" } ] },
+				{ "ChoiceId": "Stay", "Text": "(Go back.)" }
+			]
+		}
+	]
+}

@@ -199,6 +199,12 @@ bool USpectreStorySubsystem::ResolveHarrowerConflict(bool bSideWithTovan)
 	return Report(TEXT("Harrower conflict"), FSpectreStoryRules::ResolveHarrowerConflict(State, bSideWithTovan));
 }
 
+bool USpectreStorySubsystem::ResolveVeyr(bool bSpare)
+{
+	FName Executioner;
+	return Report(TEXT("Resolve Veyr"), FSpectreStoryRules::ResolveVeyr(State, bSpare, Cast, Executioner));
+}
+
 bool USpectreStorySubsystem::HandInEvidence(ESpectreEvidenceRecipient Recipient)
 {
 	return Report(TEXT("Hand in evidence"), FSpectreStoryRules::HandInEvidence(State, Recipient));

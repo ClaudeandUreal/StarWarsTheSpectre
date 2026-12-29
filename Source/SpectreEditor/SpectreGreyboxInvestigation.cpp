@@ -1,5 +1,6 @@
 // Star Wars: The Spectre - greybox levels for the investigation: the delegation, the wreck, Eriadu, Vanguard and the hideout (GDD 6 and 7).
 
+#include "SpectreGreyboxEndings.h"
 #include "SpectreGreyboxRooms.h"
 #include "Story/SpectreGameplayTags.h"
 #include "World/SpectreMissionActors.h"
@@ -66,7 +67,9 @@ bool SpectreGreybox::BuildDelegationHall(const FPalette& P)
 	Map.Npc(TEXT("Beran"), FVector2D(690.f, -330.f), 160.f, FLinearColor(0.34f, 0.18f, 0.12f), {}, { { { AtStage(Courier, TEXT("Tesh")) }, TEXT("BeranCourier") }, { {}, TEXT("BeranDelegation") } });
 	Map.Talker(TEXT("Sura"), FVector2D(200.f, 430.f), -80.f, FLinearColor(0.16f, 0.36f, 0.4f), TEXT("SuraDelegation"));
 	Map.Box(TEXT("Hall_CrewLists"), FVector(70.f, 460.f, 0.f), FVector(150.f, 540.f, 82.f), P.Metal);
-	Map.Talker(TEXT("RaalTern"), FVector2D(-690.f, 330.f), -60.f, FLinearColor(0.16f, 0.2f, 0.34f), TEXT("TernSecurity"));
+	Map.Npc(TEXT("RaalTern"), FVector2D(-690.f, 330.f), -60.f, FLinearColor(0.16f, 0.2f, 0.34f), { Condition(ESpectreConditionType::CharacterAlive, TEXT("RaalTern")) }, {
+		{ { AtStage(TEXT("B4_NoLooseEnds"), TEXT("Targets")), Flagged(TEXT("Loose_TernMet"), true) }, TEXT("LooseTern") }, { { Flagged(TEXT("Loose_TernBeaten")) }, TEXT("LooseTernEnd") }, { {}, TEXT("TernSecurity") } });
+	Map.LooseEnd(TEXT("Tern"), { Map.At(TEXT("TernLast"), -690.f, 330.f, -60.f), Map.If(Flagged(TEXT("Loose_TernQuiet"), true), Map.At(TEXT("RepublicTrooper"), 700.f, 150.f, 180.f)), Map.If(Flagged(TEXT("Loose_TernQuiet"), true), Map.At(TEXT("RepublicTrooper"), 700.f, -150.f, 180.f)) });
 	Map.Crowd(TEXT("Narrator"), { FVector(-470.f, -460.f, 40.f), FVector(-400.f, -400.f, -140.f), FVector(500.f, 480.f, -90.f) }, FLinearColor(0.3f, 0.28f, 0.3f));
 
 	// --- The corridor in which nobody ever says anything ---
@@ -122,6 +125,7 @@ bool SpectreGreybox::BuildDelegationHall(const FPalette& P)
 		const float X = -3500.f + Tower * 1300.f;
 		Map.Box(TEXT("Skyline"), FVector(X, 5400.f + 600.f * (Tower % 3), -2500.f), FVector(X + 560.f, 6000.f + 600.f * (Tower % 3), 600.f + 420.f * ((Tower * 5) % 4)), P.Hull);
 	}
+	FilmSenatorEnding(Map);
 	return Map.Save();
 }
 
@@ -447,10 +451,13 @@ bool SpectreGreybox::BuildVanguardStation(const FPalette& Base)
 	Map.Sign(TEXT("VANGUARD"), FVector(-250.f, -794.f, 420.f), 90.f, 110.f, FColor(170, 200, 255));
 	Map.Ship(TEXT("Hangar_Fighter"), FVector2D(-450.f, 480.f), 420.f, P.Hull);
 	for (const float Y : { -480.f, -80.f }) { Map.Box(TEXT("Hangar_Barricade"), FVector(-160.f, Y, 0.f), FVector(-110.f, Y + 240.f, 105.f), P.Hazard); }
-	Map.Npc(TEXT("Rusk"), FVector2D(-420.f, -260.f), 200.f, RuskColour, {}, {
+	Map.Npc(TEXT("Rusk"), FVector2D(-420.f, -260.f), 200.f, RuskColour, { Condition(ESpectreConditionType::CharacterAlive, TEXT("Rusk")) }, {
+		{ { AtStage(TEXT("B4_NoLooseEnds"), TEXT("Targets")), Flagged(TEXT("Loose_RuskMet"), true) }, TEXT("LooseRusk") },
+		{ { Flagged(TEXT("Loose_RuskBeaten")) }, TEXT("LooseRuskEnd") },
 		{ { AtStage(Station, TEXT("Orders")) }, TEXT("RuskPlatform") },
 		{ { AtStage(Station, TEXT("Report")) }, TEXT("RuskAftermath") },
 		{ {}, TEXT("RuskVanguard") } });
+	Map.LooseEnd(TEXT("Rusk"), { Map.At(TEXT("RuskLast"), -420.f, -260.f, 180.f), Map.If(Flagged(TEXT("Loose_RuskQuiet"), true), Map.At(TEXT("RepublicTrooper"), -80.f, 250.f, 180.f)), Map.If(Flagged(TEXT("Loose_RuskQuiet"), true), Map.At(TEXT("RepublicTrooper"), 100.f, -100.f, 180.f)) });
 	Map.Crowd(TEXT("RepublicSoldier"), { FVector(-600.f, 130.f, 0.f), FVector(-700.f, 40.f, -30.f), FVector(-300.f, -620.f, 40.f) }, TrooperColour);
 	Map.Fight(TEXT("Encounter.Vanguard.Hangar"), AtStage(Station, TEXT("Hangar")),
 		{ Map.At(TEXT("RepublicSoldier"), -240.f, -330.f, 0.f), Map.At(TEXT("RepublicSoldier"), -240.f, 60.f, 0.f), Map.At(TEXT("PirateBlade"), 480.f, 250.f, 180.f), Map.At(TEXT("PirateBlade"), 560.f, -150.f, 180.f), Map.At(TEXT("PirateBlaster"), 820.f, 60.f, 180.f) },

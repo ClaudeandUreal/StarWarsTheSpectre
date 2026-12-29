@@ -1,0 +1,30 @@
+{
+	"DialogueId": "AfterTovan",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Tovan",
+			"Line": "You did what you came for. I'm glad I saw it. I think I'll walk back by myself, if that's all right.",
+			"Redirects": [ { "Conditions": [ { "Type": "LoyaltyAtLeast", "Id": "Tovan", "Value": 40 } ], "NodeId": "Close" } ]
+		},
+		{
+			"NodeId": "Close",
+			"SpeakerId": "Tovan",
+			"Line": "Talia had a rule about victories. You weren't allowed to talk about one until you'd eaten something. I never saw why, until today. ...I've got two biscuits. One's broken.",
+			"Redirects": [ { "Conditions": [ { "Type": "VeyrKilledBy", "Id": "Tovan" } ], "NodeId": "Killer" } ],
+			"NextNodeId": "Next"
+		},
+		{
+			"NodeId": "Killer",
+			"SpeakerId": "Tovan",
+			"Line": "I keep looking at the hilt. It doesn't look any different. You'd think that it would. Will you keep it for me? Only for tonight. I'd rather that it was with somebody who can say no.",
+			"NextNodeId": "Next"
+		},
+		{
+			"NodeId": "Next",
+			"SpeakerId": "Tovan",
+			"Line": "She'd have been proud of you. She'd have said that you were late."
+		}
+	]
+}

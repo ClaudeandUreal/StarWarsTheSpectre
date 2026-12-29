@@ -684,6 +684,7 @@ FSpectreHitResult FSpectreCombatRules::ResolveStrike(FSpectreCombatState* Attack
 	}
 
 	float Damage = Strike.Damage * (1.f - Attributes.Defence);
+	if (FMath::Abs(Context.Angle) < 70.f) { Damage *= 1.f - Attributes.FrontDefence; }
 	if (DefenderFighter.bPlayer) { Damage *= DefenderFighter.Difficulty->DamageTaken; }
 	if (Defender.Action == EAction::GuardBroken) { Damage *= Tuning.GuardBrokenDamage; }
 	if (Defender.Action == EAction::Broken) { Damage *= Tuning.BrokenDamage; }

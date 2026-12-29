@@ -1,0 +1,23 @@
+{
+	"DialogueId": "SpectreShuttle",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "A tender, with one seat and no windows. Its course has already been set. It only knows the one.",
+			"OnEnter": [ { "Type": "QuestEvent", "Id": "Spectre.Escaped" } ],
+			"NextNodeId": "Out"
+		},
+		{
+			"NodeId": "Out",
+			"SpeakerId": "Narrator",
+			"Line": "You see her go in the little mirror over the hatch: a quick white line, very straight. There isn't any sound. She never did make any. Then there's a red world under you, coming up fast.",
+			"OnEnter": [
+				{ "Type": "RecordDecision", "Text": "You boarded The Spectre, destroyed AXIOM-0, and got off before she blew up." },
+				{ "Type": "Travel", "Id": "/Game/Levels/Dathomir/L_Dathomir" }
+			]
+		}
+	]
+}

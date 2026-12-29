@@ -1,0 +1,18 @@
+{
+	"DialogueId": "LooseSparedEnd",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The soup's still warm. It was good soup.",
+			"Choices": [ { "ChoiceId": "End", "Text": "(Put the lamp out.)", "Actions": [ { "Type": "KillCharacter", "Id": "Varko", "SubId": "LooseEnds" }, { "Type": "KillCharacter", "Id": "Kell", "SubId": "LooseEnds" }, { "Type": "KillCharacter", "Id": "Marren", "SubId": "LooseEnds" }, { "Type": "KillCharacter", "Id": "Drel", "SubId": "LooseEnds" }, { "Type": "SetFlag", "Flag": "Story.Loose_SparedDone" }, { "Type": "QuestEvent", "Id": "Loose.Spared" }, { "Type": "RecordDecision", "Text": "You went to find the ones you had once let go." } ], "NextNodeId": "End" } ]
+		},
+		{
+			"NodeId": "End",
+			"SpeakerId": "Narrator",
+			"Line": "You sit on the empty box for a minute, to see what it would have been like."
+		}
+	]
+}

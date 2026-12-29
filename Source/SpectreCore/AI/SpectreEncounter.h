@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "GameplayTagContainer.h"
 #include "GameFramework/Actor.h"
 #include "Narrative/SpectreNarrativeTypes.h"
 #include "SpectreEncounter.generated.h"
@@ -30,6 +31,10 @@ struct SPECTRECORE_API FSpectreSpawn
 	/** Hangs from a ceiling at this height and drops on the player. 0 stands on the floor. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spawn")
 	float Overhead = 0.f;
+
+	/** Begins where the person or animal of the same name is, if they are there. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spawn")
+	bool bWhereTheyAre = false;
 
 	/** Only comes if these hold when its wave does: for friends the player has made, and enemies they have not. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spawn")
@@ -73,6 +78,10 @@ public:
 	/** Reported to the quests after the last wave. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")
 	FName CompletedEvent;
+
+	/** Set when it is won, for fights that no quest counts. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre", meta = (Categories = "Story"))
+	FGameplayTag WonFlag;
 
 	/** Shown when it is won. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Spectre")

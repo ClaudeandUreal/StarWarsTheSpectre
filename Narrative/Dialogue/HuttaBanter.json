@@ -1,0 +1,29 @@
+{
+	"DialogueId": "HuttaBanter",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Korga",
+			"Line": "Stand still! It's a very big gun!",
+			"NextNodeId": "Two"
+		},
+		{
+			"NodeId": "Two",
+			"SpeakerId": "Dax",
+			"Line": "Mind the tiles by the pillar. No, do go on. Please.",
+			"NextNodeId": "Three"
+		},
+		{
+			"NodeId": "Three",
+			"SpeakerId": "Sira",
+			"Line": "You've been told that you're the only one. So were we.",
+			"NextNodeId": "Four"
+		},
+		{
+			"NodeId": "Four",
+			"SpeakerId": "Korga",
+			"Line": "Dax! It's jammed! Dax!"
+		}
+	]
+}

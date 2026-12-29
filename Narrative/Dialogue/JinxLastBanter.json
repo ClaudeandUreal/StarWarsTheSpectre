@@ -1,0 +1,23 @@
+{
+	"DialogueId": "JinxLastBanter",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "JINX-7",
+			"Line": "Ow! That's the good arm!",
+			"NextNodeId": "Two"
+		},
+		{
+			"NodeId": "Two",
+			"SpeakerId": "JINX-7",
+			"Line": "I had a joke for this! I had a joke!",
+			"NextNodeId": "Three"
+		},
+		{
+			"NodeId": "Three",
+			"SpeakerId": "JINX-7",
+			"Line": "Is it hot? Is anybody else hot?"
+		}
+	]
+}

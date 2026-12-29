@@ -1,0 +1,23 @@
+{
+	"DialogueId": "AfterYara",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Yara",
+			"Line": "They've stopped singing. They all went quiet at the same time, when they saw the school. My girl's eight. She wants to know whether she's allowed in.",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "bNot": true, "Flag": "Story.Dathomir_Slaves_Freed" } ], "NodeId": "Kept" } ],
+			"NextNodeId": "Tell"
+		},
+		{
+			"NodeId": "Tell",
+			"SpeakerId": "Yara",
+			"Line": "I told her to wipe her feet. It's the first thing that came into my head."
+		},
+		{
+			"NodeId": "Kept",
+			"SpeakerId": "Yara",
+			"Line": "So he's dead. That's good. I've still got this on. No, don't. I want to do it myself. I've been thinking about it for three years, I know exactly how I'm going to do it."
+		}
+	]
+}

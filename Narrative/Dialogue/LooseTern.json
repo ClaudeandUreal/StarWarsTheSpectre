@@ -1,0 +1,28 @@
+{
+	"DialogueId": "LooseTern",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "RaalTern",
+			"Line": "You opened a door for yourself at a quarter past nine, on the fourth. You had a pass. I'd given it to you. I've been going through my notes. There are a great many quarters past nine, and you're in all of them.",
+			"Choices": [ { "ChoiceId": "Notes", "Text": "Where are the notes?", "NextNodeId": "Notes" } ]
+		},
+		{
+			"NodeId": "Notes",
+			"SpeakerId": "RaalTern",
+			"Line": "In my head. And in a cupboard. And I've sent a copy to somebody who's to open it if I'm late for supper. ...I made up the last one. I've never been good at that.",
+			"Choices": [
+				{ "ChoiceId": "Open", "Text": "No.", "Actions": [ { "Type": "SetFlag", "Flag": "Story.Loose_TernMet" } ], "NextNodeId": "Ready" },
+				{ "ChoiceId": "Quiet", "Text": "(Lock the hall from inside while he is talking.)", "Actions": [ { "Type": "SetFlag", "Flag": "Story.Loose_TernQuiet" }, { "Type": "SetFlag", "Flag": "Story.Loose_TernMet" } ], "NextNodeId": "Ready" },
+				{ "ChoiceId": "Wait", "Text": "It must have been somebody else." }
+			]
+		},
+		{
+			"NodeId": "Ready",
+			"SpeakerId": "RaalTern",
+			"Line": "Twenty-six minutes past eight. I'm only saying it. It's a habit."
+		}
+	]
+}

@@ -1,0 +1,24 @@
+{
+	"DialogueId": "AfterKadr",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Kadr",
+			"Line": "So that's the voice. I'd thought that he'd be taller. I took orders from that. I shouted at people for him.",
+			"Redirects": [ { "Conditions": [ { "Type": "VeyrKilledBy", "Id": "Kadr" } ], "NodeId": "Killer" } ],
+			"NextNodeId": "Next"
+		},
+		{
+			"NodeId": "Killer",
+			"SpeakerId": "Kadr",
+			"Line": "I won't talk about it, and you won't ask, and in a year or so we'll both have got it wrong. That's how it's done.",
+			"NextNodeId": "Next"
+		},
+		{
+			"NodeId": "Next",
+			"SpeakerId": "Kadr",
+			"Line": "I'm going home. There's a door that I have to walk through, and two hundred people behind it who'd like to know what they were for. I'll say that they weren't for anything. I think it'll be a relief."
+		}
+	]
+}

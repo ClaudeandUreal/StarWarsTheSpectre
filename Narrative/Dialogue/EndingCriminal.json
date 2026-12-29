@@ -1,0 +1,78 @@
+{
+	"DialogueId": "EndingCriminal",
+	"bMainStory": true,
+	"StartNodeId": "Open",
+	"Nodes": [
+		{
+			"NodeId": "Open",
+			"SpeakerId": "Narrator",
+			"Line": "There aren't any documents about the reign of the Gilded Fang. There's a very large number of receipts.",
+			"NextNodeId": "Chair"
+		},
+		{
+			"NodeId": "Chair",
+			"SpeakerId": "Narrator",
+			"Line": "They came to the house on the canal by the front door, one at a time: the docks, the tables, the water, the spice. Each of them looked at Vorga's chair. Then they looked at who was sitting in it, and took off their hats.",
+			"NextNodeId": "Style"
+		},
+		{
+			"NodeId": "Style",
+			"SpeakerId": "Narrator",
+			"Line": "The new boss had rules. They were short, and somebody had put them up on the wall. You didn't hit those who couldn't pay. You didn't hit those who could. By the winter there was a filing system, and it frightened people more than the gundarks had.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Fang_Violent" } ], "NodeId": "Violent" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Fang_Commercial" } ], "NodeId": "Commercial" }
+			],
+			"NextNodeId": "Flow"
+		},
+		{
+			"NodeId": "Violent",
+			"SpeakerId": "Narrator",
+			"Line": "The new boss had one rule, and nobody ever had to have it explained twice. In the first month eleven people left the city, and nine didn't manage to. After that it was very quiet along the canal. You could hear the water.",
+			"NextNodeId": "Flow"
+		},
+		{
+			"NodeId": "Commercial",
+			"SpeakerId": "Narrator",
+			"Line": "The new boss had a price for everything, and it was a fair one. That had never been tried before. Within a year the police were buying their lamp oil from the Gilded Fang. It was cheaper, and it came on time.",
+			"NextNodeId": "Flow"
+		},
+		{
+			"NodeId": "Flow",
+			"SpeakerId": "Narrator",
+			"Line": "Crates went out at night, and letters, and small favours. Every week a little more of the world owed somebody on the canal a good turn. It never felt like being ruled. It felt like being remembered.",
+			"NextNodeId": "House"
+		},
+		{
+			"NodeId": "House",
+			"SpeakerId": "Narrator",
+			"Line": "The lieutenants stayed. Mother Quill cooked, and for the first time she tasted it herself, in front of everyone. Tarsk Odo was given a clock.",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Fang_LieutenantsFought" } ], "NodeId": "Fought" } ],
+			"NextNodeId": "Dathomir"
+		},
+		{
+			"NodeId": "Fought",
+			"SpeakerId": "Narrator",
+			"Line": "There were new lieutenants, and they were very young. They'd all heard what had happened in the hall, and to whom. None of them ever sat down until they'd been asked.",
+			"NextNodeId": "Dathomir"
+		},
+		{
+			"NodeId": "Dathomir",
+			"SpeakerId": "Narrator",
+			"Line": "Nobody ever collected anything on Dathomir. There's a line about it in the books. It says \"Paid\", and it isn't signed, and the auditors were told to leave it alone.",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "bNot": true, "Flag": "Story.Dathomir_Slaves_Freed" } ], "NodeId": "Silent" } ],
+			"NextNodeId": "Last"
+		},
+		{
+			"NodeId": "Silent",
+			"SpeakerId": "Narrator",
+			"Line": "For some years there was good cheap steel to be had from Dathomir, and nobody on the canal ever said how it was made. It's in the books. The boss used to turn that page rather fast.",
+			"NextNodeId": "Last"
+		},
+		{
+			"NodeId": "Last",
+			"SpeakerId": "Narrator",
+			"Line": "It's said that late at night, when they'd all gone home, the boss used to move across to the other chair, the small one, and look at the big one for a while. Nobody knows what they were thinking. Nobody would've dared to charge for it."
+		}
+	]
+}

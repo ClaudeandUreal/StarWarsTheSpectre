@@ -1,0 +1,11 @@
+{
+	"DialogueId": "SenyaRising",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Senya",
+			"Line": "Eleven of us, against that. This morning I'd have called it silly. Now there are nine thousand, and it's only rude."
+		}
+	]
+}

@@ -10,6 +10,7 @@
 #include "Components/PointLightComponent.h"
 #include "Components/SkyAtmosphereComponent.h"
 #include "Components/SkyLightComponent.h"
+#include "Components/VolumetricCloudComponent.h"
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Editor.h"
@@ -20,6 +21,7 @@
 #include "Engine/SkyLight.h"
 #include "Engine/StaticMeshActor.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/PlayerStart.h"
 #include "GameFramework/WorldSettings.h"
 #include "MaterialEditingLibrary.h"
@@ -30,6 +32,7 @@
 #include "NavMesh/NavMeshBoundsVolume.h"
 #include "Player/SpectreGameMode.h"
 #include "SpectreContentPipeline.h"
+#include "SpectreDresser.h"
 #include "World/SpectreConditionComponent.h"
 #include "World/SpectreWorldActors.h"
 
@@ -84,7 +87,7 @@ namespace SpectreGreybox
 	{
 	public:
 		FGreyboxMap(const FString& PackageName, const FPalette& InPalette)
-			: Palette(InPalette)
+			: Palette(InPalette), Theme(SpectreSurfaces::Get(SpectreDresser::FindTheme(FPackageName::GetShortName(PackageName))))
 		{
 			UPackage* Package = CreatePackage(*PackageName);
 			// The map replaces whatever file has this name; without this, saving refuses because that file was never loaded.
@@ -98,6 +101,8 @@ namespace SpectreGreybox
 
 		bool Save()
 		{
+			PutOnMaterials();
+			SpectreDresser::Dress(*World, Theme, Notes);
 			const bool bSaved = SpectreContentPipeline::SaveAsset(*World);
 			World->DestroyWorld(false);
 			World->RemoveFromRoot();
@@ -121,6 +126,7 @@ namespace SpectreGreybox
 			Actor->GetStaticMeshComponent()->SetMaterial(0, Material);
 			Actor->SetActorScale3D((Max - Min) / 100.0);
 			Actor->SetFolderPath(TEXT("Greybox"));
+			Notes.Pieces.Add({ Actor, Label, FBox(Min, Max), Material, Mesh == Cylinder });
 		}
 
 		void Box(const FString& Label, const FVector& Min, const FVector& Max, UMaterialInterface* Material) { Shape(Label, Cube, Min, Max, Material); }
@@ -178,6 +184,7 @@ namespace SpectreGreybox
 		void Lamp(const FVector& Location, FLinearColor Colour, float Intensity, float Radius)
 		{
 			UPointLightComponent* Light = Spawn<APointLight>(TEXT("Lamp"), Location)->PointLightComponent;
+			Notes.Lamps.Add({ Light, Location });
 			Light->SetMobility(EComponentMobility::Movable);
 			Light->SetIntensityUnits(ELightUnits::Candelas);
 			Light->SetIntensity(Intensity);
@@ -193,24 +200,34 @@ namespace SpectreGreybox
 			Sun->SetIntensity(7.f);
 			Sun->SetLightColor(FLinearColor(1.f, 0.9f, 0.76f));
 			Sun->SetAtmosphereSunLight(true);
+			// Softer than a point, and seen in the haze as shafts between columns.
+			Sun->SetLightSourceAngle(0.9f);
+			Sun->SetVolumetricScatteringIntensity(1.2f);
+			Sun->SetEnableLightShaftBloom(true);
+			Sun->SetBloomScale(0.06f);
+			Notes.bOutdoors = true;
 
 			Spawn<ASkyAtmosphere>(TEXT("SkyAtmosphere"), FVector::ZeroVector);
+			AVolumetricCloud* Clouds = Spawn<AVolumetricCloud>(TEXT("Clouds"), FVector::ZeroVector);
+			if (UMaterialInterface* Look = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/EngineSky/VolumetricClouds/m_SimpleVolumetricCloud_Inst.m_SimpleVolumetricCloud_Inst")))
+			{
+				Clouds->FindComponentByClass<UVolumetricCloudComponent>()->SetMaterial(Look);
+			}
 			USkyLightComponent* Sky = Spawn<ASkyLight>(TEXT("SkyLight"), FVector(0.f, 0.f, 1500.f))->GetLightComponent();
 			Sky->SetMobility(EComponentMobility::Movable);
 			Sky->SetRealTimeCapture(true);
-			Spawn<AExponentialHeightFog>(TEXT("HeightFog"), FVector(0.f, 0.f, -1500.f))->GetComponent()->SetFogDensity(0.008f);
+			Spawn<AExponentialHeightFog>(TEXT("HeightFog"), FVector(0.f, 0.f, -1500.f));
 
 			// A narrow exposure range keeps blade colours recognisable from room to room (GDD 5.4).
+			Lens(-0.5f, 2.5f, 0.4f);
+		}
+
+		/** The camera: how far the eye adapts here, and the grade of the place. */
+		void Lens(float Darkest, float Brightest, float Bias)
+		{
 			APostProcessVolume* Post = Spawn<APostProcessVolume>(TEXT("PostProcess"), FVector::ZeroVector);
 			Post->bUnbound = true;
-			Post->Settings.bOverride_AutoExposureMinBrightness = true;
-			Post->Settings.AutoExposureMinBrightness = -0.5f;
-			Post->Settings.bOverride_AutoExposureMaxBrightness = true;
-			Post->Settings.AutoExposureMaxBrightness = 2.5f;
-			Post->Settings.bOverride_AutoExposureBias = true;
-			Post->Settings.AutoExposureBias = 0.4f;
-			Post->Settings.bOverride_BloomIntensity = true;
-			Post->Settings.BloomIntensity = 0.5f;
+			SpectreDresser::Grade(Post->Settings, Theme, Darkest, Brightest, Bias);
 		}
 
 		ASpectreNPC* Npc(FName CharacterId, const FVector2D& Location, float Yaw, FLinearColor Colour, TArray<FSpectreCondition> PresentWhen, TArray<FSpectreConditionalDialogue> Dialogues)
@@ -283,6 +300,33 @@ namespace SpectreGreybox
 		const FPalette& Palette;
 
 	protected:
+		/** The palette names what something is made of. The place decides what that looks like. */
+		void PutOnMaterials()
+		{
+			TMap<UMaterialInterface*, UMaterialInterface*> Local = { { Palette.Bronze, Theme.Trim }, { Palette.Metal, Theme.Steel }, { Palette.Cloth, Theme.Fabric }, { Palette.Hull, Theme.Panel }, { Palette.Black, Theme.Dark }, { Palette.Rust, Theme.Rust }, { Palette.Hazard, Theme.Warning } };
+			// Some levels are built out of metal instead of stone. Walls and floors go before everything else then.
+			Local.Add(Palette.DarkStone, Theme.Floor);
+			Local.Add(Palette.Stone, Theme.Wall);
+			for (SpectreDresser::FPiece& Piece : Notes.Pieces)
+			{
+				if (Piece.Material == Palette.DarkStone && (Piece.Label.Contains(TEXT("Floor")) || Piece.Label.Contains(TEXT("Sill")))) { Piece.Actor->GetStaticMeshComponent()->SetMaterial(0, Theme.Floor); }
+			}
+			for (TActorIterator<AActor> It(World); It; ++It)
+			{
+				TInlineComponentArray<UMeshComponent*> Meshes(*It);
+				for (UMeshComponent* Mesh : Meshes)
+				{
+					for (int32 Slot = 0; Slot < Mesh->GetNumMaterials(); ++Slot)
+					{
+						if (UMaterialInterface* const* Found = Local.Find(Mesh->GetMaterial(Slot))) { Mesh->SetMaterial(Slot, *Found); }
+					}
+				}
+			}
+			for (SpectreDresser::FPiece& Piece : Notes.Pieces) { if (UMaterialInterface* const* Found = Local.Find(Piece.Material)) { Piece.Material = *Found; } }
+		}
+
+		const SpectreSurfaces::FTheme& Theme;
+		SpectreDresser::FNotes Notes;
 		UWorld* World = nullptr;
 		UStaticMesh* Cube = nullptr;
 		UStaticMesh* Cylinder = nullptr;
@@ -329,4 +373,11 @@ namespace SpectreGreybox
 	bool BuildScrapyard(const FPalette& Palette);
 	bool BuildServiceLevels(const FPalette& Palette);
 	bool BuildAntiquitiesMarket(const FPalette& Palette);
+
+	/** The ghost ship from inside. The player boards it, or owns it. */
+	bool BuildSpectre(const FPalette& Palette);
+	bool BuildDathomir(const FPalette& Palette);
+	bool BuildDathomirCity(const FPalette& Palette);
+	bool BuildNalHutta(const FPalette& Palette);
+	bool BuildSaltFlats(const FPalette& Palette);
 }

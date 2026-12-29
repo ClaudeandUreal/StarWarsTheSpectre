@@ -1,0 +1,42 @@
+{
+	"CombatantId": "VeyrOnFoot",
+	"CharacterId": "Veyr",
+	"DisplayName": "Varnak Veyr",
+	"bElite": true,
+	"bYields": true,
+	"MovesetId": "JinxPistols",
+	"Throws": "Mine",
+	"ThrowPause": 17,
+	"Attributes": {
+		"FinisherDamage": 0.45,
+		"ForceResistance": 0.1,
+		"MaxGuard": 60,
+		"MaxHealth": 270,
+		"MaxPosture": 90,
+		"MeleeDamage": 7,
+		"RangedDamage": 4,
+		"StaggerResistance": 8
+	},
+	"Behaviour": {
+		"FlankChance": 0.4,
+		"MaxDistance": 900,
+		"MaxPause": 2,
+		"MinDistance": 480,
+		"MinPause": 1,
+		"RetreatDistance": 300,
+		"RunSpeed": 330,
+		"SightRange": 3200,
+		"WalkSpeed": 200,
+		"WoundedSpeed": 1.1,
+		"Attacks": [
+			{ "MoveId": "Fan", "MinRange": 200, "MaxRange": 2400, "Weight": 3 },
+			{ "MoveId": "Trick", "MinRange": 300, "MaxRange": 2400, "Weight": 1.4, "Cooldown": 6 },
+			{ "MoveId": "Shove", "MaxRange": 210, "Weight": 3, "Cooldown": 2.5 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "Pistol",
+	"Height": 182,
+	"WeaponColour": { "R": 1, "G": 0.75, "B": 0.3, "A": 1 },
+	"BodyColour": { "R": 0.3, "G": 0.28, "B": 0.26, "A": 1 }
+}

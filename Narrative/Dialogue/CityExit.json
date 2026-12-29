@@ -1,0 +1,119 @@
+{
+	"DialogueId": "CityExit",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The road goes back the way you came. There are people on it now. They're walking in the middle, because nobody has told them where to walk.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "QuestAtStage", "Id": "M11_3_EmptyCircle", "SubId": "After" } ], "NodeId": "Leave" },
+				{ "Conditions": [ { "Type": "QuestActive", "Id": "M11_4_WhatTheyWrote" } ], "NodeId": "Where" }
+			],
+			"NextNodeId": "Idle"
+		},
+		{
+			"NodeId": "Idle",
+			"SpeakerId": "Narrator",
+			"Line": "The road out of the city.",
+			"Choices": [
+				{ "ChoiceId": "Go", "Text": "(Go back to Coruscant.)", "Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_Crossroads" } ] },
+				{ "ChoiceId": "Stay", "Text": "(Not yet.)" }
+			]
+		},
+		{
+			"NodeId": "Leave",
+			"SpeakerId": "Narrator",
+			"Line": "If you go now, it's over. There's still somebody here who might want a word.",
+			"Redirects": [ { "Conditions": [ { "Type": "CommittedPath", "Path": "BountyHunter" } ], "NodeId": "Alone" } ],
+			"Choices": [
+				{ "ChoiceId": "Go", "Text": "(Go home.)", "Actions": [ { "Type": "QuestEvent", "Id": "City.Left" }, { "Type": "Autosave" } ], "NextNodeId": "Where" },
+				{ "ChoiceId": "Stay", "Text": "(Not yet.)" }
+			]
+		},
+		{
+			"NodeId": "Alone",
+			"SpeakerId": "Narrator",
+			"Line": "There's nobody here who wants a word with you.",
+			"Choices": [
+				{ "ChoiceId": "Go", "Text": "(Go.)", "Actions": [ { "Type": "QuestEvent", "Id": "City.Left" }, { "Type": "Autosave" } ], "NextNodeId": "Where" },
+				{ "ChoiceId": "Stay", "Text": "(Not yet.)" }
+			]
+		},
+		{
+			"NodeId": "Where",
+			"SpeakerId": "Narrator",
+			"Line": "You don't look back until you're above the trees. From up here the city is very small and very white, like something that's been dropped.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "Cinematic.Ending" },
+				{ "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_Crossroads" }
+			],
+			"Redirects": [
+				{ "Conditions": [ { "Type": "LoneSpectre" } ], "NodeId": "Lone" },
+				{ "Conditions": [ { "Type": "Ending", "Id": "JediGrandmaster" } ], "NodeId": "Jedi" },
+				{ "Conditions": [ { "Type": "Ending", "Id": "SenatorOfDathomir" } ], "NodeId": "Senate" },
+				{ "Conditions": [ { "Type": "Ending", "Id": "SithEmperor" } ], "NodeId": "Sith" },
+				{ "Conditions": [ { "Type": "Ending", "Id": "CriminalBoss" } ], "NodeId": "Fang" },
+				{ "Conditions": [ { "Type": "Ending", "Id": "BountyHunter" } ], "NodeId": "Hunter" },
+				{ "Conditions": [ { "Type": "Ending", "Id": "FounderOfTheNewOrder" }, { "Type": "BaseWorld", "World": "Bothawui" } ], "NodeId": "Bothawui" },
+				{ "Conditions": [ { "Type": "Ending", "Id": "FounderOfTheNewOrder" }, { "Type": "BaseWorld", "World": "Ryloth" } ], "NodeId": "Ryloth" },
+				{ "Conditions": [ { "Type": "Ending", "Id": "FounderOfTheNewOrder" }, { "Type": "BaseWorld", "World": "OrdMantell" } ], "NodeId": "OrdMantell" }
+			]
+		},
+		{
+			"NodeId": "Lone",
+			"SpeakerId": "Narrator",
+			"Line": "She's waiting where you left her. You don't have to say where to. There's a shape on the chart, a large one, with nine hundred people in it, and it doesn't know that you exist.",
+			"OnEnter": [ { "Type": "Travel", "Id": "/Game/Levels/Prologue/L_Harrower" } ]
+		},
+		{
+			"NodeId": "Jedi",
+			"SpeakerId": "Narrator",
+			"Line": "They've asked you to come to the Temple. They've asked very politely. You notice that nobody has said who \"they\" is.",
+			"OnEnter": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_CouncilChamber" } ]
+		},
+		{
+			"NodeId": "Senate",
+			"SpeakerId": "Narrator",
+			"Line": "There's a message from Senator Thorne. \"Extraordinary session. Tomorrow. Wear something with pockets, you'll want somewhere to put your hands.\"",
+			"OnEnter": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_DelegationHall" } ]
+		},
+		{
+			"NodeId": "Sith",
+			"SpeakerId": "Narrator",
+			"Line": "Korriban has sent a ship. It's the biggest that they've got, and there's nobody on it but the crew, and the crew won't look up.",
+			"OnEnter": [ { "Type": "Travel", "Id": "/Game/Levels/Korriban/L_DarkCourt" } ]
+		},
+		{
+			"NodeId": "Fang",
+			"SpeakerId": "Narrator",
+			"Line": "On Coruscant the canal's been lit up. That's never happened before. It must have cost somebody a fortune. It cost you a fortune.",
+			"OnEnter": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_FangHouse" } ]
+		},
+		{
+			"NodeId": "Hunter",
+			"SpeakerId": "Narrator",
+			"Line": "You take the slow freighter, under a name that isn't anybody's. The man in the next seat falls asleep on your shoulder. You let him.",
+			"OnEnter": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_Crossroads" } ]
+		},
+		{
+			"NodeId": "Bothawui",
+			"SpeakerId": "Narrator",
+			"Line": "You can see the lamp from the edge of the atmosphere. They've put it in the window, the big one, and they've let it burn all night. You did tell them what oil costs.",
+			"OnEnter": [ { "Type": "Travel", "Id": "/Game/Levels/NewOrder/L_TempleBothawui" } ]
+		},
+		{
+			"NodeId": "Ryloth",
+			"SpeakerId": "Narrator",
+			"Line": "You can see the lamp from the edge of the atmosphere. They've put it in the window, the big one, and they've let it burn all night. You did tell them what oil costs.",
+			"OnEnter": [ { "Type": "Travel", "Id": "/Game/Levels/NewOrder/L_TempleRyloth" } ]
+		},
+		{
+			"NodeId": "OrdMantell",
+			"SpeakerId": "Narrator",
+			"Line": "You can see the lamp from the edge of the atmosphere. They've put it in the window, the big one, and they've let it burn all night. You did tell them what oil costs.",
+			"OnEnter": [ { "Type": "Travel", "Id": "/Game/Levels/NewOrder/L_TempleOrdMantell" } ]
+		}
+	]
+}

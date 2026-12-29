@@ -1,0 +1,60 @@
+{
+	"DialogueId": "EndingLone",
+	"bMainStory": true,
+	"StartNodeId": "Open",
+	"Nodes": [
+		{
+			"NodeId": "Open",
+			"SpeakerId": "Narrator",
+			"Line": "The cruiser Steadfast had nine hundred people on board, and forty guns. She had been built to survive anything that had ever been thought of.",
+			"NextNodeId": "Nothing"
+		},
+		{
+			"NodeId": "Nothing",
+			"SpeakerId": "Narrator",
+			"Line": "Her last report says that there was nothing on the scanners. It says so four times.",
+			"NextNodeId": "Gun"
+		},
+		{
+			"NodeId": "Gun",
+			"SpeakerId": "Narrator",
+			"Line": "There was one shot. It didn't sound like anything. All along her side the lights went out, one deck after another, like somebody walking through a house and going to bed.",
+			"NextNodeId": "Alone"
+		},
+		{
+			"NodeId": "Alone",
+			"SpeakerId": "Narrator",
+			"Line": "When that ship had belonged to somebody else, there'd been forty droids in her. Now there was one person. They didn't hurry. They'd left a crate where a chair should've been, and they got up from it.",
+			"NextNodeId": "Doors"
+		},
+		{
+			"NodeId": "Doors",
+			"SpeakerId": "Narrator",
+			"Line": "They opened the doors by hand. It's the crew's own cameras that we have it from. There's a corridor, and red light, and somebody walking down it, and at the end of the corridor somebody drops his gun, because he's understood.",
+			"NextNodeId": "Bridge"
+		},
+		{
+			"NodeId": "Bridge",
+			"SpeakerId": "Narrator",
+			"Line": "\"Who sent you?\" the captain asked. It was a sensible question. It had always been somebody. There'd always been a flag, or a cause, or a bill. \"Nobody,\" they said. It's the only word of theirs that has been preserved.",
+			"NextNodeId": "Power"
+		},
+		{
+			"NodeId": "Power",
+			"SpeakerId": "Narrator",
+			"Line": "There had been fleets, once, for what a single person did that night, and treaties to forbid it. No treaty mentions somebody who wants nothing. Nobody had ever thought of that.",
+			"NextNodeId": "Friends"
+		},
+		{
+			"NodeId": "Friends",
+			"SpeakerId": "Narrator",
+			"Line": "It's been tried, many times, to find out who they were. There ought to be somebody who'd known them. There ought to have been a friend, or a teacher, or an old woman who used to bring them tea.",
+			"NextNodeId": "Last"
+		},
+		{
+			"NodeId": "Last",
+			"SpeakerId": "Narrator",
+			"Line": "There isn't. They'd been very thorough. The Spectre turned once, slowly, as if she were looking at it, and then there were only stars there, and one of them was going out."
+		}
+	]
+}

@@ -96,6 +96,9 @@ private:
 	void Retry();
 	void HandleDialogueChanged();
 	void HandleDialogueEnded(FName DialogueId);
+	/** Looks over the player's shoulder at whoever is speaking, with everything behind them out of focus. */
+	void FrameSpeaker();
+	void EndShot();
 	void HandleInteract();
 	void HandleOpenMenu();
 	void HandleOpenJournal();
@@ -131,6 +134,11 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<ACameraActor> Portrait;
+
+	/** The camera of a conversation, and whom it shows. */
+	UPROPERTY(Transient)
+	TObjectPtr<ACameraActor> TalkCamera;
+	TWeakObjectPtr<AActor> Shown;
 
 	TWeakObjectPtr<ASpectreCinematic> Watching;
 	/** Real time until which a second press skips the cinematic. */

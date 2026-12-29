@@ -1,0 +1,17 @@
+{
+	"DialogueId": "AfterElira",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Elira",
+			"Line": "I came as fast as I could without anybody noticing that I was running. Is he ...? I see. I sat next to him for six years. He used to lend me his pen.",
+			"NextNodeId": "Next"
+		},
+		{
+			"NodeId": "Next",
+			"SpeakerId": "Elira",
+			"Line": "There'll be an empty chair in the Senate tomorrow, with \"Dathomir\" on it. I've never liked an empty chair. Do go and wash. I'd like you to look as if you hadn't expected it."
+		}
+	]
+}

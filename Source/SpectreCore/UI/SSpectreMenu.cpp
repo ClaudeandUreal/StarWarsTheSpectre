@@ -12,10 +12,13 @@
 #include "UI/SpectreStyle.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Input/SEditableTextBox.h"
+#include "Widgets/Images/SImage.h"
+#include "Widgets/Layout/SBackgroundBlur.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/SBoxPanel.h"
+#include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
 
 #define LOCTEXT_NAMESPACE "SpectreMenu"
@@ -75,7 +78,12 @@ void SSpectreMenu::Construct(const FArguments& Args, ASpectrePlayerController* I
 	const TSharedRef<SVerticalBox> Sidebar = SNew(SVerticalBox);
 	auto AddItem = [&](const FText& Label, TFunction<void()> OnClick)
 	{
-		Sidebar->AddSlot().AutoHeight().Padding(0.f, 4.f)[MakeButton(Label, MoveTemp(OnClick))];
+		Sidebar->AddSlot().AutoHeight().Padding(0.f, 3.f)[SpectreStyle::MakeButton(
+			SNew(STextBlock).Font(SpectreStyle::Label(16, 130)).ColorAndOpacity(SpectreStyle::Text).TransformPolicy(ETextTransformPolicy::ToUpper).Text(Label), [OnClick = MoveTemp(OnClick)]
+			{
+				OnClick();
+				return FReply::Handled();
+			})];
 	};
 	if (bTitleScreen)
 	{
@@ -108,45 +116,69 @@ void SSpectreMenu::Construct(const FArguments& Args, ASpectrePlayerController* I
 		if (Controller.IsValid()) { UKismetSystemLibrary::QuitGame(Controller.Get(), Controller.Get(), EQuitPreference::Quit, false); }
 	});
 
-	ChildSlot
-	[
-		SNew(SBorder)
-		.BorderImage(SpectreStyle::Solid())
-		.BorderBackgroundColor(FLinearColor(0.f, 0.f, 0.f, bTitleScreen ? 0.f : 0.72f))
-		.HAlign(bTitleScreen ? HAlign_Left : HAlign_Center)
-		.VAlign(VAlign_Center)
-		.Padding(FMargin(bTitleScreen ? 90.f : 0.f, 0.f, 0.f, 0.f))
+	const TSharedRef<SWidget> Name = SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight().Padding(3.f, 0.f, 0.f, 0.f)
 		[
-			SNew(SBox).WidthOverride(bTitleScreen ? 1010.f : 1180.f).HeightOverride(720.f)
+			SNew(STextBlock).Font(SpectreStyle::Label(bTitleScreen ? 20 : 13, 700)).ColorAndOpacity(SpectreStyle::Warm).Text(LOCTEXT("TitleAbove", "STAR WARS"))
+		]
+		+ SVerticalBox::Slot().AutoHeight()
+		[
+			SNew(STextBlock).Font(SpectreStyle::Display(bTitleScreen ? 66 : 32, bTitleScreen ? 180 : 140)).ColorAndOpacity(SpectreStyle::Text).Text(LOCTEXT("TitleMain", "THE SPECTRE"))
+		];
+	const TSharedRef<SWidget> Contents = SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 40.f, 0.f)
+		[
+			SNew(SBox).WidthOverride(bTitleScreen ? 250.f : 290.f)[Sidebar]
+		]
+		+ SHorizontalBox::Slot().FillWidth(1.f)
+		[
+			SNew(SScrollBox)
+			+ SScrollBox::Slot().Padding(0.f, 0.f, 14.f, 0.f)[SAssignNew(Page, SVerticalBox)]
+		];
+
+	if (bTitleScreen)
+	{
+		// The Padawan stands on the right, in the light of the hall; the left falls into shadow.
+		ChildSlot
+		[
+			SNew(SOverlay)
+			+ SOverlay::Slot()[SNew(SSpectreShade)]
+			+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Center).Padding(110.f, 0.f, 0.f, 0.f)
+			[
+				SNew(SBox).WidthOverride(900.f).HeightOverride(790.f)
+				[
+					SNew(SVerticalBox)
+					+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 34.f)[Name]
+					+ SVerticalBox::Slot().FillHeight(1.f)[Contents]
+				]
+			]
+		];
+	}
+	else
+	{
+		ChildSlot
+		[
+			SNew(SBackgroundBlur).BlurStrength(9.f).HAlign(HAlign_Fill).VAlign(VAlign_Fill).Padding(0.f)
 			[
 				SNew(SBorder)
 				.BorderImage(SpectreStyle::Solid())
-				.BorderBackgroundColor(SpectreStyle::Panel)
-				.Padding(36.f)
+				.BorderBackgroundColor(FLinearColor(0.002f, 0.006f, 0.012f, 0.62f))
+				.HAlign(HAlign_Center)
+				.VAlign(VAlign_Center)
 				[
-					SNew(SVerticalBox)
-					+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 28.f)
+					SNew(SBox).WidthOverride(1480.f).HeightOverride(900.f)
 					[
-						SNew(STextBlock).Font(SpectreStyle::Bold(30)).ColorAndOpacity(SpectreStyle::Text)
-						.Text(LOCTEXT("Title", "STAR WARS: THE SPECTRE"))
-					]
-					+ SVerticalBox::Slot().FillHeight(1.f)
-					[
-						SNew(SHorizontalBox)
-						+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 36.f, 0.f)
+						SNew(SSpectreFrame).Cut(30.f).Padding(FMargin(48.f, 38.f))
 						[
-							SNew(SBox).WidthOverride(230.f)[Sidebar]
-						]
-						+ SHorizontalBox::Slot().FillWidth(1.f)
-						[
-							SNew(SScrollBox)
-							+ SScrollBox::Slot()[SAssignNew(Page, SVerticalBox)]
+							SNew(SVerticalBox)
+							+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 26.f)[Name]
+							+ SVerticalBox::Slot().FillHeight(1.f)[Contents]
 						]
 					]
 				]
 			]
-		]
-	];
+		];
+	}
 
 	if (bTitleScreen)
 	{
@@ -186,25 +218,18 @@ FReply SSpectreMenu::OnKeyDown(const FGeometry& Geometry, const FKeyEvent& Event
 
 TSharedRef<SWidget> SSpectreMenu::MakeButton(const FText& Label, TFunction<void()> OnClick, TAttribute<bool> IsEnabled)
 {
-	return SNew(SButton)
-		.ButtonColorAndOpacity(SpectreStyle::PanelLight)
-		.ContentPadding(FMargin(14.f, 9.f))
-		.IsEnabled(MoveTemp(IsEnabled))
-		.OnClicked_Lambda([OnClick = MoveTemp(OnClick)]
-		{
-			OnClick();
-			return FReply::Handled();
-		})
-		[
-			SNew(STextBlock).Font(SpectreStyle::Body(15)).ColorAndOpacity(SpectreStyle::Text).AutoWrapText(true).Text(Label)
-		];
+	return SpectreStyle::MakeButton(Label, [OnClick = MoveTemp(OnClick)]
+	{
+		OnClick();
+		return FReply::Handled();
+	}, MoveTemp(IsEnabled));
 }
 
 void SSpectreMenu::AddHeading(const FText& Heading)
 {
 	Page->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 12.f)
 	[
-		SNew(STextBlock).Font(SpectreStyle::Bold(20)).ColorAndOpacity(SpectreStyle::Accent).Text(Heading)
+		SpectreStyle::Rule(SpectreStyle::Upper(Heading))
 	];
 }
 
@@ -212,7 +237,7 @@ void SSpectreMenu::AddParagraph(const FText& Paragraph, bool bMuted)
 {
 	Page->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 10.f)
 	[
-		SNew(STextBlock).Font(SpectreStyle::Body(14)).AutoWrapText(true).ColorAndOpacity(bMuted ? SpectreStyle::Muted : SpectreStyle::Text).Text(Paragraph)
+		SNew(STextBlock).Font(SpectreStyle::Body(15)).LineHeightPercentage(1.12f).AutoWrapText(true).ColorAndOpacity(bMuted ? SpectreStyle::Muted : SpectreStyle::Text).Text(Paragraph)
 	];
 }
 
@@ -224,14 +249,21 @@ void SSpectreMenu::ShowTitlePage()
 	AddHeading(LOCTEXT("NameHeading", "What is your name, Padawan?"));
 	Page->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 16.f)
 	[
+		SNew(SSpectreFrame).Cut(9.f).Ticks(false).Padding(FMargin(2.f)).Fill(FLinearColor(0.f, 0.004f, 0.01f, 0.85f))
+		.Edge_Lambda([this] { return NameBox && NameBox->HasKeyboardFocus() ? SpectreStyle::Accent : SpectreStyle::Line; })
+		[
 		SAssignNew(NameBox, SEditableTextBox)
-		.Font(SpectreStyle::Body(20))
-		.Padding(FMargin(12.f, 10.f))
+		.BackgroundColor(FLinearColor::Transparent)
+		.ForegroundColor(SpectreStyle::Text)
+		.FocusedForegroundColor(SpectreStyle::Text)
+		.Font(SpectreStyle::Body(22))
+		.Padding(FMargin(16.f, 10.f))
 		.HintText(LOCTEXT("NameHint", "Name"))
 		.OnTextCommitted_Lambda([this](const FText&, ETextCommit::Type How)
 		{
 			if (How == ETextCommit::OnEnter) { BeginNewGame(); }
 		})
+		]
 	];
 	AddChoice(LOCTEXT("Build", "Build"), [this] { return Looks.BodyId == TEXT("Broad") ? LOCTEXT("Broad", "Broad") : LOCTEXT("Slender", "Slender"); }, [this](int32) { Looks.BodyId = Looks.BodyId == TEXT("Broad") ? TEXT("Slender") : TEXT("Broad"); });
 	AddChoice(LOCTEXT("Skin", "Skin"), [this] { return GetSkins()[Skin].Name; }, [this](int32 Step) { Skin = Cycle(Skin, Step, GetSkins().Num()); }, [this] { return GetSkins()[Skin].Colour; });
@@ -252,19 +284,19 @@ void SSpectreMenu::AddChoice(const FText& Name, TFunction<FText()> Value, TFunct
 		SNew(SHorizontalBox)
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 		[
-			SNew(SBox).WidthOverride(130.f)[SNew(STextBlock).Font(SpectreStyle::Body(15)).ColorAndOpacity(SpectreStyle::Muted).Text(Name)]
+			SNew(SBox).WidthOverride(165.f)[SNew(STextBlock).Font(SpectreStyle::Label(14, 130)).ColorAndOpacity(SpectreStyle::Muted).Text(SpectreStyle::Upper(Name))]
 		]
 		+ SHorizontalBox::Slot().AutoWidth()[MakeButton(INVTEXT("<"), Press(-1))]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 		[
-			SNew(SBox).WidthOverride(170.f).HAlign(HAlign_Center)[SNew(STextBlock).Font(SpectreStyle::Bold(16)).ColorAndOpacity(SpectreStyle::Text).Text_Lambda([Value] { return Value(); })]
+			SNew(SBox).WidthOverride(180.f).HAlign(HAlign_Center)[SNew(STextBlock).Font(SpectreStyle::Bold(16)).ColorAndOpacity(SpectreStyle::Text).Text_Lambda([Value] { return Value(); })]
 		]
 		+ SHorizontalBox::Slot().AutoWidth()[MakeButton(INVTEXT(">"), Press(1))]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(16.f, 0.f, 0.f, 0.f)
 		[
 			SNew(SBox).WidthOverride(34.f).HeightOverride(22.f).Visibility(Swatch ? EVisibility::Visible : EVisibility::Hidden)
 			[
-				SNew(SBorder).BorderImage(SpectreStyle::Solid()).BorderBackgroundColor_Lambda([Swatch] { return FSlateColor(Swatch ? Swatch() : FLinearColor::Transparent); })
+				SNew(SSpectreFrame).Cut(6.f).Ticks(false).Padding(FMargin(0.f)).Edge(SpectreStyle::Line.CopyWithNewOpacity(0.8f)).Fill_Lambda([Swatch] { return Swatch ? Swatch() : FLinearColor::Transparent; })
 			]
 		]
 	];

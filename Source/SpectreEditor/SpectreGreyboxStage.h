@@ -14,6 +14,7 @@
 #include "Sections/MovieScene3DTransformSection.h"
 #include "Sections/MovieSceneBoolSection.h"
 #include "Sections/MovieSceneCameraCutSection.h"
+#include "SpectreCreature.h"
 #include "SpectreGreyboxMap.h"
 #include "Tracks/MovieScene3DTransformTrack.h"
 #include "Tracks/MovieSceneCameraCutTrack.h"
@@ -61,6 +62,18 @@ namespace SpectreGreybox
 			Sun->SetMobility(EComponentMobility::Movable);
 			Sun->SetIntensity(SunLux);
 
+			AActor* Sky = Empty(TEXT("DeepSpace"), FVector::ZeroVector);
+			UStaticMeshComponent* Shell = NewObject<UStaticMeshComponent>(Sky, TEXT("Shell"));
+			Shell->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere")));
+			Shell->SetMaterial(0, SpectreSurfaces::GetDeepSpace());
+			Shell->SetWorldScale3D(FVector(9000.0));
+			Shell->SetCastShadow(false);
+			Shell->bVisibleInRayTracing = false;
+			Shell->bAffectDynamicIndirectLighting = false;
+			Shell->bAffectDistanceFieldLighting = false;
+			Shell->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			Attach(*Sky, *Shell);
+
 			AActor* Stars = Empty(TEXT("Stars"), FVector::ZeroVector);
 			UInstancedStaticMeshComponent* Field = NewObject<UInstancedStaticMeshComponent>(Stars, TEXT("Field"));
 			Field->SetStaticMesh(Cube);
@@ -75,16 +88,7 @@ namespace SpectreGreybox
 				Field->AddInstance(FTransform(Direction.Rotation(), Direction * 400000.0, FVector(Random.FRandRange(2.f, 7.f))));
 			}
 
-			APostProcessVolume* Post = Spawn<APostProcessVolume>(TEXT("PostProcess"), FVector::ZeroVector);
-			Post->bUnbound = true;
-			Post->Settings.bOverride_AutoExposureMinBrightness = true;
-			Post->Settings.AutoExposureMinBrightness = DarkestExposure;
-			Post->Settings.bOverride_AutoExposureMaxBrightness = true;
-			Post->Settings.AutoExposureMaxBrightness = 1.f;
-			Post->Settings.bOverride_AutoExposureBias = true;
-			Post->Settings.AutoExposureBias = 0.6f;
-			Post->Settings.bOverride_BloomIntensity = true;
-			Post->Settings.BloomIntensity = 0.6f;
+			Lens(DarkestExposure, 1.f, 0.6f);
 		}
 
 		/** Floor and ceiling of a room. A low corridor that runs into the wall of a higher room needs an inset, or its ceiling flickers through that wall. */
@@ -116,6 +120,7 @@ namespace SpectreGreybox
 			Lamp->Light->SetAttenuationRadius(Radius);
 			Lamp->Light->SetLightColor(Colour);
 			Lamp->LitWhen->Conditions = MoveTemp(LitWhen);
+			Notes.Lamps.Add({ Lamp->Light, Location, true });
 		}
 
 		ASpectreExtra* Extra(FName CharacterId, const FVector& Feet, float Yaw, FLinearColor Colour)
@@ -283,6 +288,28 @@ namespace SpectreGreybox
 			return Actor;
 		}
 
+		/** A ball of fire with smaller ones breaking out of it, and the light that it throws on whatever is near. */
+		AActor* Burst(const FVector& Location, float Radius, int32 Seed)
+		{
+			AActor* Actor = Assembly(TEXT("Explosion"), Location, FRotator::ZeroRotator, {});
+			UStaticMesh* Sphere = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+			FRandomStream Random(Seed);
+			for (int32 Index = 0; Index < 11; ++Index)
+			{
+				UStaticMeshComponent* Fire = NewObject<UStaticMeshComponent>(Actor, FName(*FString::Printf(TEXT("Fire%d"), Index)));
+				Fire->SetMobility(EComponentMobility::Movable);
+				Fire->SetStaticMesh(Sphere);
+				Fire->SetMaterial(0, Palette.GlowOrange);
+				const float Size = Index ? Radius * Random.FRandRange(0.2f, 0.55f) : Radius * 0.75f;
+				Fire->SetRelativeLocation(Index ? Random.VRand() * Radius * Random.FRandRange(0.5f, 1.1f) : FVector::ZeroVector);
+				Fire->SetRelativeScale3D(FVector(Size / 50.f));
+				Fire->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				Fire->SetCastShadow(false);
+				Attach(*Actor, *Fire);
+			}
+			return Actor;
+		}
+
 		/** Puts a lit blade in someone's right hand. */
 		AActor* Blade(AActor& Owner, UMaterialInterface* Colour, float Length = 95.f, float Lean = 58.f)
 		{
@@ -293,6 +320,73 @@ namespace SpectreGreybox
 				{ FVector(-1.8f, -1.8f, 12.f), FVector(1.8f, 1.8f, 12.f + Length), Colour, true } });
 			Weapon->AttachToActor(&Owner, FAttachmentTransformRules::KeepWorldTransform);
 			return Weapon;
+		}
+
+		/** The same, but it gets up from where the one of that name is lying. */
+		static FSpectreSpawn Rises(FSpectreSpawn Fighter)
+		{
+			Fighter.bWhereTheyAre = true;
+			return Fighter;
+		}
+
+		/** A model as it was made, standing on its own origin. */
+		AStaticMeshActor* Model(const FString& Label, UStaticMesh* Mesh, UMaterialInterface* Material, const FVector& Location, float Yaw, float Scale = 1.f)
+		{
+			AStaticMeshActor* Actor = Spawn<AStaticMeshActor>(Label, Location, FRotator(0.f, Yaw, 0.f));
+			Actor->GetStaticMeshComponent()->SetStaticMesh(Mesh);
+			Actor->GetStaticMeshComponent()->SetMaterial(0, Material);
+			Actor->SetActorScale3D(FVector(Scale));
+			Actor->SetFolderPath(TEXT("Greybox"));
+			return Actor;
+		}
+
+		/** A warship that can move. At scale 1 it is 450 long, with its nose along X. */
+		AActor* Cruiser(const FVector& Location, const FRotator& Rotation, float Scale, UMaterialInterface* Material, UMaterialInterface* Glow)
+		{
+			TArray<FPart> Lights;
+			for (const float Y : { -70.f, -38.f, 0.f, 38.f, 70.f }) { Lights.Add({ FVector(-227.f, Y - 6.f, -8.5f), FVector(-225.5f, Y + 6.f, 3.5f), Glow }); }
+			AActor* Actor = Assembly(TEXT("Cruiser"), Location, Rotation, Lights);
+			UStaticMeshComponent* Body = NewObject<UStaticMeshComponent>(Actor, TEXT("Hull"));
+			Body->SetMobility(EComponentMobility::Movable);
+			Body->SetStaticMesh(SpectreCreature::GetCruiser());
+			Body->SetMaterial(0, Material);
+			Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			Attach(*Actor, *Body);
+			Actor->SetActorScale3D(FVector(Scale));
+			return Actor;
+		}
+
+		/** The lit windows in the trench of a cruiser at scale 20, from one place along it to another. */
+		TArray<FPart> CruiserWindows(float From, int32 Count) const
+		{
+			TArray<FPart> Result;
+			for (int32 Index = 0; Index < Count; ++Index)
+			{
+				const float X = From + 200.f * Index;
+				const float Edge = FMath::Lerp(2300.f, 100.f, FMath::Clamp((X + 80.f + 4500.f) / 9000.f, 0.f, 1.f));
+				for (const float Side : { -1.f, 1.f })
+				{
+					for (const TPair<float, float>& Row : { TPair<float, float>(-16.f, 110.f), TPair<float, float>(6.f, 70.f) })
+					{
+						Result.Add({ FVector(X, FMath::Min(Side * (Edge - 70.f), Side * (Edge - 10.f)), Row.Key), FVector(X + Row.Value, FMath::Max(Side * (Edge - 70.f), Side * (Edge - 10.f)), Row.Key + 10.f), Palette.GlowWhite });
+					}
+				}
+			}
+			return Result;
+		}
+
+		/** The Spectre from outside: small, dark and narrow, with swept wings and one forward cannon (GDD 4.1). 450 long, with its nose along X. */
+		AActor* GhostShip(const FVector& Location, const FRotator& Rotation, float Scale = 1.f)
+		{
+			AActor* Actor = Assembly(TEXT("TheSpectre"), Location, Rotation, { { FVector(-176.f, -12.f, -5.f), FVector(-170.f, 12.f, 5.f), Palette.GlowRed } });
+			UStaticMeshComponent* Hull = NewObject<UStaticMeshComponent>(Actor, TEXT("Hull"));
+			Hull->SetMobility(EComponentMobility::Movable);
+			Hull->SetStaticMesh(SpectreCreature::GetGhostShip());
+			Hull->SetMaterial(0, Palette.Black);
+			Hull->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			Attach(*Actor, *Hull);
+			Actor->SetActorScale3D(FVector(Scale));
+			return Actor;
 		}
 
 	private:

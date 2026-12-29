@@ -1,0 +1,151 @@
+{
+	"DialogueId": "VeyrFate",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Veyr",
+			"Line": "There. That's all I had. I would like to stand up for this, if you don't mind. It's my knee. ...Thank you.",
+			"Redirects": [ { "Conditions": [ { "Type": "CommittedPath", "Path": "BountyHunter" } ], "NodeId": "Alone" } ],
+			"Choices": [
+				{ "ChoiceId": "Spare", "Text": "You're coming with me. You'll answer for it, in front of all of them.", "Actions": [ { "Type": "ResolveVeyr", "Id": "Spare" } ], "NextNodeId": "Spared" },
+				{ "ChoiceId": "Kill", "Text": "(Kill him.)", "bIrreversible": true, "ConfirmText": "Varnak Veyr will be dead, by your own hand.", "Actions": [ { "Type": "ResolveVeyr", "Id": "Kill" } ], "NextNodeId": "Kill" }
+			]
+		},
+		{
+			"NodeId": "Alone",
+			"SpeakerId": "Veyr",
+			"Line": "You haven't brought anybody. No, I see. I haven't either. And nobody has paid you for this one, have they? I did look into it. That's the only thing about it that I don't understand.",
+			"Choices": [ { "ChoiceId": "Kill", "Text": "(Finish it.)", "Actions": [ { "Type": "ResolveVeyr", "Id": "Kill" } ], "NextNodeId": "Kill" } ]
+		},
+		{
+			"NodeId": "Kill",
+			"SpeakerId": "Narrator",
+			"Line": "He looks past you while you do it, at the white roofs. He seems to be counting them. It's very quiet afterwards, and one of the lamps in the avenue comes on, because it's evening.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "Veyr.Decided" },
+				{ "Type": "RecordDecision", "Text": "You killed Varnak Veyr with your own hands." }
+			],
+			"NextNodeId": "End"
+		},
+		{
+			"NodeId": "KillAlone",
+			"SpeakerId": "Narrator",
+			"Line": "You wait for somebody to say something. Then you remember.",
+			"NextNodeId": "Door"
+		},
+		{
+			"NodeId": "Spared",
+			"SpeakerId": "Narrator",
+			"Line": "You turn away, to call for a rope. That's all. It's three steps, perhaps four.",
+			"NextNodeId": "Hand"
+		},
+		{
+			"NodeId": "Hand",
+			"SpeakerId": "Narrator",
+			"Line": "There's a sound behind you.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "VeyrKilledBy", "Id": "Senya" } ], "NodeId": "BySenya" },
+				{ "Conditions": [ { "Type": "VeyrKilledBy", "Id": "Tovan" } ], "NodeId": "ByTovan" },
+				{ "Conditions": [ { "Type": "VeyrKilledBy", "Id": "Mira" } ], "NodeId": "ByMira" },
+				{ "Conditions": [ { "Type": "VeyrKilledBy", "Id": "Nira" } ], "NodeId": "ByNira" },
+				{ "Conditions": [ { "Type": "VeyrKilledBy", "Id": "Aren" } ], "NodeId": "ByAren" },
+				{ "Conditions": [ { "Type": "VeyrKilledBy", "Id": "Sella" } ], "NodeId": "BySella" },
+				{ "Conditions": [ { "Type": "VeyrKilledBy", "Id": "Raxen" } ], "NodeId": "ByRaxen" },
+				{ "Conditions": [ { "Type": "VeyrKilledBy", "Id": "Juno" } ], "NodeId": "ByJuno" },
+				{ "Conditions": [ { "Type": "VeyrKilledBy", "Id": "Brakk" } ], "NodeId": "ByBrakk" },
+				{ "Conditions": [ { "Type": "VeyrKilledBy", "Id": "Kadr" } ], "NodeId": "ByKadr" },
+				{ "Conditions": [ { "Type": "VeyrKilledBy", "Id": "Elo" } ], "NodeId": "ByElo" }
+			],
+			"NextNodeId": "BySenya"
+		},
+		{
+			"NodeId": "BySenya",
+			"SpeakerId": "Senya",
+			"Line": "...No. No, he'd have made a speech. He'd have been so sorry, and they'd have given him a room with a window. I'm not sorry. You can write that down. Senya Vek, number four thousand and twelve.",
+			"NextNodeId": "After"
+		},
+		{
+			"NodeId": "ByTovan",
+			"SpeakerId": "Tovan",
+			"Line": "I put my blade through him, and I was calm. I want you to know that I was calm. A Jedi would have let you take him home. I've been trying to remember, all day, whether I'm still one of those.",
+			"NextNodeId": "After"
+		},
+		{
+			"NodeId": "ByMira",
+			"SpeakerId": "Mira",
+			"Line": "I know exactly where the heart is. It took one second. ...I've spent my whole life making that one second longer, for everybody, and I'd do it again. Please don't be nice to me about it.",
+			"NextNodeId": "After"
+		},
+		{
+			"NodeId": "ByNira",
+			"SpeakerId": "Nira",
+			"Line": "Don't look at me like that. You're good. That's why you'd have brought him back, and he'd have talked, and he'd have been free by the summer. Somebody has to be the other thing. I've had the training.",
+			"NextNodeId": "After"
+		},
+		{
+			"NodeId": "ByAren",
+			"SpeakerId": "Aren",
+			"Line": "I've followed orders for twenty-two years. That wasn't one. I'll put it in writing, with my name on it, and I'll hand it to whoever still has a court. ...Four hundred and six thousand. He said that he kept count.",
+			"NextNodeId": "After"
+		},
+		{
+			"NodeId": "BySella",
+			"SpeakerId": "Sella",
+			"Line": "He was reaching for something. He was. ...All right, he wasn't. He was going to get away with it. People like him always do. I know, I've stolen their plans for it. Not this one.",
+			"NextNodeId": "After"
+		},
+		{
+			"NodeId": "ByRaxen",
+			"SpeakerId": "Raxen",
+			"Line": "It was the turret. I didn't, I never, I only told it who he was. ...No. No, that's a lie. I pressed it. I saw the little collars. I pressed it, and I'd like to sit down now.",
+			"NextNodeId": "After"
+		},
+		{
+			"NodeId": "ByJuno",
+			"SpeakerId": "Juno",
+			"Line": "There. It's a pistol, love, it isn't philosophy. He could've talked his way off a sinking ship, that one. I've carried men like him. They never pay, and they always say how sorry they are.",
+			"NextNodeId": "After"
+		},
+		{
+			"NodeId": "ByBrakk",
+			"SpeakerId": "Brakk",
+			"Line": "You turned round. So I thought, that's what it's for. ...You're too kind for some things. That's all right. That's why you've got me.",
+			"NextNodeId": "After"
+		},
+		{
+			"NodeId": "ByKadr",
+			"SpeakerId": "Kadr",
+			"Line": "He sent my people to die, and he paid by the month. We've got a word for what I've just done. It isn't \"murder\". It isn't a nice word, though. I'll carry it. You've got enough.",
+			"NextNodeId": "After"
+		},
+		{
+			"NodeId": "ByElo",
+			"SpeakerId": "Elo",
+			"Line": "I've never. I've only ever read about it. ...They leave something out, in the books. They always say that it was over. It isn't over at all, is it? I think that it's just started.",
+			"NextNodeId": "After"
+		},
+		{
+			"NodeId": "After",
+			"SpeakerId": "Narrator",
+			"Line": "Nobody says anything for a while. It's getting dark, and one of the lamps in the avenue comes on, because it's evening.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "Veyr.Decided" },
+				{ "Type": "RecordDecision", "Text": "You spared Varnak Veyr. Somebody else did not." }
+			],
+			"NextNodeId": "End"
+		},
+		{
+			"NodeId": "End",
+			"SpeakerId": "Narrator",
+			"Line": "Then, from a long way off, you hear a door being opened. It's in one of the white houses. Somebody has come to have a look.",
+			"Redirects": [ { "Conditions": [ { "Type": "CommittedPath", "Path": "BountyHunter" } ], "NodeId": "KillAlone" } ]
+		},
+		{
+			"NodeId": "Door",
+			"SpeakerId": "Narrator",
+			"Line": "Then, from a long way off, you hear a door being opened. It's in one of the white houses. Somebody has come to have a look."
+		}
+	]
+}

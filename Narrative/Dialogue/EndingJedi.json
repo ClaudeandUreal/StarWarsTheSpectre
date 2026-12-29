@@ -1,0 +1,86 @@
+{
+	"DialogueId": "EndingJedi",
+	"bMainStory": true,
+	"StartNodeId": "Open",
+	"Nodes": [
+		{
+			"NodeId": "Open",
+			"SpeakerId": "Narrator",
+			"Line": "Historians like a date. For the Reform of the Jedi Order they've chosen the day on which somebody finally mended the roof.",
+			"NextNodeId": "Rhyne"
+		},
+		{
+			"NodeId": "Rhyne",
+			"SpeakerId": "Narrator",
+			"Line": "Kessian Rhyne had led the Order for thirty-one years, and had died in a red valley with his boots on the wrong feet. He'd dressed in a hurry. He'd wanted to be there first.",
+			"NextNodeId": "Council"
+		},
+		{
+			"NodeId": "Council",
+			"SpeakerId": "Narrator",
+			"Line": "The Council met in the round room, as it always had. There was one chair too many. For a while everybody was very polite about it.",
+			"NextNodeId": "Chosen"
+		},
+		{
+			"NodeId": "Chosen",
+			"SpeakerId": "Narrator",
+			"Line": "Then a hand laid a lightsaber down on the table, next to the Grandmaster's insignia, and left it there. It's said that nobody spoke for a full minute. Then the youngest Master, who was sixty, said, \"Oh, sit down, do.\"",
+			"NextNodeId": "Reform"
+		},
+		{
+			"NodeId": "Reform",
+			"SpeakerId": "Narrator",
+			"Line": "The new Grandmaster asked for three things: that the Order should answer when it was asked, that it should count its dead by name, and that somebody should buy new boots.",
+			"NextNodeId": "Vote"
+		},
+		{
+			"NodeId": "Vote",
+			"SpeakerId": "Narrator",
+			"Line": "They voted on it. It was closer than anybody likes to admit, and it was settled by a Master who'd fallen asleep, and who woke up and said, \"Oh, yes, them.\"",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Chair_DaneWon" } ], "NodeId": "War" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Chair_BrenWon" } ], "NodeId": "Peace" }
+			],
+			"NextNodeId": "Dathomir"
+		},
+		{
+			"NodeId": "War",
+			"SpeakerId": "Narrator",
+			"Line": "Master Dane had voted for the new Grandmaster, and he expected a war for it. He got an army that was asked, each time, whether it had to go. He called it ruinous. He was the first to send his apprentices.",
+			"NextNodeId": "Dathomir"
+		},
+		{
+			"NodeId": "Peace",
+			"SpeakerId": "Narrator",
+			"Line": "Master Bren had voted for the new Grandmaster because of a sentence, which she'd written down. She read it out at every council for eleven years, whenever anybody mentioned glory.",
+			"NextNodeId": "Dathomir"
+		},
+		{
+			"NodeId": "Dathomir",
+			"SpeakerId": "Narrator",
+			"Line": "On Dathomir the collars had come off that same evening. The Temple sent grain, and healers, and after a long debate, forty pairs of cutters, which weren't needed any more. They were kept. They hang in the school.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "HasFlag", "bNot": true, "Flag": "Story.Dathomir_Slaves_Freed" } ], "NodeId": "Silent" },
+				{ "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Dathomir_NamesRecovered" } ], "NodeId": "Names" }
+			],
+			"NextNodeId": "Last"
+		},
+		{
+			"NodeId": "Silent",
+			"SpeakerId": "Narrator",
+			"Line": "On Dathomir the gates were opened eleven days after the senator had died. It took that long for anybody to ask. The Order has never found a good way to write that sentence, and it's been told to leave it in.",
+			"NextNodeId": "Last"
+		},
+		{
+			"NodeId": "Names",
+			"SpeakerId": "Narrator",
+			"Line": "On Dathomir the collars had come off that same evening. There were nine thousand, two hundred and six names in the book, and the Temple has a copy. It's read aloud once a year. It takes two days, and nobody is allowed to leave out the spoons.",
+			"NextNodeId": "Last"
+		},
+		{
+			"NodeId": "Last",
+			"SpeakerId": "Narrator",
+			"Line": "As for the Grandmaster, there's a story that they never quite got used to the chair. They're supposed to have said that it was a little too comfortable, and that this was exactly what was wrong with it."
+		}
+	]
+}

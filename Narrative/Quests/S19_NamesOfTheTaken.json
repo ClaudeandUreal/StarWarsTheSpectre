@@ -1,0 +1,28 @@
+{
+	"QuestId": "S19_NamesOfTheTaken",
+	"DisplayName": "The Names of the Taken",
+	"ShortDescription": "Bring back the names, and what was in their pockets.",
+	"LongDescription": "She knows six hundred of them by heart. There are more. He's written them all down, she says, in lovely handwriting.",
+	"ChapterId": "Chapter11",
+	"Stages": [
+		{
+			"StageId": "Registry",
+			"JournalText": "Three drawers, and one big book. The book last.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Drawers", "Description": "Empty the three drawers in the registry", "EventId": "Names.Drawer", "RequiredCount": 3 },
+				{ "ObjectiveId": "Book", "Description": "Take the registry", "EventId": "Names.Book" }
+			]
+		},
+		{
+			"StageId": "Return",
+			"JournalText": "One spoon. One whistle, child's. A stone, says it is lucky.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Return", "Description": "Bring the names to Vesha Noll in the wood", "EventId": "Names.Returned" }
+			]
+		}
+	],
+	"Rewards": [ { "Type": "Autosave" } ],
+	"CompanionReactions": [ { "CompanionId": "Mira", "LoyaltyDelta": 6 }, { "CompanionId": "Elo", "LoyaltyDelta": 6 }, { "CompanionId": "Tovan", "LoyaltyDelta": 4 } ]
+}

@@ -1,5 +1,6 @@
 // Star Wars: The Spectre - greybox level for the Gilded Fang's house on the canal (GDD 10.4).
 
+#include "SpectreGreyboxEndings.h"
 #include "SpectreGreyboxRooms.h"
 
 #define LOCTEXT_NAMESPACE "SpectreGreyboxFangHouse"
@@ -87,6 +88,7 @@ bool SpectreGreybox::BuildFangHouse(const FPalette& P)
 		{ Map.If(Flagged(TEXT("Boss_OdoShown"), true), Map.At(TEXT("OdoRival"), 250.f, 250.f, 180.f)), Map.If(Flagged(TEXT("Boss_OdoShown")), Map.At(TEXT("OdoAlly"), -300.f, 200.f, 0.f)), Map.At(TEXT("Underling"), 100.f, -300.f, 180.f), Map.At(TEXT("UnderlingGunner"), 500.f, 0.f, 180.f) },
 		{ Map.At(TEXT("Underling"), -900.f, 600.f, 0.f) });
 	Map.Prop(TEXT("Prop_Chair"), FVector(765.f, -105.f, 75.f), FVector(845.f, -25.f, 86.f), P.Cloth, LOCTEXT("Chair", "Sit down in the first chair"), TEXT("BossChair"), { AtStage(Boss, TEXT("Chair")) });
+	FilmCriminalEnding(Map);
 	return Map.Save();
 }
 

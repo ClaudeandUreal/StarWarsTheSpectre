@@ -13,6 +13,7 @@
 #include "Story/SpectreStorySubsystem.h"
 #include "UI/SpectreHUD.h"
 #include "World/SpectreConditionComponent.h"
+#include "World/SpectreStageActors.h"
 
 ASpectreCinematic::ASpectreCinematic()
 {
@@ -68,6 +69,14 @@ void ASpectreCinematic::Start(ASpectrePlayerController& Viewer)
 	bPlaying = true;
 	bPlayed = true;
 	ShownCue = INDEX_NONE;
+	if (const ASpectreCharacterBase* Self = Cast<ASpectreCharacterBase>(Viewer.GetPawn()))
+	{
+		for (AActor* Actor : StageActors)
+		{
+			ASpectreExtra* Stand = Cast<ASpectreExtra>(Actor);
+			if (Stand && Stand->CharacterId == TEXT("Player")) { Stand->Double(*Self); }
+		}
+	}
 	ShowStage(true);
 	Viewer.BeginCinematic(*this);
 
@@ -98,6 +107,8 @@ void ASpectreCinematic::ShowStage(bool bShow)
 		if (Actor)
 		{
 			Actor->SetActorHiddenInGame(!bShow);
+			// Someone who can't be seen may not stand in the player's way either.
+			Actor->SetActorEnableCollision(bShow);
 		}
 	}
 }
@@ -121,6 +132,14 @@ void ASpectreCinematic::UpdateLines()
 		const FSpectreDialogueData* Script = GetGameInstance()->GetSubsystem<USpectreDialogueSubsystem>()->FindDefinition(ScriptId);
 		const FSpectreDialogueNode* Node = Script && Cues.IsValidIndex(Cue) ? Script->FindNode(Cues[Cue].NodeId) : nullptr;
 		const USpectreStorySubsystem* Story = GetGameInstance()->GetSubsystem<USpectreStorySubsystem>();
+		const FSpectreQuestLog& Quests = GetGameInstance()->GetSubsystem<USpectreQuestSubsystem>()->GetLog();
+		// What is said depends on what the player has done.
+		for (int32 Turn = 0; Node && Turn < 8; ++Turn)
+		{
+			const FSpectreDialogueRedirect* Other = Node->Redirects.FindByPredicate([&](const FSpectreDialogueRedirect& Redirect) { return FSpectreCondition::EvaluateAll(Redirect.Conditions, Story->GetState(), Quests); });
+			if (!Other) { break; }
+			Node = Script->FindNode(Other->NodeId);
+		}
 		if (Node)
 		{
 			HUD->ShowSubtitle(Story->GetDisplayName(Node->SpeakerId), Story->FillIn(Node->Line));

@@ -1,0 +1,30 @@
+{
+	"DialogueId": "AfterRaxen",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Raxen",
+			"Line": "There's a whole foundry! There's a, it's all still running! Somebody should switch it off, and I said I would, and then I just stood there, because it's really, really good, and it's horrible, and it's both.",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Foundry_HeartStopped" } ], "NodeId": "Heart" } ],
+			"NextNodeId": "Next"
+		},
+		{
+			"NodeId": "Heart",
+			"SpeakerId": "Raxen",
+			"Line": "You broke the plate. The actual master. I looked at the pieces, and I could've put them together again. I want you to know that. I put them in a bag, and I gave the bag to a man with a hammer.",
+			"NextNodeId": "Next"
+		},
+		{
+			"NodeId": "Next",
+			"SpeakerId": "Raxen",
+			"Line": "I'm going to make them a tram. I heard him say it. It's a good idea! It's only that he shouldn't be the one who has it.",
+			"Redirects": [ { "Conditions": [ { "Type": "VeyrKilledBy", "Id": "Raxen" } ], "NodeId": "Killer" } ]
+		},
+		{
+			"NodeId": "Killer",
+			"SpeakerId": "Raxen",
+			"Line": "I took the gun off the little turret. It can carry things now. It's got a tray. It seems happier. I know that it can't. I'm just telling you what it looks like."
+		}
+	]
+}

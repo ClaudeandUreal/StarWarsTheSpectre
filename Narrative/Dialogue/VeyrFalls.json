@@ -1,0 +1,19 @@
+{
+	"DialogueId": "VeyrFalls",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "Gorvath goes down on his knees first, quite carefully. Then the rest of him comes down, and the pulpit breaks off and slides across the sand with the senator in it. When the dust has settled he's sitting there. He's got one hand on the animal's nose.",
+			"NextNodeId": "Hand"
+		},
+		{
+			"NodeId": "Hand",
+			"SpeakerId": "Veyr",
+			"Line": "Seventeen years. He used to sleep in my hat. ...I had hoped to be asked to resign, you know. I'd written something. I'm going to press this now. It turns the floor on. I've no idea whether it works, I never wanted to see it.",
+			"OnEnter": [ { "Type": "QuestEvent", "Id": "Veyr.OnFoot" } ]
+		}
+	]
+}

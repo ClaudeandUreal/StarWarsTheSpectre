@@ -1,0 +1,41 @@
+{
+	"DialogueId": "SiraFate",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Sira",
+			"Line": "That's enough. That's enough. I can feel you thinking about it, you know. It's very loud. Would it help if I told you something first?",
+			"Choices": [
+				{ "ChoiceId": "Tell", "Text": "Go on.", "NextNodeId": "Tell" },
+				{ "ChoiceId": "Kill", "Text": "(Kill her.)", "bIrreversible": true, "ConfirmText": "Sira Venn will be dead, and what she knows dies with her.", "Actions": [ { "Type": "KillCharacter", "Id": "Sira", "SubId": "NalHutta" }, { "Type": "QuestEvent", "Id": "Sira.Decided" }, { "Type": "RecordDecision", "Text": "You killed Sira Venn on Nal Hutta, before she could tell you what she knew." } ], "NextNodeId": "Kill" }
+			]
+		},
+		{
+			"NodeId": "Tell",
+			"SpeakerId": "Sira",
+			"Line": "Every contract that I've had since the spring was paid by the same hand. Yours, too. It pays hunters to kill hunters. I like to know who I work for, so I followed the money home. It buys steel. A lot of it. It bought the steel for a ship that nobody's ever seen.",
+			"Choices": [ { "ChoiceId": "Ship", "Text": "The Spectre.", "NextNodeId": "Ship" } ]
+		},
+		{
+			"NodeId": "Ship",
+			"SpeakerId": "Sira",
+			"Line": "Is that what they call it? It's built on Dathomir. I've seen the slipway. I didn't go in, I'm curious but I'm not stupid. It's all in here, with a little map. I was going to sell it. You can have it for one Twi'lek, slightly used.",
+			"Choices": [
+				{ "ChoiceId": "Spare", "Text": "(Take the map. Let her go.)", "bIrreversible": true, "ConfirmText": "You will go to Dathomir now, alone, long before anybody else thinks of it. This changes how your story ends.", "Actions": [ { "Type": "SpareCharacter", "Id": "Sira", "SubId": "NalHutta" }, { "Type": "SetFlag", "Flag": "Story.BountyHunter_AlternativeRoute" }, { "Type": "QuestEvent", "Id": "Sira.Decided" }, { "Type": "RecordDecision", "Text": "You spared Sira Venn. She showed you where The Spectre was built." } ], "NextNodeId": "Spare" },
+				{ "ChoiceId": "Kill", "Text": "(Take the map. Kill her.)", "bIrreversible": true, "ConfirmText": "Sira Venn will be dead. The map was in the hand that she was holding up.", "Actions": [ { "Type": "KillCharacter", "Id": "Sira", "SubId": "NalHutta" }, { "Type": "QuestEvent", "Id": "Sira.Decided" }, { "Type": "RecordDecision", "Text": "You killed Sira Venn on Nal Hutta. The map burned with her." } ], "NextNodeId": "Kill" }
+			]
+		},
+		{
+			"NodeId": "Spare",
+			"SpeakerId": "Sira",
+			"Line": "Oh. ...Thank you. I'd got a whole speech ready about how you'd regret it. Listen, whoever he is, he's lonely. You can hear it in the way he words things. Mind that you don't get to like it."
+		},
+		{
+			"NodeId": "Kill",
+			"SpeakerId": "Narrator",
+			"Line": "It's very quiet. The eels are still going round in their tank. There's a piece of paper on the floor by her hand, and it's burning at one corner, and then it isn't there any more."
+		}
+	]
+}

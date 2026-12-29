@@ -84,6 +84,7 @@
 		}
 	],
 	"Rewards": [
+		{ "Type": "OfferQuest", "Id": "M11_1_TheSpectre" },
 		{ "Type": "ChangeReputation", "Faction": "NewOrder", "Value": 20 },
 		{ "Type": "Autosave" }
 	],

@@ -1,0 +1,23 @@
+{
+	"DialogueId": "HarnessBanter",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Veyr",
+			"Line": "Not there! That's the ... never mind what that is!",
+			"NextNodeId": "Two"
+		},
+		{
+			"NodeId": "Two",
+			"SpeakerId": "Veyr",
+			"Line": "Turn round, boy, turn round, they're behind us!",
+			"NextNodeId": "Three"
+		},
+		{
+			"NodeId": "Three",
+			"SpeakerId": "Veyr",
+			"Line": "Who left that mast unguarded? I drew a guard there! I drew two!"
+		}
+	]
+}

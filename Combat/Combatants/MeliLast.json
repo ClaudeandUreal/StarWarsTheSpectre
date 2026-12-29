@@ -1,0 +1,41 @@
+{
+	"CombatantId": "MeliLast",
+	"CharacterId": "Meli",
+	"DisplayName": "Meli Sorn",
+	"bElite": true,
+	"bYields": true,
+	"MovesetId": "JinxPistols",
+	"ThrowPause": 13,
+	"Attributes": {
+		"FinisherDamage": 0.45,
+		"ForceResistance": 0.3,
+		"MaxGuard": 60,
+		"MaxHealth": 170,
+		"MaxPosture": 60,
+		"MeleeDamage": 5,
+		"RangedDamage": 4,
+		"StaggerResistance": 16
+	},
+	"Behaviour": {
+		"FlankChance": 0.4,
+		"MaxDistance": 900,
+		"MaxPause": 2,
+		"MinDistance": 480,
+		"MinPause": 1,
+		"RetreatDistance": 300,
+		"RunSpeed": 260,
+		"SightRange": 3200,
+		"WalkSpeed": 170,
+		"WoundedSpeed": 1.1,
+		"Attacks": [
+			{ "MoveId": "Fan", "MinRange": 200, "MaxRange": 2400, "Weight": 3 },
+			{ "MoveId": "Trick", "MinRange": 300, "MaxRange": 2400, "Weight": 1.4, "Cooldown": 6 },
+			{ "MoveId": "Shove", "MaxRange": 210, "Weight": 3, "Cooldown": 2.5 }
+		]
+	},
+	"Figure": "Person",
+	"Weapon": "Pistol",
+	"Height": 180,
+	"WeaponColour": { "R": 1, "G": 0.45, "B": 0.05, "A": 1 },
+	"BodyColour": { "R": 0.4, "G": 0.2, "B": 0.32, "A": 1 }
+}

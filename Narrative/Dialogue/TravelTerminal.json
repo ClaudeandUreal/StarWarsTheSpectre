@@ -236,6 +236,108 @@
 					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Mandalore/L_Mandalore" } ]
 				},
 				{
+					"ChoiceId": "ExpectedLoneSpectre",
+					"Text": "Where you are expected",
+					"Conditions": [ { "Type": "QuestActive", "Id": "M11_4_WhatTheyWrote" }, { "Type": "LoneSpectre" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Prologue/L_Harrower" } ]
+				},
+				{
+					"ChoiceId": "ExpectedJediGrandmaster",
+					"Text": "Where you are expected",
+					"Conditions": [ { "Type": "QuestActive", "Id": "M11_4_WhatTheyWrote" }, { "Type": "Ending", "Id": "JediGrandmaster" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_CouncilChamber" } ]
+				},
+				{
+					"ChoiceId": "ExpectedSenatorOfDathomir",
+					"Text": "Where you are expected",
+					"Conditions": [ { "Type": "QuestActive", "Id": "M11_4_WhatTheyWrote" }, { "Type": "Ending", "Id": "SenatorOfDathomir" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_DelegationHall" } ]
+				},
+				{
+					"ChoiceId": "ExpectedSithEmperor",
+					"Text": "Where you are expected",
+					"Conditions": [ { "Type": "QuestActive", "Id": "M11_4_WhatTheyWrote" }, { "Type": "Ending", "Id": "SithEmperor" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Korriban/L_DarkCourt" } ]
+				},
+				{
+					"ChoiceId": "ExpectedCriminalBoss",
+					"Text": "Where you are expected",
+					"Conditions": [ { "Type": "QuestActive", "Id": "M11_4_WhatTheyWrote" }, { "Type": "Ending", "Id": "CriminalBoss" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_FangHouse" } ]
+				},
+				{
+					"ChoiceId": "ExpectedBountyHunter",
+					"Text": "Where you are expected",
+					"Conditions": [ { "Type": "QuestActive", "Id": "M11_4_WhatTheyWrote" }, { "Type": "Ending", "Id": "BountyHunter" }, { "Type": "LoneSpectre", "bNot": true } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_Crossroads" } ]
+				},
+				{
+					"ChoiceId": "ExpectedFounderOfTheNewOrderBothawui",
+					"Text": "Where you are expected",
+					"Conditions": [ { "Type": "QuestActive", "Id": "M11_4_WhatTheyWrote" }, { "Type": "Ending", "Id": "FounderOfTheNewOrder" }, { "Type": "BaseWorld", "World": "Bothawui" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/NewOrder/L_TempleBothawui" } ]
+				},
+				{
+					"ChoiceId": "ExpectedFounderOfTheNewOrderRyloth",
+					"Text": "Where you are expected",
+					"Conditions": [ { "Type": "QuestActive", "Id": "M11_4_WhatTheyWrote" }, { "Type": "Ending", "Id": "FounderOfTheNewOrder" }, { "Type": "BaseWorld", "World": "Ryloth" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/NewOrder/L_TempleRyloth" } ]
+				},
+				{
+					"ChoiceId": "ExpectedFounderOfTheNewOrderOrdMantell",
+					"Text": "Where you are expected",
+					"Conditions": [ { "Type": "QuestActive", "Id": "M11_4_WhatTheyWrote" }, { "Type": "Ending", "Id": "FounderOfTheNewOrder" }, { "Type": "BaseWorld", "World": "OrdMantell" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/NewOrder/L_TempleOrdMantell" } ]
+				},
+				{
+					"ChoiceId": "GhostShip",
+					"Text": "A berth above Tell, always paid for, always empty",
+					"Conditions": [ { "Type": "QuestActive", "Id": "M11_1_TheSpectre" }, { "Type": "HasFlag", "Flag": "Story.Spectre_Located" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Spectre/L_Spectre" } ]
+				},
+				{
+					"ChoiceId": "Dathomir",
+					"Text": "Dathomir: nobody goes there",
+					"Conditions": [ { "Type": "QuestActive", "Id": "M11_2_TheSource" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Dathomir/L_Dathomir" } ]
+				},
+				{
+					"ChoiceId": "DathomirEarly",
+					"Text": "Dathomir: nobody goes there",
+					"Conditions": [ { "Type": "QuestActive", "Id": "B2_ShipsMaker" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Dathomir/L_Dathomir" } ]
+				},
+				{
+					"ChoiceId": "City",
+					"Text": "Dathomir: the white city",
+					"Conditions": [ { "Type": "QuestActive", "Id": "M11_3_EmptyCircle" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Dathomir/L_DathomirCity" } ]
+				},
+				{
+					"ChoiceId": "CityAgain",
+					"Text": "Dathomir: the white city",
+					"Conditions": [ { "Type": "QuestCompleted", "Id": "M11_3_EmptyCircle" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Dathomir/L_DathomirCity" } ]
+				},
+				{
+					"ChoiceId": "Hutta",
+					"Text": "Nal Hutta: bring your own air",
+					"Conditions": [ { "Type": "QuestActive", "Id": "B1_HuttsBounty" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Hunter/L_NalHutta" } ]
+				},
+				{
+					"ChoiceId": "Flats",
+					"Text": "Mandalore: the salt flats",
+					"Conditions": [ { "Type": "QuestActive", "Id": "B3_LastCrew" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Hunter/L_SaltFlats" } ]
+				},
+				{
+					"ChoiceId": "Own",
+					"Text": "(Walk past the terminal, to your own ship.)",
+					"Conditions": [ { "Type": "HasFlag", "Flag": "Story.Spectre_PlayerOwned" } ],
+					"Actions": [ { "Type": "Travel", "Id": "/Game/Levels/Spectre/L_Spectre" } ]
+				},
+				{
 					"ChoiceId": "Court",
 					"Text": "Korriban: a ship without a door on the inside",
 					"Conditions": [ { "Type": "CommittedPath", "Path": "Sith" }, { "Type": "QuestCompleted", "Id": "M9_3_PuppetMaster" } ],

@@ -1,0 +1,30 @@
+{
+	"DialogueId": "AfterMira",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Mira",
+			"Line": "There's a line outside already. I've got one bag. I've told them that I'll start with whoever is most embarrassed. It's always the ones who say that it's nothing.",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Dathomir_NamesRecovered" } ], "NodeId": "Names" } ],
+			"NextNodeId": "Next"
+		},
+		{
+			"NodeId": "Names",
+			"SpeakerId": "Mira",
+			"Line": "We've got the book. Do you know what that means? I can call them by their names. \"Tesh, Ama, you're next.\" You've no idea how much of medicine that is.",
+			"NextNodeId": "Next"
+		},
+		{
+			"NodeId": "Next",
+			"SpeakerId": "Mira",
+			"Line": "Go on, go and be important. I'll be here. Send bandages. Send twice as many as you think.",
+			"Redirects": [ { "Conditions": [ { "Type": "VeyrKilledBy", "Id": "Mira" } ], "NodeId": "Killer" } ]
+		},
+		{
+			"NodeId": "Killer",
+			"SpeakerId": "Mira",
+			"Line": "I've written it down. Time, place, cause. \"Cause: Mira Tal.\" It's the only one of those that I've ever signed. ...Send bandages. Please. I need to be tired tonight."
+		}
+	]
+}

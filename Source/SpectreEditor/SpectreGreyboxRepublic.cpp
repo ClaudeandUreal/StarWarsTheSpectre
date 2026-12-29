@@ -63,7 +63,7 @@ bool SpectreGreybox::BuildOrvalDam(const FPalette& P)
 	Map.Door(TEXT("Door_Cells"), FVector(570.f, 3710.f, 0.f), FVector(830.f, 3740.f, 260.f), FVector(0.f, 0.f, -255.f), Freed);
 	Map.Lamp(FVector(700.f, 3980.f, 225.f), Warm, 6.f, 460.f);
 	Map.Crowd(TEXT("Prisoner"), { FVector(480.f, 4050.f, -60.f), FVector(600.f, 4120.f, -90.f), FVector(760.f, 4080.f, -100.f), FVector(900.f, 4120.f, -120.f) }, FLinearColor(0.35f, 0.33f, 0.3f));
-	Map.Talker(TEXT("RepublicCaptain"), FVector2D(300.f, 3420.f), 200.f, Soldier, TEXT("DamGallery"), Freed);
+	Map.Talker(TEXT("RepublicCaptain"), FVector2D(430.f, 3400.f), 200.f, Soldier, TEXT("DamGallery"), Freed);
 	return Map.Save();
 }
 

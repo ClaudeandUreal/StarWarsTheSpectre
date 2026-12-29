@@ -1,5 +1,6 @@
 // Star Wars: The Spectre - greybox levels for the opening, the RNS Meridian and the salvage ship (GDD prologue to 3.1).
 
+#include "SpectreGreyboxEndings.h"
 #include "SpectreGreyboxStage.h"
 
 #define LOCTEXT_NAMESPACE "SpectreGreyboxPrologue"
@@ -22,21 +23,6 @@ namespace
 
 	/** Models of ships are built around this point, far above the rooms the player walks through. */
 	const FVector Outside(0.f, 0.f, 60000.f);
-
-	/** Small, dark and narrow, with swept wings and one forward cannon (GDD 4.1). */
-	AActor* AddSpectre(FStageMap& Map, const FVector& Location, const FRotator& Rotation)
-	{
-		const FPalette& P = Map.Palette;
-		return Map.Assembly(TEXT("TheSpectre"), Location, Rotation, {
-			{ FVector(-170.f, -26.f, -14.f), FVector(150.f, 26.f, 16.f), P.Black },
-			{ FVector(150.f, -14.f, -10.f), FVector(205.f, 14.f, 8.f), P.Black },
-			{ FVector(205.f, -5.f, -6.f), FVector(250.f, 5.f, 4.f), P.Metal },
-			{ FVector(-160.f, -110.f, -4.f), FVector(10.f, -26.f, 4.f), P.Black },
-			{ FVector(-160.f, 26.f, -4.f), FVector(10.f, 110.f, 4.f), P.Black },
-			{ FVector(-200.f, -165.f, -3.f), FVector(-70.f, -110.f, 3.f), P.Black },
-			{ FVector(-200.f, 110.f, -3.f), FVector(-70.f, 165.f, 3.f), P.Black },
-			{ FVector(-176.f, -12.f, -5.f), FVector(-170.f, 12.f, 5.f), P.GlowRed } });
-	}
 
 	/** What sets the Head Pirate apart from its crew: one red eye, heavy shoulders and a vibroblade. Returns the blade. */
 	AActor* DressAxiom(FStageMap& Map, AActor& Axiom, TArray<TObjectPtr<AActor>>& Stage)
@@ -121,16 +107,8 @@ bool SpectreGreybox::BuildHarrower(const FPalette& Base)
 	Map.Box(TEXT("Breach_Glow"), FVector(-3860.f, -252.f, 0.f), FVector(-3540.f, -246.f, 300.f), P.GlowOrange);
 
 	// --- Hull: a long wedge, more than twenty times the length of The Spectre ---
-	for (int32 Step = 0; Step < 12; ++Step)
-	{
-		const float X = -4500.f + 750.f * Step;
-		const float Half = FMath::Lerp(2300.f, 160.f, Step / 11.f);
-		const float Height = FMath::Lerp(330.f, 90.f, Step / 11.f);
-		Map.Box(TEXT("Hull"), Outside + FVector(X, -Half, -Height), Outside + FVector(X + 750.f, Half, Height * 0.7f), P.Black);
-		Map.Box(TEXT("Hull_Spine"), Outside + FVector(X, -Half * 0.22f, Height * 0.7f), Outside + FVector(X + 750.f, Half * 0.22f, Height * 1.5f), P.Metal);
-	}
-	Map.Box(TEXT("Hull_Tower"), Outside + FVector(-3900.f, -420.f, 300.f), Outside + FVector(-3000.f, 420.f, 1050.f), P.Black);
-	Map.Box(TEXT("Hull_TowerHead"), Outside + FVector(-3800.f, -900.f, 1050.f), Outside + FVector(-3200.f, 900.f, 1300.f), P.Black);
+	Map.Model(TEXT("Hull"), SpectreCreature::GetCruiser(), P.Hull, Outside, 0.f, 20.f);
+	Map.Lamp(Outside + FVector(-1600.f, -1500.f, 1700.f), FLinearColor(0.6f, 0.72f, 1.f), 900.f, 5200.f);
 
 	// --- The cast ---
 	FCinematicBuilder Film(Map, TEXT("/Game/Cinematics/LS_GhostShip"), 87.f);
@@ -153,21 +131,14 @@ bool SpectreGreybox::BuildHarrower(const FPalette& Base)
 	const TPair<float, FVector> Hits[] = { { 2.4f, FVector(1200.f, -900.f, 180.f) }, { 3.9f, FVector(-1500.f, -1450.f, 250.f) }, { 5.3f, FVector(2600.f, -520.f, 120.f) }, { 6.4f, FVector(-3300.f, -430.f, 800.f) }, { 7.1f, FVector(-300.f, -1100.f, 240.f) } };
 	for (const TPair<float, FVector>& Hit : Hits)
 	{
-		AActor* Flash = Thing(TEXT("Explosion"), Outside + Hit.Value, FRotator(20.f, 35.f, 10.f), { { FVector(-130.f), FVector(130.f), P.GlowOrange }, { FVector(-60.f, -60.f, -260.f), FVector(60.f, 60.f, 260.f), P.GlowOrange } });
+		AActor* Flash = Map.Burst(Outside + Hit.Value, 170.f, FMath::RoundToInt32(Hit.Key * 10.f));
+		Stage.Add(Flash);
 		Film.ShowBetween(*Flash, Hit.Key, Hit.Key + 0.35f);
 	}
 	// The lights along the hull, in three sections that fail one after the other.
 	for (int32 Section = 0; Section < 3; ++Section)
 	{
-		TArray<FPart> Windows;
-		for (int32 Index = 0; Index < 14; ++Index)
-		{
-			const float X = -4300.f + 2900.f * Section + 200.f * Index;
-			const float Edge = -FMath::Lerp(2300.f, 160.f, FMath::FloorToFloat((X + 4500.f) / 750.f) / 11.f);
-			Windows.Add({ FVector(X, Edge - 6.f, -20.f), FVector(X + 110.f, Edge, 0.f), P.GlowWhite });
-			Windows.Add({ FVector(X, Edge - 6.f, 40.f), FVector(X + 70.f, Edge, 52.f), P.GlowWhite });
-		}
-		AActor* Lights = Thing(TEXT("HullLights"), Outside, FRotator::ZeroRotator, Windows);
+		AActor* Lights = Thing(TEXT("HullLights"), Outside, FRotator::ZeroRotator, Map.CruiserWindows(-4300.f + 2900.f * Section, 14));
 		Film.Show(*Lights, 0.f, true);
 		Film.Show(*Lights, 25.6f + 0.8f * Section, false);
 	}
@@ -312,7 +283,7 @@ bool SpectreGreybox::BuildHarrower(const FPalette& Base)
 	Film.Move(*Dying, 73.f, Adrift, FRotator(-8.f, 0.f, 8.f));
 	Film.Move(*Dying, 81.f, Adrift + FVector(20.f, 0.f, 4.f), FRotator(6.f, -4.f, -6.f));
 	AddStageLamp(Map, Adrift + FVector(260.f, -160.f, 160.f), FLinearColor(0.7f, 0.8f, 1.f), 22.f, 700.f, Stage);
-	AActor* Spectre = AddSpectre(Map, Outside + FVector(3600.f, -700.f, 900.f), FRotator(8.f, -100.f, 0.f));
+	AActor* Spectre = Map.GhostShip(Outside + FVector(3600.f, -700.f, 900.f), FRotator(8.f, -100.f, 0.f));
 	Stage.Add(Spectre);
 	Film.ShowBetween(*Spectre, 65.f, 78.5f);
 	Film.Move(*Spectre, 65.f, Outside + FVector(2200.f, 1700.f, 500.f), FRotator(4.f, -43.f, 0.f));
@@ -335,6 +306,7 @@ bool SpectreGreybox::BuildHarrower(const FPalette& Base)
 	Cinematic->FinishedEvent = TEXT("Cinematic.GhostShip");
 	Cinematic->StageActors = Stage;
 	Cinematic->Sequence = Film.Save();
+	FilmLoneEnding(Map, Outside);
 	return Cinematic->Sequence && Map.Save();
 }
 
@@ -483,13 +455,10 @@ bool SpectreGreybox::BuildMeridian(const FPalette& Base)
 	Clock->EventId = TEXT("Meridian.Attack");
 
 	// --- The Meridian from outside ---
-	Map.Box(TEXT("Ship_Hull"), Outside + FVector(-2600.f, -420.f, -300.f), Outside + FVector(1700.f, 420.f, 260.f), P.Stone);
-	Map.Box(TEXT("Ship_Bow"), Outside + FVector(1700.f, -260.f, -180.f), Outside + FVector(2500.f, 260.f, 140.f), P.Stone);
-	Map.Box(TEXT("Ship_PodsPort"), Outside + FVector(-1900.f, -760.f, -200.f), Outside + FVector(900.f, -420.f, 120.f), P.DarkStone);
-	Map.Box(TEXT("Ship_PodsStarboard"), Outside + FVector(-1900.f, 420.f, -200.f), Outside + FVector(900.f, 760.f, 120.f), P.DarkStone);
+	Map.Model(TEXT("Ship_Hull"), SpectreCreature::GetFreighter(), P.Stone, Outside, 0.f, 20.f);
 	for (int32 Wound = 0; Wound < 5; ++Wound)
 	{
-		Map.Box(TEXT("Ship_Fire"), Outside + FVector(-1500.f + 720.f * Wound, -430.f, -80.f + 60.f * (Wound % 3)), Outside + FVector(-1360.f + 720.f * Wound, -420.f, 10.f + 60.f * (Wound % 3)), P.GlowOrange);
+		Map.Burst(Outside + FVector(-1430.f + 720.f * Wound, -405.f, -35.f + 60.f * (Wound % 3)), 62.f, 3 + Wound);
 	}
 
 	// --- Talia's last stand, seen from the pod without a cut until it is over ---
@@ -568,7 +537,7 @@ bool SpectreGreybox::BuildMeridian(const FPalette& Base)
 	Stage.Add(Drifting);
 	Film.Move(*Drifting, 30.5f, Outside + FVector(2100.f, -900.f, 60.f), FRotator(0.f, -70.f, 0.f));
 	Film.Move(*Drifting, 37.f, Outside + FVector(3100.f, -2700.f, 260.f), FRotator(70.f, -10.f, 90.f));
-	AActor* Spectre = AddSpectre(Map, Outside + FVector(0.f, 0.f, 600.f), FRotator::ZeroRotator);
+	AActor* Spectre = Map.GhostShip(Outside + FVector(0.f, 0.f, 600.f), FRotator::ZeroRotator);
 	Stage.Add(Spectre);
 	Film.ShowBetween(*Spectre, 30.5f, 36.2f);
 	Film.Move(*Spectre, 30.5f, Outside + FVector(-500.f, -250.f, 520.f), FRotator(12.f, 150.f, 0.f));

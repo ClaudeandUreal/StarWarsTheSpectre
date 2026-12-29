@@ -1,0 +1,23 @@
+{
+	"DialogueId": "VeyrBanter",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Veyr",
+			"Line": "Guards! Oh, for goodness' sake, not all at the same door!",
+			"NextNodeId": "Two"
+		},
+		{
+			"NodeId": "Two",
+			"SpeakerId": "Veyr",
+			"Line": "I'm fifty-eight! This is ridiculous!",
+			"NextNodeId": "Three"
+		},
+		{
+			"NodeId": "Three",
+			"SpeakerId": "Veyr",
+			"Line": "You'll have to do the tram yourselves! Have you thought about that?"
+		}
+	]
+}

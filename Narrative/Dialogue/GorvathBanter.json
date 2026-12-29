@@ -1,0 +1,29 @@
+{
+	"DialogueId": "GorvathBanter",
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Veyr",
+			"Line": "This is Gorvath. I had him from an egg. Please don't think badly of him.",
+			"NextNodeId": "Two"
+		},
+		{
+			"NodeId": "Two",
+			"SpeakerId": "Veyr",
+			"Line": "Left, boy. Left. There.",
+			"NextNodeId": "Three"
+		},
+		{
+			"NodeId": "Three",
+			"SpeakerId": "Veyr",
+			"Line": "I've never hit anybody in my life! I want you to know that!",
+			"NextNodeId": "Four"
+		},
+		{
+			"NodeId": "Four",
+			"SpeakerId": "Veyr",
+			"Line": "Would the droids kindly stand further apart!"
+		}
+	]
+}

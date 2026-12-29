@@ -1,0 +1,28 @@
+{
+	"DialogueId": "LooseRusk",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Rusk",
+			"Line": "There you are! I'd hoped that you'd look in. I've got the kettle ... no, it's gone. I've been talking to the harbour people. They've had a ship come in that isn't there. I said, I know somebody who knows about those.",
+			"Choices": [ { "ChoiceId": "Who", "Text": "Who else have you told?", "NextNodeId": "Who" } ]
+		},
+		{
+			"NodeId": "Who",
+			"SpeakerId": "Rusk",
+			"Line": "Nobody, yet. I wanted to ask you first. I owe you that. You did get me down off that rock. ...You're standing between me and the door, you know.",
+			"Choices": [
+				{ "ChoiceId": "Open", "Text": "Yes.", "Actions": [ { "Type": "SetFlag", "Flag": "Story.Loose_RuskMet" } ], "NextNodeId": "Ready" },
+				{ "ChoiceId": "Quiet", "Text": "(Send his men to the hangar first. \"The General wants you.\")", "Actions": [ { "Type": "SetFlag", "Flag": "Story.Loose_RuskQuiet" }, { "Type": "SetFlag", "Flag": "Story.Loose_RuskMet" } ], "NextNodeId": "Ready" },
+				{ "ChoiceId": "Wait", "Text": "It's nothing. I'll come back." }
+			]
+		},
+		{
+			"NodeId": "Ready",
+			"SpeakerId": "Rusk",
+			"Line": "Ah. No, I see. Eleven of them died so that I could be sitting here. I shan't make it easy for you. I think that I owe them that as well."
+		}
+	]
+}

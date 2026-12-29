@@ -1,0 +1,28 @@
+{
+	"QuestId": "S18_FoundrysHeart",
+	"DisplayName": "The Foundry's Heart",
+	"ShortDescription": "Break the plate that every droid is stamped from.",
+	"LongDescription": "One press, one plate, and every one of them has got the same thing on its mind.",
+	"ChapterId": "Chapter11",
+	"Stages": [
+		{
+			"StageId": "Shed",
+			"JournalText": "The north shed. It does sound as if it were thinking.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Guards", "Description": "Beat the guards of the north shed", "EventId": "Encounter.Dathomir.Heart" }
+			]
+		},
+		{
+			"StageId": "Plate",
+			"JournalText": "There's a cabinet, too. Somebody has kept all his drawings.",
+			"bCheckpoint": true,
+			"Objectives": [
+				{ "ObjectiveId": "Plate", "Description": "Break the master plate", "EventId": "Foundry.PlateBroken" },
+				{ "ObjectiveId": "Drawings", "Description": "Look at the old drawings", "EventId": "Foundry.DrawingsRead", "bOptional": true }
+			]
+		}
+	],
+	"Rewards": [ { "Type": "GrantCredits", "Value": 800 }, { "Type": "Autosave" } ],
+	"CompanionReactions": [ { "CompanionId": "Raxen", "LoyaltyDelta": 6 }, { "CompanionId": "Aren", "LoyaltyDelta": 3 }, { "CompanionId": "Kadr", "LoyaltyDelta": 3 } ]
+}

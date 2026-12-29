@@ -1,0 +1,105 @@
+{
+	"DialogueId": "EndingNewOrder",
+	"bMainStory": true,
+	"StartNodeId": "Open",
+	"Nodes": [
+		{
+			"NodeId": "Open",
+			"SpeakerId": "Narrator",
+			"Line": "It isn't in the older histories at all. They only mention \"a dispute over a ruin\".",
+			"NextNodeId": "House"
+		},
+		{
+			"NodeId": "House",
+			"SpeakerId": "Narrator",
+			"Line": "It stood on Bothawui, on a hill with nothing else on it. The roof had been mended by a Jedi, a Sith, and a man who'd come about the drains. It still leaks a little, over the stairs. They've put a bowl there.",
+			"Redirects": [
+				{ "Conditions": [ { "Type": "BaseWorld", "World": "Ryloth" } ], "NodeId": "HouseRyloth" },
+				{ "Conditions": [ { "Type": "BaseWorld", "World": "OrdMantell" } ], "NodeId": "HouseMantell" }
+			],
+			"NextNodeId": "Members"
+		},
+		{
+			"NodeId": "HouseRyloth",
+			"SpeakerId": "Narrator",
+			"Line": "It stood on Ryloth, where the evening wind takes the paint off the doors. The roof had been mended by a Jedi, a Sith, and a man who'd come about the drains. They repaint the doors every spring. Everybody gets a brush.",
+			"NextNodeId": "Members"
+		},
+		{
+			"NodeId": "HouseMantell",
+			"SpeakerId": "Narrator",
+			"Line": "It stood on Ord Mantell, on a hill that three armies had wanted. The roof had been mended by a Jedi, a Sith, and a man who'd come about the drains. They found nineteen shells in the garden. They grow beans in them.",
+			"NextNodeId": "Members"
+		},
+		{
+			"NodeId": "Members",
+			"SpeakerId": "Narrator",
+			"Line": "People came. They'd been told that they were too old, or too angry, or not anything in particular. Somebody would open the door and say, \"Yes, all right, mind the bowl.\" Whoever has the gift may stay. That's the whole of the rule.",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Way_Controlled" } ], "NodeId": "Controlled" } ],
+			"NextNodeId": "Books"
+		},
+		{
+			"NodeId": "Controlled",
+			"SpeakerId": "Narrator",
+			"Line": "People came, and not all of them could stay. There were three questions at the door, and whoever asked them had to have been asked them, too. Some went away again. A good many came back a year later, with better answers.",
+			"NextNodeId": "Books"
+		},
+		{
+			"NodeId": "Books",
+			"SpeakerId": "Narrator",
+			"Line": "They studied, they built, they put one another's arms back. Everything that they learned was written down, on both sides of the paper, and left where anybody might find it.",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Way_Restricted" } ], "NodeId": "Locked" } ],
+			"NextNodeId": "Lead"
+		},
+		{
+			"NodeId": "Locked",
+			"SpeakerId": "Narrator",
+			"Line": "They studied, they built, they put one another's arms back. Everything that they learned was written down. Some of it was put behind a door with a key. The boy who keeps the key has never opened it. He says that it's enough to know.",
+			"NextNodeId": "Lead"
+		},
+		{
+			"NodeId": "Lead",
+			"SpeakerId": "Narrator",
+			"Line": "And every third year they voted. The founder stood for election like everybody else, lost the second one by four votes, and was seen that evening doing the washing-up, and singing.",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Way_Founder" } ], "NodeId": "Founder" } ],
+			"NextNodeId": "War"
+		},
+		{
+			"NodeId": "Founder",
+			"SpeakerId": "Narrator",
+			"Line": "There was never a vote. The founder sat at the end of the long table, and people looked that way before they spoke. It went well. It went so well that nobody asked what would happen afterwards. That question is still lying there, under the bowl.",
+			"NextNodeId": "War"
+		},
+		{
+			"NodeId": "War",
+			"SpeakerId": "Narrator",
+			"Line": "They took no side in the war. Both sides called it cowardice, and both sides sent their wounded.",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "Flag": "Story.Way_Intervene" } ], "NodeId": "Intervene" } ],
+			"NextNodeId": "Dathomir"
+		},
+		{
+			"NodeId": "Intervene",
+			"SpeakerId": "Narrator",
+			"Line": "They went wherever it was burning, without asking whose fire it was. Both sides called it meddling. Forty-one of them didn't come home. Their cups are still on the hooks.",
+			"NextNodeId": "Dathomir"
+		},
+		{
+			"NodeId": "Dathomir",
+			"SpeakerId": "Narrator",
+			"Line": "Sixty of the first pupils came from Dathomir. They'd been given numbers there. On the first evening each of them was asked what they'd like to be called, and supper was very late.",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "bNot": true, "Flag": "Story.Dathomir_Slaves_Freed" } ], "NodeId": "Silent" } ],
+			"NextNodeId": "Last"
+		},
+		{
+			"NodeId": "Silent",
+			"SpeakerId": "Narrator",
+			"Line": "Nobody came from Dathomir, in the first years. When somebody did at last, she asked why no one had opened the gate that night. The founder told her. It's the only lesson that has never been written down.",
+			"NextNodeId": "Last"
+		},
+		{
+			"NodeId": "Last",
+			"SpeakerId": "Narrator",
+			"Line": "Today there are eleven such houses, and no two of them agree about anything. The historians find that very hard to describe. The people who live there call it Thursday."
+		}
+	]
+}

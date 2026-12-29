@@ -1,5 +1,6 @@
 // Star Wars: The Spectre - greybox levels for the Coruscant hub and the first steps with each faction (GDD 4.2 to 5.6).
 
+#include "SpectreGreyboxEndings.h"
 #include "SpectreGreyboxRooms.h"
 
 #define LOCTEXT_NAMESPACE "SpectreGreyboxCoruscant"
@@ -114,6 +115,7 @@ bool SpectreGreybox::BuildCrossroads(const FPalette& Base)
 		for (const float Y : { -380.f, 380.f }) { Map.Column(TEXT("Hall_Pillar"), FVector2D(X, Y), 70.f, 0.f, 650.f, P.Metal); }
 	}
 	Map.Terminal(FVector2D(-920.f, 330.f), 0.f, TEXT("TravelTerminal"));
+	Map.Scene(TEXT("FinaleLead"), { AtStage(TEXT("M11_1_TheSpectre"), TEXT("Lead")) });
 
 	// Shops along the north wall, each with a counter, an awning and a sign.
 	struct FStall { float X; const TCHAR* Sign; FName Seller; FName Dialogue; FLinearColor Colour; FLinearColor Light; UMaterialInterface* Awning; };
@@ -149,7 +151,8 @@ bool SpectreGreybox::BuildCrossroads(const FPalette& Base)
 	// People. Meli's table is in the far corner, from which the lift doors can be seen.
 	Map.Column(TEXT("Table"), FVector2D(1240.f, 480.f), 120.f, 0.f, 76.f, P.Bronze);
 	Map.Lamp(FVector(1240.f, 480.f, 230.f), Amber, 8.f, 380.f);
-	Map.Npc(TEXT("Meli"), FVector2D(1130.f, 560.f), -150.f, FLinearColor(0.46f, 0.12f, 0.3f), {}, { { { AtStage(TEXT("M8_1c_UnderworldLeak"), TEXT("Ask")) }, TEXT("MeliBrokers") }, { {}, TEXT("MeliSorn") } });
+	Map.LooseEnd(TEXT("Meli"), { Map.At(TEXT("MeliLast"), 1130.f, 560.f, 180.f), Map.If(Flagged(TEXT("Loose_MeliQuiet"), true), Map.At(TEXT("ContractBlade"), 900.f, 200.f, 180.f)), Map.If(Flagged(TEXT("Loose_MeliQuiet"), true), Map.At(TEXT("ContractGun"), 1200.f, -250.f, 180.f)) });
+	Map.Npc(TEXT("Meli"), FVector2D(1130.f, 560.f), -150.f, FLinearColor(0.46f, 0.12f, 0.3f), { Condition(ESpectreConditionType::CharacterAlive, TEXT("Meli")) }, { { { AtStage(TEXT("B4_NoLooseEnds"), TEXT("Targets")), Flagged(TEXT("Loose_MeliMet"), true) }, TEXT("LooseMeli") }, { { Flagged(TEXT("Loose_MeliBeaten")) }, TEXT("LooseMeliEnd") }, { { AtStage(TEXT("M8_1c_UnderworldLeak"), TEXT("Ask")) }, TEXT("MeliBrokers") }, { {}, TEXT("MeliSorn") } });
 	// The corner table by the docks, for people who keep their backs to the wall.
 	Map.Column(TEXT("Table"), FVector2D(1230.f, -690.f), 110.f, 0.f, 76.f, P.Bronze);
 	Map.Talker(TEXT("NeutralCourier"), FVector2D(1320.f, -620.f), 170.f, FLinearColor(0.3f, 0.24f, 0.14f), TEXT("CourierMeeting"), { Active(TEXT("M8_1e_NeutralHands")) });
@@ -211,6 +214,7 @@ bool SpectreGreybox::BuildCrossroads(const FPalette& Base)
 	Map.Fight(TEXT("Encounter.Bounty.TarinVale"), AtStage(Tarin, TEXT("Launch")), { Map.At(TEXT("HiredMuscle"), 2230.f, -210.f, 180.f), Map.At(TEXT("HiredGun"), 2230.f, 290.f, 180.f), Map.At(TEXT("HiredMuscle"), 1900.f, 0.f, 180.f) });
 	Map.Switch(TEXT("Prop_Clamps"), FVector(2180.f, -440.f, 0.f), FVector(2250.f, -395.f, 130.f), P.Hazard, LOCTEXT("Clamps", "Lock the docking clamps"), TEXT("Bounty.ClampsLocked"), { AtStage(Tarin, TEXT("Launch")), Condition(ESpectreConditionType::ObjectiveCompleted, Tarin, TEXT("LockClamps"), true) });
 	Map.Talker(TEXT("Tarin"), FVector2D(2240.f, 60.f), 180.f, FLinearColor(0.5f, 0.36f, 0.1f), TEXT("TarinFate"), { AtStage(Tarin, TEXT("Fate")) });
+	FilmHunterEnding(Map);
 	return Map.Save();
 }
 

@@ -1,0 +1,21 @@
+{
+	"DialogueId": "SpectreArrival",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "Your boots make no sound on the deck. It's very clean. There isn't a chair in the whole place, or a handrail, or a lamp that anybody would read by. Somewhere ahead of you, forty heads turn at the same time.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "Spectre.Boarded" },
+				{ "Type": "SetChapter", "Id": "Chapter11", "SubId": "Spectre" }
+			],
+			"Interjections": [
+				{ "CompanionId": "Mira", "Line": "There's no sick bay. Nobody thought that there would be anyone to be sick.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Mira" } ] },
+				{ "CompanionId": "Brakk", "Line": "Droids. Good. Nobody goes home sad.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Brakk" } ] },
+				{ "CompanionId": "Aren", "Line": "Engines first, then her guns, then whoever gives the orders. As we practised. We didn't practise this.", "Conditions": [ { "Type": "CompanionInParty", "Id": "Aren" } ] }
+			]
+		}
+	]
+}

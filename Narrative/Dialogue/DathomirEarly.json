@@ -1,0 +1,16 @@
+{
+	"DialogueId": "DathomirEarly",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "The trees are red, all the way up, and they lean away from something. It takes you a moment to notice the noise. It's hammers, a great many of them, all in time. There's a fence, with an open gate in it, and droids on both sides. They look at you, and then at your coat, and then they look away. You're dressed like somebody who buys things.",
+			"OnEnter": [
+				{ "Type": "QuestEvent", "Id": "Dathomir.Landed" },
+				{ "Type": "SetChapter", "Id": "Chapter9", "SubId": "Dathomir" }
+			]
+		}
+	]
+}

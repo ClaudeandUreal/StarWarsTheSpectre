@@ -1,0 +1,44 @@
+{
+	"DialogueId": "AxiomEarly",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "AXIOM-0",
+			"Line": "You were in the duct. You breathe through your mouth when you are pleased with yourself. I would have told him, but he had an appointment.",
+			"Redirects": [ { "Conditions": [ { "Type": "HasFlag", "bNot": true, "Flag": "Story.Factory_HoodSeen" } ], "NodeId": "Loud" } ],
+			"Choices": [
+				{ "ChoiceId": "Who", "Text": "Who is he?", "NextNodeId": "Who" },
+				{ "ChoiceId": "Ship", "Text": "I've come about your ship.", "NextNodeId": "Ship" }
+			]
+		},
+		{
+			"NodeId": "Loud",
+			"SpeakerId": "AXIOM-0",
+			"Line": "You came through the front. Thirty-one units. They were new. He will be so disappointed, and he will be so polite about it.",
+			"Choices": [
+				{ "ChoiceId": "Who", "Text": "Who will?", "NextNodeId": "Who" },
+				{ "ChoiceId": "Ship", "Text": "I've come about your ship.", "NextNodeId": "Ship" }
+			]
+		},
+		{
+			"NodeId": "Who",
+			"SpeakerId": "AXIOM-0",
+			"Line": "You will not get that from me. I do not say it out of loyalty. He simply never said it himself. He thinks of himself as an idea.",
+			"NextNodeId": "Fight"
+		},
+		{
+			"NodeId": "Ship",
+			"SpeakerId": "AXIOM-0",
+			"Line": "She isn't here. She is at Mandalore, with the crew. JINX-7 is in charge. I tell you this because it distresses me.",
+			"NextNodeId": "Fight"
+		},
+		{
+			"NodeId": "Fight",
+			"SpeakerId": "AXIOM-0",
+			"Line": "You are alone this time. So am I. It should be quite quick.",
+			"OnEnter": [ { "Type": "SetFlag", "Flag": "Story.Dathomir_AxiomReady" } ]
+		}
+	]
+}

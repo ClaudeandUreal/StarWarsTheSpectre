@@ -1,0 +1,16 @@
+{
+	"DialogueId": "EndingDone",
+	"bMainStory": true,
+	"StartNodeId": "Start",
+	"Nodes": [
+		{
+			"NodeId": "Start",
+			"SpeakerId": "Narrator",
+			"Line": "That's how it's told. It isn't quite how it was.",
+			"Choices": [
+				{ "ChoiceId": "Go", "Text": "(Go on. There's always something left over.)", "Actions": [ { "Type": "SetFlag", "Flag": "Story.Ending_Told" }, { "Type": "Travel", "Id": "/Game/Levels/Coruscant/L_Crossroads" } ] },
+				{ "ChoiceId": "Stay", "Text": "(Stay a moment.)", "Actions": [ { "Type": "SetFlag", "Flag": "Story.Ending_Told" } ] }
+			]
+		}
+	]
+}

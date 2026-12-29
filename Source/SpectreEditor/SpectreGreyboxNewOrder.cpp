@@ -1,5 +1,6 @@
 // Star Wars: The Spectre - greybox level for the New Order's Temple, which stands on one of three worlds (GDD 7.8, 8.3).
 
+#include "SpectreGreyboxEndings.h"
 #include "SpectreGreyboxRooms.h"
 
 #define LOCTEXT_NAMESPACE "SpectreGreyboxNewOrder"
@@ -9,9 +10,7 @@ bool SpectreGreybox::BuildNewOrderTemple(const FPalette& Base, ESpectreBaseWorld
 {
 	const bool bBothawui = Place == ESpectreBaseWorld::Bothawui;
 	const bool bRyloth = Place == ESpectreBaseWorld::Ryloth;
-	FPalette P = Base;
-	P.Stone = bBothawui ? Base.Stone : bRyloth ? Base.Rust : Base.Metal;
-	P.DarkStone = bRyloth ? Base.Bronze : Base.DarkStone;
+	const FPalette& P = Base;
 	const FName Roof(TEXT("M8_3c_Roof"));
 	const FName Way(TEXT("M10_3_DifferentWay"));
 	const FLinearColor Warm(1.f, 0.82f, 0.58f);
@@ -212,6 +211,7 @@ bool SpectreGreybox::BuildNewOrderTemple(const FPalette& Base, ESpectreBaseWorld
 	Map.Npc(TEXT("ThessaMord"), FVector2D(-420.f, -80.f), 0.f, FLinearColor(0.1f, 0.02f, 0.05f), Parley, { { {}, TEXT("WayLeaders") } });
 	Map.Fight(TEXT("Encounter.Way.Leaders"), AtStage(Way, TEXT("Last")),
 		{ Map.If(Sith, Map.At(TEXT("WayTeacherAlly"), 150.f, 300.f, 180.f)), Map.If(Flagged(TEXT("Way_Internal")), Map.At(TEXT("WayGuardAlly"), 250.f, -250.f, 180.f)), Map.At(TEXT("DaneRival"), -480.f, 120.f, 0.f), Map.At(TEXT("ThessaRival"), -480.f, -120.f, 0.f) })->TendedWhen = Tended;
+	FilmNewOrderEnding(Map, bBothawui ? TEXT("Bothawui") : bRyloth ? TEXT("Ryloth") : TEXT("OrdMantell"));
 	return Map.Save();
 }
 
